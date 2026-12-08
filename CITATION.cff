@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use scrapewatch in your work, please cite it as below."
+title: "scrapewatch"
+abstract: "A free, open-source Python library and CLI that checks every scraper run: it catches block and captcha pages that look like success, holds bad data back, cleans messy values and tells you what each usable record cost."
+type: software
+authors:
+  - given-names: Siddharth
+    family-names: Kumar
+    affiliation: "SteadyData"
+    website: "https://steadydata.co"
+repository-code: "https://github.com/siddharthkumarx/scrapewatch"
+url: "https://github.com/siddharthkumarx/scrapewatch"
+license: MIT
+version: "0.1.0rc1"
+date-released: "2026-12-08"
+keywords:
+  - web scraping
+  - scraper monitoring
+  - data quality
+  - block detection
+  - captcha detection
+  - proxy cost

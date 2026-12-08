@@ -1,4 +1,4 @@
-# Release: build on a v* tag, attach artifacts to a draft GitHub release.
+# Release: build on a v* tag, check it, attach artifacts to a draft GitHub release.
 # PyPI publishing stays OFF until the repository variable PYPI_PUBLISH is set to "true" and
 # Trusted Publishing is configured (docs/publish-checklist.md).
 name: release
@@ -18,18 +18,50 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+
+      # The tag must be the one the version is released under (hatch_build.tag_for):
+      # 0.1.0 -> v0.1.0, 0.1.0rc1 -> v0.1.0-rc1. The PyPI README links are pinned to it.
+      - name: Tag matches the version
+        id: version
+        run: |
+          uv run --no-project --with hatchling python - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, sys
+          from pathlib import Path
+          from hatch_build import read_version, tag_for
+          version = read_version(Path("."))
+          tag, expected = os.environ["GITHUB_REF_NAME"], tag_for(version)
+          if expected == "main" or tag != expected:
+              sys.exit(f"tag {tag} does not match version {version} (expected {expected})")
+          print(f"version={version}")
+          print(f"prerelease={'true' if any(p in version for p in ('a', 'b', 'rc')) else 'false'}")
+          PY
+
       - run: uv build
-      - run: uv run --with twine twine check dist/*
+      - run: uv run --no-project --with twine twine check --strict dist/*
+
+      - name: Install the wheel in a clean venv
+        run: |
+          uv venv --python 3.12 "$RUNNER_TEMP/clean"
+          VIRTUAL_ENV="$RUNNER_TEMP/clean" uv pip install dist/*.whl
+          "$RUNNER_TEMP/clean/bin/scrapewatch" --version | tee "$RUNNER_TEMP/version.txt"
+          grep -qx "scrapewatch, version ${{ steps.version.outputs.version }}" "$RUNNER_TEMP/version.txt"
+
+      - name: Release notes from CHANGELOG.md
+        run: python3 scripts/release_notes.py "${{ steps.version.outputs.version }}" > "$RUNNER_TEMP/notes.md"
+
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
+
       - name: Draft GitHub release
         uses: softprops/action-gh-release@v2
         with:
           draft: true
+          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
+          name: scrapewatch ${{ steps.version.outputs.version }}
+          body_path: ${{ runner.temp }}/notes.md
           files: dist/*
-          generate_release_notes: true
 
   publish:
     needs: build
