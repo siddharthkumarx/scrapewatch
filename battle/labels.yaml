@@ -2,9 +2,12 @@
 # One entry per review key (battle/run.py: host, page and the answers of both reads). The
 # maintainer labels the queue; the owner's review is the final say. Entries carry the truth
 # label, a one-line reason, who labelled it and when. No page text is kept here.
-# Left in the queue on purpose (the owner decides): e25525c11838 (Shopify store, jewellery,
-# page 28672: httpx counts 84 items, the browser 0 after a script redirect) and 2412e545a3ea
-# (BigCommerce store, music, page 46: httpx counts 0 items, the browser 35).
+# Left in the queue on purpose (the owner decides), all far past the end of a store listing
+# where the two reads count items differently: e25525c11838 (Shopify store, jewellery, page
+# 28672: httpx 84 items, the browser 0 after a script redirect), 2412e545a3ea (BigCommerce
+# store, music, page 46: httpx 0, the browser 35), 771f500975c3 (Shopify store, beauty, page
+# 8192: httpx 6, the browser 0) and ef05097d6618 (Shopify store, pet food, page 13: httpx 0,
+# the browser 14).
 labels:
   - key: ec18e78ab109
     truth: error_page
@@ -59,5 +62,10 @@ labels:
   - key: 179c93fbb64c
     truth: empty
     reason: page 29 answers 200 with no products; only the browser's script moves on to page 1
+    by: maintainer
+    date: 2026-12-08
+  - key: 39014063e147
+    truth: ok
+    reason: httpx gets the full job listing (12 jobs); only the browser's script moves on to a filter URL that answers with a 500 page
     by: maintainer
     date: 2026-12-08

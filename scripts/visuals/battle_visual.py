@@ -164,10 +164,21 @@ def block(run: Path, first: Path | None) -> str:
     if first is not None and first != run:
         f = load(first)
         frel = first.relative_to(ROOT).as_posix()
+        fa0, c0 = f["false_alarm"], f["catch"]
+
+        def lab(c: dict[str, Any], k: str) -> str:
+            v = c["by_label"].get(k)
+            return f"{v['caught']} of {v['base']}" if v else "none met"
+
         lines.append(
             f"- **Before the fixes it led to:** the first run, on {day(f['run']['date'])} with "
-            f"rules {f['run']['rules_version']} ([`{frel}/`]({frel}/)), had false alarms "
-            f"{pct(f['false_alarm']['rate'])} and caught {pct(f['catch']['rate'])}."
+            f"rules {f['run']['rules_version']} ([`{frel}/`]({frel}/)): false alarms "
+            f"{pct(fa0['rate'])} ({fa0['count']} of {_n(fa0['base'])}), problems caught "
+            f"{pct(c0['rate'])} ({c0['count']} of {c0['base']}), empty pages "
+            f"{lab(c0, 'empty')}, redirects {lab(c0, 'redirect')}, rate limits "
+            f"{lab(c0, 'rate_limit')}. The problem pages differ from run to run (how many "
+            "rate limits are met, how many pages past the end are read), so the runs compare "
+            "label by label: [docs/battle.md](docs/battle.md#runs)."
         )
     lines += ["", END]
     return "\n".join(_wrap(line) for line in lines)

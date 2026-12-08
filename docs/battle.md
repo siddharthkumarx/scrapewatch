@@ -175,6 +175,7 @@ when this table and the committed runs differ.
 | Run | Rules | Sites reached | Pages scored | False alarms | Problems caught | Empty pages caught | Redirects caught | Rate limits met | In review |
 |---|---|---|---|---|---|---|---|---|---|
 | [battle-2026-12-08](../checks/results/battle-2026-12-08/) | 2026.11.0 | 293 of 293 | 765 | 0.5% (3 of 617) | 65.5% (97 of 148) | 0 of 46 | 0 of 4 | 84 | 2 |
+| [battle-2026-12-08-r2](../checks/results/battle-2026-12-08-r2/) | 2026.12.0 | 292 of 293 | 790 | 0% (0 of 645) | 60.7% (88 of 145) | 5 of 61 | 4 of 4 | 66 | 4 |
 
 <!-- battle-history:end -->
 
@@ -204,6 +205,19 @@ What the first run (`battle-2026-12-08`) found, read from its `disagreements` an
   Shopify stores share one edge. From the second run, a shard paces all its Shopify stores
   as one host. Fewer rate limits also means fewer problem pages, so the catch rate's base
   changes between the two runs; compare the rows per label.
+
+What the second run (`battle-2026-12-08-r2`, rules 2026.12.0) showed, against the table
+above:
+
+- No false alarm. The two rules that caused them no longer fire on the same pages.
+- All four meta-refresh stubs are labelled `redirect`.
+- `generic.empty.no_results` caught empty pages past the end on three practice sites, a
+  Magento store (its stock sentence fell inside the first 64 KiB there) and a statistics
+  portal ("0 results"); it caught none on Shopify stores, as expected (below).
+- Rate limits went down but did not go away. Every one left is a Shopify collection page
+  that answered 429 to the plain httpx read and 200 to the browser a few seconds later, so
+  pacing alone does not explain it: Shopify's edge treats the two clients differently. The
+  guard labels every one `rate_limit`, and the battle stops reading that store for the run.
 
 What the guard still cannot see, and why:
 

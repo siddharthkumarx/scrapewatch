@@ -1,8 +1,8 @@
 {
  "run": {
-  "id": "battle-2026-12-08",
+  "id": "battle-2026-12-08-r2",
   "date": "2026-12-08",
-  "computed": "2026-12-08T23:31:42+00:00",
+  "computed": "2026-12-08T23:33:07+00:00",
   "scrapewatch_version": "0.1.0",
   "rules_version": "2026.12.0",
   "sites_built": "2026-12-08",
@@ -12,7 +12,7 @@
   "started": "2026-12-08T23:18:39+00:00",
   "finished": "2026-12-08T23:31:28+00:00",
   "robots_requests": 293,
-  "labels_applied": 11
+  "labels_applied": 12
  },
  "sites": {
   "listed": 293,
@@ -58,21 +58,21 @@
   }
  },
  "pages": {
-  "in_review": 5,
+  "in_review": 4,
   "not_read_after_stop": 81,
   "planned": 879,
   "read": 795,
-  "scored": 789,
+  "scored": 790,
   "skipped_robots": 3,
   "truth_from_pair": 778,
-  "truth_from_review": 11,
+  "truth_from_review": 12,
   "unreachable": 1,
   "skipped_terms": 150
  },
  "false_alarm": {
   "rate": 0.0,
   "count": 0,
-  "base": 644,
+  "base": 645,
   "by_vendor": {
    "akamai": {
     "count": 0,
@@ -81,7 +81,7 @@
    },
    "cloudflare": {
     "count": 0,
-    "base": 430,
+    "base": 431,
     "rate": 0.0
    },
    "cloudfront": {
@@ -195,7 +195,7 @@
    "ok": 92
   },
   "ok": {
-   "ok": 552
+   "ok": 553
   },
   "rate_limit": {
    "rate_limit": 66
@@ -264,10 +264,10 @@
     "sites": 13,
     "reached": 13,
     "wire_bytes": 960267,
-    "usable_records": 203,
+    "usable_records": 215,
     "usd_per_1000_usable": {
-     "datacenter": 0.003784,
-     "residential": 0.037843
+     "datacenter": 0.003573,
+     "residential": 0.035731
     }
    },
    "open_data": {
@@ -308,13 +308,6 @@
    "category": "shopify",
    "role": "past_end",
    "key": "771f500975c3",
-   "guard": "ok"
-  },
-  {
-   "host": "djangojobs.net",
-   "category": "jobs",
-   "role": "listing",
-   "key": "39014063e147",
    "guard": "ok"
   },
   {

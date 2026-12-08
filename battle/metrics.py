@@ -279,7 +279,7 @@ def main() -> int:
     ]
     metrics = {
         "run": {
-            "id": f"battle-{args.date}",
+            "id": out.name,
             "date": args.date,
             "computed": datetime.now(tz=timezone.utc).isoformat(timespec="seconds"),
             "scrapewatch_version": earlier.get("scrapewatch_version") or scrapewatch.__version__,

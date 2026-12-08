@@ -218,7 +218,7 @@ Run summaries and reports: [recipes/README.md](recipes/README.md).
 <!-- battle:start: written by scripts/visuals/battle_visual.py from metrics.json -->
 
 <p align="center">
-  <img src="docs/images/battle.svg" width="760" alt="Battle run of 8 Dec 2026 on 293 public sites: false alarms 0.5% (3 of 617 pages that were fine), problems caught 65.5% (97 of 148 pages that were empty, refused or broken); 765 pages scored, rules 2026.11.0.">
+  <img src="docs/images/battle.svg" width="760" alt="Battle run of 8 Dec 2026 on 292 public sites: false alarms 0% (0 of 645 pages that were fine), problems caught 60.7% (88 of 145 pages that were empty, refused or broken); 790 pages scored, rules 2026.12.0.">
 </p>
 
 Every Sunday a GitHub Actions run reads up to three public pages (home, one listing, one
@@ -231,16 +231,22 @@ checked for every URL, one request every 2 seconds per host, and a refused host 
 alone for the rest of the run. Method, truth table and rules:
 [docs/battle.md](docs/battle.md).
 
-Run of 8 December 2026, rules 2026.11.0
-([`checks/results/battle-2026-12-08/`](checks/results/battle-2026-12-08/), [workflow
-run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48182490785)):
+Run of 8 December 2026, rules 2026.12.0
+([`checks/results/battle-2026-12-08-r2/`](checks/results/battle-2026-12-08-r2/), [workflow
+run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48185347837)):
 
-- **False alarms: 0.5%.** 3 of 617 pages that were fine got a problem label.
-- **Problems caught: 65.5%.** 97 of 148 pages that were empty, refused or broken got the
-  right label (rate limits 84 of 84, empty pages 0 of 46, blocks 8 of 8, error pages 3 of 4,
-  redirects 0 of 4, challenges 2 of 2).
-- **Counted:** 765 pages scored on 293 of 293 sites reached; 2 pages wait for review, 0 were
-  skipped by robots.txt and 111 were not read after a refusal.
+- **False alarms: 0%.** 0 of 645 pages that were fine got a problem label.
+- **Problems caught: 60.7%.** 88 of 145 pages that were empty, refused or broken got the
+  right label (rate limits 66 of 66, empty pages 5 of 61, blocks 8 of 8, error pages 3 of 4,
+  redirects 4 of 4, challenges 2 of 2).
+- **Counted:** 790 pages scored on 292 of 293 sites reached; 4 pages wait for review, 3 were
+  skipped by robots.txt and 81 were not read after a refusal.
+- **Before the fixes it led to:** the first run, on 8 December 2026 with rules 2026.11.0
+  ([`checks/results/battle-2026-12-08/`](checks/results/battle-2026-12-08/)): false alarms
+  0.5% (3 of 617), problems caught 65.5% (97 of 148), empty pages 0 of 46, redirects 0 of 4,
+  rate limits 84 of 84. The problem pages differ from run to run (how many rate limits are
+  met, how many pages past the end are read), so the runs compare label by label:
+  [docs/battle.md](docs/battle.md#runs).
 
 <!-- battle:end -->
 
