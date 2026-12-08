@@ -1,9 +1,328 @@
-# scrapewatch
+<p align="center">
+  <img src="docs/images/hero.svg" width="760" alt="Recorded run on quotes.toscrape.com, 8 Dec 2026. Runs 1 to 3 scrape pages 1-10, find 100 quotes and pass; the output is published. Run 4 asks for pages 8-17; from page 11 on, pages answer HTTP 200 with the usual title and no quotes. scrapewatch counts 30 records against a baseline of 100 and holds the run: Row count 30 is 70% below baseline 100. The live file keeps run 3's 100 quotes. Cost per 1,000 usable records: $0.000347 in run 4 and $0.000183 in run 3, at an assumed $0.80 per GB.">
+</p>
 
-Health and cost monitor for any web scraper. Work in progress; not yet released.
+<h1 align="center">scrapewatch</h1>
 
-- Design: [docs/architecture.md](docs/architecture.md)
-- Why it exists and what it does differently: [docs/decisions.md](docs/decisions.md)
-- Build plan: [docs/build-progress.md](docs/build-progress.md)
+<p align="center"><b>scrapewatch is a free, open-source Python library and CLI that checks every scraper run: it catches block and captcha pages that look like success, holds bad data back, cleans messy values and tells you what each usable record cost.</b></p>
 
-The public README is written at the README item of the build plan (see docs/readme-plan.md).
+<p align="center">
+  <a href="https://github.com/siddharthkumarx/scrapewatch/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/siddharthkumarx/scrapewatch/ci.yml?branch=main&style=flat&label=CI"></a>
+  <a href="pyproject.toml"><img alt="Python 3.10 to 3.13" src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-0B7468?style=flat"></a>
+  <a href="docs/build-progress.md#milestone-log"><img alt="Coverage 98.8%" src="https://img.shields.io/badge/coverage-98.8%25-0B7468?style=flat"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0B7468?style=flat"></a>
+</p>
+
+<p align="center">
+  <a href="#install-scrapewatch">Install</a> ·
+  <a href="#quick-start-in-60-seconds">Quick start</a> ·
+  <a href="#what-a-real-run-looks-like">A real run</a> ·
+  <a href="#features-block-page-detection-data-checks-cost-per-record">Features</a> ·
+  <a href="#works-with-httpx-requests-playwright-scrapy-and-crawlee">Integrations</a> ·
+  <a href="#benchmarks-on-public-practice-sites">Benchmarks</a> ·
+  <a href="#faq">FAQ</a>
+</p>
+
+scrapewatch sits between your scraper and its output. Every response is labelled (ok, block,
+challenge, captcha, consent, login, rate limit, empty, error page), every record is checked
+against your rules and against earlier runs, and the run ends with one verdict: **pass**,
+**warn** or **hold**. A held run never replaces the last good output. It runs locally, needs
+no server or account, and sends nothing anywhere except the alerts you set up.
+
+## Why scrapers need monitoring
+
+1. **Block pages look like success.** Many block, challenge and captcha pages come back with
+   HTTP 200 and a normal-looking page. Without a check, they are saved as data.
+2. **A bad run overwrites a good file.** A run that half worked (pages past the end of a
+   catalogue, a changed layout, a rate limit) replaces yesterday's good output, and nobody
+   notices until a customer does.
+3. **Messy values break numbers quietly.** Prices arrive as `£51.77`, `1.299,00 €` or
+   `1,299`; titles carry `&amp;` and mojibake. Guessing turns them into wrong numbers.
+4. **Nobody knows what a usable record cost.** Retries, blocked pages and refetches of pages
+   that did not change are all paid for, and the proxy bill does not say which.
+
+## Install scrapewatch
+
+```bash
+pip install scrapewatch                 # the core: watch(), the CLI, checks, reports
+pip install "scrapewatch[httpx]"        # with the httpx integration
+pip install "git+https://github.com/siddharthkumarx/scrapewatch"   # the latest code on main
+```
+
+Python 3.10 to 3.13. The core needs four packages (pydantic, PyYAML, jsonschema, click).
+Integrations are extras: `[httpx]`, `[requests]`, `[playwright]`, `[scrapy]`, `[crawlee]`,
+`[parquet]`, or `[all]`.
+
+## Quick start in 60 seconds
+
+Describe a good record in `rules.yml`:
+
+```yaml
+schema_version: 1
+name: books
+key: [url]
+fields:
+  title: {type: string, required: true, clean: [whitespace, html_entities]}
+  price: {type: number, required: true, min: 0, clean: [price]}
+  url:   {type: url, required: true, clean: [url]}
+```
+
+Wrap your scraper in `watch()`:
+
+```python
+import httpx
+import scrapewatch
+from scrapewatch.integrations import httpx as sw_httpx
+
+with scrapewatch.watch("books", rules="rules.yml") as w:
+    with httpx.Client(event_hooks=sw_httpx.hooks(w)) as client:
+        for page in range(1, 6):
+            r = client.get(f"https://books.toscrape.com/catalogue/page-{page}.html")
+            for item in parse(r.text):  # your parser
+                w.record_record(item)
+
+print(w.verdict.status, w.report_path())  # pass / warn / hold, and the HTML report
+```
+
+Or check a file written by a scraper in any language:
+
+```bash
+scrapewatch check books.jsonl --rules rules.yml --promote-to data/books.jsonl
+echo $?   # 0 pass, 1 warn, 2 hold, 3 error
+```
+
+`--promote-to` publishes the file only when the run passes; a held run leaves the last good
+file where it is. The full runnable version is [recipes/httpx_books](recipes/httpx_books/).
+
+## What a real run looks like
+
+On 8 December 2026 the December benchmark ([run files](checks/results/2026-12-08-benchmark/)) scraped
+quotes.toscrape.com four times. Runs 1 to 3 read pages 1 to 10 and found 100
+quotes each. Run 4 asked for pages 8 to 17; the site has 10 pages, so pages 11 to 17 answered
+HTTP 200 with the usual title and no quotes. scrapewatch held run 4 (“Row count 30 is 70% below baseline 100.”) and the live
+file kept run 3's 100 quotes. The same files through `scrapewatch check`:
+
+<p align="center">
+  <img src="docs/images/terminal.svg" width="760" alt="Terminal output of scrapewatch check from the recorded run 2026-12-08-benchmark (checks/results/2026-12-08-benchmark/log.txt). First: scrapewatch · quotes · PASS /   All checks passed. / records 100 · usable 100 · duplicates 0 · schema invalid 0 · flagged values 0 / findings: hold 0 · warn 0 · info 0 / live: promoted to benchmarks/output/held/live/quotes.jsonl / summary: benchmarks/output/held/cli/run-3.json / report: benchmarks/output/held/cli/run-3.html / summary: benchmarks/output/held/cli/run-3.json Then: scrapewatch · quotes · HOLD /   Row count 30 is 70% below baseline 100. / records 30 · usable 30 · duplicates 0 · schema invalid 0 · flagged values 0 / findings: hold 0 · warn 0 · info 0 /   hold batch.row_count: Row count 30 is 70% below baseline 100. / live: held; last good run 6016395e from 2026-12-08T14:55:24.555030+00:00 is still live at benchmarks/output/held/live/quotes.jsonl / summary: benchmarks/output/held/cli/run-4.json / report: benchmarks/output/held/cli/run-4.html / summary: benchmarks/output/held/cli/run-4.json">
+</p>
+
+Each run also writes a one-file HTML report. This is the report of the held run, as the
+run wrote it ([HTML](checks/results/2026-12-08-benchmark/benchmarks/output/held/reports/quotes/2026-12-08T14-55-18_b92aa9cf.html)):
+
+<p align="center">
+  <img src="docs/images/report.png" width="760" alt="The HTML report of the held run (quotes.toscrape.com, 8 Dec 2026): verdict HOLD. What this means: Row count 30 is 70% below baseline 100; do not use this output, the last good output should stay live; compared with 3 earlier passing runs. Responses: 10, all labelled ok (pages with content), 13.0 KB downloaded. Data checks: 30 records, 30 usable, 0 duplicates, 0 failed the schema; batch.row_count hold, expected baseline 100.">
+</p>
+
+## Features: block page detection, data checks, cost per record
+
+- **Response guard.** Labels every response `ok`, `block`, `challenge`, `captcha`,
+  `consent`, `login`, `rate_limit`, `empty`, `redirect`, `error_page` or `error`, and names the
+  vendor: 33 rules for Cloudflare, Akamai, DataDome, HUMAN, Imperva, Kasada, AWS WAF, the
+  reCAPTCHA, hCaptcha and Turnstile widgets, plus generic rules, each with a test fixture
+  ([docs/guard-rules.md](docs/guard-rules.md)). In the December run it labelled 54 of 54
+  practice-site pages `ok`.
+- **Data checks and the publish gate.** Field rules or JSON Schema per record; row count,
+  coverage, distribution drift, x100 unit errors, currency mismatch and duplicates per batch,
+  against the median of earlier passing runs. A held run never replaces the live file: in the
+  recorded run, 30 records against a baseline of 100
+  were held and the live file kept 100.
+- **Fix-or-flag cleaning.** Price, number, date, whitespace, HTML entities, tags, mojibake
+  and URL cleaners change a value only when there is one reading, and count every change; a
+  value with two readings (`1,299`) is flagged, never guessed. In the December recipe runs
+  they fixed 200 price values on 100 books and 500 numbers on 250 countries.
+- **Cost meter.** Measured compressed bytes per response, priced per GB, per request or per
+  browser minute for each proxy label, and divided by usable records: $0.000229 per 1,000
+  usable records on books.toscrape.com at an assumed $0.80/GB. Retries, failed and blocked
+  responses and unchanged refetches are broken out as waste.
+- **Waste cutter (opt-in).** A Playwright route blocker (images, fonts, media, 32 tracker
+  hosts, your allowlist first), compression headers, conditional requests and in-run URL
+  dedupe: 36.9% to 68.7% fewer bytes per page load in the December run.
+- **Reports.** One static HTML file per run with no scripts or external assets, plus the run
+  as JSON (shown above).
+- **Alerts.** Webhook (HMAC-SHA256 signed), Slack, Telegram and email, for the verdicts you
+  choose (hold by default), using only the standard library.
+- **Exit codes.** `scrapewatch check` exits `0` pass, `1` warn, `2` hold, `3` error, so cron
+  and CI can stop on a bad run: the held check of the December run exited 2.
+
+<p align="center">
+  <img src="docs/images/pipeline.svg" width="640" alt="A scraper written with httpx, requests, Playwright, Scrapy or Crawlee (or any language through the CLI) sends its responses and records to scrapewatch, which guards every response, checks every record and the batch against history, cleans values (fix or flag), meters bytes and cost per 1,000 usable records, and gates the output: published on pass, the last good output kept on hold. It writes history to SQLite, a JSON summary and an HTML report, exits 0, 1, 2 or 3 (pass, warn, hold, error), and can send alerts.">
+</p>
+
+## Works with httpx, requests, Playwright, Scrapy and Crawlee
+
+One line wires scrapewatch into each client; nothing else in your scraper changes. Every
+integration measures the compressed bytes on the wire and never slows or breaks a request: if
+monitoring fails, it counts the error and the scraper carries on.
+
+**httpx** (sync or async):
+
+```python
+client = httpx.Client(event_hooks=sw_httpx.hooks(w, proxy="datacenter"))
+```
+
+**requests**:
+
+```python
+from scrapewatch.integrations import requests as sw_requests
+
+session = requests.Session()
+sw_requests.mount(session, w, proxy="residential")
+```
+
+**Playwright**, with the optional waste cutter:
+
+```python
+from scrapewatch.integrations import playwright as sw_pw
+from scrapewatch.waste import install_route_blocker
+
+context = browser.new_context()
+sw_pw.attach(context, w)
+install_route_blocker(context, w)  # skips images, fonts, media and trackers; counts the bytes saved
+```
+
+**Scrapy** (`settings.py`):
+
+```python
+EXTENSIONS = {"scrapewatch.integrations.scrapy.ScrapewatchExtension": 0}
+DOWNLOADER_MIDDLEWARES = {"scrapewatch.integrations.scrapy.ScrapewatchDownloaderMiddleware": 900}
+ITEM_PIPELINES = {"scrapewatch.integrations.scrapy.ScrapewatchPipeline": 1000}
+SCRAPEWATCH_RULES = "rules.yml"
+```
+
+**Crawlee for Python**:
+
+```python
+from scrapewatch.integrations import crawlee as sw_crawlee
+
+crawler = BeautifulSoupCrawler(http_client=sw_crawlee.http_client(w))
+sw_crawlee.attach(crawler, w)
+```
+
+**Any language**: write CSV, JSONL or Parquet and run `scrapewatch check`.
+
+Runnable recipes on public practice sites, each run live on 8 December 2026:
+
+| Recipe | Site | Verdict | Records (usable) | Responses | Wire bytes |
+|---|---|---|---|---|---|
+| [httpx_books](recipes/httpx_books/) | books.toscrape.com, 5 pages | pass | 100 (100) | 5 | 28,584 |
+| [playwright_quotes](recipes/playwright_quotes/) | quotes.toscrape.com/js/, 3 pages | pass | 30 (30) | 15 | 175,198 |
+| [scrapy_scrapethissite](recipes/scrapy_scrapethissite/) | scrapethissite.com, 1 page | pass | 250 (250) | 2 | 14,165 |
+| [any_language](recipes/any_language/) | books.toscrape.com, 3 pages | pass | 60 (60) | none (a file check) | none |
+
+Run summaries and reports: [recipes/README.md](recipes/README.md).
+
+## Benchmarks on public practice sites
+
+Measured on 8 December 2026 through GitHub Actions against public practice sites and three
+small independent Shopify stores, robots.txt checked for every URL. Full tables, method and
+caveats: [docs/benchmarks.md](docs/benchmarks.md); raw files:
+[`checks/results/2026-12-08-benchmark/`](checks/results/2026-12-08-benchmark/).
+
+| Site | Guard: pages labelled correctly | Waste cutter: fewer bytes per page load (Playwright, median of 3) | Cost per 1,000 usable records (httpx, assumed $0.80/GB) |
+|---|---|---|---|
+| books.toscrape.com | 11 of 11 `ok` | 66.8% (336,936 → 111,878 bytes) | $0.000229 (100 records) |
+| quotes.toscrape.com | 6 of 6 `ok` | 50.7% (118,077 → 58,267 bytes) | not measured (browser target only) |
+| webscraper.io | 9 of 9 `ok` | 68.7% (949,416 → 297,231 bytes) | $0.00130 (18 records) |
+| scrapethissite.com | 1 of 1 `ok` | not measured (no browser target) | $0.0000383 (250 records) |
+| Shopify store, grooming | 7 of 7 `ok` | 36.9% (4,034,154 → 2,545,146 bytes) | $0.000279 (65 records) |
+| Shopify store, broth and soup | 7 of 7 `ok` | 47.1% (5,501,608 → 2,912,257 bytes) | $0.000517 (88 records) |
+| Shopify store, snacks | 13 of 13 `ok` | 61.0% (7,665,533 → 2,992,629 bytes) | $0.000457 (15 records) |
+
+- **Response guard:** all 54 pages on the 7 sites were labelled `ok`, which is what they
+  were: no false alarms.
+- **Waste cutter:** blocking images, fonts, media and trackers cut 36.9% to 68.7% of the
+  bytes a page load moved.
+- **Compressed bytes:** the bytes on the wire were 4.0 to 17.0 times smaller than the
+  decoded pages, so pricing by decoded size would overstate cost by that much. A browser
+  load of the same catalogue page moved 59 times (books.toscrape.com) and 98 times
+  (webscraper.io) the bytes of an httpx fetch.
+- **Overhead:** `record_response` with a 64 KiB page and the guard on took 1.095 ms (p50);
+  with the guard off, 0.040 ms; checking a 10-field record, 0.087 ms
+  ([perf.json](checks/results/2026-12-08-benchmark/benchmarks/output/perf.json)).
+
+The first run of the same benchmark, on 7 November 2026, is kept in
+[docs/benchmarks.md](docs/benchmarks.md#history-run-of-7-november-2026).
+
+## scrapewatch vs Spidermon, Great Expectations and wafw00f
+
+| | scrapewatch | Spidermon | Great Expectations, pandera, Soda | scrapy-contracts | wafw00f | Paid bandwidth savers |
+|---|---|---|---|---|---|---|
+| Works without Scrapy | Yes | No (Scrapy only) | Yes | No | Yes | Yes |
+| Labels every response (block, captcha, empty) | Yes | No | No | No | Names the WAF vendor | No |
+| Checks records against rules | Yes | Yes | Yes | Per callback, offline | No | No |
+| Compares a run with earlier runs | Yes | Through stats monitors | Yes (data in a warehouse or frame) | No | No | No |
+| Keeps the last good output when a run fails | Yes | No | Through your pipeline | No | No | No |
+| Cost per usable record | Yes | No | No | No | No | No |
+| Sends no requests of its own | Yes | Yes | Yes | No (fetches the `@url`) | No (sends probes) | No (it is the proxy) |
+| Licence | MIT | BSD-3-Clause | Apache-2.0, MIT; Soda Core 4.x proprietary | BSD-3-Clause | BSD-3-Clause | Proprietary |
+
+Spidermon is the better fit for a Scrapy-only team that wants custom monitor classes, and
+scrapewatch's Scrapy extension can run next to it. Great Expectations, pandera and Soda are
+the better fit for data already in a warehouse or a data frame. The survey behind this table
+is in [docs/decisions.md](docs/decisions.md#2-survey-prior-art).
+
+## What scrapewatch never does
+
+- **No bypass.** It never tries to get past a block, challenge or login, and its rules and
+  docs never explain how.
+- **No CAPTCHA solving**, and no calls to CAPTCHA-solving services.
+- **No IP or proxy rotation around blocks.** The proxy label you give is used for cost only.
+- **No personal data.** Page bodies are never stored, cookies are kept as names only, and
+  secret-looking headers and URL values are redacted. `keep_values: 0` keeps no record
+  values at all.
+- **No telemetry.** No phone-home, no update checks, no account.
+
+## FAQ
+
+**Does scrapewatch get my scraper past blocks or CAPTCHAs?**
+No. It tells you what answered (a block, a challenge, a captcha, an empty page) so you can
+stop, slow down or ask for access; what to do is your decision.
+
+**Will it slow my scraper down?**
+Barely: on a GitHub Actions runner the guard added 1.1 ms per 64 KiB page (p50) and 0.04 ms with the guard off, and a 10-field record took 0.09 ms to check (8 Dec 2026, [perf.json](checks/results/2026-12-08-benchmark/benchmarks/output/perf.json)). Monitoring errors are counted, never raised, so a fault in scrapewatch does not stop your scraper.
+
+**Do I need Python for my scraper?**
+No. Write CSV, JSONL or Parquet from any language and run `scrapewatch check`; the exit code
+(0 pass, 1 warn, 2 hold, 3 error) can stop a cron job or a CI step.
+
+**Where does my data go?**
+Nowhere. History is one SQLite file on your disk (`.scrapewatch/` by default), reports are
+static HTML files, and scrapewatch makes no network calls except the alerts you configure.
+
+**How is the cost per 1,000 usable records worked out?**
+Measured compressed bytes per response times your price per GB (or per request, or per
+browser minute) for that proxy label, divided by the records that passed every check, times
+1,000. Blocks, retries and empty pages raise it, which is the point.
+
+**How does it recognise a block or captcha page?**
+From the response's status, header names, cookie names, title and short text markers,
+matched against a versioned rules file with 33 rules and one test fixture per rule. It
+never sends requests of its own to find out.
+
+**Can I use it with Spidermon?**
+Yes. The Scrapy extension, middleware and pipeline only record and check; they never close
+the spider, so they run next to Spidermon's monitors.
+
+## Contributing a guard rule
+
+New guard rules are the most useful contribution: when you meet a block or challenge page
+that scrapewatch labels `ok`, save it, run `scrapewatch guard features` on it, and add a rule
+with a fixture. [CONTRIBUTING.md](CONTRIBUTING.md) has the five steps. Bugs and ideas go in
+[issues](https://github.com/siddharthkumarx/scrapewatch/issues).
+
+Security reports: please use private reporting ([SECURITY.md](SECURITY.md)). Code of
+conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Licence: [MIT](LICENSE). To cite
+scrapewatch, use [CITATION.cff](CITATION.cff).
+
+## See also
+
+- [scrapeplanner](https://pypi.org/project/scrapeplanner/) plans the cheapest polite method
+  before you scrape (feeds, APIs, robots.txt, rate); scrapewatch watches the runs after.
+- [ecommerce-price-monitor](https://github.com/siddharthkumarx/ecommerce-price-monitor), a
+  live price monitor by the same author.
+
+Want monitored data feeds run for you? SteadyData: https://steadydata.co · hello@steadydata.co
+
+---
+
+<p align="center">Built and maintained by Siddharth Kumar, Founder of SteadyData · <a href="https://steadydata.co">https://steadydata.co</a></p>

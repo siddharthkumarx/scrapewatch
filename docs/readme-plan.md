@@ -54,7 +54,7 @@ speak.
 ## Visuals
 
 - Animated SVGs under 1 MB each in docs/images/: `hero.svg`, `terminal.svg`, `pipeline.svg`
-  (logos of tools this repository uses, from Simple Icons, CC0; docs/images/LICENSES.md), and
+  (logos of tools this repository uses, from Simple Icons, CC0; assets/LICENSES.md), and
   the report screenshot as a 2x PNG. `assets/social-preview.png` (1280 x 640).
 - Canvas rule (docs/maintainers.md): the outermost canvas is #F3F8F7, never white, dark or
   transparent; cards #FFFFFF, border #E2EAE8, radius 14; text colours in D26.

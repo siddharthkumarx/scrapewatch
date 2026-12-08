@@ -43,9 +43,33 @@ CLI. Production-grade, adoptable in 5 minutes, every number in docs from a commi
 - Commit messages: a subject (≤ 72 chars), a body, and no trailers except `Signed-off-by`.
   No "Generated with" footers and no other authorship lines.
   `scripts/commit_policy.py` enforces this locally and in CI.
-- Branch: `main`. Push with `git push -u origin main`.
-  Never open a pull request. Never push to another branch. Never force-push.
+- Branch: the one the owner names for the work (v0.1 was finished on `v0.1-finish`); never
+  push to `main` (the owner fast-forwards it after review), never open a pull request, never
+  force-push. Also `git config commit.gpgsign false` and `git config tag.gpgsign false`:
+  commits and tags are unsigned.
+- No "Co-Authored-By", no tool or model names, no session links in commits, tags, release
+  notes or files.
 - Small, meaningful commits, one item or sub-step each.
+
+## Canvas rule for every visual
+
+The README visuals (docs/images/, assets/) follow one look, checked by
+`tests/test_visuals.py`:
+
+- The outermost canvas is **#F3F8F7**: never pure white, never dark, never transparent with
+  dark text. Every PNG has it on all four edges; every SVG starts with a full-size rect in it.
+- Cards #FFFFFF with border #E2EAE8 and radius 14. Headings #0B1416, body #3D4B49, muted
+  #5F716E, accent #0B7468, good #0E8A7D, change #D98E14 (good and change only for marks and
+  tints, never for text, which must reach 4.5:1).
+- Text in Plus Jakarta Sans, code in IBM Plex Mono, both embedded as subsets; no external
+  fonts or scripts.
+- In a 1000-px viewBox, headings at least 36 px and text at least 30 px, contrast at least
+  4.5:1 (every text carries `data-bg`).
+- Motion: CSS only, one 6 to 10 s loop, the last frame held 2 s; under reduced motion the
+  final frame shows (the default style is the final frame).
+- Every number and line comes from a committed run (`scripts/visuals/build.py` reads only
+  `checks/results/<id>/`). Check each visual at 390 px and 1280 px and on a GitHub-dark
+  (#0D1117) page before committing.
 
 ## Commands
 
