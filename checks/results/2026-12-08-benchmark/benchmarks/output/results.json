@@ -1,0 +1,1596 @@
+{
+  "started_at": "2026-12-08T14:51:25.215565+00:00",
+  "commit": "f0b3561522db9e45157093ce639c6b76d44fcd96",
+  "python": "3.12.16",
+  "user_agent": "scrapewatch-benchmark/0.1 (+https://github.com/siddharthkumarx/scrapewatch)",
+  "cost_model": {
+    "currency": "USD",
+    "default_proxy": "datacenter",
+    "proxies": {
+      "direct": {
+        "per_gb": 0.0
+      },
+      "datacenter": {
+        "per_gb": 0.8
+      },
+      "residential": {
+        "per_gb": 8.0
+      }
+    },
+    "apis": {},
+    "browser": {
+      "per_minute": 0.0
+    }
+  },
+  "repeats": 3,
+  "httpx": [
+    {
+      "site": "books.toscrape.com",
+      "urls": [
+        "https://books.toscrape.com/catalogue/page-1.html",
+        "https://books.toscrape.com/catalogue/page-2.html",
+        "https://books.toscrape.com/catalogue/page-3.html",
+        "https://books.toscrape.com/catalogue/page-4.html",
+        "https://books.toscrape.com/catalogue/page-5.html"
+      ],
+      "verdict": "pass",
+      "reasons": [],
+      "requests": 5,
+      "wire_bytes": 28578,
+      "body_bytes": 257073,
+      "bytes_source": {
+        "measured": 5
+      },
+      "records": 100,
+      "usable_records": 100,
+      "labels": {
+        "ok": 5
+      },
+      "documents": [
+        {
+          "url": "https://books.toscrape.com/catalogue/page-1.html",
+          "status": 200,
+          "label": "ok",
+          "rule_id": null,
+          "signals": []
+        },
+        {
+          "url": "https://books.toscrape.com/catalogue/page-2.html",
+          "status": 200,
+          "label": "ok",
+          "rule_id": null,
+          "signals": []
+        },
+        {
+          "url": "https://books.toscrape.com/catalogue/page-3.html",
+          "status": 200,
+          "label": "ok",
+          "rule_id": null,
+          "signals": []
+        },
+        {
+          "url": "https://books.toscrape.com/catalogue/page-4.html",
+          "status": 200,
+          "label": "ok",
+          "rule_id": null,
+          "signals": []
+        },
+        {
+          "url": "https://books.toscrape.com/catalogue/page-5.html",
+          "status": 200,
+          "label": "ok",
+          "rule_id": null,
+          "signals": []
+        }
+      ],
+      "cost": {
+        "direct": {
+          "total": 0.0,
+          "per_usable_record": 0.0,
+          "per_1000_usable_records": 0.0
+        },
+        "datacenter": {
+          "total": 2.28624e-05,
+          "per_usable_record": 2.28624e-07,
+          "per_1000_usable_records": 0.000228624
+        },
+        "residential": {
+          "total": 0.000228624,
+          "per_usable_record": 2.28624e-06,
+          "per_1000_usable_records": 0.00228624
+        }
+      },
+      "summary": "benchmarks/output/runs/httpx-books.toscrape.com/2026-12-08T14-51-25_9e16a8f5.json"
+    },
+    {
+      "site": "scrapethissite.com",
+      "urls": [
+        "https://www.scrapethissite.com/pages/simple/"
+      ],
+      "verdict": "pass",
+      "reasons": [],
+      "requests": 1,
+      "wire_bytes": 11960,
+      "body_bytes": 203361,
+      "bytes_source": {
+        "measured": 1
+      },
+      "records": 250,
+      "usable_records": 250,
+      "labels": {
+        "ok": 1
+      },
+      "documents": [
+        {
+          "url": "https://www.scrapethissite.com/pages/simple/",
+          "status": 200,
+          "label": "ok",
+          "rule_id": null,
+          "signals": []
+        }
+      ],
+      "cost": {
+        "direct": {
+          "total": 0.0,
+          "per_usable_record": 0.0,
+          "per_1000_usable_records": 0.0
+        },
+        "datacenter": {
+          "total": 9.568e-06,
+          "per_usable_record": 3.8272e-08,
+          "per_1000_usable_records": 3.8272e-05
+        },
+        "residential": {
+          "total": 9.568e-05,
+          "per_usable_record": 3.8272000000000003e-07,
+          "per_1000_usable_records": 0.00038272
+        }
+      },
+      "summary": "benchmarks/output/runs/httpx-scrapethissite.com/2026-12-08T14-51-28_25f69b8b.json"
+    },
+    {
+      "site": "webscraper.io",
+      "urls": [
+        "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=1",
+        "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=2",
+        "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=3"
+      ],
+      "verdict": "pass",
+      "reasons": [],
+      "requests": 3,
+      "wire_bytes": 29205,
+      "body_bytes": 117100,
+      "bytes_source": {
+        "measured": 3
+      },
+      "records": 18,
+      "usable_records": 18,
+      "labels": {
+        "ok": 3
+      },
+      "documents": [
+        {
+          "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=1",
+          "status": 200,
+          "label": "ok",
+          "rule_id": null,
+          "signals": []
+        },
+        {
+          "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=2",
+          "status": 200,
+          "label": "ok",
+          "rule_id": null,
+          "signals": []
+        },
+        {
+          "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=3",
+          "status": 200,
+          "label": "ok",
+          "rule_id": null,
+          "signals": []
+        }
+      ],
+      "cost": {
+        "direct": {
+          "total": 0.0,
+          "per_usable_record": 0.0,
+          "per_1000_usable_records": 0.0
+        },
+        "datacenter": {
+          "total": 2.3364000000000002e-05,
+          "per_usable_record": 1.2980000000000001e-06,
+          "per_1000_usable_records": 0.0012980000000000001
+        },
+        "residential": {
+          "total": 0.00023364000000000002,
+          "per_usable_record": 1.2980000000000001e-05,
+          "per_1000_usable_records": 0.012980000000000002
+        }
+      },
+      "summary": "benchmarks/output/runs/httpx-webscraper.io/2026-12-08T14-51-28_614ce626.json"
+    },
+    {
+      "site": "www.beardbrand.com",
+      "urls": [
+        "https://www.beardbrand.com/products.json?limit=250"
+      ],
+      "verdict": "pass",
+      "reasons": [],
+      "requests": 1,
+      "wire_bytes": 22669,
+      "body_bytes": 223253,
+      "bytes_source": {
+        "measured": 1
+      },
+      "records": 65,
+      "usable_records": 65,
+      "labels": {
+        "ok": 1
+      },
+      "documents": [
+        {
+          "url": "https://www.beardbrand.com/products.json?limit=250",
+          "status": 200,
+          "label": "ok",
+          "rule_id": null,
+          "signals": []
+        }
+      ],
+      "cost": {
+        "direct": {
+          "total": 0.0,
+          "per_usable_record": 0.0,
+          "per_1000_usable_records": 0.0
+        },
+        "datacenter": {
+          "total": 1.81352e-05,
+          "per_usable_record": 2.790030769230769e-07,
+          "per_1000_usable_records": 0.0002790030769230769
+        },
+        "residential": {
+          "total": 0.000181352,
+          "per_usable_record": 2.790030769230769e-06,
+          "per_1000_usable_records": 0.002790030769230769
+        }
+      },
+      "summary": "benchmarks/output/runs/httpx-www.beardbrand.com/2026-12-08T14-51-30_904e7d57.json"
+    },
+    {
+      "site": "www.kettleandfire.com",
+      "urls": [
+        "https://www.kettleandfire.com/products.json?limit=250"
+      ],
+      "verdict": "pass",
+      "reasons": [],
+      "requests": 1,
+      "wire_bytes": 56918,
+      "body_bytes": 467386,
+      "bytes_source": {
+        "measured": 1
+      },
+      "records": 88,
+      "usable_records": 88,
+      "labels": {
+        "ok": 1
+      },
+      "documents": [
+        {
+          "url": "https://www.kettleandfire.com/products.json?limit=250",
+          "status": 200,
+          "label": "ok",
+          "rule_id": null,
+          "signals": []
+        }
+      ],
+      "cost": {
+        "direct": {
+          "total": 0.0,
+          "per_usable_record": 0.0,
+          "per_1000_usable_records": 0.0
+        },
+        "datacenter": {
+          "total": 4.55344e-05,
+          "per_usable_record": 5.174363636363637e-07,
+          "per_1000_usable_records": 0.0005174363636363637
+        },
+        "residential": {
+          "total": 0.000455344,
+          "per_usable_record": 5.174363636363636e-06,
+          "per_1000_usable_records": 0.005174363636363636
+        }
+      },
+      "summary": "benchmarks/output/runs/httpx-www.kettleandfire.com/2026-12-08T14-51-31_c0b575e6.json"
+    },
+    {
+      "site": "www.partakefoods.com",
+      "urls": [
+        "https://www.partakefoods.com/products.json?limit=250"
+      ],
+      "verdict": "pass",
+      "reasons": [],
+      "requests": 1,
+      "wire_bytes": 8567,
+      "body_bytes": 43268,
+      "bytes_source": {
+        "measured": 1
+      },
+      "records": 15,
+      "usable_records": 15,
+      "labels": {
+        "ok": 1
+      },
+      "documents": [
+        {
+          "url": "https://www.partakefoods.com/products.json?limit=250",
+          "status": 200,
+          "label": "ok",
+          "rule_id": null,
+          "signals": []
+        }
+      ],
+      "cost": {
+        "direct": {
+          "total": 0.0,
+          "per_usable_record": 0.0,
+          "per_1000_usable_records": 0.0
+        },
+        "datacenter": {
+          "total": 6.8536e-06,
+          "per_usable_record": 4.5690666666666666e-07,
+          "per_1000_usable_records": 0.0004569066666666667
+        },
+        "residential": {
+          "total": 6.8536e-05,
+          "per_usable_record": 4.569066666666667e-06,
+          "per_1000_usable_records": 0.004569066666666666
+        }
+      },
+      "summary": "benchmarks/output/runs/httpx-www.partakefoods.com/2026-12-08T14-51-32_8531dd47.json"
+    }
+  ],
+  "playwright": [
+    {
+      "site": "books.toscrape.com",
+      "url": "https://books.toscrape.com/catalogue/page-1.html",
+      "median_wire_bytes_before": 336936,
+      "median_wire_bytes_after": 111878,
+      "measured_saving_bytes": 225058,
+      "measured_saving_pct": 66.8,
+      "median_blocked_requests": 22,
+      "median_bytes_saved_estimate": 1044480,
+      "median_requests_before": 31,
+      "median_requests_after": 10,
+      "loads": {
+        "before": [
+          {
+            "mode": "before",
+            "requests": 31,
+            "wire_bytes": 336936,
+            "bytes_by_resource_type": {
+              "script": 70655,
+              "document": 5519,
+              "stylesheet": 35720,
+              "image": 181188,
+              "font": 43854
+            },
+            "failed_requests": 1,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 0.69,
+            "documents": [
+              {
+                "url": "https://books.toscrape.com/catalogue/page-1.html",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-books.toscrape.com-before-0/2026-12-08T14-51-35_e7bfd5ff.json"
+          },
+          {
+            "mode": "before",
+            "requests": 31,
+            "wire_bytes": 336929,
+            "bytes_by_resource_type": {
+              "script": 70655,
+              "document": 5521,
+              "stylesheet": 35720,
+              "image": 181179,
+              "font": 43854
+            },
+            "failed_requests": 1,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 0.65,
+            "documents": [
+              {
+                "url": "https://books.toscrape.com/catalogue/page-1.html",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-books.toscrape.com-before-1/2026-12-08T14-51-39_d0d846b3.json"
+          },
+          {
+            "mode": "before",
+            "requests": 31,
+            "wire_bytes": 337046,
+            "bytes_by_resource_type": {
+              "script": 70682,
+              "document": 5521,
+              "stylesheet": 35801,
+              "image": 181188,
+              "font": 43854
+            },
+            "failed_requests": 1,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 0.67,
+            "documents": [
+              {
+                "url": "https://books.toscrape.com/catalogue/page-1.html",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-books.toscrape.com-before-2/2026-12-08T14-51-42_e593a3a3.json"
+          }
+        ],
+        "after": [
+          {
+            "mode": "after",
+            "requests": 10,
+            "wire_bytes": 111894,
+            "bytes_by_resource_type": {
+              "script": 70655,
+              "document": 5519,
+              "stylesheet": 35720
+            },
+            "failed_requests": 1,
+            "blocked_requests": 22,
+            "bytes_saved_estimate": 1044480,
+            "network_idle": true,
+            "seconds": 0.65,
+            "documents": [
+              {
+                "url": "https://books.toscrape.com/catalogue/page-1.html",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-books.toscrape.com-after-0/2026-12-08T14-51-37_c6fff87d.json"
+          },
+          {
+            "mode": "after",
+            "requests": 10,
+            "wire_bytes": 111878,
+            "bytes_by_resource_type": {
+              "script": 70642,
+              "document": 5519,
+              "stylesheet": 35717
+            },
+            "failed_requests": 1,
+            "blocked_requests": 22,
+            "bytes_saved_estimate": 1044480,
+            "network_idle": true,
+            "seconds": 0.66,
+            "documents": [
+              {
+                "url": "https://books.toscrape.com/catalogue/page-1.html",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-books.toscrape.com-after-1/2026-12-08T14-51-41_26300a55.json"
+          },
+          {
+            "mode": "after",
+            "requests": 10,
+            "wire_bytes": 111872,
+            "bytes_by_resource_type": {
+              "script": 70642,
+              "document": 5519,
+              "stylesheet": 35711
+            },
+            "failed_requests": 1,
+            "blocked_requests": 22,
+            "bytes_saved_estimate": 1044480,
+            "network_idle": true,
+            "seconds": 0.64,
+            "documents": [
+              {
+                "url": "https://books.toscrape.com/catalogue/page-1.html",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-books.toscrape.com-after-2/2026-12-08T14-51-44_b0c90334.json"
+          }
+        ]
+      }
+    },
+    {
+      "site": "quotes.toscrape.com",
+      "url": "https://quotes.toscrape.com/js/",
+      "median_wire_bytes_before": 118077,
+      "median_wire_bytes_after": 58267,
+      "measured_saving_bytes": 59810,
+      "measured_saving_pct": 50.7,
+      "median_blocked_requests": 2,
+      "median_bytes_saved_estimate": 122880,
+      "median_requests_before": 7,
+      "median_requests_after": 5,
+      "loads": {
+        "before": [
+          {
+            "mode": "before",
+            "requests": 7,
+            "wire_bytes": 118077,
+            "bytes_by_resource_type": {
+              "document": 1895,
+              "stylesheet": 24159,
+              "script": 32256,
+              "font": 59767
+            },
+            "failed_requests": 0,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 0.67,
+            "documents": [
+              {
+                "url": "https://quotes.toscrape.com/js/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-quotes.toscrape.com-before-0/2026-12-08T14-51-46_e91245ec.json"
+          },
+          {
+            "mode": "before",
+            "requests": 7,
+            "wire_bytes": 117997,
+            "bytes_by_resource_type": {
+              "document": 1895,
+              "stylesheet": 24088,
+              "script": 32247,
+              "font": 59767
+            },
+            "failed_requests": 0,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 0.69,
+            "documents": [
+              {
+                "url": "https://quotes.toscrape.com/js/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-quotes.toscrape.com-before-1/2026-12-08T14-51-49_2e89793a.json"
+          },
+          {
+            "mode": "before",
+            "requests": 7,
+            "wire_bytes": 118120,
+            "bytes_by_resource_type": {
+              "document": 1895,
+              "stylesheet": 24130,
+              "script": 32328,
+              "font": 59767
+            },
+            "failed_requests": 0,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 0.67,
+            "documents": [
+              {
+                "url": "https://quotes.toscrape.com/js/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-quotes.toscrape.com-before-2/2026-12-08T14-51-53_bd373311.json"
+          }
+        ],
+        "after": [
+          {
+            "mode": "after",
+            "requests": 5,
+            "wire_bytes": 58267,
+            "bytes_by_resource_type": {
+              "document": 1895,
+              "stylesheet": 24116,
+              "script": 32256
+            },
+            "failed_requests": 0,
+            "blocked_requests": 2,
+            "bytes_saved_estimate": 122880,
+            "network_idle": true,
+            "seconds": 0.66,
+            "documents": [
+              {
+                "url": "https://quotes.toscrape.com/js/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-quotes.toscrape.com-after-0/2026-12-08T14-51-47_7a7903b4.json"
+          },
+          {
+            "mode": "after",
+            "requests": 5,
+            "wire_bytes": 58330,
+            "bytes_by_resource_type": {
+              "document": 1895,
+              "stylesheet": 24158,
+              "script": 32277
+            },
+            "failed_requests": 0,
+            "blocked_requests": 2,
+            "bytes_saved_estimate": 122880,
+            "network_idle": true,
+            "seconds": 0.66,
+            "documents": [
+              {
+                "url": "https://quotes.toscrape.com/js/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-quotes.toscrape.com-after-1/2026-12-08T14-51-51_70225a61.json"
+          },
+          {
+            "mode": "after",
+            "requests": 5,
+            "wire_bytes": 58230,
+            "bytes_by_resource_type": {
+              "document": 1895,
+              "stylesheet": 24088,
+              "script": 32247
+            },
+            "failed_requests": 0,
+            "blocked_requests": 2,
+            "bytes_saved_estimate": 122880,
+            "network_idle": true,
+            "seconds": 0.65,
+            "documents": [
+              {
+                "url": "https://quotes.toscrape.com/js/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-quotes.toscrape.com-after-2/2026-12-08T14-51-54_543af65e.json"
+          }
+        ]
+      }
+    },
+    {
+      "site": "webscraper.io",
+      "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=1",
+      "median_wire_bytes_before": 949416,
+      "median_wire_bytes_after": 297231,
+      "measured_saving_bytes": 652185,
+      "measured_saving_pct": 68.7,
+      "median_blocked_requests": 6,
+      "median_bytes_saved_estimate": 379160,
+      "median_requests_before": 18,
+      "median_requests_after": 8,
+      "loads": {
+        "before": [
+          {
+            "mode": "before",
+            "requests": 18,
+            "wire_bytes": 949416,
+            "bytes_by_resource_type": {
+              "document": 9252,
+              "stylesheet": 45849,
+              "image": 18234,
+              "font": 85529,
+              "script": 784547,
+              "xhr": 6005
+            },
+            "failed_requests": 2,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 1.04,
+            "documents": [
+              {
+                "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=1",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-webscraper.io-before-0/2026-12-08T14-51-56_26503a82.json"
+          },
+          {
+            "mode": "before",
+            "requests": 18,
+            "wire_bytes": 948850,
+            "bytes_by_resource_type": {
+              "stylesheet": 45850,
+              "image": 18235,
+              "document": 9252,
+              "font": 85527,
+              "script": 783941,
+              "xhr": 6045
+            },
+            "failed_requests": 2,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 1.08,
+            "documents": [
+              {
+                "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=1",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-webscraper.io-before-1/2026-12-08T14-52-00_6b0794e1.json"
+          },
+          {
+            "mode": "before",
+            "requests": 19,
+            "wire_bytes": 949854,
+            "bytes_by_resource_type": {
+              "stylesheet": 45851,
+              "document": 9251,
+              "image": 18245,
+              "font": 85529,
+              "script": 784934,
+              "xhr": 6044
+            },
+            "failed_requests": 3,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 1.08,
+            "documents": [
+              {
+                "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=1",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-webscraper.io-before-2/2026-12-08T14-52-04_3657cbae.json"
+          }
+        ],
+        "after": [
+          {
+            "mode": "after",
+            "requests": 8,
+            "wire_bytes": 297231,
+            "bytes_by_resource_type": {
+              "document": 9252,
+              "stylesheet": 45851,
+              "script": 236080,
+              "xhr": 6048
+            },
+            "failed_requests": 0,
+            "blocked_requests": 6,
+            "bytes_saved_estimate": 379160,
+            "network_idle": true,
+            "seconds": 0.82,
+            "documents": [
+              {
+                "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=1",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-webscraper.io-after-0/2026-12-08T14-51-58_f42aa2c8.json"
+          },
+          {
+            "mode": "after",
+            "requests": 8,
+            "wire_bytes": 297245,
+            "bytes_by_resource_type": {
+              "document": 9260,
+              "stylesheet": 45851,
+              "script": 236090,
+              "xhr": 6044
+            },
+            "failed_requests": 0,
+            "blocked_requests": 6,
+            "bytes_saved_estimate": 379165,
+            "network_idle": true,
+            "seconds": 0.81,
+            "documents": [
+              {
+                "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=1",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-webscraper.io-after-1/2026-12-08T14-52-02_3cfedb54.json"
+          },
+          {
+            "mode": "after",
+            "requests": 8,
+            "wire_bytes": 296990,
+            "bytes_by_resource_type": {
+              "document": 9251,
+              "stylesheet": 45848,
+              "script": 235847,
+              "xhr": 6044
+            },
+            "failed_requests": 0,
+            "blocked_requests": 6,
+            "bytes_saved_estimate": 379043,
+            "network_idle": true,
+            "seconds": 0.81,
+            "documents": [
+              {
+                "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=1",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-webscraper.io-after-2/2026-12-08T14-52-06_9f3eb5e0.json"
+          }
+        ]
+      }
+    },
+    {
+      "site": "www.beardbrand.com",
+      "url": "https://www.beardbrand.com/",
+      "median_wire_bytes_before": 4034154,
+      "median_wire_bytes_after": 2545146,
+      "measured_saving_bytes": 1489008,
+      "measured_saving_pct": 36.9,
+      "median_blocked_requests": 27,
+      "median_bytes_saved_estimate": 1266532,
+      "median_requests_before": 256,
+      "median_requests_after": 228,
+      "loads": {
+        "before": [
+          {
+            "mode": "before",
+            "requests": 256,
+            "wire_bytes": 4059757,
+            "bytes_by_resource_type": {
+              "stylesheet": 36565,
+              "font": 211195,
+              "document": 89923,
+              "script": 1335199,
+              "image": 1060839,
+              "other": 1292540,
+              "xhr": 33496
+            },
+            "failed_requests": 7,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 4.96,
+            "documents": [
+              {
+                "url": "https://www.beardbrand.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.beardbrand.com-before-0/2026-12-08T14-52-08_f946a0fe.json"
+          },
+          {
+            "mode": "before",
+            "requests": 256,
+            "wire_bytes": 4034154,
+            "bytes_by_resource_type": {
+              "stylesheet": 36609,
+              "font": 210689,
+              "document": 89969,
+              "script": 1320697,
+              "image": 1048318,
+              "other": 1291618,
+              "xhr": 36254
+            },
+            "failed_requests": 7,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 5.06,
+            "documents": [
+              {
+                "url": "https://www.beardbrand.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.beardbrand.com-before-1/2026-12-08T14-52-19_d686acf0.json"
+          },
+          {
+            "mode": "before",
+            "requests": 253,
+            "wire_bytes": 4030104,
+            "bytes_by_resource_type": {
+              "document": 89981,
+              "stylesheet": 36608,
+              "script": 1321347,
+              "font": 210464,
+              "image": 1046853,
+              "other": 1291571,
+              "xhr": 33280
+            },
+            "failed_requests": 7,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 5.62,
+            "documents": [
+              {
+                "url": "https://www.beardbrand.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.beardbrand.com-before-2/2026-12-08T14-52-30_c34d422a.json"
+          }
+        ],
+        "after": [
+          {
+            "mode": "after",
+            "requests": 227,
+            "wire_bytes": 2545146,
+            "bytes_by_resource_type": {
+              "stylesheet": 36605,
+              "document": 89927,
+              "script": 1035835,
+              "other": 1350333,
+              "xhr": 32446
+            },
+            "failed_requests": 7,
+            "blocked_requests": 27,
+            "bytes_saved_estimate": 1266376,
+            "network_idle": true,
+            "seconds": 4.13,
+            "documents": [
+              {
+                "url": "https://www.beardbrand.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.beardbrand.com-after-0/2026-12-08T14-52-14_d032a48b.json"
+          },
+          {
+            "mode": "after",
+            "requests": 229,
+            "wire_bytes": 2553146,
+            "bytes_by_resource_type": {
+              "document": 89900,
+              "stylesheet": 36627,
+              "script": 1040796,
+              "other": 1350432,
+              "xhr": 35391
+            },
+            "failed_requests": 7,
+            "blocked_requests": 27,
+            "bytes_saved_estimate": 1266532,
+            "network_idle": true,
+            "seconds": 3.7,
+            "documents": [
+              {
+                "url": "https://www.beardbrand.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.beardbrand.com-after-1/2026-12-08T14-52-25_8443c12c.json"
+          },
+          {
+            "mode": "after",
+            "requests": 228,
+            "wire_bytes": 2544932,
+            "bytes_by_resource_type": {
+              "document": 89982,
+              "stylesheet": 36030,
+              "script": 1035734,
+              "other": 1350388,
+              "xhr": 32798
+            },
+            "failed_requests": 7,
+            "blocked_requests": 27,
+            "bytes_saved_estimate": 1267584,
+            "network_idle": true,
+            "seconds": 3.64,
+            "documents": [
+              {
+                "url": "https://www.beardbrand.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.beardbrand.com-after-2/2026-12-08T14-52-37_70293a16.json"
+          }
+        ]
+      }
+    },
+    {
+      "site": "www.kettleandfire.com",
+      "url": "https://www.kettleandfire.com/",
+      "median_wire_bytes_before": 5501608,
+      "median_wire_bytes_after": 2912257,
+      "measured_saving_bytes": 2589351,
+      "measured_saving_pct": 47.1,
+      "median_blocked_requests": 59,
+      "median_bytes_saved_estimate": 2872320,
+      "median_requests_before": 324,
+      "median_requests_after": 283,
+      "loads": {
+        "before": [
+          {
+            "mode": "before",
+            "requests": 324,
+            "wire_bytes": 5364215,
+            "bytes_by_resource_type": {
+              "document": 57436,
+              "stylesheet": 140027,
+              "script": 1065501,
+              "image": 1705853,
+              "xhr": 34388,
+              "font": 750462,
+              "other": 1610548
+            },
+            "failed_requests": 2,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 6.25,
+            "documents": [
+              {
+                "url": "https://www.kettleandfire.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.kettleandfire.com-before-0/2026-12-08T14-52-41_da2f73e8.json"
+          },
+          {
+            "mode": "before",
+            "requests": 324,
+            "wire_bytes": 5501608,
+            "bytes_by_resource_type": {
+              "document": 57426,
+              "script": 1071445,
+              "stylesheet": 139567,
+              "image": 1837092,
+              "xhr": 34381,
+              "font": 750303,
+              "other": 1611394
+            },
+            "failed_requests": 2,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 5.66,
+            "documents": [
+              {
+                "url": "https://www.kettleandfire.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.kettleandfire.com-before-1/2026-12-08T14-52-58_9b196a1d.json"
+          },
+          {
+            "mode": "before",
+            "requests": 324,
+            "wire_bytes": 5501892,
+            "bytes_by_resource_type": {
+              "script": 1071201,
+              "stylesheet": 139948,
+              "image": 1837108,
+              "document": 57448,
+              "xhr": 34688,
+              "font": 750337,
+              "other": 1611162
+            },
+            "failed_requests": 2,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": true,
+            "seconds": 6.26,
+            "documents": [
+              {
+                "url": "https://www.kettleandfire.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.kettleandfire.com-before-2/2026-12-08T14-53-14_dd5d4d19.json"
+          }
+        ],
+        "after": [
+          {
+            "mode": "after",
+            "requests": 283,
+            "wire_bytes": 2908668,
+            "bytes_by_resource_type": {
+              "document": 57441,
+              "script": 1067263,
+              "stylesheet": 138978,
+              "xhr": 34484,
+              "other": 1610502
+            },
+            "failed_requests": 2,
+            "blocked_requests": 59,
+            "bytes_saved_estimate": 2872320,
+            "network_idle": true,
+            "seconds": 8.23,
+            "documents": [
+              {
+                "url": "https://www.kettleandfire.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.kettleandfire.com-after-0/2026-12-08T14-52-49_0a6eaab8.json"
+          },
+          {
+            "mode": "after",
+            "requests": 283,
+            "wire_bytes": 2913380,
+            "bytes_by_resource_type": {
+              "document": 57418,
+              "stylesheet": 139375,
+              "script": 1070691,
+              "xhr": 34804,
+              "other": 1611092
+            },
+            "failed_requests": 2,
+            "blocked_requests": 59,
+            "bytes_saved_estimate": 2872320,
+            "network_idle": true,
+            "seconds": 8.1,
+            "documents": [
+              {
+                "url": "https://www.kettleandfire.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.kettleandfire.com-after-1/2026-12-08T14-53-04_740fd5a1.json"
+          },
+          {
+            "mode": "after",
+            "requests": 281,
+            "wire_bytes": 2912257,
+            "bytes_by_resource_type": {
+              "document": 57428,
+              "stylesheet": 139641,
+              "script": 1069373,
+              "xhr": 34745,
+              "other": 1611070
+            },
+            "failed_requests": 2,
+            "blocked_requests": 59,
+            "bytes_saved_estimate": 2872320,
+            "network_idle": true,
+            "seconds": 8.34,
+            "documents": [
+              {
+                "url": "https://www.kettleandfire.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.kettleandfire.com-after-2/2026-12-08T14-53-21_57d1b83e.json"
+          }
+        ]
+      }
+    },
+    {
+      "site": "www.partakefoods.com",
+      "url": "https://www.partakefoods.com/",
+      "median_wire_bytes_before": 7665533,
+      "median_wire_bytes_after": 2992629,
+      "measured_saving_bytes": 4672904,
+      "measured_saving_pct": 61.0,
+      "median_blocked_requests": 98,
+      "median_bytes_saved_estimate": 3086448,
+      "median_requests_before": 460,
+      "median_requests_after": 377,
+      "loads": {
+        "before": [
+          {
+            "mode": "before",
+            "requests": 460,
+            "wire_bytes": 7665533,
+            "bytes_by_resource_type": {
+              "document": 63179,
+              "script": 2437544,
+              "stylesheet": 90390,
+              "image": 3170549,
+              "font": 313799,
+              "other": 1578157,
+              "xhr": 11915
+            },
+            "failed_requests": 16,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": false,
+            "seconds": 19.51,
+            "documents": [
+              {
+                "url": "https://www.partakefoods.com/",
+                "status": 301,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              },
+              {
+                "url": "https://partakefoods.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.partakefoods.com-before-0/2026-12-08T14-53-30_7c527777.json"
+          },
+          {
+            "mode": "before",
+            "requests": 461,
+            "wire_bytes": 7665938,
+            "bytes_by_resource_type": {
+              "document": 63182,
+              "script": 2438065,
+              "stylesheet": 90375,
+              "font": 313864,
+              "image": 3170647,
+              "other": 1578102,
+              "xhr": 11703
+            },
+            "failed_requests": 17,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": false,
+            "seconds": 19.45,
+            "documents": [
+              {
+                "url": "https://www.partakefoods.com/",
+                "status": 301,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              },
+              {
+                "url": "https://partakefoods.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.partakefoods.com-before-1/2026-12-08T14-53-59_e45635c2.json"
+          },
+          {
+            "mode": "before",
+            "requests": 460,
+            "wire_bytes": 7655943,
+            "bytes_by_resource_type": {
+              "document": 64174,
+              "stylesheet": 85689,
+              "font": 313736,
+              "image": 3170464,
+              "script": 2436980,
+              "other": 1572988,
+              "xhr": 11912
+            },
+            "failed_requests": 16,
+            "blocked_requests": 0,
+            "bytes_saved_estimate": 0,
+            "network_idle": false,
+            "seconds": 19.52,
+            "documents": [
+              {
+                "url": "https://www.partakefoods.com/",
+                "status": 301,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              },
+              {
+                "url": "https://partakefoods.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.partakefoods.com-before-2/2026-12-08T14-54-28_3be397cb.json"
+          }
+        ],
+        "after": [
+          {
+            "mode": "after",
+            "requests": 378,
+            "wire_bytes": 3004368,
+            "bytes_by_resource_type": {
+              "document": 63186,
+              "script": 1264972,
+              "stylesheet": 87055,
+              "other": 1577524,
+              "xhr": 11631
+            },
+            "failed_requests": 9,
+            "blocked_requests": 98,
+            "bytes_saved_estimate": 3086448,
+            "network_idle": true,
+            "seconds": 7.43,
+            "documents": [
+              {
+                "url": "https://www.partakefoods.com/",
+                "status": 301,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              },
+              {
+                "url": "https://partakefoods.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.partakefoods.com-after-0/2026-12-08T14-53-51_95d995e0.json"
+          },
+          {
+            "mode": "after",
+            "requests": 377,
+            "wire_bytes": 2983930,
+            "bytes_by_resource_type": {
+              "document": 63179,
+              "script": 1250286,
+              "stylesheet": 86354,
+              "other": 1572445,
+              "xhr": 11666
+            },
+            "failed_requests": 9,
+            "blocked_requests": 97,
+            "bytes_saved_estimate": 3047179,
+            "network_idle": true,
+            "seconds": 6.74,
+            "documents": [
+              {
+                "url": "https://www.partakefoods.com/",
+                "status": 301,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              },
+              {
+                "url": "https://partakefoods.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.partakefoods.com-after-1/2026-12-08T14-54-20_88163939.json"
+          },
+          {
+            "mode": "after",
+            "requests": 377,
+            "wire_bytes": 2992629,
+            "bytes_by_resource_type": {
+              "document": 63187,
+              "script": 1253519,
+              "stylesheet": 88959,
+              "other": 1572476,
+              "xhr": 14488
+            },
+            "failed_requests": 10,
+            "blocked_requests": 98,
+            "bytes_saved_estimate": 3087421,
+            "network_idle": true,
+            "seconds": 8.01,
+            "documents": [
+              {
+                "url": "https://www.partakefoods.com/",
+                "status": 301,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              },
+              {
+                "url": "https://partakefoods.com/",
+                "status": 200,
+                "label": "ok",
+                "rule_id": null,
+                "signals": []
+              }
+            ],
+            "summary": "benchmarks/output/runs/pw-www.partakefoods.com-after-2/2026-12-08T14-54-48_11c4a890.json"
+          }
+        ]
+      }
+    }
+  ],
+  "guard": {
+    "books.toscrape.com": {
+      "ok": 11
+    },
+    "scrapethissite.com": {
+      "ok": 1
+    },
+    "webscraper.io": {
+      "ok": 9
+    },
+    "www.beardbrand.com": {
+      "ok": 7
+    },
+    "www.kettleandfire.com": {
+      "ok": 7
+    },
+    "www.partakefoods.com": {
+      "ok": 13
+    },
+    "quotes.toscrape.com": {
+      "ok": 6
+    }
+  },
+  "robots": [
+    {
+      "url": "https://books.toscrape.com/catalogue/page-1.html",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://books.toscrape.com/catalogue/page-2.html",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://books.toscrape.com/catalogue/page-3.html",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://books.toscrape.com/catalogue/page-4.html",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://books.toscrape.com/catalogue/page-5.html",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://www.scrapethissite.com/pages/simple/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=1",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=2",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=3",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://www.beardbrand.com/products.json?limit=250",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://www.kettleandfire.com/products.json?limit=250",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://www.partakefoods.com/products.json?limit=250",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://books.toscrape.com/catalogue/page-1.html",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/js/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://webscraper.io/test-sites/e-commerce/static/computers/laptops?page=1",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://www.beardbrand.com/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://www.kettleandfire.com/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://www.partakefoods.com/",
+      "allowed": true,
+      "robots_read": true
+    }
+  ],
+  "guard_non_ok": [],
+  "finished_at": "2026-12-08T14:54:57.673989+00:00"
+}

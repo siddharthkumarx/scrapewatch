@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "run_id": "da2f73e8ea4945b293455350dbf961fb",
+  "name": "pw-www.kettleandfire.com-before-0",
+  "started_at": "2026-12-08T14:52:41.721260Z",
+  "finished_at": "2026-12-08T14:52:48.000993Z",
+  "status": "finished",
+  "integration": "playwright",
+  "scrapewatch_version": "0.1.0.dev0",
+  "rules_version": "2026.11.0",
+  "config_hash": "781e5c",
+  "counts": {
+    "responses": 324,
+    "document_responses": 1,
+    "bad_documents": 0,
+    "by_label": {
+      "ok": 322,
+      "error": 2
+    },
+    "by_status": {
+      "200": 321,
+      "204": 1,
+      "null": 2
+    },
+    "retries": 0,
+    "records": 0,
+    "usable_records": 0,
+    "duplicates": 0,
+    "schema_invalid": 0,
+    "findings_by_severity": {
+      "info": 2
+    },
+    "fixes_by_normalizer": {},
+    "flags": 0,
+    "monitor_errors": 0,
+    "wire_bytes": 5364215,
+    "by_domain": {
+      "www.kettleandfire.com": 233,
+      "apps.bazaarvoice.com": 3,
+      "cdnjs.cloudflare.com": 1,
+      "fonts.googleapis.com": 6,
+      "cdn.shopify.com": 46,
+      "cdn.jsdelivr.net": 2,
+      "consent.cookiebot.com": 2,
+      "use.typekit.net": 1,
+      "p.typekit.net": 1,
+      "consentcdn.cookiebot.com": 2,
+      "s3.us-west-2.amazonaws.com": 1,
+      "fonts.gstatic.com": 4,
+      "static.klaviyo.com": 1,
+      "cdn.boostyourstore.com": 1,
+      "shop.app": 3,
+      "cdn.kettleandfire.com": 2,
+      "otlp-http-production.shopifysvc.com": 1,
+      "cdn-loyalty.yotpo.com": 1,
+      "www.usefomo.com": 1,
+      "cdn-swell-assets.yotpo.com": 2,
+      "api.boostyourstore.com": 3,
+      "ucarecdn.com": 5,
+      "maxcdn.bootstrapcdn.com": 1,
+      "extensions.shopifycdn.com": 1
+    },
+    "by_bytes_source": {
+      "measured": 324
+    },
+    "events_stored": 324,
+    "unchanged_records": 0
+  },
+  "cost": {
+    "currency": "USD",
+    "total": 0.004291372,
+    "by_domain": {
+      "www.kettleandfire.com": 0.0017955872,
+      "apps.bazaarvoice.com": 3.38032e-05,
+      "cdnjs.cloudflare.com": 8.368000000000001e-07,
+      "fonts.googleapis.com": 1.9056e-06,
+      "cdn.shopify.com": 0.0012351792,
+      "cdn.jsdelivr.net": 4.7880000000000006e-06,
+      "consent.cookiebot.com": 0.0002596624,
+      "use.typekit.net": 9.136e-07,
+      "p.typekit.net": 1.3760000000000001e-07,
+      "consentcdn.cookiebot.com": 1.1544000000000001e-06,
+      "s3.us-west-2.amazonaws.com": 1.0712e-06,
+      "fonts.gstatic.com": 0.0003956728,
+      "static.klaviyo.com": 2.5248e-06,
+      "cdn.boostyourstore.com": 0.00012688560000000002,
+      "shop.app": 3.5360000000000004e-07,
+      "cdn.kettleandfire.com": 5.046240000000001e-05,
+      "otlp-http-production.shopifysvc.com": 7.44e-08,
+      "cdn-loyalty.yotpo.com": 1.0097600000000001e-05,
+      "www.usefomo.com": 1.9799200000000002e-05,
+      "cdn-swell-assets.yotpo.com": 0.00017119200000000002,
+      "api.boostyourstore.com": 2.1804e-05,
+      "ucarecdn.com": 6.6984e-06,
+      "maxcdn.bootstrapcdn.com": 6.042400000000001e-06,
+      "extensions.shopifycdn.com": 0.00014472560000000002
+    },
+    "by_proxy": {
+      "datacenter": 0.004291372
+    },
+    "by_resource_type": {
+      "document": 4.59488e-05,
+      "stylesheet": 0.0001120216,
+      "script": 0.0008524008000000001,
+      "image": 0.0013646824,
+      "xhr": 2.75104e-05,
+      "font": 0.0006003696,
+      "other": 0.0012884384000000002
+    },
+    "browser_minutes": 0.10456681498333371,
+    "browser_cost": 0.0,
+    "api_requests": 0,
+    "api_cost": 0.0,
+    "usable_records": 0,
+    "per_usable_record": null,
+    "per_record": null,
+    "per_1000_usable_records": null,
+    "per_1000_records": null
+  },
+  "waste": {
+    "bytes_by_resource_type": {
+      "document": 57436,
+      "stylesheet": 140027,
+      "script": 1065501,
+      "image": 1705853,
+      "xhr": 34388,
+      "font": 750462,
+      "other": 1610548
+    },
+    "retry_requests": 0,
+    "retry_bytes": 0,
+    "retry_cost": 0.0,
+    "failed_requests": 2,
+    "failed_bytes": 0,
+    "failed_cost": 0.0,
+    "unchanged_refetch_requests": 0,
+    "unchanged_refetch_bytes": 0,
+    "unchanged_refetch_cost": 0.0,
+    "blockable_requests": 42,
+    "blockable_bytes": 2456315,
+    "blockable_cost": 0.001965052,
+    "total_waste_cost": 0.001965052,
+    "blocked_requests": 0,
+    "bytes_saved_estimate": 0,
+    "deduped_requests": 0,
+    "conditional_hits": 0
+  },
+  "verdict": {
+    "status": "pass",
+    "reasons": [],
+    "counts": {
+      "info": 2,
+      "warn": 0,
+      "hold": 0
+    },
+    "thresholds": {
+      "blocked_share_warn_pct": 2.0,
+      "blocked_share_hold_pct": 20.0,
+      "schema_invalid_warn_pct": 1.0,
+      "schema_invalid_hold_pct": 5.0,
+      "flagged_warn_pct": 5.0,
+      "monitor_errors_warn": 1,
+      "min_usable_records": 1
+    },
+    "baseline_runs": []
+  },
+  "findings": [],
+  "evidence": {
+    "findings": [],
+    "fixes": []
+  },
+  "report_path": "/home/runner/work/scrapewatch/scrapewatch/benchmarks/output/runs/pw-www.kettleandfire.com-before-0/2026-12-08T14-52-41_da2f73e8.html",
+  "overhead_ms_p50": 0.374,
+  "overhead_ms_p95": 0.5391
+}

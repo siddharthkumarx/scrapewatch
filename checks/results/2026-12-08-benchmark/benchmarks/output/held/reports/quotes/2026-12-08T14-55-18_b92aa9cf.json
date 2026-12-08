@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "run_id": "b92aa9cffca34537967b5046be4aacba",
+  "name": "quotes",
+  "started_at": "2026-12-08T14:55:18.650449Z",
+  "finished_at": "2026-12-08T14:55:23.876615Z",
+  "status": "finished",
+  "integration": "httpx",
+  "scrapewatch_version": "0.1.0.dev0",
+  "rules_version": "2026.11.0",
+  "config_hash": "9f7daf",
+  "counts": {
+    "responses": 10,
+    "document_responses": 10,
+    "bad_documents": 0,
+    "by_label": {
+      "ok": 10
+    },
+    "by_status": {
+      "200": 10
+    },
+    "retries": 0,
+    "records": 30,
+    "usable_records": 30,
+    "duplicates": 0,
+    "schema_invalid": 0,
+    "findings_by_severity": {},
+    "fixes_by_normalizer": {},
+    "flags": 0,
+    "monitor_errors": 0,
+    "wire_bytes": 12995,
+    "by_domain": {
+      "quotes.toscrape.com": 10
+    },
+    "by_bytes_source": {
+      "measured": 10
+    },
+    "events_stored": 10,
+    "unchanged_records": 0
+  },
+  "cost": {
+    "currency": "USD",
+    "total": 1.0396e-05,
+    "by_domain": {
+      "quotes.toscrape.com": 1.0396e-05
+    },
+    "by_proxy": {
+      "datacenter": 1.0396e-05
+    },
+    "by_resource_type": {
+      "document": 1.0396e-05
+    },
+    "browser_minutes": 0.0,
+    "browser_cost": 0.0,
+    "api_requests": 0,
+    "api_cost": 0.0,
+    "usable_records": 30,
+    "per_usable_record": 3.4653333333333334e-07,
+    "per_record": 3.4653333333333334e-07,
+    "per_1000_usable_records": 0.0003465333333333333,
+    "per_1000_records": 0.0003465333333333333
+  },
+  "waste": {
+    "bytes_by_resource_type": {
+      "document": 12995
+    },
+    "retry_requests": 0,
+    "retry_bytes": 0,
+    "retry_cost": 0.0,
+    "failed_requests": 0,
+    "failed_bytes": 0,
+    "failed_cost": 0.0,
+    "unchanged_refetch_requests": 0,
+    "unchanged_refetch_bytes": 0,
+    "unchanged_refetch_cost": 0.0,
+    "blockable_requests": 0,
+    "blockable_bytes": 0,
+    "blockable_cost": 0.0,
+    "total_waste_cost": 0.0,
+    "blocked_requests": 0,
+    "bytes_saved_estimate": 0,
+    "deduped_requests": 0,
+    "conditional_hits": 0
+  },
+  "verdict": {
+    "status": "hold",
+    "reasons": [
+      "Row count 30 is 70% below baseline 100."
+    ],
+    "counts": {
+      "info": 0,
+      "warn": 0,
+      "hold": 1
+    },
+    "thresholds": {
+      "blocked_share_warn_pct": 2.0,
+      "blocked_share_hold_pct": 20.0,
+      "schema_invalid_warn_pct": 1.0,
+      "schema_invalid_hold_pct": 5.0,
+      "flagged_warn_pct": 5.0,
+      "monitor_errors_warn": 1,
+      "min_usable_records": 1
+    },
+    "baseline_runs": [
+      "709359c93ff8432ca5d8fb58aaa97890",
+      "47b82215a5304fce93ea69484a46f6c0",
+      "a1938a02fe6347b3a7e7ba6311a44cc5"
+    ]
+  },
+  "findings": [
+    {
+      "finding_id": "c4190120461d402c96ce6096f0e4ab6d",
+      "run_id": "b92aa9cffca34537967b5046be4aacba",
+      "scope": "batch",
+      "ref": null,
+      "check": "batch.row_count",
+      "severity": "hold",
+      "field": null,
+      "message": "Row count 30 is 70% below baseline 100.",
+      "observed": 30,
+      "expected": {
+        "baseline": 100.0,
+        "warn_pct": 20.0,
+        "hold_pct": 50.0
+      },
+      "rule_id": null
+    }
+  ],
+  "evidence": {
+    "findings": [],
+    "fixes": []
+  },
+  "report_path": "/home/runner/work/scrapewatch/scrapewatch/benchmarks/output/held/reports/quotes/2026-12-08T14-55-18_b92aa9cf.html",
+  "overhead_ms_p50": 0.0545,
+  "overhead_ms_p95": 0.6989
+}

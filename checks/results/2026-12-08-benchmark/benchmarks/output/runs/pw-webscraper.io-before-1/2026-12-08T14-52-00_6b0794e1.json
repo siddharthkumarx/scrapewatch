@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "run_id": "6b0794e13eee41eda757c8ce90444f23",
+  "name": "pw-webscraper.io-before-1",
+  "started_at": "2026-12-08T14:52:00.452966Z",
+  "finished_at": "2026-12-08T14:52:01.557449Z",
+  "status": "finished",
+  "integration": "playwright",
+  "scrapewatch_version": "0.1.0.dev0",
+  "rules_version": "2026.11.0",
+  "config_hash": "d7fb49",
+  "counts": {
+    "responses": 18,
+    "document_responses": 1,
+    "bad_documents": 0,
+    "by_label": {
+      "ok": 16,
+      "error": 2
+    },
+    "by_status": {
+      "200": 14,
+      "null": 2,
+      "201": 1,
+      "204": 1
+    },
+    "retries": 0,
+    "records": 0,
+    "usable_records": 0,
+    "duplicates": 0,
+    "schema_invalid": 0,
+    "findings_by_severity": {
+      "info": 2
+    },
+    "fixes_by_normalizer": {},
+    "flags": 0,
+    "monitor_errors": 0,
+    "wire_bytes": 948850,
+    "by_domain": {
+      "webscraper.io": 8,
+      "app.termly.io": 4,
+      "www.googletagmanager.com": 3,
+      "pagead2.googlesyndication.com": 2,
+      "www.google-analytics.com": 1
+    },
+    "by_bytes_source": {
+      "measured": 18
+    },
+    "events_stored": 18,
+    "unchanged_records": 0
+  },
+  "cost": {
+    "currency": "USD",
+    "total": 0.00075908,
+    "by_domain": {
+      "webscraper.io": 0.0001900336,
+      "app.termly.io": 0.0001304776,
+      "www.googletagmanager.com": 0.0004385688,
+      "pagead2.googlesyndication.com": 0.0,
+      "www.google-analytics.com": 0.0
+    },
+    "by_proxy": {
+      "datacenter": 0.00075908
+    },
+    "by_resource_type": {
+      "stylesheet": 3.668e-05,
+      "image": 1.4588e-05,
+      "document": 7.4016e-06,
+      "font": 6.84216e-05,
+      "script": 0.0006271528,
+      "xhr": 4.836e-06
+    },
+    "browser_minutes": 0.0183204713333339,
+    "browser_cost": 0.0,
+    "api_requests": 0,
+    "api_cost": 0.0,
+    "usable_records": 0,
+    "per_usable_record": null,
+    "per_record": null,
+    "per_1000_usable_records": null,
+    "per_1000_records": null
+  },
+  "waste": {
+    "bytes_by_resource_type": {
+      "stylesheet": 45850,
+      "image": 18235,
+      "document": 9252,
+      "font": 85527,
+      "script": 783941,
+      "xhr": 6045
+    },
+    "retry_requests": 0,
+    "retry_bytes": 0,
+    "retry_cost": 0.0,
+    "failed_requests": 2,
+    "failed_bytes": 0,
+    "failed_cost": 0.0,
+    "unchanged_refetch_requests": 0,
+    "unchanged_refetch_bytes": 0,
+    "unchanged_refetch_cost": 0.0,
+    "blockable_requests": 4,
+    "blockable_bytes": 103762,
+    "blockable_cost": 8.30096e-05,
+    "total_waste_cost": 8.30096e-05,
+    "blocked_requests": 0,
+    "bytes_saved_estimate": 0,
+    "deduped_requests": 0,
+    "conditional_hits": 0
+  },
+  "verdict": {
+    "status": "pass",
+    "reasons": [],
+    "counts": {
+      "info": 2,
+      "warn": 0,
+      "hold": 0
+    },
+    "thresholds": {
+      "blocked_share_warn_pct": 2.0,
+      "blocked_share_hold_pct": 20.0,
+      "schema_invalid_warn_pct": 1.0,
+      "schema_invalid_hold_pct": 5.0,
+      "flagged_warn_pct": 5.0,
+      "monitor_errors_warn": 1,
+      "min_usable_records": 1
+    },
+    "baseline_runs": []
+  },
+  "findings": [],
+  "evidence": {
+    "findings": [],
+    "fixes": []
+  },
+  "report_path": "/home/runner/work/scrapewatch/scrapewatch/benchmarks/output/runs/pw-webscraper.io-before-1/2026-12-08T14-52-00_6b0794e1.html",
+  "overhead_ms_p50": 0.4316,
+  "overhead_ms_p95": 1.4352
+}

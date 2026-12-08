@@ -1,0 +1,143 @@
+{
+  "id": "2026-12-08-benchmark",
+  "question": "Fresh numbers for the v0.1 README (items 25 and 26): the item 24 benchmark again on the same sites with robots.txt checked for every URL; the overhead numbers on the runner; a recorded held run (quotes.toscrape.com, pages past the end of the site) through watch() and through scrapewatch check; and the four recipes.",
+  "started_at": "2026-12-08T14:51:24.528755+00:00",
+  "python": "3.12.16",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+  "commands": [
+    {
+      "cmd": "python benchmarks/run_benchmark.py --out benchmarks/output --repeats 3 --shopify www.beardbrand.com www.kettleandfire.com www.partakefoods.com",
+      "exit": 0,
+      "seconds": 213.2
+    },
+    {
+      "cmd": "python -m pytest tests/perf -m perf -s --no-cov -p no:cacheprovider -q",
+      "exit": 0,
+      "seconds": 4.8
+    },
+    {
+      "cmd": "python benchmarks/held_run.py --out benchmarks/output/held",
+      "exit": 0,
+      "seconds": 21.4
+    },
+    {
+      "cmd": "scrapewatch check benchmarks/output/held/runs/run-1.jsonl --rules benchmarks/quotes_rules.yml --history benchmarks/output/held/cli-history --promote-to benchmarks/output/held/live/quotes.jsonl --report benchmarks/output/held/cli/run-1.html --json benchmarks/output/held/cli/run-1.json",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "cmd": "scrapewatch check benchmarks/output/held/runs/run-2.jsonl --rules benchmarks/quotes_rules.yml --history benchmarks/output/held/cli-history --promote-to benchmarks/output/held/live/quotes.jsonl --report benchmarks/output/held/cli/run-2.html --json benchmarks/output/held/cli/run-2.json",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "cmd": "scrapewatch check benchmarks/output/held/runs/run-3.jsonl --rules benchmarks/quotes_rules.yml --history benchmarks/output/held/cli-history --promote-to benchmarks/output/held/live/quotes.jsonl --report benchmarks/output/held/cli/run-3.html --json benchmarks/output/held/cli/run-3.json",
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "cmd": "scrapewatch check benchmarks/output/held/runs/run-4.jsonl --rules benchmarks/quotes_rules.yml --history benchmarks/output/held/cli-history --promote-to benchmarks/output/held/live/quotes.jsonl --report benchmarks/output/held/cli/run-4.html --json benchmarks/output/held/cli/run-4.json",
+      "exit": 2,
+      "seconds": 0.2
+    },
+    {
+      "cmd": "sh recipes/httpx_books/run.sh 5",
+      "exit": 0,
+      "seconds": 0.4
+    },
+    {
+      "cmd": "sh recipes/playwright_quotes/run.sh 3",
+      "exit": 0,
+      "seconds": 1.1
+    },
+    {
+      "cmd": "sh recipes/scrapy_scrapethissite/run.sh",
+      "exit": 0,
+      "seconds": 1.6
+    },
+    {
+      "cmd": "sh recipes/any_language/run.sh 3",
+      "exit": 0,
+      "seconds": 0.4
+    },
+    {
+      "cmd": "python checks/recipes_summary.py",
+      "exit": 0,
+      "seconds": 0.0
+    }
+  ],
+  "artifacts": [
+    "benchmarks/output/results.json",
+    "benchmarks/output/perf.json",
+    "benchmarks/output/runs/httpx-books.toscrape.com/2026-12-08T14-51-25_9e16a8f5.json",
+    "benchmarks/output/runs/httpx-scrapethissite.com/2026-12-08T14-51-28_25f69b8b.json",
+    "benchmarks/output/runs/httpx-webscraper.io/2026-12-08T14-51-28_614ce626.json",
+    "benchmarks/output/runs/httpx-www.beardbrand.com/2026-12-08T14-51-30_904e7d57.json",
+    "benchmarks/output/runs/httpx-www.kettleandfire.com/2026-12-08T14-51-31_c0b575e6.json",
+    "benchmarks/output/runs/httpx-www.partakefoods.com/2026-12-08T14-51-32_8531dd47.json",
+    "benchmarks/output/runs/pw-books.toscrape.com-after-0/2026-12-08T14-51-37_c6fff87d.json",
+    "benchmarks/output/runs/pw-books.toscrape.com-after-1/2026-12-08T14-51-41_26300a55.json",
+    "benchmarks/output/runs/pw-books.toscrape.com-after-2/2026-12-08T14-51-44_b0c90334.json",
+    "benchmarks/output/runs/pw-books.toscrape.com-before-0/2026-12-08T14-51-35_e7bfd5ff.json",
+    "benchmarks/output/runs/pw-books.toscrape.com-before-1/2026-12-08T14-51-39_d0d846b3.json",
+    "benchmarks/output/runs/pw-books.toscrape.com-before-2/2026-12-08T14-51-42_e593a3a3.json",
+    "benchmarks/output/runs/pw-quotes.toscrape.com-after-0/2026-12-08T14-51-47_7a7903b4.json",
+    "benchmarks/output/runs/pw-quotes.toscrape.com-after-1/2026-12-08T14-51-51_70225a61.json",
+    "benchmarks/output/runs/pw-quotes.toscrape.com-after-2/2026-12-08T14-51-54_543af65e.json",
+    "benchmarks/output/runs/pw-quotes.toscrape.com-before-0/2026-12-08T14-51-46_e91245ec.json",
+    "benchmarks/output/runs/pw-quotes.toscrape.com-before-1/2026-12-08T14-51-49_2e89793a.json",
+    "benchmarks/output/runs/pw-quotes.toscrape.com-before-2/2026-12-08T14-51-53_bd373311.json",
+    "benchmarks/output/runs/pw-webscraper.io-after-0/2026-12-08T14-51-58_f42aa2c8.json",
+    "benchmarks/output/runs/pw-webscraper.io-after-1/2026-12-08T14-52-02_3cfedb54.json",
+    "benchmarks/output/runs/pw-webscraper.io-after-2/2026-12-08T14-52-06_9f3eb5e0.json",
+    "benchmarks/output/runs/pw-webscraper.io-before-0/2026-12-08T14-51-56_26503a82.json",
+    "benchmarks/output/runs/pw-webscraper.io-before-1/2026-12-08T14-52-00_6b0794e1.json",
+    "benchmarks/output/runs/pw-webscraper.io-before-2/2026-12-08T14-52-04_3657cbae.json",
+    "benchmarks/output/runs/pw-www.beardbrand.com-after-0/2026-12-08T14-52-14_d032a48b.json",
+    "benchmarks/output/runs/pw-www.beardbrand.com-after-1/2026-12-08T14-52-25_8443c12c.json",
+    "benchmarks/output/runs/pw-www.beardbrand.com-after-2/2026-12-08T14-52-37_70293a16.json",
+    "benchmarks/output/runs/pw-www.beardbrand.com-before-0/2026-12-08T14-52-08_f946a0fe.json",
+    "benchmarks/output/runs/pw-www.beardbrand.com-before-1/2026-12-08T14-52-19_d686acf0.json",
+    "benchmarks/output/runs/pw-www.beardbrand.com-before-2/2026-12-08T14-52-30_c34d422a.json",
+    "benchmarks/output/runs/pw-www.kettleandfire.com-after-0/2026-12-08T14-52-49_0a6eaab8.json",
+    "benchmarks/output/runs/pw-www.kettleandfire.com-after-1/2026-12-08T14-53-04_740fd5a1.json",
+    "benchmarks/output/runs/pw-www.kettleandfire.com-after-2/2026-12-08T14-53-21_57d1b83e.json",
+    "benchmarks/output/runs/pw-www.kettleandfire.com-before-0/2026-12-08T14-52-41_da2f73e8.json",
+    "benchmarks/output/runs/pw-www.kettleandfire.com-before-1/2026-12-08T14-52-58_9b196a1d.json",
+    "benchmarks/output/runs/pw-www.kettleandfire.com-before-2/2026-12-08T14-53-14_dd5d4d19.json",
+    "benchmarks/output/runs/pw-www.partakefoods.com-after-0/2026-12-08T14-53-51_95d995e0.json",
+    "benchmarks/output/runs/pw-www.partakefoods.com-after-1/2026-12-08T14-54-20_88163939.json",
+    "benchmarks/output/runs/pw-www.partakefoods.com-after-2/2026-12-08T14-54-48_11c4a890.json",
+    "benchmarks/output/runs/pw-www.partakefoods.com-before-0/2026-12-08T14-53-30_7c527777.json",
+    "benchmarks/output/runs/pw-www.partakefoods.com-before-1/2026-12-08T14-53-59_e45635c2.json",
+    "benchmarks/output/runs/pw-www.partakefoods.com-before-2/2026-12-08T14-54-28_3be397cb.json",
+    "benchmarks/output/held/results.json",
+    "benchmarks/output/held/reports/quotes/2026-12-08T14-55-02_a1938a02.json",
+    "benchmarks/output/held/reports/quotes/2026-12-08T14-55-08_47b82215.json",
+    "benchmarks/output/held/reports/quotes/2026-12-08T14-55-13_709359c9.json",
+    "benchmarks/output/held/reports/quotes/2026-12-08T14-55-18_b92aa9cf.json",
+    "benchmarks/output/held/reports/quotes/2026-12-08T14-55-02_a1938a02.html",
+    "benchmarks/output/held/reports/quotes/2026-12-08T14-55-08_47b82215.html",
+    "benchmarks/output/held/reports/quotes/2026-12-08T14-55-13_709359c9.html",
+    "benchmarks/output/held/reports/quotes/2026-12-08T14-55-18_b92aa9cf.html",
+    "benchmarks/output/held/cli/run-1.html",
+    "benchmarks/output/held/cli/run-1.json",
+    "benchmarks/output/held/cli/run-2.html",
+    "benchmarks/output/held/cli/run-2.json",
+    "benchmarks/output/held/cli/run-3.html",
+    "benchmarks/output/held/cli/run-3.json",
+    "benchmarks/output/held/cli/run-4.html",
+    "benchmarks/output/held/cli/run-4.json",
+    "recipes/any_language/output/report.json",
+    "recipes/any_language/output/summary.json",
+    "recipes/httpx_books/output/books/2026-12-08T14-55-25_ec43f68b.json",
+    "recipes/playwright_quotes/output/quotes/2026-12-08T14-55-25_ff6d3254.json",
+    "recipes/scrapy_scrapethissite/output/countries/2026-12-08T14-55-27_f2f53efe.json",
+    "recipes/any_language/output/report.html",
+    "recipes/httpx_books/output/books/2026-12-08T14-55-25_ec43f68b.html",
+    "recipes/playwright_quotes/output/quotes/2026-12-08T14-55-25_ff6d3254.html",
+    "recipes/scrapy_scrapethissite/output/countries/2026-12-08T14-55-27_f2f53efe.html"
+  ],
+  "finished_at": "2026-12-08T14:55:28.360748+00:00",
+  "exit": 2
+}

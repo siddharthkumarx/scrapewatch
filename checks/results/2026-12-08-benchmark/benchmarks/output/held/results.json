@@ -1,0 +1,596 @@
+{
+  "started_at": "2026-12-08T14:55:02.804507+00:00",
+  "user_agent": "scrapewatch-benchmark/0.1 (+https://github.com/siddharthkumarx/scrapewatch)",
+  "site": "quotes.toscrape.com",
+  "runs": [
+    {
+      "run": 1,
+      "pages": "1-10",
+      "run_id": "a1938a02fe6347b3a7e7ba6311a44cc5",
+      "started_at": "2026-12-08T14:55:02.804945+00:00",
+      "page_rows": [
+        {
+          "url": "https://quotes.toscrape.com/page/1/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 11064,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/2/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 13745,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/3/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10029,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/4/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10325,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/5/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10012,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/6/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10416,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/7/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10722,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/8/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 11393,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/9/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 11022,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/10/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 9943,
+          "quotes": 10
+        }
+      ],
+      "verdict": "pass",
+      "reasons": [],
+      "promoted": true,
+      "live_file_records_after": 100,
+      "responses": 10,
+      "labels": {
+        "ok": 10
+      },
+      "records": 100,
+      "usable_records": 100,
+      "wire_bytes": 22919,
+      "bytes_source": {
+        "measured": 10
+      },
+      "cost_total": 1.83352e-05,
+      "cost_per_1000_usable_records": 0.00018335200000000002,
+      "currency": "USD",
+      "report": "reports/quotes/2026-12-08T14-55-02_a1938a02.html"
+    },
+    {
+      "run": 2,
+      "pages": "1-10",
+      "run_id": "47b82215a5304fce93ea69484a46f6c0",
+      "started_at": "2026-12-08T14:55:08.152686+00:00",
+      "page_rows": [
+        {
+          "url": "https://quotes.toscrape.com/page/1/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 11064,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/2/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 13745,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/3/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10029,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/4/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10325,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/5/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10012,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/6/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10416,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/7/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10722,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/8/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 11393,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/9/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 11022,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/10/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 9943,
+          "quotes": 10
+        }
+      ],
+      "verdict": "pass",
+      "reasons": [],
+      "promoted": true,
+      "live_file_records_after": 100,
+      "responses": 10,
+      "labels": {
+        "ok": 10
+      },
+      "records": 100,
+      "usable_records": 100,
+      "wire_bytes": 22906,
+      "bytes_source": {
+        "measured": 10
+      },
+      "cost_total": 1.83248e-05,
+      "cost_per_1000_usable_records": 0.000183248,
+      "currency": "USD",
+      "report": "reports/quotes/2026-12-08T14-55-08_47b82215.html"
+    },
+    {
+      "run": 3,
+      "pages": "1-10",
+      "run_id": "709359c93ff8432ca5d8fb58aaa97890",
+      "started_at": "2026-12-08T14:55:13.402904+00:00",
+      "page_rows": [
+        {
+          "url": "https://quotes.toscrape.com/page/1/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 11064,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/2/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 13745,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/3/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10029,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/4/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10325,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/5/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10012,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/6/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10416,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/7/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 10722,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/8/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 11393,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/9/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 11022,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/10/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 9943,
+          "quotes": 10
+        }
+      ],
+      "verdict": "pass",
+      "reasons": [],
+      "promoted": true,
+      "live_file_records_after": 100,
+      "responses": 10,
+      "labels": {
+        "ok": 10
+      },
+      "records": 100,
+      "usable_records": 100,
+      "wire_bytes": 22903,
+      "bytes_source": {
+        "measured": 10
+      },
+      "cost_total": 1.8322400000000003e-05,
+      "cost_per_1000_usable_records": 0.00018322400000000003,
+      "currency": "USD",
+      "report": "reports/quotes/2026-12-08T14-55-13_709359c9.html"
+    },
+    {
+      "run": 4,
+      "pages": "8-17",
+      "run_id": "b92aa9cffca34537967b5046be4aacba",
+      "started_at": "2026-12-08T14:55:18.650449+00:00",
+      "page_rows": [
+        {
+          "url": "https://quotes.toscrape.com/page/8/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 11393,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/9/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 11022,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/10/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 9943,
+          "quotes": 10
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/11/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 3050,
+          "quotes": 0
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/12/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 3050,
+          "quotes": 0
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/13/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 3050,
+          "quotes": 0
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/14/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 3050,
+          "quotes": 0
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/15/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 3050,
+          "quotes": 0
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/16/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 3050,
+          "quotes": 0
+        },
+        {
+          "url": "https://quotes.toscrape.com/page/17/",
+          "status": 200,
+          "title": "Quotes to Scrape",
+          "body_bytes": 3050,
+          "quotes": 0
+        }
+      ],
+      "verdict": "hold",
+      "reasons": [
+        "Row count 30 is 70% below baseline 100."
+      ],
+      "promoted": false,
+      "live_file_records_after": 100,
+      "responses": 10,
+      "labels": {
+        "ok": 10
+      },
+      "records": 30,
+      "usable_records": 30,
+      "wire_bytes": 12995,
+      "bytes_source": {
+        "measured": 10
+      },
+      "cost_total": 1.0396e-05,
+      "cost_per_1000_usable_records": 0.0003465333333333333,
+      "currency": "USD",
+      "report": "reports/quotes/2026-12-08T14-55-18_b92aa9cf.html"
+    }
+  ],
+  "robots": [
+    {
+      "url": "https://quotes.toscrape.com/page/1/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/2/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/3/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/4/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/5/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/6/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/7/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/8/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/9/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/10/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/1/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/2/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/3/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/4/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/5/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/6/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/7/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/8/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/9/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/10/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/1/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/2/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/3/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/4/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/5/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/6/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/7/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/8/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/9/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/10/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/8/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/9/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/10/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/11/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/12/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/13/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/14/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/15/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/16/",
+      "allowed": true,
+      "robots_read": true
+    },
+    {
+      "url": "https://quotes.toscrape.com/page/17/",
+      "allowed": true,
+      "robots_read": true
+    }
+  ],
+  "finished_at": "2026-12-08T14:55:23.889302+00:00"
+}
