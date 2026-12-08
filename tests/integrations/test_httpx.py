@@ -577,15 +577,15 @@ def test_five_minute_example(tmp_path: Path) -> None:
     assert summary["counts"]["wire_bytes"] == run.counts.wire_bytes > 0
 
 
-def test_httpx_books_example_runs_offline(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """examples/httpx_books/scrape.py against a mock books site (live run: examples/README.md)."""
+def test_httpx_books_recipe_runs_offline(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """recipes/httpx_books/scrape.py against a local stand-in books site (live run: recipes/README.md)."""
     import importlib.util
     import shutil
 
-    example = Path(__file__).resolve().parents[2] / "examples" / "httpx_books"
+    recipe = Path(__file__).resolve().parents[2] / "recipes" / "httpx_books"
     for name in ("rules.yml", "scrapewatch.yml"):
-        shutil.copy(example / name, tmp_path / name)
-    spec = importlib.util.spec_from_file_location("httpx_books_scrape", example / "scrape.py")
+        shutil.copy(recipe / name, tmp_path / name)
+    spec = importlib.util.spec_from_file_location("httpx_books_scrape", recipe / "scrape.py")
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)

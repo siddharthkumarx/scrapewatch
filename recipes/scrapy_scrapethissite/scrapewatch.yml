@@ -1,4 +1,4 @@
-# Sample settings (docs/architecture.md section 5). The cost model is an example, not a quote.
+# Settings (docs/architecture.md section 5). The cost model uses assumed prices: put in your provider's.
 name: countries
 rules: rules.yml
 history:

@@ -1,4 +1,4 @@
-# Data rules for the countries example (docs/architecture.md section 7).
+# Data rules for the countries recipe (docs/architecture.md section 7).
 schema_version: 1
 name: countries
 key: [name]

@@ -7,7 +7,7 @@ pages="${1:-3}"
 base="https://books.toscrape.com/catalogue/"
 i=1
 while [ "$i" -le "$pages" ]; do
-  curl -fsS --compressed -A "scrapewatch-example/0.1" "${base}page-${i}.html" |
+  curl -fsS --compressed -A "scrapewatch-recipe/0.1 (+https://github.com/siddharthkumarx/scrapewatch)" "${base}page-${i}.html" |
     awk -v base="$base" '
       function attr(line, name,    m) {
         if (match(line, name "=\"[^\"]*\"")) {

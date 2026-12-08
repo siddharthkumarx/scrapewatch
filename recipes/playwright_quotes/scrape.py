@@ -45,7 +45,9 @@ def main(pages: int) -> int:
         sync_playwright() as p,
     ):
         browser = p.chromium.launch(**launch)
-        context = browser.new_context(user_agent="scrapewatch-example/0.1")
+        context = browser.new_context(
+            user_agent="scrapewatch-recipe/0.1 (+https://github.com/siddharthkumarx/scrapewatch)"
+        )
         sw_pw.attach(context, w, proxy="direct")
         install_route_blocker(context, w, BlockPolicy())  # images, media, fonts, trackers
         page = context.new_page()

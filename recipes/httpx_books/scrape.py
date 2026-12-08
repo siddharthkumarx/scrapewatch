@@ -21,6 +21,7 @@ from scrapewatch.integrations import httpx as sw_httpx
 from scrapewatch.waste import compression_headers
 
 START = "https://books.toscrape.com/catalogue/page-{page}.html"
+USER_AGENT = "scrapewatch-recipe/0.1 (+https://github.com/siddharthkumarx/scrapewatch)"
 ITEM_RE = re.compile(
     r'<h3><a href="(?P<href>[^"]+)" title="(?P<title>[^"]+)">.*?'
     r'<p class="price_color">(?P<price>[^<]+)</p>',
@@ -49,7 +50,7 @@ def main(pages: int) -> int:
         httpx.Client(
             event_hooks=sw_httpx.hooks(w, proxy="direct"),
             # gzip/deflate (and br when Brotli is installed): fewer bytes on the wire
-            headers={"user-agent": "scrapewatch-example/0.1", **compression_headers()},
+            headers={"user-agent": USER_AGENT, **compression_headers()},
             timeout=30,
         ) as client,
     ):

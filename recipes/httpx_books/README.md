@@ -15,4 +15,4 @@ to `output/books/` and keeps history in `.scrapewatch/`, so later runs are compa
 earlier ones (row count, coverage, distributions).
 
 Files: `scrape.py` (the scraper), `rules.yml` (data rules), `scrapewatch.yml` (history,
-report directory and a sample cost model, not a quote), `run.sh`.
+report directory and a cost model with assumed prices), `run.sh`.

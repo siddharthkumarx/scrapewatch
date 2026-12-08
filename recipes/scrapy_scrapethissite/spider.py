@@ -26,7 +26,7 @@ class CountriesSpider(scrapy.Spider):
         "SCRAPEWATCH_RULES": "rules.yml",
         "SCRAPEWATCH_CONFIG": "scrapewatch.yml",
         "SCRAPEWATCH_PROXY": "direct",
-        "USER_AGENT": "scrapewatch-example/0.1",
+        "USER_AGENT": "scrapewatch-recipe/0.1 (+https://github.com/siddharthkumarx/scrapewatch)",
         "ROBOTSTXT_OBEY": True,
         "LOG_LEVEL": "INFO",
     }

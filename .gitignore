@@ -27,9 +27,9 @@ scrapewatch-summary*.json
 
 # Examples and benchmark output (results are committed only under checks/results/)
 benchmarks/output/
-examples/**/output/
-examples/**/*.jsonl
-examples/**/*.csv
+recipes/**/output/
+recipes/**/*.jsonl
+recipes/**/*.csv
 
 # OS / editors
 .DS_Store

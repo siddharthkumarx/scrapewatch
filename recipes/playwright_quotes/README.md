@@ -15,5 +15,5 @@ playwright install chromium
 `scrape.py` exits 0 on pass, 1 on warn, 2 on hold. The quotes go to `output/quotes.jsonl`,
 the report and JSON summary to `output/quotes/`, history to `.scrapewatch/`.
 
-Files: `scrape.py`, `rules.yml`, `scrapewatch.yml` (with a sample browser-minute price),
+Files: `scrape.py`, `rules.yml`, `scrapewatch.yml` (with an assumed browser-minute price),
 `run.sh`.

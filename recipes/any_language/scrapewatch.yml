@@ -1,6 +1,6 @@
-# Sample settings (docs/architecture.md section 5), read by `scrapewatch check` in this
+# Settings (docs/architecture.md section 5), read by `scrapewatch check` in this
 # directory. A file check has no response events, so the cost model below does not apply
-# here; it is the one the other examples use. History keeps the baselines.
+# here; it is the one the other recipes use. History keeps the baselines.
 name: books-shell
 history:
   path: .scrapewatch

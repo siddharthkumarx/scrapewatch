@@ -94,7 +94,7 @@ ignore = [
 "scripts/**" = ["T20", "D"]
 "benchmarks/**" = ["T20", "D", "S"]
 "checks/**" = ["T20", "D", "S", "ANN"]
-"examples/**" = ["T20", "D", "ANN", "S"]
+"recipes/**" = ["T20", "D", "ANN", "S"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
