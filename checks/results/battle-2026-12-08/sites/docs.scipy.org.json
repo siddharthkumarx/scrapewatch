@@ -1,0 +1,196 @@
+{
+ "host": "docs.scipy.org",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 7,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/doc/",
+    "elapsed_ms": 2287.6,
+    "wire_bytes": 4882,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "Apache/2.4.39 (Ubuntu)",
+      "last-modified": "Fri, 19 Jun 2026 17:35:36 GMT",
+      "etag": "\"7150-6549eb871fcee-gzip\"",
+      "vary": "Accept-Encoding",
+      "content-encoding": "gzip",
+      "content-length": "4037",
+      "content-type": "text/html"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Numpy and Scipy Documentation \u2014 Numpy and Scipy documentation",
+     "body_bytes": 29008,
+     "text_length": 6027,
+     "text_density": 0.2078,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 6027
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     302,
+     200
+    ],
+    "final": "/doc/",
+    "title": "Numpy and Scipy Documentation \u2014 Numpy and Scipy documentation",
+    "elapsed_ms": 3113.8,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 5977
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/doc/scipy/reference/index.html",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/doc/scipy/reference/index.html",
+    "elapsed_ms": 2208.4,
+    "wire_bytes": 8354,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "Apache/2.4.39 (Ubuntu)",
+      "last-modified": "Fri, 19 Jun 2026 15:55:28 GMT",
+      "etag": "\"a21c-6549d52527c00-gzip\"",
+      "vary": "Accept-Encoding",
+      "content-encoding": "gzip",
+      "content-length": "8032",
+      "content-type": "text/html"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "SciPy API \u2014 SciPy v1.18.0 Manual",
+     "body_bytes": 41500,
+     "text_length": 6440,
+     "text_density": 0.1552,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 38,
+    "items_raw": 38,
+    "text_length_battle": 6440
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/doc/scipy/reference/index.html",
+    "title": "SciPy API \u2014 SciPy v1.18.0 Manual",
+    "elapsed_ms": 4041.3,
+    "items": 38,
+    "items_raw": 38,
+    "text_length": 6276
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/doc/scipy/sw-battle-missing-page.html",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/doc/scipy/sw-battle-missing-page.html",
+    "elapsed_ms": 2226.9,
+    "wire_bytes": 509,
+    "features": {
+     "status": 404,
+     "headers": {
+      "server": "Apache/2.4.39 (Ubuntu)",
+      "content-length": "316",
+      "content-type": "text/html; charset=iso-8859-1"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "404 Not Found",
+     "body_bytes": 316,
+     "text_length": 153,
+     "text_density": 0.4842,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 153
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/doc/scipy/sw-battle-missing-page.html",
+    "title": "404 Not Found",
+    "elapsed_ms": 2751.2,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 155
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

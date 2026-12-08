@@ -1,0 +1,215 @@
+{
+ "host": "aeropress.com",
+ "category": "shopify",
+ "kind": "coffee tea",
+ "shard": 7,
+ "reads": 6,
+ "stopped": "refused or unreachable on past_end (httpx 429, browser 200, label rate_limit)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2439.8,
+    "wire_bytes": 153965,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:46846f09bef252ba1041e46d0691334c2228c51e799431c9a946ad427f4da7c4:ef613bc761583e8478a101e3c3f6cecc:7bc538400888cccfb0e52b92fc20acda\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f652bda419054-SEA"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "_shopify_analytics",
+      "_shopify_marketing",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 792031,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 2,
+    "items_raw": 2,
+    "text_length_battle": 9689
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "AeroPress Coffee Makers | The French Press Alternative",
+    "elapsed_ms": 14219.7,
+    "items": 2,
+    "items_raw": 2,
+    "text_length": 3565
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all",
+    "elapsed_ms": 2479.8,
+    "wire_bytes": 204142,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:f1e146dedaad2d6f7e42bfcd5fd5c6227b70cf468773f03ebde63cbd7572f586:ef613bc761583e8478a101e3c3f6cecc:7bc538400888cccfb0e52b92fc20acda\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f6593bf7176c1-SEA"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 1472199,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 51,
+    "items_raw": 51,
+    "text_length_battle": 17678
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all",
+    "title": "All",
+    "elapsed_ms": 13103.6,
+    "items": 51,
+    "items_raw": 51,
+    "text_length": 5505
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/all?page=3",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 429,
+    "final": "/collections/all?page=3",
+    "elapsed_ms": 2081.8,
+    "wire_bytes": 891,
+    "features": {
+     "status": 429,
+     "headers": {
+      "content-type": "text/plain",
+      "content-length": "18",
+      "retry-after": "60",
+      "server": "cloudflare",
+      "cf-cache-status": "DYNAMIC",
+      "cf-ray": "a66f65f59df89054-SEA"
+     },
+     "cookie_names": [],
+     "content_type": "text/plain",
+     "title": null,
+     "body_bytes": 18,
+     "text_length": 18,
+     "text_density": 1.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "rate_limit",
+     "vendor": null,
+     "rule_id": "generic.rate_limit.429",
+     "confidence": 0.9,
+     "signals": [
+      "status in [429]"
+     ]
+    },
+    "label": "rate_limit",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 0
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all?page=3",
+    "title": "All \u2013 Page 3",
+    "elapsed_ms": 12343.9,
+    "items": 0,
+    "items_raw": 1,
+    "text_length": 900
+   },
+   "truth": "rate_limit",
+   "truth_rule": "httpx got 429",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

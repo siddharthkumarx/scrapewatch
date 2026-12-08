@@ -1,0 +1,72 @@
+{
+ "host": "data.ontario.ca",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 7,
+ "reads": 2,
+ "stopped": "refused or unreachable on home (httpx 200, browser 429, label ok)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2359.8,
+    "wire_bytes": 36450,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "35865",
+      "cache-control": "max-age=1800",
+      "vary": "Origin",
+      "x-frame-options": "SAMEORIGIN",
+      "x-cache": "CONFIG_NOCACHE"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Welcome - Ontario Data Catalogue",
+     "body_bytes": 35865,
+     "text_length": 2146,
+     "text_density": 0.0598,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 20,
+    "items_raw": 20,
+    "text_length_battle": 2146
+   },
+   "browser": {
+    "status": 429,
+    "statuses": [
+     429
+    ],
+    "final": "/",
+    "title": "Ontario Data Catalogue",
+    "elapsed_ms": 2649.4,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 425
+   },
+   "truth": "ok",
+   "truth_rule": "httpx shows rich content; the browser refused",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

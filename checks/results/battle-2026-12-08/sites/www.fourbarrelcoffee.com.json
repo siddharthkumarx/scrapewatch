@@ -1,0 +1,215 @@
+{
+ "host": "www.fourbarrelcoffee.com",
+ "category": "shopify",
+ "kind": "coffee tea",
+ "shard": 6,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2240.1,
+    "wire_bytes": 67454,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:ac8d004d84f0c5cda1a83ff4ebb8ba5fc4a719a4480027adda46a594a9761b5d:62b1a0a3e6f38515e1ba729bee211379\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f670978692cd6-DFW"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Four Barrel Coffee",
+     "body_bytes": 294256,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 4,
+    "items_raw": 4,
+    "text_length_battle": 1481
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Four Barrel Coffee",
+    "elapsed_ms": 10601.4,
+    "items": 4,
+    "items_raw": 4,
+    "text_length": 681
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all",
+    "elapsed_ms": 2416.4,
+    "wire_bytes": 88855,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:5e1799933c2ee7a0d0f47cd85accb5836a2c6c2eff87ff9cf8f560dc66c85fa0:62b1a0a3e6f38515e1ba729bee211379\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f6759ad125815-DFW"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Products \u2013 Four Barrel Coffee",
+     "body_bytes": 566265,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 24,
+    "items_raw": 24,
+    "text_length_battle": 3258
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all",
+    "title": "Products \u2013 Four Barrel Coffee",
+    "elapsed_ms": 10924.7,
+    "items": 24,
+    "items_raw": 24,
+    "text_length": 1748
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/all?page=26",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all?page=26",
+    "elapsed_ms": 2199.5,
+    "wire_bytes": 65554,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:cbb69c7f5a874e6495441bd50bce02320043463b9ddefb2f137018d4e99843d0:62b1a0a3e6f38515e1ba729bee211379\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f67ad1a7c244e-DFW"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Products \u2013 Page 26 \u2013 Four Barrel Coffee",
+     "body_bytes": 280671,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1294
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all?page=26",
+    "title": "Products \u2013 Page 26 \u2013 Four Barrel Coffee",
+    "elapsed_ms": 10938.5,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 728
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

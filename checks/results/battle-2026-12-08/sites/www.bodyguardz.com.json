@@ -1,0 +1,146 @@
+{
+ "host": "www.bodyguardz.com",
+ "category": "shopify",
+ "kind": "tech accessories",
+ "shard": 5,
+ "reads": 4,
+ "stopped": "refused or unreachable on listing (httpx 429, browser 200, label rate_limit)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2321.7,
+    "wire_bytes": 153181,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:69f90d4f867c1516b23e966b7dd23f27318cee4c5333db1f38628237afc48153:5aec1c44937f6e46fa75b8351ed211e9\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f67be2bef064a-IAD"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "_shopify_analytics",
+      "_shopify_marketing",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 682577,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 24,
+    "items_raw": 24,
+    "text_length_battle": 6134
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Gifts for Healthier Screen Time | BodyGuardz",
+    "elapsed_ms": 14250.4,
+    "items": 24,
+    "items_raw": 24,
+    "text_length": 3279
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 429,
+    "final": "/collections/all",
+    "elapsed_ms": 2046.3,
+    "wire_bytes": 905,
+    "features": {
+     "status": 429,
+     "headers": {
+      "content-type": "text/plain",
+      "content-length": "18",
+      "retry-after": "60",
+      "server": "cloudflare",
+      "cf-cache-status": "DYNAMIC",
+      "cf-ray": "a66f6825cc01b208-IAD"
+     },
+     "cookie_names": [],
+     "content_type": "text/plain",
+     "title": null,
+     "body_bytes": 18,
+     "text_length": 18,
+     "text_density": 1.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "rate_limit",
+     "vendor": null,
+     "rule_id": "generic.rate_limit.429",
+     "confidence": 0.9,
+     "signals": [
+      "status in [429]"
+     ]
+    },
+    "label": "rate_limit",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 0
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all",
+    "title": "Products",
+    "elapsed_ms": 14670.5,
+    "items": 47,
+    "items_raw": 47,
+    "text_length": 4434
+   },
+   "truth": "rate_limit",
+   "truth_rule": "httpx got 429",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

@@ -1,0 +1,196 @@
+{
+ "host": "www.postgresql.org",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 3,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2532.1,
+    "wire_bytes": 6822,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "DENY",
+      "content-encoding": "gzip",
+      "vary": "Accept-Encoding",
+      "via": "1.1 zalkon (Varnish/9.0)"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "PostgreSQL: The world's most advanced open source database",
+     "body_bytes": 25228,
+     "text_length": 6526,
+     "text_density": 0.2587,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 6526
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "PostgreSQL: The world's most advanced open source database",
+    "elapsed_ms": 3919.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 6574
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/docs/current/index.html",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/docs/current/index.html",
+    "elapsed_ms": 2558.0,
+    "wire_bytes": 6246,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "DENY",
+      "content-encoding": "gzip",
+      "vary": "Accept-Encoding",
+      "via": "1.1 zetar (Varnish/9.0)"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "PostgreSQL: Documentation: 19: PostgreSQL 19.0 Documentation",
+     "body_bytes": 25368,
+     "text_length": 3613,
+     "text_density": 0.1424,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 106,
+    "items_raw": 106,
+    "text_length_battle": 3613
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/docs/current/index.html",
+    "title": "PostgreSQL: Documentation: 19: PostgreSQL 19.0 Documentation",
+    "elapsed_ms": 3833.3,
+    "items": 106,
+    "items_raw": 106,
+    "text_length": 3635
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/docs/current/sw-battle-missing-page.html",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/docs/current/sw-battle-missing-page.html",
+    "elapsed_ms": 2416.6,
+    "wire_bytes": 913,
+    "features": {
+     "status": 404,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "DENY",
+      "content-encoding": "gzip",
+      "vary": "Accept-Encoding",
+      "via": "1.1 zalkon (Varnish/9.0)"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 14,
+     "text_length": 14,
+     "text_density": 1.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 14
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/docs/current/sw-battle-missing-page.html",
+    "title": null,
+    "elapsed_ms": 2818.6,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 14
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

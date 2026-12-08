@@ -1,0 +1,198 @@
+{
+ "host": "docs.python-guide.org",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 5,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2042.1,
+    "wire_bytes": 8621,
+    "features": {
+     "status": 200,
+     "headers": {
+      "cache-control": "public,max-age=0,must-revalidate",
+      "content-encoding": "gzip",
+      "content-length": "8147",
+      "content-type": "text/html; charset=UTF-8",
+      "etag": "W/\"9777e8c94d90007a10cc876bb7272c6d-ssl\"",
+      "server": "Netlify",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "The Hitchhiker\u2019s Guide to Python! \u2014 The Hitchhiker's Guide to Python",
+     "body_bytes": 39819,
+     "text_length": 6495,
+     "text_density": 0.1631,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 49,
+    "items_raw": 49,
+    "text_length_battle": 6495
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "The Hitchhiker\u2019s Guide to Python! \u2014 The Hitchhiker's Guide to Python",
+    "elapsed_ms": 3160.4,
+    "items": 49,
+    "items_raw": 49,
+    "text_length": 6509
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "netlify"
+  },
+  {
+   "role": "listing",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2047.3,
+    "wire_bytes": 8628,
+    "features": {
+     "status": 200,
+     "headers": {
+      "cache-control": "public,max-age=0,must-revalidate",
+      "content-encoding": "gzip",
+      "content-length": "8154",
+      "content-type": "text/html; charset=UTF-8",
+      "etag": "W/\"9777e8c94d90007a10cc876bb7272c6d-ssl\"",
+      "server": "Netlify",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "The Hitchhiker\u2019s Guide to Python! \u2014 The Hitchhiker's Guide to Python",
+     "body_bytes": 39819,
+     "text_length": 6495,
+     "text_density": 0.1631,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 49,
+    "items_raw": 49,
+    "text_length_battle": 6495
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "The Hitchhiker\u2019s Guide to Python! \u2014 The Hitchhiker's Guide to Python",
+    "elapsed_ms": 2987.2,
+    "items": 49,
+    "items_raw": 49,
+    "text_length": 6509
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "netlify"
+  },
+  {
+   "role": "past_end",
+   "path": "/sw-battle-missing-page/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/sw-battle-missing-page/",
+    "elapsed_ms": 2030.4,
+    "wire_bytes": 3476,
+    "features": {
+     "status": 404,
+     "headers": {
+      "cache-control": "public,max-age=0,must-revalidate",
+      "content-encoding": "gzip",
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/1531770484-ssl",
+      "server": "Netlify",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "404 \u2014 Not Found \u2014 The Hitchhiker's Guide to Python",
+     "body_bytes": 7449,
+     "text_length": 721,
+     "text_density": 0.0968,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 2,
+    "items_raw": 2,
+    "text_length_battle": 721
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/sw-battle-missing-page/",
+    "title": "404 \u2014 Not Found \u2014 The Hitchhiker's Guide to Python",
+    "elapsed_ms": 3068.4,
+    "items": 2,
+    "items_raw": 2,
+    "text_length": 690
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "netlify"
+  }
+ ]
+}

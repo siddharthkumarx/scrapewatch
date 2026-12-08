@@ -1,0 +1,197 @@
+{
+ "host": "www.briogeohair.com",
+ "category": "shopify",
+ "kind": "beauty",
+ "shard": 4,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2143.6,
+    "wire_bytes": 50672,
+    "features": {
+     "status": 200,
+     "headers": {
+      "cache-control": "public,max-age=0,must-revalidate",
+      "content-encoding": "gzip",
+      "content-length": "50098",
+      "content-type": "text/html; charset=UTF-8",
+      "etag": "W/\"d5fb7cd0df005c38988c869c5034c569-ssl\"",
+      "server": "Netlify",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Briogeo",
+     "body_bytes": 386210,
+     "text_length": 2653,
+     "text_density": 0.0405,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 8,
+    "items_raw": 8,
+    "text_length_battle": 5197
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Briogeo Hair Care - For Every Force of Nature",
+    "elapsed_ms": 6449.8,
+    "items": 11,
+    "items_raw": 11,
+    "text_length": 4956
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "netlify"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all-products",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all-products",
+    "elapsed_ms": 2280.0,
+    "wire_bytes": 69953,
+    "features": {
+     "status": 200,
+     "headers": {
+      "cache-control": "public,max-age=0,must-revalidate",
+      "content-encoding": "gzip",
+      "content-type": "text/html; charset=UTF-8",
+      "etag": "W/\"77d9a7c06b8060e2d90344ce5f6c1dd0-ssl\"",
+      "server": "Netlify",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Briogeo",
+     "body_bytes": 463865,
+     "text_length": 2663,
+     "text_density": 0.0406,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 16,
+    "items_raw": 16,
+    "text_length_battle": 4829
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all-products",
+    "title": "All Products",
+    "elapsed_ms": 5945.2,
+    "items": 17,
+    "items_raw": 17,
+    "text_length": 4480
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "netlify"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/all-products?page=8192",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all-products?page=8192",
+    "elapsed_ms": 2134.2,
+    "wire_bytes": 69977,
+    "features": {
+     "status": 200,
+     "headers": {
+      "cache-control": "public,max-age=0,must-revalidate",
+      "content-encoding": "gzip",
+      "content-type": "text/html; charset=UTF-8",
+      "etag": "W/\"77d9a7c06b8060e2d90344ce5f6c1dd0-ssl\"",
+      "server": "Netlify",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Briogeo",
+     "body_bytes": 463865,
+     "text_length": 2663,
+     "text_density": 0.0406,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 9,
+    "items_raw": 16,
+    "text_length_battle": 4829
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all-products?page=8192",
+    "title": "All Products",
+    "elapsed_ms": 7153.2,
+    "items": 9,
+    "items_raw": 17,
+    "text_length": 5856
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "netlify"
+  }
+ ]
+}

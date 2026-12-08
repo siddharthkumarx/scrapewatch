@@ -1,0 +1,201 @@
+{
+ "host": "vuejs.org",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 3,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2113.5,
+    "wire_bytes": 14300,
+    "features": {
+     "status": 200,
+     "headers": {
+      "cache-control": "public,max-age=0,must-revalidate",
+      "content-encoding": "gzip",
+      "content-length": "13449",
+      "content-type": "text/html; charset=UTF-8",
+      "etag": "W/\"4ae93f9e757946f235a4512fb9ff7a86-ssl\"",
+      "server": "Netlify",
+      "vary": "Accept-Encoding",
+      "x-frame-options": "ALLOW-FROM https://staging.certification.vuejs.org https://certification.vuejs.org https://certificates.dev https://staging.certificates.dev https://alemira.com https://*.alemira.com"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Vue.js - The Progressive JavaScript Framework | Vue.js",
+     "body_bytes": 83785,
+     "text_length": 2051,
+     "text_density": 0.0313,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 3,
+    "items_raw": 3,
+    "text_length_battle": 2051
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Vue.js - The Progressive JavaScript Framework | Vue.js",
+    "elapsed_ms": 3331.1,
+    "items": 5,
+    "items_raw": 5,
+    "text_length": 1346
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "netlify"
+  },
+  {
+   "role": "listing",
+   "path": "/guide/introduction",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/guide/introduction",
+    "elapsed_ms": 2107.5,
+    "wire_bytes": 20685,
+    "features": {
+     "status": 200,
+     "headers": {
+      "cache-control": "public,max-age=0,must-revalidate",
+      "content-encoding": "gzip",
+      "content-length": "19834",
+      "content-type": "text/html; charset=UTF-8",
+      "etag": "W/\"1915b133da97b7a4609070050bfdfdba-ssl\"",
+      "server": "Netlify",
+      "vary": "Accept-Encoding",
+      "x-frame-options": "ALLOW-FROM https://staging.certification.vuejs.org https://certification.vuejs.org https://certificates.dev https://staging.certificates.dev https://alemira.com https://*.alemira.com"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Introduction | Vue.js",
+     "body_bytes": 114346,
+     "text_length": 1899,
+     "text_density": 0.029,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 51,
+    "items_raw": 51,
+    "text_length_battle": 11059
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/guide/introduction",
+    "title": "Introduction | Vue.js",
+    "elapsed_ms": 3534.1,
+    "items": 56,
+    "items_raw": 56,
+    "text_length": 10420
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "netlify"
+  },
+  {
+   "role": "past_end",
+   "path": "/guide/sw-battle-missing-page/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/guide/sw-battle-missing-page/",
+    "elapsed_ms": 2157.7,
+    "wire_bytes": 6817,
+    "features": {
+     "status": 404,
+     "headers": {
+      "cache-control": "public,max-age=0,must-revalidate",
+      "content-encoding": "gzip",
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/1515775132-ssl",
+      "server": "Netlify",
+      "vary": "Accept-Encoding",
+      "x-frame-options": "ALLOW-FROM https://staging.certification.vuejs.org https://certification.vuejs.org https://certificates.dev https://staging.certificates.dev https://alemira.com https://*.alemira.com"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "404 | Vue.js",
+     "body_bytes": 21093,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 0
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/guide/sw-battle-missing-page/",
+    "title": "404 | Vue.js",
+    "elapsed_ms": 3316.3,
+    "items": 3,
+    "items_raw": 3,
+    "text_length": 238
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "netlify"
+  }
+ ]
+}

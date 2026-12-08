@@ -1,0 +1,196 @@
+{
+ "host": "www.peakdesign.com",
+ "category": "shopify",
+ "kind": "outdoor",
+ "shard": 4,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2660.7,
+    "wire_bytes": 58551,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f66770a254c99-MSP"
+     },
+     "cookie_names": [
+      "__pack"
+     ],
+     "content_type": "text/html",
+     "title": "Bags + Camera Gear | Peak Design",
+     "body_bytes": 292714,
+     "text_length": 1081,
+     "text_density": 0.0165,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 2,
+    "items_raw": 2,
+    "text_length_battle": 1297
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Bags + Camera Gear | Peak Design",
+    "elapsed_ms": 5690.8,
+    "items": 12,
+    "items_raw": 12,
+    "text_length": 2431
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all",
+    "elapsed_ms": 4290.3,
+    "wire_bytes": 139411,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f66ab3854710e-MSP"
+     },
+     "cookie_names": [
+      "__pack"
+     ],
+     "content_type": "text/html",
+     "title": "All Products | Peak Design Official Site",
+     "body_bytes": 1417024,
+     "text_length": 1503,
+     "text_density": 0.0229,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 11,
+    "items_raw": 11,
+    "text_length_battle": 1429
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all",
+    "title": "All Products | Peak Design Official Site",
+    "elapsed_ms": 7307.7,
+    "items": 12,
+    "items_raw": 12,
+    "text_length": 2084
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/all?page=8192",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all?page=8192",
+    "elapsed_ms": 2609.3,
+    "wire_bytes": 139402,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f66f3cf02ad00-MSP"
+     },
+     "cookie_names": [
+      "__pack"
+     ],
+     "content_type": "text/html",
+     "title": "All Products | Peak Design Official Site",
+     "body_bytes": 1417261,
+     "text_length": 1555,
+     "text_density": 0.0237,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 10,
+    "items_raw": 11,
+    "text_length_battle": 1438
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all?page=8192",
+    "title": "All Products | Peak Design Official Site",
+    "elapsed_ms": 8698.0,
+    "items": 7,
+    "items_raw": 12,
+    "text_length": 2083
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

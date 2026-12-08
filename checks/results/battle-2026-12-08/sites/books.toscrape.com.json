@@ -1,0 +1,188 @@
+{
+ "host": "books.toscrape.com",
+ "category": "practice",
+ "kind": "practice",
+ "shard": 6,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2269.6,
+    "wire_bytes": 51562,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "content-length": "51294",
+      "last-modified": "Wed, 08 Feb 2023 21:02:32 GMT",
+      "etag": "\"63e40de8-c85e\""
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "All products | Books to Scrape - Sandbox",
+     "body_bytes": 51294,
+     "text_length": 1810,
+     "text_density": 0.0353,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1810
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "All products | Books to Scrape - Sandbox",
+    "elapsed_ms": 3210.2,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 2029
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/catalogue/page-1.html",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 200,
+    "final": "/catalogue/page-1.html",
+    "elapsed_ms": 2355.7,
+    "wire_bytes": 50737,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "content-length": "50469",
+      "last-modified": "Wed, 08 Feb 2023 21:02:32 GMT",
+      "etag": "\"63e40de8-c525\""
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "All products | Books to Scrape - Sandbox",
+     "body_bytes": 50469,
+     "text_length": 1810,
+     "text_density": 0.0359,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 20,
+    "items_raw": 20,
+    "text_length_battle": 1810
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/catalogue/page-1.html",
+    "title": "All products | Books to Scrape - Sandbox",
+    "elapsed_ms": 2944.5,
+    "items": 20,
+    "items_raw": 20,
+    "text_length": 2029
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/catalogue/page-51.html",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 404,
+    "final": "/catalogue/page-51.html",
+    "elapsed_ms": 2052.3,
+    "wire_bytes": 328,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html",
+      "content-length": "153"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "404 Not Found",
+     "body_bytes": 153,
+     "text_length": 26,
+     "text_density": 0.1699,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 26
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/catalogue/page-51.html",
+    "title": "404 Not Found",
+    "elapsed_ms": 2891.1,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 26
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

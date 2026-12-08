@@ -1,0 +1,204 @@
+{
+ "host": "docs.xarray.dev",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 2,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/stable/",
+    "elapsed_ms": 2171.8,
+    "wire_bytes": 7446,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f695aafb8af78-IAD",
+      "cf-cache-status": "HIT",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "content-encoding": "gzip",
+      "etag": "\"7fba542e97c36579b4dd64a89b575178\"",
+      "last-modified": "Thu, 03 Dec 2026 09:37:08 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Xarray documentation",
+     "body_bytes": 21636,
+     "text_length": 1461,
+     "text_density": 0.0675,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 8,
+    "items_raw": 8,
+    "text_length_battle": 1461
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     302,
+     200
+    ],
+    "final": "/en/stable/",
+    "title": "Xarray documentation",
+    "elapsed_ms": 3209.2,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1288
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/en/stable/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/stable/",
+    "elapsed_ms": 2037.5,
+    "wire_bytes": 6165,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f697ba8090fb9-IAD",
+      "cf-cache-status": "HIT",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "content-encoding": "gzip",
+      "etag": "\"7fba542e97c36579b4dd64a89b575178\"",
+      "last-modified": "Thu, 03 Dec 2026 09:37:08 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Xarray documentation",
+     "body_bytes": 21636,
+     "text_length": 1461,
+     "text_density": 0.0675,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 8,
+    "items_raw": 8,
+    "text_length_battle": 1461
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/en/stable/",
+    "title": "Xarray documentation",
+    "elapsed_ms": 3030.2,
+    "items": 8,
+    "items_raw": 8,
+    "text_length": 1288
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/en/stable/sw-battle-missing-page/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/en/stable/sw-battle-missing-page/",
+    "elapsed_ms": 2175.8,
+    "wire_bytes": 1803,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f699b5b51d600-IAD",
+      "cf-cache-status": "MISS",
+      "cache-control": "max-age=1200",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding, Accept-Language, Cookie"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Documentation page not found - Read the Docs Community",
+     "body_bytes": 2547,
+     "text_length": 136,
+     "text_density": 0.0534,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 136
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/en/stable/sw-battle-missing-page/",
+    "title": "Documentation page not found - Read the Docs Community",
+    "elapsed_ms": 2954.7,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 138
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

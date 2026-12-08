@@ -1,0 +1,205 @@
+{
+ "host": "kinesis-ergo.com",
+ "category": "woocommerce",
+ "kind": "store",
+ "shard": 5,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2144.0,
+    "wire_bytes": 37959,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "cache-control": "public, max-age=0, s-maxage=2592000",
+      "last-modified": "Tue, 08 Dec 2026 21:23:51 GMT",
+      "cf-cache-status": "HIT",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f68d2fbfab163-IAD"
+     },
+     "cookie_names": [
+      "__cf_bm"
+     ],
+     "content_type": "text/html",
+     "title": "Kinesis Ergonomic Keyboards, Mice and Input Solutions",
+     "body_bytes": 173610,
+     "text_length": 446,
+     "text_density": 0.0068,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 3350
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Kinesis Ergonomic Keyboards, Mice and Input Solutions",
+    "elapsed_ms": 3874.4,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 3600
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/shop/adv360-ltd26/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/shop/adv360-ltd26/",
+    "elapsed_ms": 2154.5,
+    "wire_bytes": 37690,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "cache-control": "public, max-age=0, s-maxage=2592000",
+      "last-modified": "Tue, 08 Dec 2026 21:33:23 GMT",
+      "cf-cache-status": "HIT",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f68f8cf23df73-IAD"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Advantage360 Limited Keyboard | Kinesis",
+     "body_bytes": 190707,
+     "text_length": 604,
+     "text_density": 0.0092,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 5,
+    "items_raw": 5,
+    "text_length_battle": 9083
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/shop/adv360-ltd26/",
+    "title": "Advantage360 Limited Keyboard | Kinesis",
+    "elapsed_ms": 3917.7,
+    "items": 5,
+    "items_raw": 5,
+    "text_length": 4011
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/shop/adv360-ltd26/page/8192/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/shop/adv360-ltd26/",
+    "elapsed_ms": 2739.2,
+    "wire_bytes": 38080,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "cache-control": "public, max-age=0, s-maxage=2592000",
+      "last-modified": "Tue, 08 Dec 2026 21:33:23 GMT",
+      "cf-cache-status": "HIT",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f69228fb73e63-IAD"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Advantage360 Limited Keyboard | Kinesis",
+     "body_bytes": 190707,
+     "text_length": 604,
+     "text_density": 0.0092,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 5,
+    "items_raw": 5,
+    "text_length_battle": 9083
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     301,
+     200
+    ],
+    "final": "/shop/adv360-ltd26/",
+    "title": "Advantage360 Limited Keyboard | Kinesis",
+    "elapsed_ms": 4467.1,
+    "items": 5,
+    "items_raw": 5,
+    "text_length": 4011
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

@@ -1,0 +1,215 @@
+{
+ "host": "www.alteclansing.com",
+ "category": "shopify",
+ "kind": "audio",
+ "shard": 5,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2314.9,
+    "wire_bytes": 86043,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:16e0bb23cf3ef451e735088f408b6ec2e6d29d62dc0071fb6e9f5b9c6bd3bd56:62b1a0a3e6f38515e1ba729bee211379\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f67139bfbe725-IAD"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Altec Lansing | Top Speakers, Headphones, and Electronics Since 1927",
+     "body_bytes": 590069,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 19,
+    "items_raw": 19,
+    "text_length_battle": 7510
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Altec Lansing | Top Speakers, Headphones, and Electronics Since 1927",
+    "elapsed_ms": 11373.6,
+    "items": 19,
+    "items_raw": 19,
+    "text_length": 2486
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all",
+    "elapsed_ms": 2319.3,
+    "wire_bytes": 86919,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:5945081913b8a366b500dd5631e646f08a4800be32b69206d8b21212806741bb:62b1a0a3e6f38515e1ba729bee211379\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f6769385028ae-IAD"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Products \u2013 Altec Lansing",
+     "body_bytes": 639449,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 24,
+    "items_raw": 24,
+    "text_length_battle": 7409
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all",
+    "title": "Products \u2013 Altec Lansing",
+    "elapsed_ms": 11329.3,
+    "items": 24,
+    "items_raw": 24,
+    "text_length": 3860
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/all?page=5",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all?page=5",
+    "elapsed_ms": 2172.7,
+    "wire_bytes": 73148,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:4cbfd10b716ee5ee6e147ca9674d9100225a8f5f30948c08ca5895cd69d602db:62b1a0a3e6f38515e1ba729bee211379\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f67be9fcde5f8-IAD"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Products \u2013 Page 5 \u2013 Altec Lansing",
+     "body_bytes": 428173,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 4686
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all?page=5",
+    "title": "Products \u2013 Page 5 \u2013 Altec Lansing",
+    "elapsed_ms": 11575.4,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1270
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

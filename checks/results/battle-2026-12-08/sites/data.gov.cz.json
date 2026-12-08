@@ -1,0 +1,196 @@
+{
+ "host": "data.gov.cz",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 1,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2530.4,
+    "wire_bytes": 14898,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "14139",
+      "last-modified": "Wed, 02 Dec 2026 12:26:37 GMT",
+      "etag": "\"cc0c-661a5c11d1dd2-gzip\"",
+      "vary": "Accept-Encoding",
+      "content-encoding": "gzip",
+      "x-frame-options": "DENY",
+      "x-cache": "CONFIG_NOCACHE"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Port\u00e1l o datech \u010cesk\u00e9 republiky",
+     "body_bytes": 52236,
+     "text_length": 3605,
+     "text_density": 0.069,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 6,
+    "items_raw": 6,
+    "text_length_battle": 3605
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Port\u00e1l o datech \u010cesk\u00e9 republiky",
+    "elapsed_ms": 5463.0,
+    "items": 6,
+    "items_raw": 6,
+    "text_length": 2891
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/datov%C3%A9-sady",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/datov%C3%A9-sady",
+    "elapsed_ms": 3061.9,
+    "wire_bytes": 228471,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "227823",
+      "vary": "Origin",
+      "x-frame-options": "DENY",
+      "x-cache": "CONFIG_NOCACHE"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Datov\u00e9 sady - N\u00e1rodn\u00ed katalog dat (NKD)",
+     "body_bytes": 227823,
+     "text_length": 2825,
+     "text_density": 0.0431,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 25,
+    "items_raw": 25,
+    "text_length_battle": 35484
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/datov%C3%A9-sady",
+    "title": "Datov\u00e9 sady - N\u00e1rodn\u00ed katalog dat (NKD)",
+    "elapsed_ms": 6011.5,
+    "items": 25,
+    "items_raw": 25,
+    "text_length": 37943
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/datov%C3%A9-sady?str%C3%A1nka=2048",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/datov%C3%A9-sady?str%C3%A1nka=2048",
+    "elapsed_ms": 2872.0,
+    "wire_bytes": 132798,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "132150",
+      "vary": "Origin",
+      "x-frame-options": "DENY",
+      "x-cache": "CONFIG_NOCACHE"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Datov\u00e9 sady - N\u00e1rodn\u00ed katalog dat (NKD)",
+     "body_bytes": 132150,
+     "text_length": 2897,
+     "text_density": 0.0442,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 5442
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/datov%C3%A9-sady?str%C3%A1nka=2048",
+    "title": "Datov\u00e9 sady - N\u00e1rodn\u00ed katalog dat (NKD)",
+    "elapsed_ms": 6188.2,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 7827
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

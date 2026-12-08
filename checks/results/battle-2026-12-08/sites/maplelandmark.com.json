@@ -1,0 +1,150 @@
+{
+ "host": "maplelandmark.com",
+ "category": "shopify",
+ "kind": "toys kids",
+ "shard": 0,
+ "reads": 4,
+ "stopped": "refused or unreachable on listing (httpx 429, browser 200, label rate_limit)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2373.6,
+    "wire_bytes": 136602,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:675fc84094811e27e046dbd221f30effb663289d5fb2f2f87bb96890ff1edbf1:4b08612ff8c5390671ae3495f9471ca8\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f65583a4882ea-IAD"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "_shopify_analytics",
+      "_shopify_marketing",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Maple Landmark",
+     "body_bytes": 863180,
+     "text_length": 176,
+     "text_density": 0.0027,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 6,
+    "items_raw": 6,
+    "text_length_battle": 11951
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Maple Landmark",
+    "elapsed_ms": 12156.2,
+    "items": 6,
+    "items_raw": 6,
+    "text_length": 9954
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 429,
+    "final": "/collections/all",
+    "elapsed_ms": 2153.2,
+    "wire_bytes": 893,
+    "features": {
+     "status": 429,
+     "headers": {
+      "content-type": "text/plain",
+      "content-length": "18",
+      "retry-after": "60",
+      "server": "cloudflare",
+      "cf-cache-status": "DYNAMIC",
+      "cf-ray": "a66f65b3193dc562-IAD"
+     },
+     "cookie_names": [],
+     "content_type": "text/plain",
+     "title": null,
+     "body_bytes": 18,
+     "text_length": 18,
+     "text_density": 1.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "rate_limit",
+     "vendor": null,
+     "rule_id": "generic.rate_limit.429",
+     "confidence": 0.9,
+     "signals": [
+      "status in [429]"
+     ]
+    },
+    "label": "rate_limit",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 0
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200,
+     200
+    ],
+    "final": "/collections/all?filter.p.m.product.subdomains=gid%3A%2F%2Fshopify%2FMetaobject%2F217555009675",
+    "title": "Products \u2014 ML",
+    "elapsed_ms": 11881.7,
+    "items": 36,
+    "items_raw": 36,
+    "text_length": 12900
+   },
+   "truth": "rate_limit",
+   "truth_rule": "httpx got 429",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

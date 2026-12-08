@@ -1,0 +1,195 @@
+{
+ "host": "data.gov.ie",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 8,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2961.9,
+    "wire_bytes": 34254,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx/1.30.7",
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "33718",
+      "cache-control": "private",
+      "x-frame-options": "SAMEORIGIN"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Data.gov.ie",
+     "body_bytes": 33718,
+     "text_length": 1979,
+     "text_density": 0.0587,
+     "markers": [
+      "cookie preferences"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1979
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Data.gov.ie",
+    "elapsed_ms": 6602.7,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 2034
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/dataset",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/dataset",
+    "elapsed_ms": 2950.4,
+    "wire_bytes": 229801,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx/1.30.7",
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "229264",
+      "cache-control": "private",
+      "x-frame-options": "SAMEORIGIN"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Datasets - data.gov.ie",
+     "body_bytes": 229264,
+     "text_length": 1689,
+     "text_density": 0.0258,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 20,
+    "items_raw": 20,
+    "text_length_battle": 11974
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/dataset",
+    "title": "Datasets - data.gov.ie",
+    "elapsed_ms": 4178.9,
+    "items": 20,
+    "items_raw": 20,
+    "text_length": 11607
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/dataset?page=2048",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/dataset?page=2048",
+    "elapsed_ms": 2899.4,
+    "wire_bytes": 135868,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx/1.30.7",
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "135331",
+      "cache-control": "private",
+      "x-frame-options": "SAMEORIGIN"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Datasets - data.gov.ie",
+     "body_bytes": 135331,
+     "text_length": 1774,
+     "text_density": 0.0271,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 4938
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/dataset?page=2048",
+    "title": "Datasets - data.gov.ie",
+    "elapsed_ms": 4337.8,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 4532
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

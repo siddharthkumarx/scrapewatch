@@ -1,0 +1,210 @@
+{
+ "host": "audioengine.com",
+ "category": "woocommerce",
+ "kind": "audio",
+ "shard": 1,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2244.5,
+    "wire_bytes": 174692,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "last-modified": "Tue, 08 Dec 2026 23:02:18 GMT",
+      "cache-control": "no-cache, no-store, must-revalidate",
+      "vary": "Accept-Encoding",
+      "x-frame-options": "SAMEORIGIN",
+      "cf-cache-status": "BYPASS",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f66b749d17296-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 854734,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "too many requests"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 3,
+    "items_raw": 3,
+    "text_length_battle": 5349
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Home - Audioengine",
+    "elapsed_ms": 5928.1,
+    "items": 3,
+    "items_raw": 3,
+    "text_length": 3850
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/shop/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/shop/",
+    "elapsed_ms": 7368.7,
+    "wire_bytes": 183014,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "last-modified": "Tue, 08 Dec 2026 23:03:16 GMT",
+      "cache-control": "no-cache, no-store, must-revalidate",
+      "vary": "Accept-Encoding",
+      "x-frame-options": "SAMEORIGIN",
+      "cf-cache-status": "BYPASS",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f66ea79152bab-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 1031253,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "too many requests"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 21,
+    "items_raw": 21,
+    "text_length_battle": 5958
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/shop/",
+    "title": "Shop - Audioengine",
+    "elapsed_ms": 4932.2,
+    "items": 21,
+    "items_raw": 21,
+    "text_length": 3367
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/shop/page/4/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/shop/page/4/",
+    "elapsed_ms": 3765.8,
+    "wire_bytes": 125716,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "cache-control": "no-cache, no-store, must-revalidate",
+      "vary": "Accept-Encoding",
+      "x-frame-options": "SAMEORIGIN",
+      "cf-cache-status": "BYPASS",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f6737e8d17296-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 504119,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "too many requests"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 3292
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/shop/page/4/",
+    "title": "Page not found - Audioengine",
+    "elapsed_ms": 13458.8,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1678
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

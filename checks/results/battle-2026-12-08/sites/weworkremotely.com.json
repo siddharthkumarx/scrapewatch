@@ -1,0 +1,79 @@
+{
+ "host": "weworkremotely.com",
+ "category": "jobs",
+ "kind": "jobs",
+ "shard": 6,
+ "reads": 2,
+ "stopped": "refused or unreachable on home (httpx 200, browser 403, label ok)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 3078.3,
+    "wire_bytes": 68750,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "max-age=0, private, must-revalidate",
+      "cf-cache-status": "DYNAMIC",
+      "server": "cloudflare",
+      "vary": "Accept, Accept-Encoding, Origin",
+      "via": "2.0 heroku-router",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f6821b8b96ba7-DFW"
+     },
+     "cookie_names": [
+      "listing_ad_tracker_id",
+      "_jobs_session"
+     ],
+     "content_type": "text/html",
+     "title": "We Work Remotely: Advanced Remote Job Search",
+     "body_bytes": 612361,
+     "text_length": 2274,
+     "text_density": 0.0347,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 251,
+    "items_raw": 251,
+    "text_length_battle": 52932
+   },
+   "browser": {
+    "status": 403,
+    "statuses": [
+     307,
+     403
+    ],
+    "final": "/",
+    "title": "Just a moment...",
+    "elapsed_ms": 4508.6,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 266
+   },
+   "truth": "ok",
+   "truth_rule": "httpx shows rich content; the browser refused",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

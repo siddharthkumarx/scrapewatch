@@ -1,0 +1,227 @@
+{
+ "host": "oldspice.com",
+ "category": "bigcommerce",
+ "kind": "store",
+ "shard": 3,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2311.7,
+    "wire_bytes": 26697,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "cf-ray": "a66f68a59e556e6f-DFW",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "no-store, no-cache, must-revalidate",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "via": "1.1 google",
+      "x-frame-options": "sameorigin",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "SF-CSRF-TOKEN",
+      "fornax_anonymousId",
+      "athena_short_visit_id",
+      "Shopper-Pref",
+      "Shopper-Pref-v2",
+      "SHOP_SESSION_TOKEN",
+      "__cf_bm"
+     ],
+     "content_type": "text/html",
+     "title": "Old Spice | Official Site",
+     "body_bytes": 149740,
+     "text_length": 2197,
+     "text_density": 0.0335,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 3241
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Old Spice | Official Site",
+    "elapsed_ms": 10714.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1718
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/shop-on-old-spice/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/shop-on-old-spice/",
+    "elapsed_ms": 2409.5,
+    "wire_bytes": 22181,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "cf-ray": "a66f68f698081214-DFW",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "no-store, no-cache, must-revalidate",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "via": "1.1 google",
+      "x-frame-options": "sameorigin",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "fornax_anonymousId",
+      "athena_short_visit_id",
+      "Shopper-Pref",
+      "Shopper-Pref-v2",
+      "XSRF-TOKEN",
+      "lastVisitedCategory",
+      "SHOP_SESSION_TOKEN"
+     ],
+     "content_type": "text/html",
+     "title": "Shop on Old Spice",
+     "body_bytes": 101612,
+     "text_length": 2323,
+     "text_density": 0.0354,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 6,
+    "items_raw": 6,
+    "text_length_battle": 2323
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/shop-on-old-spice/",
+    "title": "Shop on Old Spice",
+    "elapsed_ms": 10815.7,
+    "items": 6,
+    "items_raw": 6,
+    "text_length": 758
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/shop-on-old-spice/?page=2",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/shop-on-old-spice/?page=2",
+    "elapsed_ms": 2356.0,
+    "wire_bytes": 18190,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "cf-ray": "a66f6948cf316e6f-DFW",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "no-store, no-cache, must-revalidate",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "via": "1.1 google",
+      "x-frame-options": "sameorigin",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "fornax_anonymousId",
+      "athena_short_visit_id",
+      "Shopper-Pref",
+      "Shopper-Pref-v2",
+      "SHOP_SESSION_TOKEN"
+     ],
+     "content_type": "text/html",
+     "title": "- Not Found",
+     "body_bytes": 74208,
+     "text_length": 2171,
+     "text_density": 0.0331,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 2171
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/shop-on-old-spice/?page=2",
+    "title": "- Not Found",
+    "elapsed_ms": 10677.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 595
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

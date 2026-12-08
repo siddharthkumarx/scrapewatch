@@ -1,0 +1,221 @@
+{
+ "host": "innersensebeauty.com",
+ "category": "shopify",
+ "kind": "beauty",
+ "shard": 7,
+ "reads": 6,
+ "stopped": "refused or unreachable on past_end (httpx 429, browser 200, label rate_limit)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2483.3,
+    "wire_bytes": 144099,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:074098fb45922862b0d995ac6a9323d9a86767356196362788075efa817f3df4:b7657bb86f7fc1c767b0a8c7e2c288f9\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f66336d9c6901-SEA"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "_shopify_analytics",
+      "_shopify_marketing",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Innersense Organic Beauty \u2013 Innersense Organic Beauty Inc",
+     "body_bytes": 709683,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 14,
+    "items_raw": 14,
+    "text_length_battle": 4522
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Innersense Organic Beauty \u2013 Innersense Organic Beauty Inc",
+    "elapsed_ms": 14467.5,
+    "items": 14,
+    "items_raw": 14,
+    "text_length": 2688
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/shop-all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/shop-all",
+    "elapsed_ms": 2628.5,
+    "wire_bytes": 152420,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:6ff79eab627a2d5caa704f5519c42929bb7ec4e6a2bbdb62126e5e2e1bb30ad0:b7657bb86f7fc1c767b0a8c7e2c288f9\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f669d5c1dc604-SEA"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Shop All \u2013 Innersense Organic Beauty Inc",
+     "body_bytes": 892128,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 39,
+    "items_raw": 39,
+    "text_length_battle": 7851
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/shop-all",
+    "title": "Shop All \u2013 Innersense Organic Beauty Inc",
+    "elapsed_ms": 13978.3,
+    "items": 39,
+    "items_raw": 39,
+    "text_length": 3974
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/shop-all?page=4",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 429,
+    "final": "/collections/shop-all?page=4",
+    "elapsed_ms": 2104.5,
+    "wire_bytes": 899,
+    "features": {
+     "status": 429,
+     "headers": {
+      "content-type": "text/plain",
+      "content-length": "18",
+      "retry-after": "60",
+      "server": "cloudflare",
+      "cf-cache-status": "DYNAMIC",
+      "cf-ray": "a66f67054a8dfa3b-SEA"
+     },
+     "cookie_names": [],
+     "content_type": "text/plain",
+     "title": null,
+     "body_bytes": 18,
+     "text_length": 18,
+     "text_density": 1.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "rate_limit",
+     "vendor": null,
+     "rule_id": "generic.rate_limit.429",
+     "confidence": 0.9,
+     "signals": [
+      "status in [429]"
+     ]
+    },
+    "label": "rate_limit",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 0
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/shop-all?page=4",
+    "title": "Shop All \u2013 Page 4 \u2013 Innersense Organic Beauty Inc",
+    "elapsed_ms": 14915.1,
+    "items": 0,
+    "items_raw": 8,
+    "text_length": 1051
+   },
+   "truth": "rate_limit",
+   "truth_rule": "httpx got 429",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

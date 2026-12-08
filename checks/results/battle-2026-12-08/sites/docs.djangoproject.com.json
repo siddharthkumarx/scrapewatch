@@ -1,0 +1,205 @@
+{
+ "host": "docs.djangoproject.com",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 7,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/6.1/",
+    "elapsed_ms": 2190.7,
+    "wire_bytes": 12188,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "10650",
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "max-age=300",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish, 1.1 varnish",
+      "x-cache": "HIT, HIT",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Django documentation | Django documentation | Django",
+     "body_bytes": 54777,
+     "text_length": 10342,
+     "text_density": 0.1888,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 10342
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     302,
+     200
+    ],
+    "final": "/en/6.1/",
+    "title": "Django documentation | Django documentation | Django",
+    "elapsed_ms": 2895.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 10136
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "fastly"
+  },
+  {
+   "role": "listing",
+   "path": "/en/5.1/ref/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/5.1/ref/",
+    "elapsed_ms": 2150.4,
+    "wire_bytes": 7560,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "6755",
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "max-age=300",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish, 1.1 varnish",
+      "x-cache": "HIT, MISS",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "API Reference | Django documentation | Django",
+     "body_bytes": 32672,
+     "text_length": 4198,
+     "text_density": 0.1285,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 28,
+    "items_raw": 28,
+    "text_length_battle": 4198
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/en/5.1/ref/",
+    "title": "API Reference | Django documentation | Django",
+    "elapsed_ms": 2709.7,
+    "items": 28,
+    "items_raw": 28,
+    "text_length": 3909
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "fastly"
+  },
+  {
+   "role": "past_end",
+   "path": "/en/5.1/ref/sw-battle-missing-page/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/en/5.1/ref/sw-battle-missing-page/",
+    "elapsed_ms": 2186.1,
+    "wire_bytes": 4707,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-length": "4033",
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish, 1.1 varnish",
+      "x-cache": "MISS, MISS",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Page not found | Django",
+     "body_bytes": 14491,
+     "text_length": 2025,
+     "text_density": 0.1397,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 2025
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/en/5.1/ref/sw-battle-missing-page/",
+    "title": "Page not found | Django",
+    "elapsed_ms": 2902.5,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1847
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "fastly"
+  }
+ ]
+}

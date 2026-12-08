@@ -1,0 +1,204 @@
+{
+ "host": "mypy.readthedocs.io",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 4,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/stable/",
+    "elapsed_ms": 2272.3,
+    "wire_bytes": 16784,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f67e9fa598c1f-PIT",
+      "cf-cache-status": "HIT",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "content-encoding": "gzip",
+      "etag": "\"b42c503bd394de89883f6da8dacf3322\"",
+      "last-modified": "Wed, 28 Oct 2026 18:57:09 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "mypy 2.4.1 documentation",
+     "body_bytes": 77535,
+     "text_length": 12128,
+     "text_density": 0.1851,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 38,
+    "items_raw": 38,
+    "text_length_battle": 14415
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     302,
+     200
+    ],
+    "final": "/en/stable/",
+    "title": "mypy 2.4.1 documentation",
+    "elapsed_ms": 3222.9,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 14271
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/en/stable/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/stable/",
+    "elapsed_ms": 2112.1,
+    "wire_bytes": 15423,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f680b3d86a213-MSP",
+      "cf-cache-status": "HIT",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "content-encoding": "gzip",
+      "etag": "\"b42c503bd394de89883f6da8dacf3322\"",
+      "last-modified": "Wed, 28 Oct 2026 18:57:09 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "mypy 2.4.1 documentation",
+     "body_bytes": 77535,
+     "text_length": 12128,
+     "text_density": 0.1851,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 38,
+    "items_raw": 38,
+    "text_length_battle": 14415
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/en/stable/",
+    "title": "mypy 2.4.1 documentation",
+    "elapsed_ms": 2968.4,
+    "items": 38,
+    "items_raw": 38,
+    "text_length": 14271
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/en/stable/sw-battle-missing-page.html",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/en/stable/sw-battle-missing-page.html",
+    "elapsed_ms": 2134.7,
+    "wire_bytes": 1882,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f682add2aa213-MSP",
+      "cf-cache-status": "MISS",
+      "cache-control": "max-age=1200",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding, Accept-Language, Cookie"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Documentation page not found - Read the Docs Community",
+     "body_bytes": 2555,
+     "text_length": 140,
+     "text_density": 0.0548,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 140
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/en/stable/sw-battle-missing-page.html",
+    "title": "Documentation page not found - Read the Docs Community",
+    "elapsed_ms": 2945.8,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 142
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

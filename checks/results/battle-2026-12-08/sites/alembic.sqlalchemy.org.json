@@ -1,0 +1,199 @@
+{
+ "host": "alembic.sqlalchemy.org",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 1,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/latest/",
+    "elapsed_ms": 2401.9,
+    "wire_bytes": 13540,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "last-modified": "Wed, 02 Dec 2026 20:00:32 GMT",
+      "vary": "Accept-Encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f681cea8ce9e3-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Welcome to Alembic\u2019s documentation! \u2014 Alembic 1.20.1 documentation",
+     "body_bytes": 104432,
+     "text_length": 7406,
+     "text_density": 0.113,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 25,
+    "items_raw": 25,
+    "text_length_battle": 9332
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     302,
+     200
+    ],
+    "final": "/en/latest/",
+    "title": "Welcome to Alembic\u2019s documentation! \u2014 Alembic 1.20.1 documentation",
+    "elapsed_ms": 3443.9,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 9062
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/en/latest/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/latest/",
+    "elapsed_ms": 2174.3,
+    "wire_bytes": 12665,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "last-modified": "Wed, 02 Dec 2026 20:00:32 GMT",
+      "vary": "Accept-Encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f683fdda498a2-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Welcome to Alembic\u2019s documentation! \u2014 Alembic 1.20.1 documentation",
+     "body_bytes": 104432,
+     "text_length": 7406,
+     "text_density": 0.113,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 25,
+    "items_raw": 25,
+    "text_length_battle": 9332
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/en/latest/",
+    "title": "Welcome to Alembic\u2019s documentation! \u2014 Alembic 1.20.1 documentation",
+    "elapsed_ms": 3284.1,
+    "items": 25,
+    "items_raw": 25,
+    "text_length": 9062
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/en/latest/sw-battle-missing-page/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/en/latest/sw-battle-missing-page/",
+    "elapsed_ms": 2109.1,
+    "wire_bytes": 5062,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "last-modified": "Wed, 02 Dec 2026 20:00:32 GMT",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f68621c1d11d4-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Search - Alembic 1.20.1 documentation",
+     "body_bytes": 16927,
+     "text_length": 726,
+     "text_density": 0.0429,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 23,
+    "items_raw": 23,
+    "text_length_battle": 657
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/en/latest/sw-battle-missing-page/",
+    "title": "Search - Alembic 1.20.1 documentation",
+    "elapsed_ms": 3734.6,
+    "items": 23,
+    "items_raw": 23,
+    "text_length": 505
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

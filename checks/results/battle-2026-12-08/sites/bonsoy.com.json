@@ -1,0 +1,196 @@
+{
+ "host": "bonsoy.com",
+ "category": "woocommerce",
+ "kind": "store",
+ "shard": 9,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 3452.0,
+    "wire_bytes": 45468,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "vary": "Accept-Encoding",
+      "server": "cloudflare",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f677f0b2b9067-DFW"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Bonsoy Beverage Co.",
+     "body_bytes": 231381,
+     "text_length": 258,
+     "text_density": 0.0039,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 3,
+    "items_raw": 3,
+    "text_length_battle": 2777
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Bonsoy Beverage Co.",
+    "elapsed_ms": 11458.0,
+    "items": 2,
+    "items_raw": 2,
+    "text_length": 3020
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/shop/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/shop/",
+    "elapsed_ms": 3032.0,
+    "wire_bytes": 41051,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "vary": "Accept-Encoding",
+      "server": "cloudflare",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f67dc2a31ead1-DFW"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Merch - Bonsoy Beverage Co. Archive | Bonsoy Beverage Co.",
+     "body_bytes": 376252,
+     "text_length": 1111,
+     "text_density": 0.017,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 34,
+    "items_raw": 34,
+    "text_length_battle": 5550
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/shop/",
+    "title": "Merch - Bonsoy Beverage Co. Archive | Bonsoy Beverage Co.",
+    "elapsed_ms": 13082.9,
+    "items": 34,
+    "items_raw": 34,
+    "text_length": 3135
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/shop/page/8192/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/shop/page/8192/",
+    "elapsed_ms": 2751.9,
+    "wire_bytes": 41353,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "vary": "Accept-Encoding",
+      "server": "cloudflare",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f6842e9c89067-DFW"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Merch - Bonsoy Beverage Co. - Page 8192 Archive | Bonsoy Beverage Co.",
+     "body_bytes": 377496,
+     "text_length": 805,
+     "text_density": 0.0123,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 31,
+    "items_raw": 34,
+    "text_length_battle": 5517
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/shop/page/8192/",
+    "title": "Merch - Bonsoy Beverage Co. - Page 8192 Archive | Bonsoy Beverage Co.",
+    "elapsed_ms": 13217.4,
+    "items": 32,
+    "items_raw": 34,
+    "text_length": 3101
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

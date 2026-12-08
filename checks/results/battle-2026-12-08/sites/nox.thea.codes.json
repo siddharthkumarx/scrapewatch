@@ -1,0 +1,204 @@
+{
+ "host": "nox.thea.codes",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 0,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/stable/",
+    "elapsed_ms": 2228.1,
+    "wire_bytes": 6164,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f6831db7fc993-IAD",
+      "cf-cache-status": "HIT",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "content-encoding": "gzip",
+      "etag": "\"c6ee2ce4877fff093461a993555db2f2\"",
+      "last-modified": "Tue, 20 Oct 2026 22:07:06 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Welcome to Nox \u2014 Nox 2026.10.20 documentation",
+     "body_bytes": 13819,
+     "text_length": 2990,
+     "text_density": 0.2164,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 4,
+    "items_raw": 4,
+    "text_length_battle": 2990
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     302,
+     200
+    ],
+    "final": "/en/stable/",
+    "title": "Welcome to Nox \u2014 Nox 2026.10.20 documentation",
+    "elapsed_ms": 2986.1,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 2944
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/en/stable/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/stable/",
+    "elapsed_ms": 2028.4,
+    "wire_bytes": 4889,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f6851684dc993-IAD",
+      "cf-cache-status": "HIT",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "content-encoding": "gzip",
+      "etag": "\"c6ee2ce4877fff093461a993555db2f2\"",
+      "last-modified": "Tue, 20 Oct 2026 22:07:06 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Welcome to Nox \u2014 Nox 2026.10.20 documentation",
+     "body_bytes": 13819,
+     "text_length": 2990,
+     "text_density": 0.2164,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 4,
+    "items_raw": 4,
+    "text_length_battle": 2990
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/en/stable/",
+    "title": "Welcome to Nox \u2014 Nox 2026.10.20 documentation",
+    "elapsed_ms": 2998.9,
+    "items": 4,
+    "items_raw": 4,
+    "text_length": 2944
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/en/stable/sw-battle-missing-page/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/en/stable/sw-battle-missing-page/",
+    "elapsed_ms": 2192.8,
+    "wire_bytes": 1800,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f68710d429d98-IAD",
+      "cf-cache-status": "MISS",
+      "cache-control": "max-age=1200",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding, Accept-Language, Cookie"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Documentation page not found - Read the Docs Community",
+     "body_bytes": 2545,
+     "text_length": 135,
+     "text_density": 0.053,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 135
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/en/stable/sw-battle-missing-page/",
+    "title": "Documentation page not found - Read the Docs Community",
+    "elapsed_ms": 2795.2,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 137
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

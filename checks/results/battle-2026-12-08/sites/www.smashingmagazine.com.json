@@ -1,0 +1,200 @@
+{
+ "host": "www.smashingmagazine.com",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 8,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2042.8,
+    "wire_bytes": 98766,
+    "features": {
+     "status": 200,
+     "headers": {
+      "cache-control": "No-Cache",
+      "content-encoding": "gzip",
+      "content-length": "98102",
+      "content-type": "text/html; charset=UTF-8",
+      "etag": "W/\"8f493cab5cff35662b7509ea5e254875-ssl\"",
+      "server": "Netlify",
+      "vary": "Accept-Encoding",
+      "x-frame-options": "SAMEORIGIN"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Smashing Magazine \u2014 For Web Designers And Developers",
+     "body_bytes": 312482,
+     "text_length": 3138,
+     "text_density": 0.0479,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 17,
+    "items_raw": 17,
+    "text_length_battle": 9048
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Smashing Magazine \u2014 For Web Designers And Developers",
+    "elapsed_ms": 3669.0,
+    "items": 17,
+    "items_raw": 17,
+    "text_length": 8173
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "netlify"
+  },
+  {
+   "role": "listing",
+   "path": "/articles/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/articles/",
+    "elapsed_ms": 2074.4,
+    "wire_bytes": 89657,
+    "features": {
+     "status": 200,
+     "headers": {
+      "cache-control": "No-Cache",
+      "content-encoding": "gzip",
+      "content-type": "text/html; charset=UTF-8",
+      "etag": "W/\"a5ceab5f0abaf688526a64b8c28d954e-ssl\"",
+      "server": "Netlify",
+      "vary": "Accept-Encoding",
+      "x-frame-options": "SAMEORIGIN"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Articles \u2014 Smashing Magazine",
+     "body_bytes": 278743,
+     "text_length": 3924,
+     "text_density": 0.0599,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 10,
+    "items_raw": 10,
+    "text_length_battle": 4987
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/articles/",
+    "title": "Articles \u2014 Smashing Magazine",
+    "elapsed_ms": 2715.8,
+    "items": 10,
+    "items_raw": 10,
+    "text_length": 4084
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "netlify"
+  },
+  {
+   "role": "past_end",
+   "path": "/articles/page/512/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/articles/page/512/",
+    "elapsed_ms": 2044.1,
+    "wire_bytes": 23737,
+    "features": {
+     "status": 404,
+     "headers": {
+      "cache-control": "No-Cache",
+      "content-encoding": "gzip",
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/1510545014-ssl",
+      "server": "Netlify",
+      "vary": "Accept-Encoding",
+      "x-frame-options": "SAMEORIGIN"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "404 Page not found \u2014 Smashing Magazine",
+     "body_bytes": 154808,
+     "text_length": 1772,
+     "text_density": 0.027,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1772
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/articles/page/512/",
+    "title": "404 Page not found \u2014 Smashing Magazine",
+    "elapsed_ms": 2772.7,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1632
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "netlify"
+  }
+ ]
+}

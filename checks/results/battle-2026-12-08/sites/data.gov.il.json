@@ -1,0 +1,75 @@
+{
+ "host": "data.gov.il",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 8,
+ "reads": 2,
+ "stopped": "refused or unreachable on home (httpx 403, browser 403, label block)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 403,
+    "final": "/",
+    "elapsed_ms": 2059.4,
+    "wire_bytes": 1246,
+    "features": {
+     "status": 403,
+     "headers": {
+      "server": "CloudFront",
+      "content-type": "text/html",
+      "content-length": "919",
+      "x-cache": "Error from cloudfront",
+      "via": "1.1 20543c268d5f5f03956933e9ae54683e.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "aP7EN3DEDy8PuTyArVJoqMqoBkT7G_EvrKI0Kttk9QGf-JQLqFXpbQ=="
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "ERROR: The request could not be satisfied",
+     "body_bytes": 919,
+     "text_length": 511,
+     "text_density": 0.556,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "block",
+     "vendor": "aws_waf",
+     "rule_id": "aws_waf.block",
+     "confidence": 0.8,
+     "signals": [
+      "status in [403]",
+      "header x-cache ~ ^error from cloudfront$"
+     ]
+    },
+    "label": "block",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 511
+   },
+   "browser": {
+    "status": 403,
+    "statuses": [
+     403
+    ],
+    "final": "/",
+    "title": "ERROR: The request could not be satisfied",
+    "elapsed_ms": 2586.1,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 512
+   },
+   "truth": "block",
+   "truth_rule": "both reads refused (403, 403)",
+   "review_key": null,
+   "edge": "cloudfront"
+  }
+ ]
+}

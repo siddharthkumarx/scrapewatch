@@ -1,0 +1,205 @@
+{
+ "host": "data.ny.gov",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 2,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 3491.8,
+    "wire_bytes": 174331,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "SAMEORIGIN",
+      "vary": "Accept",
+      "etag": "W/\"ab6f8060fe40afeee54a30a53efb04fc\"",
+      "cache-control": "max-age=0, private, must-revalidate",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "_frontend_session"
+     ],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 802351,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 7,
+    "items_raw": 7,
+    "text_length_battle": 4319
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "State of New York | Open Data | State of New York",
+    "elapsed_ms": 6573.9,
+    "items": 7,
+    "items_raw": 7,
+    "text_length": 1886
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/browse",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/browse",
+    "elapsed_ms": 2556.6,
+    "wire_bytes": 160447,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "SAMEORIGIN",
+      "vary": "Accept",
+      "etag": "W/\"167e5a1110107a72493622df2e5c7934\"",
+      "cache-control": "max-age=0, private, must-revalidate",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "_frontend_session"
+     ],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 739214,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 6,
+    "items_raw": 6,
+    "text_length_battle": 703
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/browse?sortBy=relevance&page=1&pageSize=20",
+    "title": "Catalog | State of New York",
+    "elapsed_ms": 4894.0,
+    "items": 11,
+    "items_raw": 11,
+    "text_length": 9878
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/browse?page=8192",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/browse?page=8192",
+    "elapsed_ms": 2655.1,
+    "wire_bytes": 160450,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "SAMEORIGIN",
+      "vary": "Accept",
+      "etag": "W/\"d6bb9e6056bca1077aa29505575ca2de\"",
+      "cache-control": "max-age=0, private, must-revalidate",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "_frontend_session"
+     ],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 739390,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 6,
+    "items_raw": 6,
+    "text_length_battle": 703
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/browse?sortBy=relevance&page=8192&pageSize=20",
+    "title": "Catalog | State of New York",
+    "elapsed_ms": 6506.2,
+    "items": 6,
+    "items_raw": 6,
+    "text_length": 300
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

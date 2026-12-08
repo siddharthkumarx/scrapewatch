@@ -1,0 +1,211 @@
+{
+ "host": "www.404media.co",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 3,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2076.0,
+    "wire_bytes": 12830,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "12152",
+      "etag": "W/\"10525-MuhMPopwgQP46JjKzV8q6SIWUdI\"",
+      "content-encoding": "gzip",
+      "cache-control": "public, max-age=0",
+      "server": "openresty",
+      "via": "1.1 varnish, 1.1 varnish, 1.1 varnish",
+      "content-type": "text/html; charset=utf-8",
+      "x-cache": "MISS, HIT, HIT",
+      "vary": "Cookie, Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "404 Media",
+     "body_bytes": 66853,
+     "text_length": 4190,
+     "text_density": 0.0639,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "error_page",
+     "vendor": null,
+     "rule_id": "generic.error_page.soft_404",
+     "confidence": 0.65,
+     "signals": [
+      "status in [200]",
+      "title ~ \\b(404|page not found|not found|no longer available|does not exist)\\b"
+     ]
+    },
+    "label": "error_page",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 8,
+    "items_raw": 8,
+    "text_length_battle": 4159
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "404 Media",
+    "elapsed_ms": 5864.4,
+    "items": 8,
+    "items_raw": 8,
+    "text_length": 3914
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "fastly"
+  },
+  {
+   "role": "listing",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2054.2,
+    "wire_bytes": 12830,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "12152",
+      "etag": "W/\"10525-MuhMPopwgQP46JjKzV8q6SIWUdI\"",
+      "content-encoding": "gzip",
+      "cache-control": "public, max-age=0",
+      "server": "openresty",
+      "via": "1.1 varnish, 1.1 varnish, 1.1 varnish",
+      "content-type": "text/html; charset=utf-8",
+      "x-cache": "MISS, HIT, HIT",
+      "vary": "Cookie, Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "404 Media",
+     "body_bytes": 66853,
+     "text_length": 4190,
+     "text_density": 0.0639,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "error_page",
+     "vendor": null,
+     "rule_id": "generic.error_page.soft_404",
+     "confidence": 0.65,
+     "signals": [
+      "status in [200]",
+      "title ~ \\b(404|page not found|not found|no longer available|does not exist)\\b"
+     ]
+    },
+    "label": "error_page",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 8,
+    "items_raw": 8,
+    "text_length_battle": 4159
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "404 Media",
+    "elapsed_ms": 4499.7,
+    "items": 8,
+    "items_raw": 8,
+    "text_length": 4024
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "fastly"
+  },
+  {
+   "role": "past_end",
+   "path": "/page/320/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/page/320/",
+    "elapsed_ms": 2184.9,
+    "wire_bytes": 7927,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-length": "7174",
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-cache, max-age=0, no-store, must-revalidate, max-stale=0, post-check=0, pre-check=0",
+      "etag": "W/\"6660-HxJ/FDQPBIt/Q/HNZ/Di7C16JhM\"",
+      "via": "1.1 varnish, 1.1 varnish, 1.1 varnish",
+      "server": "openresty",
+      "content-encoding": "gzip",
+      "x-cache": "MISS, HIT, MISS",
+      "vary": "Cookie, Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "404 Media",
+     "body_bytes": 26208,
+     "text_length": 821,
+     "text_density": 0.0313,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 821
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/page/320/",
+    "title": "404 Media",
+    "elapsed_ms": 4140.8,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 577
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "fastly"
+  }
+ ]
+}

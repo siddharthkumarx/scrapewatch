@@ -1,0 +1,200 @@
+{
+ "host": "djangojobs.net",
+ "category": "jobs",
+ "kind": "jobs",
+ "shard": 1,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2609.3,
+    "wire_bytes": 10538,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "cf-cache-status": "HIT",
+      "cache-control": "no-cache",
+      "x-frame-options": "DENY",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f6746a9e7f959-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Django Developer Jobs & Python Careers | DjangoJobs.net",
+     "body_bytes": 33319,
+     "text_length": 6445,
+     "text_density": 0.1934,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 12,
+    "items_raw": 12,
+    "text_length_battle": 6445
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Django Developer Jobs & Python Careers | DjangoJobs.net",
+    "elapsed_ms": 10744.9,
+    "items": 12,
+    "items_raw": 12,
+    "text_length": 6549
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/jobs",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/jobs",
+    "elapsed_ms": 2291.6,
+    "wire_bytes": 5739,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "cf-cache-status": "HIT",
+      "cache-control": "no-cache",
+      "x-frame-options": "DENY",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f679a1f407a17-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Django Developer Jobs \u2014 Open Django & Python Roles | DjangoJobs.net",
+     "body_bytes": 14853,
+     "text_length": 5753,
+     "text_density": 0.3873,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 12,
+    "items_raw": 12,
+    "text_length_battle": 5753
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/jobs?rust_requirement=required",
+    "title": "Django Developer Jobs \u2014 Browse Open Roles | DjangoJobs.net",
+    "elapsed_ms": 10718.6,
+    "items": 12,
+    "items_raw": 12,
+    "text_length": 5853
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/jobs/?page=17",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/jobs?page=17",
+    "elapsed_ms": 2340.9,
+    "wire_bytes": 4835,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "cf-cache-status": "HIT",
+      "cache-control": "no-cache",
+      "x-frame-options": "DENY",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f67ebfb2dc373-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Django Developer Jobs \u2014 Open Django & Python Roles | DjangoJobs.net",
+     "body_bytes": 6818,
+     "text_length": 1438,
+     "text_density": 0.2109,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1438
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     301,
+     200
+    ],
+    "final": "/jobs?page=17",
+    "title": "500 \u2014 Unexpected error | DjangoJobs.net",
+    "elapsed_ms": 10834.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1085
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "host": "opendata.swiss",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 0,
+ "reads": 2,
+ "stopped": "refused or unreachable on home (httpx 200, browser 403, label ok)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/de",
+    "elapsed_ms": 3026.9,
+    "wire_bytes": 25023,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "23224",
+      "etag": "W/\"5ab8-bWJ9YfQyW609tfPiP+UYZ5c/VXU\""
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "opendata.swiss",
+     "body_bytes": 23224,
+     "text_length": 1474,
+     "text_density": 0.0635,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1474
+   },
+   "browser": {
+    "status": 403,
+    "statuses": [
+     403
+    ],
+    "final": "/",
+    "title": "403 Forbidden",
+    "elapsed_ms": 2833.7,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 19
+   },
+   "truth": "ok",
+   "truth_rule": "httpx shows rich content; the browser refused",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

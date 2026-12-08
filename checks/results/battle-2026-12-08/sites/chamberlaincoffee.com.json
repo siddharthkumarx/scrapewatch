@@ -1,0 +1,194 @@
+{
+ "host": "chamberlaincoffee.com",
+ "category": "shopify",
+ "kind": "coffee and tea",
+ "shard": 4,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2522.1,
+    "wire_bytes": 133041,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "cache-control": "public, max-age=30, stale-while-revalidate=30",
+      "vary": "Accept-Encoding",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f65435ab5072c-MSP"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Chamberlain Coffee - Cold Brew, Matcha, & More",
+     "body_bytes": 877111,
+     "text_length": 358,
+     "text_density": 0.0055,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1546
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Chamberlain Coffee - Cold Brew, Matcha, & More",
+    "elapsed_ms": 4515.4,
+    "items": 11,
+    "items_raw": 11,
+    "text_length": 3515
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/browse-all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/browse-all",
+    "elapsed_ms": 2230.7,
+    "wire_bytes": 110523,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "cache-control": "public, max-age=30, stale-while-revalidate=30",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f656f5f6dfb43-MSP"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Discover All Chamberlain Coffee Products | By Emma Chamberlain",
+     "body_bytes": 860511,
+     "text_length": 548,
+     "text_density": 0.0084,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 12,
+    "items_raw": 12,
+    "text_length_battle": 1537
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/browse-all",
+    "title": "Discover All Chamberlain Coffee Products | By Emma Chamberlain",
+    "elapsed_ms": 3663.4,
+    "items": 12,
+    "items_raw": 12,
+    "text_length": 1994
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/browse-all?page=8192",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/browse-all?page=8192",
+    "elapsed_ms": 2201.0,
+    "wire_bytes": 110798,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "cache-control": "public, max-age=30, stale-while-revalidate=30",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f659459dc4aa8-MSP"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Discover All Chamberlain Coffee Products | By Emma Chamberlain",
+     "body_bytes": 860676,
+     "text_length": 548,
+     "text_density": 0.0084,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 12,
+    "items_raw": 12,
+    "text_length_battle": 1537
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/browse-all?page=8192",
+    "title": "Discover All Chamberlain Coffee Products | By Emma Chamberlain",
+    "elapsed_ms": 3370.8,
+    "items": 5,
+    "items_raw": 12,
+    "text_length": 1994
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

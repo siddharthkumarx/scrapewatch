@@ -1,0 +1,76 @@
+{
+ "host": "cookieandkate.com",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 2,
+ "reads": 2,
+ "stopped": "refused or unreachable on home (httpx 403, browser 403, label challenge)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 403,
+    "final": "/",
+    "elapsed_ms": 2031.0,
+    "wire_bytes": 4879,
+    "features": {
+     "status": 403,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "cf-mitigated": "challenge",
+      "server": "cloudflare",
+      "x-frame-options": "SAMEORIGIN",
+      "vary": "accept-encoding",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f6a278e75f6e6-IAD"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Just a moment...",
+     "body_bytes": 5270,
+     "text_length": 41,
+     "text_density": 0.0078,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "challenge",
+     "vendor": "cloudflare",
+     "rule_id": "cloudflare.challenge",
+     "confidence": 0.95,
+     "signals": [
+      "header cf-mitigated ~ ^challenge$"
+     ]
+    },
+    "label": "challenge",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 0
+   },
+   "browser": {
+    "status": 403,
+    "statuses": [
+     307,
+     403
+    ],
+    "final": "/",
+    "title": "Just a moment...",
+    "elapsed_ms": 4565.8,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 265
+   },
+   "truth": "block",
+   "truth_rule": "both reads refused (403, 403)",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

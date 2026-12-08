@@ -1,0 +1,215 @@
+{
+ "host": "www.tomshardware.com",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 2,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2046.3,
+    "wire_bytes": 403835,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "401905",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "SAMEORIGIN",
+      "last-modified": "Tue, 08 Dec 2026 22:57:00 GMT",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish, 1.1 varnish",
+      "vary": "Accept-Encoding, X-FTR-kiosq-server-side-user-status, X-FTR-kiosq-access, X-Country-Code, X-FTR-ABTest-Group",
+      "x-cache": "HIT-CLUSTER",
+      "cache-control": "no-store,private"
+     },
+     "cookie_names": [
+      "FTR_Country_Code",
+      "FTR_Cache_Status"
+     ],
+     "content_type": "text/html",
+     "title": "Tom's Hardware: For The Hardcore PC Enthusiast",
+     "body_bytes": 1790562,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 74,
+    "items_raw": 74,
+    "text_length_battle": 26709
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Tom's Hardware: For The Hardcore PC Enthusiast",
+    "elapsed_ms": 17097.0,
+    "items": 77,
+    "items_raw": 77,
+    "text_length": 17372
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "fastly"
+  },
+  {
+   "role": "listing",
+   "path": "/news",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/news",
+    "elapsed_ms": 2003.3,
+    "wire_bytes": 376086,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "374097",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "SAMEORIGIN",
+      "last-modified": "Tue, 08 Dec 2026 22:57:06 GMT",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish, 1.1 varnish",
+      "vary": "Accept-Encoding, X-FTR-kiosq-server-side-user-status, X-FTR-kiosq-access, X-Country-Code, X-FTR-ABTest-Group",
+      "x-cache": "HIT-CLUSTER",
+      "cache-control": "no-store,private"
+     },
+     "cookie_names": [
+      "FTR_Country_Code",
+      "FTR_Cache_Status"
+     ],
+     "content_type": "text/html",
+     "title": "News | Tom's Hardware",
+     "body_bytes": 1565605,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 12,
+    "items_raw": 12,
+    "text_length_battle": 10496
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/news",
+    "title": "News | Tom's Hardware",
+    "elapsed_ms": 16124.6,
+    "items": 13,
+    "items_raw": 13,
+    "text_length": 5639
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "fastly"
+  },
+  {
+   "role": "past_end",
+   "path": "/news/page/40960",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/news",
+    "elapsed_ms": 2188.6,
+    "wire_bytes": 377374,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "374097",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "SAMEORIGIN",
+      "last-modified": "Tue, 08 Dec 2026 22:57:06 GMT",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish, 1.1 varnish",
+      "vary": "Accept-Encoding, X-FTR-kiosq-server-side-user-status, X-FTR-kiosq-access, X-Country-Code, X-FTR-ABTest-Group",
+      "x-cache": "HIT-CLUSTER",
+      "cache-control": "no-store,private"
+     },
+     "cookie_names": [
+      "FTR_Country_Code",
+      "FTR_Cache_Status"
+     ],
+     "content_type": "text/html",
+     "title": "News | Tom's Hardware",
+     "body_bytes": 1565605,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 12,
+    "items_raw": 12,
+    "text_length_battle": 10496
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     301,
+     200
+    ],
+    "final": "/news",
+    "title": "News | Tom's Hardware",
+    "elapsed_ms": 15618.5,
+    "items": 13,
+    "items_raw": 13,
+    "text_length": 5633
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "fastly"
+  }
+ ]
+}

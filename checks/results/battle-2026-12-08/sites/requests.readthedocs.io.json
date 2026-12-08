@@ -1,0 +1,204 @@
+{
+ "host": "requests.readthedocs.io",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 3,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/latest/",
+    "elapsed_ms": 2224.7,
+    "wire_bytes": 7570,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f6993ba465062-DFW",
+      "cf-cache-status": "HIT",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "content-encoding": "gzip",
+      "etag": "\"f198e388435a17a3c415d19c892e4832\"",
+      "last-modified": "Mon, 17 Aug 2026 19:04:13 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Requests: HTTP for Humans\u2122 \u2014 Requests 2.34.2 documentation",
+     "body_bytes": 22519,
+     "text_length": 4195,
+     "text_density": 0.1863,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 14,
+    "items_raw": 14,
+    "text_length_battle": 4195
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     302,
+     200
+    ],
+    "final": "/en/latest/",
+    "title": "Requests: HTTP for Humans\u2122 \u2014 Requests 2.34.2 documentation",
+    "elapsed_ms": 3411.7,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 4199
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/en/latest/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/latest/",
+    "elapsed_ms": 2096.0,
+    "wire_bytes": 6196,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f69b64e5646cc-DFW",
+      "cf-cache-status": "HIT",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "content-encoding": "gzip",
+      "etag": "\"f198e388435a17a3c415d19c892e4832\"",
+      "last-modified": "Mon, 17 Aug 2026 19:04:13 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Requests: HTTP for Humans\u2122 \u2014 Requests 2.34.2 documentation",
+     "body_bytes": 22519,
+     "text_length": 4195,
+     "text_density": 0.1863,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 14,
+    "items_raw": 14,
+    "text_length_battle": 4195
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/en/latest/",
+    "title": "Requests: HTTP for Humans\u2122 \u2014 Requests 2.34.2 documentation",
+    "elapsed_ms": 3001.8,
+    "items": 14,
+    "items_raw": 14,
+    "text_length": 4199
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/en/latest/sw-battle-missing-page/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/en/latest/sw-battle-missing-page/",
+    "elapsed_ms": 2212.0,
+    "wire_bytes": 1885,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f69d61fdd26c3-DFW",
+      "cf-cache-status": "MISS",
+      "cache-control": "max-age=1200",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding, Accept-Language, Cookie"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Documentation page not found - Read the Docs Community",
+     "body_bytes": 2559,
+     "text_length": 144,
+     "text_density": 0.0563,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 144
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/en/latest/sw-battle-missing-page/",
+    "title": "Documentation page not found - Read the Docs Community",
+    "elapsed_ms": 2807.9,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 146
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}
