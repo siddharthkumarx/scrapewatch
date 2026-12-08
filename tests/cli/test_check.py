@@ -190,6 +190,19 @@ def test_json_and_report_outputs(tmp_path: Path) -> None:
     assert f"report: {report}" in result.output
 
 
+def test_summary_listed_once_when_json_is_beside_the_report(tmp_path: Path) -> None:
+    """--report run-4.html writes run-4.json too; --json naming it is not listed twice."""
+    src = _write_jsonl(tmp_path / "b.jsonl", _rows())
+    report = tmp_path / "cli" / "run-4.html"
+    out = tmp_path / "cli" / "run-4.json"
+    result = _run(
+        ["check", str(src), "--rules", str(RULES), "--report", str(report), "--json", str(out)]
+    )
+    assert result.exit_code == 0, result.output
+    assert result.output.count(f"summary: {out}") == 1
+    assert f"report: {report}" in result.output
+
+
 def test_promote_to_and_hold_keeps_previous_live(tmp_path: Path) -> None:
     live = tmp_path / "live" / "books.jsonl"
     live.parent.mkdir()

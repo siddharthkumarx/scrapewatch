@@ -160,6 +160,8 @@ def check(
             files.append(f"summary: {json_path}")
         if report_path is not None:
             files += _write_report(run, Path(report_path), history_path, gate_line)
+        # --report also writes a summary beside it: list a path once if --json names it too.
+        files = list(dict.fromkeys(files))
     except ScrapewatchError as exc:
         _fail(str(exc))
     except OSError as exc:
