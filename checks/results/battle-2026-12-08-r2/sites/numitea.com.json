@@ -1,0 +1,149 @@
+{
+ "host": "numitea.com",
+ "category": "shopify",
+ "kind": "coffee tea",
+ "shard": 8,
+ "reads": 4,
+ "stopped": "refused or unreachable on listing (httpx 429, browser 200, label rate_limit)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 20226.8,
+    "wire_bytes": 100952,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:c98dccc060d68bff10be65096150f95e96fdce9de71a524516e1c8939d642cc5:21b1c3db7bbe8cf2a992eb36e9b0df21\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f822c9ccdb362-ATL"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "_shopify_analytics",
+      "_shopify_marketing",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Organic & Fair Trade Tea | Premium Organic Black, Green, & Herbal Teas \u2013 Numi Tea",
+     "body_bytes": 664743,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 18,
+    "items_raw": 18,
+    "text_length_battle": 12750
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Organic & Fair Trade Tea | Premium Organic Black, Green, & Herbal Teas \u2013 Numi Tea",
+    "elapsed_ms": 19418.1,
+    "items": 18,
+    "items_raw": 18,
+    "text_length": 8336
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 429,
+    "final": "/collections/all",
+    "elapsed_ms": 30724.6,
+    "wire_bytes": 887,
+    "features": {
+     "status": 429,
+     "headers": {
+      "content-type": "text/plain",
+      "content-length": "18",
+      "retry-after": "60",
+      "server": "cloudflare",
+      "cf-cache-status": "DYNAMIC",
+      "cf-ray": "a66f83675e5f0779-ATL"
+     },
+     "cookie_names": [],
+     "content_type": "text/plain",
+     "title": null,
+     "body_bytes": 18,
+     "text_length": 18,
+     "text_density": 1.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "rate_limit",
+     "vendor": null,
+     "rule_id": "generic.rate_limit.429",
+     "confidence": 0.9,
+     "signals": [
+      "status in [429]"
+     ]
+    },
+    "label": "rate_limit",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 0
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all",
+    "title": "Products \u2013 Numi Tea",
+    "elapsed_ms": 19565.4,
+    "items": 19,
+    "items_raw": 19,
+    "text_length": 3873
+   },
+   "truth": "rate_limit",
+   "truth_rule": "httpx got 429",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

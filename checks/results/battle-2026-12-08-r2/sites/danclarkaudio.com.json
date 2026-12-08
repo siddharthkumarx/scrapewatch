@@ -1,0 +1,198 @@
+{
+ "host": "danclarkaudio.com",
+ "category": "magento",
+ "kind": "audio",
+ "shard": 5,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2253.7,
+    "wire_bytes": 20918,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx/1.31.9",
+      "content-type": "text/html; charset=UTF-8",
+      "cache-control": "max-age=0, must-revalidate, no-cache, no-store",
+      "x-frame-options": "SAMEORIGIN, SAMEORIGIN",
+      "content-encoding": "gzip",
+      "vary": "Accept-Encoding,User-Agent"
+     },
+     "cookie_names": [
+      "PHPSESSID"
+     ],
+     "content_type": "text/html",
+     "title": "Dan Clark Audio | Planar & Electrostatic Headphones",
+     "body_bytes": 111647,
+     "text_length": 856,
+     "text_density": 0.0131,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1452
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Dan Clark Audio | Planar & Electrostatic Headphones",
+    "elapsed_ms": 11673.5,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1225
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/headphones.html",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/headphones.html",
+    "elapsed_ms": 2529.7,
+    "wire_bytes": 23408,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx/1.31.9",
+      "content-type": "text/html; charset=UTF-8",
+      "cache-control": "max-age=0, must-revalidate, no-cache, no-store",
+      "x-frame-options": "SAMEORIGIN, SAMEORIGIN",
+      "content-encoding": "gzip",
+      "vary": "Accept-Encoding,User-Agent"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "High-End Planar & Electrostatic Headphones | Dan Clark Audio",
+     "body_bytes": 163589,
+     "text_length": 966,
+     "text_density": 0.0147,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 12,
+    "items_raw": 12,
+    "text_length_battle": 2039
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/headphones.html",
+    "title": "High-End Planar & Electrostatic Headphones | Dan Clark Audio",
+    "elapsed_ms": 4788.4,
+    "items": 12,
+    "items_raw": 12,
+    "text_length": 1410
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/headphones.html?p=2",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/headphones.html?p=2",
+    "elapsed_ms": 2420.6,
+    "wire_bytes": 19835,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx/1.31.9",
+      "content-type": "text/html; charset=UTF-8",
+      "cache-control": "max-age=0, must-revalidate, no-cache, no-store",
+      "x-frame-options": "SAMEORIGIN, SAMEORIGIN",
+      "content-encoding": "gzip",
+      "vary": "Accept-Encoding,User-Agent"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "High-End Planar & Electrostatic Headphones | Dan Clark Audio",
+     "body_bytes": 102210,
+     "text_length": 966,
+     "text_density": 0.0147,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1356
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/headphones.html?p=2",
+    "title": "High-End Planar & Electrostatic Headphones | Dan Clark Audio",
+    "elapsed_ms": 4547.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 933
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

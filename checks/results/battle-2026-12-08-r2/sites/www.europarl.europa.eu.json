@@ -1,0 +1,76 @@
+{
+ "host": "www.europarl.europa.eu",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 2,
+ "reads": 2,
+ "stopped": "refused or unreachable on home (httpx 403, browser 200, label block)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 403,
+    "final": "/",
+    "elapsed_ms": 2026.9,
+    "wire_bytes": 1247,
+    "features": {
+     "status": 403,
+     "headers": {
+      "server": "CloudFront",
+      "content-type": "text/html",
+      "content-length": "919",
+      "x-cache": "Error from cloudfront",
+      "via": "1.1 2fe0d83880584582c72c3a3b01afdb4c.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "HaCu7OgPkhp-MHbrSaLL_wzga-zb9X3QvkjKByBSirtT6hEDFNSkBw=="
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "ERROR: The request could not be satisfied",
+     "body_bytes": 919,
+     "text_length": 511,
+     "text_density": 0.556,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "block",
+     "vendor": "aws_waf",
+     "rule_id": "aws_waf.block",
+     "confidence": 0.8,
+     "signals": [
+      "status in [403]",
+      "header x-cache ~ ^error from cloudfront$"
+     ]
+    },
+    "label": "block",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 511
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200,
+     200
+    ],
+    "final": "/portal/en",
+    "title": "European Parliament",
+    "elapsed_ms": 4389.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 3770
+   },
+   "truth": "challenge",
+   "truth_rule": "httpx got 403, the browser got the content",
+   "review_key": null,
+   "edge": "cloudfront"
+  }
+ ]
+}

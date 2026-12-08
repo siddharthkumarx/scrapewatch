@@ -1,0 +1,202 @@
+{
+ "host": "www.turtlebeach.com",
+ "category": "shopify",
+ "kind": "audio",
+ "shard": 7,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 8190.9,
+    "wire_bytes": 60653,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "cache-control": "no-store",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f86d56d53898e-LAX"
+     },
+     "cookie_names": [
+      "session",
+      "_shopify_essential",
+      "_shopify_analytics",
+      "_shopify_marketing"
+     ],
+     "content_type": "text/html",
+     "title": "Turtle Beach\u00ae Engineered for Serious Fun",
+     "body_bytes": 251727,
+     "text_length": 2615,
+     "text_density": 0.0399,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 2,
+    "items_raw": 2,
+    "text_length_battle": 1137
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Turtle Beach\u00ae Engineered for Serious Fun",
+    "elapsed_ms": 30018.5,
+    "items": 41,
+    "items_raw": 41,
+    "text_length": 2026
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/headsets",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/headsets",
+    "elapsed_ms": 10853.3,
+    "wire_bytes": 189535,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "cache-control": "private, no-store",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f87c98f3f03e6-LAX"
+     },
+     "cookie_names": [
+      "session"
+     ],
+     "content_type": "text/html",
+     "title": "Gaming Headsets | Turtle Beach | Collection",
+     "body_bytes": 1078790,
+     "text_length": 2592,
+     "text_density": 0.0396,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 25,
+    "items_raw": 25,
+    "text_length_battle": 7048
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/headsets",
+    "title": "Gaming Headsets | Turtle Beach | Collection",
+    "elapsed_ms": 33053.0,
+    "items": 60,
+    "items_raw": 60,
+    "text_length": 10593
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/headsets?page=8192",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/headsets?page=8192",
+    "elapsed_ms": 7429.5,
+    "wire_bytes": 189566,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "cache-control": "private, no-store",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f88d19bf82dec-LAX"
+     },
+     "cookie_names": [
+      "session"
+     ],
+     "content_type": "text/html",
+     "title": "Gaming Headsets | Turtle Beach | Collection",
+     "body_bytes": 1078939,
+     "text_length": 2592,
+     "text_density": 0.0396,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 24,
+    "items_raw": 25,
+    "text_length_battle": 7048
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/headsets?page=8192",
+    "title": "Gaming Headsets | Turtle Beach | Collection",
+    "elapsed_ms": 30378.4,
+    "items": 19,
+    "items_raw": 60,
+    "text_length": 10593
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

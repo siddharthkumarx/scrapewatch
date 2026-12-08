@@ -1,0 +1,229 @@
+{
+ "host": "www.piquelife.com",
+ "category": "shopify",
+ "kind": "coffee tea",
+ "shard": 9,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 10410.2,
+    "wire_bytes": 78062,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:913c1c47cc0cdb6ea903f2bbe6f5fe8ba09a71d5eda9a174f3d5bc89cdd334f5:a8e38da808c6bb3cc808b49034047fae\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f85921c547085-LAX"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "_shopify_analytics",
+      "_shopify_marketing",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Pique Life | Your source of radiant health",
+     "body_bytes": 424820,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 11,
+    "items_raw": 11,
+    "text_length_battle": 9807
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Pique Life | Your source of radiant health",
+    "elapsed_ms": 26931.2,
+    "items": 11,
+    "items_raw": 11,
+    "text_length": 5974
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all",
+    "elapsed_ms": 10155.1,
+    "wire_bytes": 98222,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:124c6b12efe4489e848eb71eff0dad0e6d4d76dcb5826c301f38c9a51b33adf3:a8e38da808c6bb3cc808b49034047fae\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f86796da55da6-LAX"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Pique | Radiate Beauty From Within",
+     "body_bytes": 710088,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 41,
+    "items_raw": 41,
+    "text_length_battle": 9766
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all",
+    "title": "Pique | Radiate Beauty From Within",
+    "elapsed_ms": 26904.2,
+    "items": 41,
+    "items_raw": 41,
+    "text_length": 5390
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/all?page=2",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all?page=2",
+    "elapsed_ms": 31504.9,
+    "wire_bytes": 65076,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:4cf9dd5fe93e582c75247508b490128742ba4a2bc3fb25d8ad38847c70d6aee9:a8e38da808c6bb3cc808b49034047fae\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f87e77cd67085-LAX"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Pique | Radiate Beauty From Within \u2013 Page 2",
+     "body_bytes": 311977,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 8,
+    "text_length_battle": 4683
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all?page=2",
+    "title": "Pique | Radiate Beauty From Within \u2013 Page 2",
+    "elapsed_ms": 23840.0,
+    "items": 0,
+    "items_raw": 8,
+    "text_length": 1133
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

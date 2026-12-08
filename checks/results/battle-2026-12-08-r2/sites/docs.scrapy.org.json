@@ -1,0 +1,206 @@
+{
+ "host": "docs.scrapy.org",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 1,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/latest/",
+    "elapsed_ms": 2184.4,
+    "wire_bytes": 9002,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f845c29ba89e4-SJC",
+      "cf-cache-status": "HIT",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "content-encoding": "gzip",
+      "etag": "\"330a4ddc11afd2745d9b4b8384e45cab\"",
+      "last-modified": "Fri, 06 Nov 2026 18:29:18 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Scrapy 2.20 documentation \u2014 Scrapy 2.20.0 documentation",
+     "body_bytes": 29623,
+     "text_length": 5593,
+     "text_density": 0.1888,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 54,
+    "items_raw": 54,
+    "text_length_battle": 5593
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     302,
+     200
+    ],
+    "final": "/en/latest/",
+    "title": "Scrapy 2.20 documentation \u2014 Scrapy 2.20.0 documentation",
+    "elapsed_ms": 3078.2,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 5738
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/en/latest/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/latest/",
+    "elapsed_ms": 2038.8,
+    "wire_bytes": 7912,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f847c3f49fdda-SJC",
+      "cf-cache-status": "HIT",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "content-encoding": "gzip",
+      "etag": "\"330a4ddc11afd2745d9b4b8384e45cab\"",
+      "last-modified": "Fri, 06 Nov 2026 18:29:18 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Scrapy 2.20 documentation \u2014 Scrapy 2.20.0 documentation",
+     "body_bytes": 29623,
+     "text_length": 5593,
+     "text_density": 0.1888,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 54,
+    "items_raw": 54,
+    "text_length_battle": 5593
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/en/latest/",
+    "title": "Scrapy 2.20 documentation \u2014 Scrapy 2.20.0 documentation",
+    "elapsed_ms": 2992.8,
+    "items": 54,
+    "items_raw": 54,
+    "text_length": 5738
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/en/latest/sw-battle-missing-page.html",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/en/latest/sw-battle-missing-page.html",
+    "elapsed_ms": 2265.8,
+    "wire_bytes": 5151,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f849ba8fafdda-SJC",
+      "cf-cache-status": "EXPIRED",
+      "cache-control": "max-age=1200",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding, Accept-Language"
+     },
+     "cookie_names": [
+      "_cfuvid"
+     ],
+     "content_type": "text/html",
+     "title": "Page not found \u2014 Scrapy 2.20.0 documentation",
+     "body_bytes": 16714,
+     "text_length": 1292,
+     "text_density": 0.0773,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 55,
+    "items_raw": 55,
+    "text_length_battle": 1292
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/en/latest/sw-battle-missing-page.html",
+    "title": "Page not found \u2014 Scrapy 2.20.0 documentation",
+    "elapsed_ms": 2945.6,
+    "items": 55,
+    "items_raw": 55,
+    "text_length": 1336
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

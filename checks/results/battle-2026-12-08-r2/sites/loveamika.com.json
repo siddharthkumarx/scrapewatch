@@ -1,0 +1,193 @@
+{
+ "host": "loveamika.com",
+ "category": "shopify",
+ "kind": "beauty",
+ "shard": 6,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 8995.8,
+    "wire_bytes": 142758,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "cache-control": "public, max-age=0, must-revalidate",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f82007ad55806-IAD"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "professional haircare for every hair type | amika",
+     "body_bytes": 576168,
+     "text_length": 1040,
+     "text_density": 0.0159,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 2,
+    "items_raw": 2,
+    "text_length_battle": 4395
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "professional haircare for every hair type | amika",
+    "elapsed_ms": 46694.2,
+    "items": 23,
+    "items_raw": 23,
+    "text_length": 6841
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all",
+    "elapsed_ms": 9869.4,
+    "wire_bytes": 139568,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "cache-control": "public, max-age=0, must-revalidate",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f835dfbd8d6d1-IAD"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "shop all products for hair and body | amika",
+     "body_bytes": 829388,
+     "text_length": 841,
+     "text_density": 0.0128,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 25,
+    "items_raw": 25,
+    "text_length_battle": 5404
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all",
+    "title": "shop all products for hair and body | amika",
+    "elapsed_ms": 25379.1,
+    "items": 25,
+    "items_raw": 25,
+    "text_length": 4546
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/all?page=8192",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all?page=8192",
+    "elapsed_ms": 19604.0,
+    "wire_bytes": 139585,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "cache-control": "public, max-age=0, must-revalidate",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "cf-ray": "a66f847a8d2b071c-IAD"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "shop all products for hair and body | amika",
+     "body_bytes": 829408,
+     "text_length": 841,
+     "text_density": 0.0128,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 23,
+    "items_raw": 25,
+    "text_length_battle": 5404
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all?page=8192",
+    "title": "shop all products for hair and body | amika",
+    "elapsed_ms": 18124.1,
+    "items": 13,
+    "items_raw": 25,
+    "text_length": 4550
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

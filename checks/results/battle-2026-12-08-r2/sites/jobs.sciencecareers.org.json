@@ -1,0 +1,152 @@
+{
+ "host": "jobs.sciencecareers.org",
+ "category": "jobs",
+ "kind": "jobs",
+ "shard": 4,
+ "reads": 4,
+ "stopped": "refused or unreachable on listing (httpx 200, browser 403, label ok)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2356.3,
+    "wire_bytes": 13814,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "12167",
+      "cache-control": "no-cache, must-revalidate, no-store",
+      "content-encoding": "gzip",
+      "x-frame-options": "SAMEORIGIN",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 b54bc4c703bb3e95b0bab80cbdcacbd8.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "SMzYVJdHHfVfTFF5IjxAm4WRCBU7sbmR6ZQNDYuT5e8bOuoXvzdodw=="
+     },
+     "cookie_names": [
+      "AWSALB",
+      "AWSALBCORS",
+      "FixedFacetDefaults",
+      "BrowserSession",
+      "AnonymousUserId",
+      "JSMRI"
+     ],
+     "content_type": "text/html",
+     "title": "Science Careers | jobs | Choose from 403 live job openings",
+     "body_bytes": 53182,
+     "text_length": 3511,
+     "text_density": 0.066,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 4,
+    "items_raw": 4,
+    "text_length_battle": 3511
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Science Careers | jobs | Choose from 403 live job openings",
+    "elapsed_ms": 4942.2,
+    "items": 4,
+    "items_raw": 4,
+    "text_length": 3111
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudfront"
+  },
+  {
+   "role": "listing",
+   "path": "/jobs/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/jobs/",
+    "elapsed_ms": 2571.3,
+    "wire_bytes": 18019,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "16282",
+      "cache-control": "no-cache, must-revalidate, no-store",
+      "content-encoding": "gzip",
+      "x-frame-options": "SAMEORIGIN",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 de5f21c2f649580fd17998648f514a66.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "7RFuS8LhlQMMplTkYrjhtdLiZ-QeuNptyqVzLDeHzzhUTGK5tImTpQ=="
+     },
+     "cookie_names": [
+      "AWSALB",
+      "AWSALBCORS",
+      "JobSearchCriteria",
+      "JobSearchResultIds",
+      "BrowserSession",
+      "AnonymousUserId"
+     ],
+     "content_type": "text/html",
+     "title": "Browse jobs | Science Careers",
+     "body_bytes": 105195,
+     "text_length": 7197,
+     "text_density": 0.1098,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 18,
+    "items_raw": 18,
+    "text_length_battle": 11620
+   },
+   "browser": {
+    "status": 403,
+    "statuses": [
+     403
+    ],
+    "final": "/jobs/",
+    "title": "Error 403",
+    "elapsed_ms": 2805.6,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 99
+   },
+   "truth": "ok",
+   "truth_rule": "httpx shows rich content; the browser refused",
+   "review_key": null,
+   "edge": "cloudfront"
+  }
+ ]
+}

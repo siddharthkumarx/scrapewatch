@@ -1,0 +1,203 @@
+{
+ "host": "data.gov.lv",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 1,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/lv",
+    "elapsed_ms": 3898.4,
+    "wire_bytes": 15656,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "max-age=60, public, no-cache",
+      "x-frame-options": "SAMEORIGIN, SAMEORIGIN",
+      "last-modified": "Tue, 08 Dec 2026 20:47:36 GMT",
+      "etag": "W/\"1796762856\"",
+      "vary": "Cookie",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "| Latvijas Atv\u0113rto datu port\u0101ls",
+     "body_bytes": 56650,
+     "text_length": 12977,
+     "text_density": 0.2291,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 11,
+    "items_raw": 11,
+    "text_length_battle": 12977
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     301,
+     200
+    ],
+    "final": "/lv",
+    "title": "| Latvijas Atv\u0113rto datu port\u0101ls",
+    "elapsed_ms": 11389.5,
+    "items": 11,
+    "items_raw": 11,
+    "text_length": 3926
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/dati/lv/dataset",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/dati/lv/dataset",
+    "elapsed_ms": 3465.0,
+    "wire_bytes": 22995,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "private, no-cache",
+      "vary": "Cookie",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "ckan"
+     ],
+     "content_type": "text/html",
+     "title": "Datu kopa - Latvijas Atv\u0113rto datu port\u0101ls",
+     "body_bytes": 180562,
+     "text_length": 2939,
+     "text_density": 0.0448,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 16,
+    "items_raw": 16,
+    "text_length_battle": 8906
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/dati/lv/dataset",
+    "title": "Datu kopa - Latvijas Atv\u0113rto datu port\u0101ls",
+    "elapsed_ms": 8288.5,
+    "items": 16,
+    "items_raw": 16,
+    "text_length": 8790
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/dati/lv/dataset?page=80",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/dati/lv/dataset?page=80",
+    "elapsed_ms": 3293.8,
+    "wire_bytes": 21360,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "private, no-cache",
+      "vary": "Cookie",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "ckan"
+     ],
+     "content_type": "text/html",
+     "title": "Datu kopa - Latvijas Atv\u0113rto datu port\u0101ls",
+     "body_bytes": 167615,
+     "text_length": 2939,
+     "text_density": 0.0448,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 6792
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/dati/lv/dataset?page=80",
+    "title": "Datu kopa - Latvijas Atv\u0113rto datu port\u0101ls",
+    "elapsed_ms": 8253.7,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 6636
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

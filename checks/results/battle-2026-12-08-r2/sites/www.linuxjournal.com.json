@@ -1,0 +1,190 @@
+{
+ "host": "www.linuxjournal.com",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 4,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2128.9,
+    "wire_bytes": 58028,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=UTF-8",
+      "cache-control": "max-age=900, public",
+      "x-frame-options": "SAMEORIGIN, SameOrigin",
+      "last-modified": "Tue, 08 Dec 2026 23:14:17 GMT",
+      "etag": "\"1796771657\"",
+      "vary": "Cookie"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Home | Linux Journal",
+     "body_bytes": 55702,
+     "text_length": 3641,
+     "text_density": 0.0654,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 6,
+    "items_raw": 6,
+    "text_length_battle": 3641
+   },
+   "browser": {
+    "status": null,
+    "statuses": [],
+    "error": "Error",
+    "elapsed_ms": 2082.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 0
+   },
+   "truth": "ok",
+   "truth_rule": "httpx shows rich content; the browser got no answer",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2057.8,
+    "wire_bytes": 58028,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=UTF-8",
+      "cache-control": "max-age=900, public",
+      "x-frame-options": "SAMEORIGIN, SameOrigin",
+      "last-modified": "Tue, 08 Dec 2026 23:14:17 GMT",
+      "etag": "\"1796771657\"",
+      "vary": "Cookie"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Home | Linux Journal",
+     "body_bytes": 55702,
+     "text_length": 3641,
+     "text_density": 0.0654,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 6,
+    "items_raw": 6,
+    "text_length_battle": 3641
+   },
+   "browser": {
+    "status": null,
+    "statuses": [],
+    "error": "Error",
+    "elapsed_ms": 2079.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 0
+   },
+   "truth": "ok",
+   "truth_rule": "httpx shows rich content; the browser got no answer",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/?page=8192",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/?page=8192",
+    "elapsed_ms": 2049.8,
+    "wire_bytes": 58048,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=UTF-8",
+      "cache-control": "max-age=900, public",
+      "x-frame-options": "SAMEORIGIN, SameOrigin",
+      "last-modified": "Tue, 08 Dec 2026 23:04:10 GMT",
+      "etag": "\"1796771050\"",
+      "vary": "Cookie"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Home | Linux Journal",
+     "body_bytes": 55723,
+     "text_length": 3641,
+     "text_density": 0.0653,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 6,
+    "items_raw": 6,
+    "text_length_battle": 3641
+   },
+   "browser": {
+    "status": null,
+    "statuses": [],
+    "error": "Error",
+    "elapsed_ms": 2081.4,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 0
+   },
+   "truth": "ok",
+   "truth_rule": "httpx shows rich content; the browser got no answer",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

@@ -1,0 +1,203 @@
+{
+ "host": "www.techjobsforgood.com",
+ "category": "jobs",
+ "kind": "jobs",
+ "shard": 8,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2539.6,
+    "wire_bytes": 20661,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "cloudflare",
+      "x-frame-options": "SAMEORIGIN",
+      "vary": "Cookie, accept-encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8eaad9bc7d7b-ATL"
+     },
+     "cookie_names": [
+      "csrftoken"
+     ],
+     "content_type": "text/html",
+     "title": "Tech Jobs for Good | Social Impact Tech Job Board",
+     "body_bytes": 215809,
+     "text_length": 4556,
+     "text_density": 0.0695,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 30,
+    "items_raw": 30,
+    "text_length_battle": 14768
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Tech Jobs for Good | Social Impact Tech Job Board",
+    "elapsed_ms": 3677.4,
+    "items": 30,
+    "items_raw": 30,
+    "text_length": 12047
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/jobs/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/jobs/",
+    "elapsed_ms": 2523.3,
+    "wire_bytes": 20665,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "cloudflare",
+      "x-frame-options": "SAMEORIGIN",
+      "vary": "Cookie, accept-encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8ed1a932b55b-ATL"
+     },
+     "cookie_names": [
+      "csrftoken"
+     ],
+     "content_type": "text/html",
+     "title": "Tech Jobs for Good | Social Impact Tech Job Board",
+     "body_bytes": 215814,
+     "text_length": 4552,
+     "text_density": 0.0695,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 30,
+    "items_raw": 30,
+    "text_length_battle": 14768
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/jobs/",
+    "title": "Tech Jobs for Good | Social Impact Tech Job Board",
+    "elapsed_ms": 3389.8,
+    "items": 30,
+    "items_raw": 30,
+    "text_length": 12047
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/jobs/?page=4",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/jobs/?page=4",
+    "elapsed_ms": 2331.0,
+    "wire_bytes": 6553,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "cloudflare",
+      "x-frame-options": "SAMEORIGIN",
+      "vary": "Cookie, accept-encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8ef70ca3f6d0-ATL"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Tech Jobs for Good",
+     "body_bytes": 26994,
+     "text_length": 1323,
+     "text_density": 0.049,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1323
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/jobs/?page=4",
+    "title": "Tech Jobs for Good",
+    "elapsed_ms": 3206.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 983
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

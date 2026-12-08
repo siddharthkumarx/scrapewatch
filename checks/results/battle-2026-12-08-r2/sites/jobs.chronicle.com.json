@@ -1,0 +1,224 @@
+{
+ "host": "jobs.chronicle.com",
+ "category": "jobs",
+ "kind": "jobs",
+ "shard": 6,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2309.0,
+    "wire_bytes": 23414,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "21772",
+      "cache-control": "no-cache, must-revalidate, no-store",
+      "content-encoding": "gzip",
+      "x-frame-options": "SAMEORIGIN",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 6ae27853e1d5d9f5ac45bdd63df3f096.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "LjpfA5XhnckO9-UHbAQT0Pe4DW0HCqjATNIMeRbxLdJz49Z8RsgGcw=="
+     },
+     "cookie_names": [
+      "AWSALB",
+      "AWSALBCORS",
+      "FixedFacetDefaults",
+      "BrowserSession",
+      "AnonymousUserId",
+      "JSMRI"
+     ],
+     "content_type": "text/html",
+     "title": "The Chronicle of Higher Education Jobs | College and Academic Job Search",
+     "body_bytes": 107880,
+     "text_length": 2269,
+     "text_density": 0.0346,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 3455
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "The Chronicle of Higher Education Jobs | College and Academic Job Search",
+    "elapsed_ms": 4114.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 2594
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudfront"
+  },
+  {
+   "role": "listing",
+   "path": "/jobs/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/jobs/",
+    "elapsed_ms": 2370.9,
+    "wire_bytes": 26174,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "24402",
+      "cache-control": "no-cache, must-revalidate, no-store",
+      "content-encoding": "gzip",
+      "x-frame-options": "SAMEORIGIN",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 9e0e9bdbb4ef473a019709a070d827d8.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "5ZYTyEalczK-ZugrdKWRJ-CmcbSr8c2qmXKQRhdU4FP1Hkrvc7AOsQ=="
+     },
+     "cookie_names": [
+      "AWSALB",
+      "AWSALBCORS",
+      "JobSearchCriteria",
+      "JobSearchResultIds",
+      "BrowserSession",
+      "AnonymousUserId"
+     ],
+     "content_type": "text/html",
+     "title": "Browse jobs | December 2026 | The Chronicle of Higher Education Jobs",
+     "body_bytes": 151902,
+     "text_length": 1761,
+     "text_density": 0.0269,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 10,
+    "items_raw": 10,
+    "text_length_battle": 10120
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/jobs/",
+    "title": "Browse jobs | December 2026 | The Chronicle of Higher Education Jobs",
+    "elapsed_ms": 4915.6,
+    "items": 10,
+    "items_raw": 10,
+    "text_length": 8261
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudfront"
+  },
+  {
+   "role": "past_end",
+   "path": "/jobs/5586944/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/jobs/1363/",
+    "elapsed_ms": 2966.3,
+    "wire_bytes": 26076,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "23154",
+      "cache-control": "no-cache, must-revalidate, no-store",
+      "content-encoding": "gzip",
+      "x-frame-options": "SAMEORIGIN",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 eafa30ac9eebc826d698b6b51868b24a.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "mBIuYXojJlKgtXuc8wDhVvhsxyuJ4ItpLmhg0vCcK68vJtKfe8jwkA=="
+     },
+     "cookie_names": [
+      "AWSALB",
+      "AWSALBCORS",
+      "JobSearchCriteria",
+      "JobSearchResultIds",
+      "BrowserSession",
+      "AnonymousUserId"
+     ],
+     "content_type": "text/html",
+     "title": "Browse jobs | December 2026 | The Chronicle of Higher Education Jobs | page 1363",
+     "body_bytes": 146612,
+     "text_length": 1823,
+     "text_density": 0.0278,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 10,
+    "items_raw": 10,
+    "text_length_battle": 9744
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     301,
+     200
+    ],
+    "final": "/jobs/1363/",
+    "title": "Browse jobs | December 2026 | The Chronicle of Higher Education Jobs | page 1363",
+    "elapsed_ms": 4694.9,
+    "items": 10,
+    "items_raw": 10,
+    "text_length": 7839
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "cloudfront"
+  }
+ ]
+}

@@ -1,0 +1,229 @@
+{
+ "host": "schoolhouse.com",
+ "category": "shopify",
+ "kind": "home kitchen",
+ "shard": 2,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 9288.8,
+    "wire_bytes": 56778,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:44abebc05814fe95b82e1eb2fa6d2134ceededb1a5a6b346a74d2ce36724083d:07e7bed896b3bbc187c9a255c72996ee\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f82a33af049a4-IAD"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "_shopify_analytics",
+      "_shopify_marketing",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Schoolhouse",
+     "body_bytes": 258418,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 4,
+    "items_raw": 4,
+    "text_length_battle": 5135
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Schoolhouse",
+    "elapsed_ms": 45839.0,
+    "items": 4,
+    "items_raw": 4,
+    "text_length": 2557
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all",
+    "elapsed_ms": 9102.7,
+    "wire_bytes": 79286,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:a34aada3a44723ad39b65fb4c685c6a310d99d96186721b209d8b7d89160ab64:07e7bed896b3bbc187c9a255c72996ee\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f83f87fbed631-IAD"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "All \u2013 Schoolhouse",
+     "body_bytes": 800823,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 24,
+    "items_raw": 24,
+    "text_length_battle": 16334
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all",
+    "title": "All \u2013 Schoolhouse",
+    "elapsed_ms": 28907.2,
+    "items": 24,
+    "items_raw": 24,
+    "text_length": 3256
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/all?page=12",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all?page=12",
+    "elapsed_ms": 25671.1,
+    "wire_bytes": 65124,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:9755b7ecf24177a2336e495857b963992165932f7b112823c6eee574a88a72f0:07e7bed896b3bbc187c9a255c72996ee\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f854f0ef7ccf6-IAD"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "All \u2013 Page 12 \u2013 Schoolhouse",
+     "body_bytes": 630560,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 13058
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all?page=12",
+    "title": "All \u2013 Page 12 \u2013 Schoolhouse",
+    "elapsed_ms": 28502.1,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1243
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

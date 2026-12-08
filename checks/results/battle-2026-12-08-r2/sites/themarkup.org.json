@@ -1,0 +1,194 @@
+{
+ "host": "themarkup.org",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 9,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2320.7,
+    "wire_bytes": 26090,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "nginx/1.18.0",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "The Markup",
+     "body_bytes": 88931,
+     "text_length": 3181,
+     "text_density": 0.0485,
+     "markers": [
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 17,
+    "items_raw": 17,
+    "text_length_battle": 5709
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "The Markup",
+    "elapsed_ms": 3016.3,
+    "items": 17,
+    "items_raw": 17,
+    "text_length": 5680
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2303.5,
+    "wire_bytes": 26091,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "nginx/1.18.0",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "The Markup",
+     "body_bytes": 88932,
+     "text_length": 3178,
+     "text_density": 0.0485,
+     "markers": [
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 17,
+    "items_raw": 17,
+    "text_length_battle": 5707
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "The Markup",
+    "elapsed_ms": 3034.6,
+    "items": 17,
+    "items_raw": 17,
+    "text_length": 5680
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/page/2/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/page/2",
+    "elapsed_ms": 3171.0,
+    "wire_bytes": 18328,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "nginx/1.18.0",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "The Markup",
+     "body_bytes": 54302,
+     "text_length": 1614,
+     "text_density": 0.0297,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1614
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     302,
+     404
+    ],
+    "final": "/page/2",
+    "title": "The Markup",
+    "elapsed_ms": 3054.8,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1646
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

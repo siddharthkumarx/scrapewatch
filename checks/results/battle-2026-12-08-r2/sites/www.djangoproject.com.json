@@ -1,0 +1,204 @@
+{
+ "host": "www.djangoproject.com",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 4,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2222.7,
+    "wire_bytes": 6750,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "5906",
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "SAMEORIGIN",
+      "cache-control": "max-age=300",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish, 1.1 varnish",
+      "x-cache": "HIT, MISS",
+      "vary": "Accept-Language, Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "The web framework for perfectionists with deadlines | Django",
+     "body_bytes": 20391,
+     "text_length": 3400,
+     "text_density": 0.1667,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 3,
+    "items_raw": 3,
+    "text_length_battle": 3400
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "The web framework for perfectionists with deadlines | Django",
+    "elapsed_ms": 2894.7,
+    "items": 3,
+    "items_raw": 3,
+    "text_length": 3238
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "fastly"
+  },
+  {
+   "role": "listing",
+   "path": "/weblog/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/weblog/",
+    "elapsed_ms": 2152.0,
+    "wire_bytes": 9075,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "8224",
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "SAMEORIGIN",
+      "cache-control": "max-age=300",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish, 1.1 varnish",
+      "x-cache": "HIT, MISS",
+      "vary": "Cookie, Accept-Language, Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "News & Events | Django",
+     "body_bytes": 56361,
+     "text_length": 8087,
+     "text_density": 0.1435,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 10,
+    "items_raw": 10,
+    "text_length_battle": 8087
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/weblog/",
+    "title": "News & Events | Django",
+    "elapsed_ms": 2778.2,
+    "items": 10,
+    "items_raw": 10,
+    "text_length": 7963
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "fastly"
+  },
+  {
+   "role": "past_end",
+   "path": "/weblog/?page=91",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/weblog/?page=91",
+    "elapsed_ms": 2173.7,
+    "wire_bytes": 4726,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-length": "4005",
+      "server": "nginx",
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish, 1.1 varnish",
+      "x-cache": "MISS, MISS",
+      "vary": "Cookie, Accept-Language, Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Page not found | Django",
+     "body_bytes": 14445,
+     "text_length": 1999,
+     "text_density": 0.1384,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1999
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/weblog/?page=91",
+    "title": "Page not found | Django",
+    "elapsed_ms": 2929.6,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1821
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "fastly"
+  }
+ ]
+}

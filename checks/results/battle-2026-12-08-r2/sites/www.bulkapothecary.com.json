@@ -1,0 +1,225 @@
+{
+ "host": "www.bulkapothecary.com",
+ "category": "bigcommerce",
+ "kind": "store",
+ "shard": 7,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2244.2,
+    "wire_bytes": 34644,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "no-store, no-cache, must-revalidate",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "via": "1.1 google",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f882d6848db66-LAX"
+     },
+     "cookie_names": [
+      "SF-CSRF-TOKEN",
+      "fornax_anonymousId",
+      "athena_short_visit_id",
+      "Shopper-Pref",
+      "Shopper-Pref-v2",
+      "SHOP_SESSION_TOKEN",
+      "__cf_bm"
+     ],
+     "content_type": "text/html",
+     "title": "Wholesale Essential Oils, Soap Making Supplies & More | Bulk Apothecary",
+     "body_bytes": 164609,
+     "text_length": 1943,
+     "text_density": 0.0296,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 5711
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Wholesale Essential Oils, Soap Making Supplies & More | Bulk Apothecary",
+    "elapsed_ms": 4262.7,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 2715
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/categories/clearance-center/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/categories/clearance-center/",
+    "elapsed_ms": 2790.1,
+    "wire_bytes": 40150,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "no-store, no-cache, must-revalidate",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "via": "1.1 google",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f88564d57a36f-LAX"
+     },
+     "cookie_names": [
+      "fornax_anonymousId",
+      "athena_short_visit_id",
+      "Shopper-Pref",
+      "Shopper-Pref-v2",
+      "XSRF-TOKEN",
+      "lastVisitedCategory",
+      "SHOP_SESSION_TOKEN"
+     ],
+     "content_type": "text/html",
+     "title": "Wholesale Clearance Center | Bulk Apothecary",
+     "body_bytes": 229665,
+     "text_length": 1064,
+     "text_density": 0.0162,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 20,
+    "items_raw": 20,
+    "text_length_battle": 6409
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/categories/clearance-center/",
+    "title": "Wholesale Clearance Center | Bulk Apothecary",
+    "elapsed_ms": 4722.2,
+    "items": 20,
+    "items_raw": 20,
+    "text_length": 3404
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/categories/clearance-center/?page=6",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/categories/clearance-center/?page=6",
+    "elapsed_ms": 2950.4,
+    "wire_bytes": 33633,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "no-store, no-cache, must-revalidate",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "via": "1.1 google",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f888539c03288-LAX"
+     },
+     "cookie_names": [
+      "fornax_anonymousId",
+      "athena_short_visit_id",
+      "Shopper-Pref",
+      "Shopper-Pref-v2",
+      "lastVisitedCategory",
+      "SHOP_SESSION_TOKEN"
+     ],
+     "content_type": "text/html",
+     "title": "Wholesale Clearance Center | Bulk Apothecary - Page 6",
+     "body_bytes": 160574,
+     "text_length": 1725,
+     "text_density": 0.0263,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 4608
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/categories/clearance-center/?page=6",
+    "title": "Wholesale Clearance Center | Bulk Apothecary - Page 6",
+    "elapsed_ms": 4446.1,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1612
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

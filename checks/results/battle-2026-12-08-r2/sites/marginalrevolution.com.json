@@ -1,0 +1,75 @@
+{
+ "host": "marginalrevolution.com",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 9,
+ "reads": 2,
+ "stopped": "refused or unreachable on home (httpx 200, browser 403, label ok)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2064.2,
+    "wire_bytes": 28613,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding, Accept-Encoding,Cookie",
+      "cache-control": "public, max-age=14400",
+      "x-cache": "HIT: 6",
+      "last-modified": "Tue, 08 Dec 2026 23:27:43 GMT",
+      "cf-cache-status": "HIT",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8af12c3e3233-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Marginal REVOLUTION - Small Steps Toward A Much Better World",
+     "body_bytes": 126919,
+     "text_length": 6486,
+     "text_density": 0.099,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 18,
+    "items_raw": 18,
+    "text_length_battle": 17987
+   },
+   "browser": {
+    "status": 403,
+    "statuses": [
+     403
+    ],
+    "final": "/",
+    "title": "Attention Required! | Cloudflare",
+    "elapsed_ms": 2791.1,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 699
+   },
+   "truth": "ok",
+   "truth_rule": "httpx shows rich content; the browser refused",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

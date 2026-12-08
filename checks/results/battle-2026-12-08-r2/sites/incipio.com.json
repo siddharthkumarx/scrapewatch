@@ -1,0 +1,229 @@
+{
+ "host": "incipio.com",
+ "category": "shopify",
+ "kind": "tech accessories",
+ "shard": 9,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 9780.4,
+    "wire_bytes": 152082,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:4b150b526256ba36eb724e57d9fc247eacbe0b03be501af735bb1f97e49664a5:c400cc31a0922fd7076296e4a07d26fe\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f7ec2cb746c12-LAX"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "_shopify_analytics",
+      "_shopify_marketing",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Incipio | Award Winning Cases for iPhone & Samsung \u2013 Incipio.com",
+     "body_bytes": 1952720,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 70,
+    "items_raw": 70,
+    "text_length_battle": 11143
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Incipio | Award Winning Cases for iPhone & Samsung \u2013 Incipio.com",
+    "elapsed_ms": 37340.5,
+    "items": 70,
+    "items_raw": 70,
+    "text_length": 8013
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all",
+    "elapsed_ms": 19695.0,
+    "wire_bytes": 106664,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:6373aebad1b979dab90a30f63b521c7128834122ce22158851b1508a85a934ce:c400cc31a0922fd7076296e4a07d26fe\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8027a8a6da6c-LAX"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Products \u2013 Incipio.com",
+     "body_bytes": 1242490,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 50,
+    "items_raw": 50,
+    "text_length_battle": 10123
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all",
+    "title": "Products \u2013 Incipio.com",
+    "elapsed_ms": 36121.9,
+    "items": 50,
+    "items_raw": 50,
+    "text_length": 4861
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/all?page=6",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all?page=6",
+    "elapsed_ms": 18801.9,
+    "wire_bytes": 67743,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:6338a322b908dab3bc4abc17a8fde48415daa872f5fd24adfa7e905388bc14e7:c400cc31a0922fd7076296e4a07d26fe\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f81804b2778d8-LAX"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Products \u2013 Page 6 \u2013 Incipio.com",
+     "body_bytes": 506397,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 7,
+    "text_length_battle": 6000
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all?page=6",
+    "title": "Products \u2013 Page 6 \u2013 Incipio.com",
+    "elapsed_ms": 17742.9,
+    "items": 0,
+    "items_raw": 7,
+    "text_length": 1252
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

@@ -1,0 +1,226 @@
+{
+ "host": "linksoul.com",
+ "category": "shopify",
+ "kind": "apparel",
+ "shard": 9,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 10388.9,
+    "wire_bytes": 90490,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:8aab4ec9332f2075bc289675c0763b65a2b780bef9ae5c0bb373a11ec20f31ce:69b4cfad44eac4a0caf9468a51cfe350\"",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f7ed22b964f1a-LAX"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "_shopify_analytics",
+      "_shopify_marketing",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "LINKSOUL | Enjoy Every Shot",
+     "body_bytes": 823187,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 73,
+    "items_raw": 73,
+    "text_length_battle": 3396
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "LINKSOUL | Enjoy Every Shot",
+    "elapsed_ms": 47108.5,
+    "items": 74,
+    "items_raw": 74,
+    "text_length": 3492
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/new-arrivals",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/new-arrivals",
+    "elapsed_ms": 9748.6,
+    "wire_bytes": 91211,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:38f823fbba14a0d65dc26cd5ff4fd1e836ecea568f01031985d7da95e9e714c3:69b4cfad44eac4a0caf9468a51cfe350\"",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8036df291400-LAX"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "New Arrivals | LINKSOUL",
+     "body_bytes": 769736,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 70,
+    "items_raw": 70,
+    "text_length_battle": 3478
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/new-arrivals",
+    "title": "New Arrivals | LINKSOUL",
+    "elapsed_ms": 45757.3,
+    "items": 100,
+    "items_raw": 100,
+    "text_length": 3626
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/new-arrivals?page=7",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/new-arrivals?page=7",
+    "elapsed_ms": 8975.8,
+    "wire_bytes": 77535,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:d565463312cd799332ae9088648acd5b1527db70790e6e097f2ba88c2f9c02aa:69b4cfad44eac4a0caf9468a51cfe350\"",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f818efe48b152-LAX"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "New Arrivals | Page | LINKSOUL",
+     "body_bytes": 554063,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "g-recaptcha",
+      "h-captcha"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": true,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 41,
+    "text_length_battle": 2205
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/new-arrivals?page=7",
+    "title": "New Arrivals | Page | LINKSOUL",
+    "elapsed_ms": 27354.0,
+    "items": 0,
+    "items_raw": 42,
+    "text_length": 1396
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

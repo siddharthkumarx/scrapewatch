@@ -1,0 +1,215 @@
+{
+ "host": "www.tombihn.com",
+ "category": "shopify",
+ "kind": "tech accessories",
+ "shard": 9,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 10383.0,
+    "wire_bytes": 180413,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:168fce3f328662d80f9c1024b0681ef72ce79d1f31e9d854e95a2d2174117a8c:62b1a0a3e6f38515e1ba729bee211379\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8696ae21da6c-LAX"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 996835,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 12,
+    "items_raw": 12,
+    "text_length_battle": 25431
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "TOM BIHN | Travel Bags, Laptop Bags, Backpacks, Totes, Crossbody Bags",
+    "elapsed_ms": 48205.0,
+    "items": 12,
+    "items_raw": 12,
+    "text_length": 12525
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all",
+    "elapsed_ms": 10617.4,
+    "wire_bytes": 252098,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:2bcf2ea114c9ba7fb3f8b9839f24e17d6560c863079be96dab4576dfe3f70674:62b1a0a3e6f38515e1ba729bee211379\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8804ec874711-LAX"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 2565009,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 26,
+    "items_raw": 26,
+    "text_length_battle": 53036
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all",
+    "title": "Products",
+    "elapsed_ms": 44761.6,
+    "items": 26,
+    "items_raw": 26,
+    "text_length": 4046
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/all?page=7",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all?page=7",
+    "elapsed_ms": 4662.5,
+    "wire_bytes": 160673,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:a4518bb6e314a2f6a29d48ab0985ab4f518426eb6b18294685af4077fa53f323:62b1a0a3e6f38515e1ba729bee211379\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f893bdeab4b94-LAX"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 1581336,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 2,
+    "text_length_battle": 6584
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all?page=7",
+    "title": "Products",
+    "elapsed_ms": 25528.5,
+    "items": 0,
+    "items_raw": 2,
+    "text_length": 2303
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

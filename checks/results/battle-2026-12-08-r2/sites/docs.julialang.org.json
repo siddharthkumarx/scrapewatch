@@ -1,0 +1,211 @@
+{
+ "host": "docs.julialang.org",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 3,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2026.8,
+    "wire_bytes": 863,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "80",
+      "server": "GitHub.com",
+      "content-type": "text/html; charset=utf-8",
+      "last-modified": "Tue, 08 Dec 2026 23:18:19 GMT",
+      "etag": "\"6b18903b-50\"",
+      "cache-control": "max-age=600",
+      "via": "1.1 varnish, 1.1 varnish",
+      "x-cache": "MISS, HIT",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 80,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "redirect",
+     "vendor": null,
+     "rule_id": "generic.redirect.meta_refresh",
+     "confidence": 0.7,
+     "signals": [
+      "status in [200]",
+      "content-type text/html*",
+      "size 80 < 4096",
+      "body ~ <meta[^>]{0,80}http-equiv=[\"']?refresh[\"']?[^>]{0,40}content=[\"']?\\s*0\\s*;\\s*url="
+     ]
+    },
+    "label": "redirect",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 0
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200,
+     200
+    ],
+    "final": "/en/v1/",
+    "title": "Julia Documentation \u00b7 The Julia Language",
+    "elapsed_ms": 4244.9,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 6000
+   },
+   "truth": null,
+   "truth_rule": "the pair does not match a rule",
+   "review_key": "06e9d002125e",
+   "edge": "fastly"
+  },
+  {
+   "role": "listing",
+   "path": "/en/v1/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/v1/",
+    "elapsed_ms": 2075.7,
+    "wire_bytes": 8533,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "7720",
+      "server": "GitHub.com",
+      "content-type": "text/html; charset=utf-8",
+      "last-modified": "Tue, 08 Dec 2026 23:18:22 GMT",
+      "etag": "W/\"6b18903e-7356\"",
+      "cache-control": "max-age=600",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish, 1.1 varnish",
+      "x-cache": "MISS, HIT",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Julia Documentation \u00b7 The Julia Language",
+     "body_bytes": 29526,
+     "text_length": 9144,
+     "text_density": 0.3097,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 155,
+    "items_raw": 155,
+    "text_length_battle": 9144
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/en/v1/",
+    "title": "Julia Documentation \u00b7 The Julia Language",
+    "elapsed_ms": 3651.8,
+    "items": 155,
+    "items_raw": 155,
+    "text_length": 6000
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "fastly"
+  },
+  {
+   "role": "past_end",
+   "path": "/en/v1/sw-battle-missing-page/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/en/v1/sw-battle-missing-page/",
+    "elapsed_ms": 2151.2,
+    "wire_bytes": 3043,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-length": "2322",
+      "server": "GitHub.com",
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"6b18903b-15a3\"",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish, 1.1 varnish",
+      "x-cache": "MISS, MISS",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "The Julia Language | docs.julialang.org",
+     "body_bytes": 5539,
+     "text_length": 312,
+     "text_density": 0.0563,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 312
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/en/v1/sw-battle-missing-page/",
+    "title": "The Julia Language | docs.julialang.org",
+    "elapsed_ms": 2727.7,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 284
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "fastly"
+  }
+ ]
+}

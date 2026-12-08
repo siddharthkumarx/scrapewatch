@@ -1,0 +1,213 @@
+{
+ "host": "hellomockingbird.com",
+ "category": "shopify",
+ "kind": "toys kids",
+ "shard": 1,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 9671.3,
+    "wire_bytes": 157641,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f7e42abe1c4f3-SJC",
+      "cf-cache-status": "HIT",
+      "cache-control": "public, max-age=1, s-maxage=604800",
+      "last-modified": "Tue, 08 Dec 2026 23:02:06 GMT",
+      "server": "cloudflare",
+      "vary": "Accept, accept-encoding",
+      "x-frame-options": "DENY",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "__cf_bm"
+     ],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 683909,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 8,
+    "items_raw": 8,
+    "text_length_battle": 6659
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Mockingbird | 2026's Top-Rated Stroller and High Chair",
+    "elapsed_ms": 49862.8,
+    "items": 8,
+    "items_raw": 8,
+    "text_length": 4109
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all",
+    "elapsed_ms": 9707.3,
+    "wire_bytes": 172678,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f7fb73c29d3d7-SJC",
+      "cf-cache-status": "HIT",
+      "cache-control": "public, max-age=1, s-maxage=604800",
+      "last-modified": "Tue, 08 Dec 2026 23:02:24 GMT",
+      "server": "cloudflare",
+      "vary": "Accept, accept-encoding",
+      "x-frame-options": "DENY",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 904370,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 27,
+    "items_raw": 27,
+    "text_length_battle": 10914
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all",
+    "title": "All",
+    "elapsed_ms": 49900.8,
+    "items": 27,
+    "items_raw": 27,
+    "text_length": 7719
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/all?page=3",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all?page=3",
+    "elapsed_ms": 8891.3,
+    "wire_bytes": 155624,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f8125dfb8c4f3-SJC",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "private, max-age=0, must-revalidate",
+      "server": "cloudflare",
+      "vary": "Accept, accept-encoding",
+      "x-frame-options": "DENY",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "_shopify_analytics",
+      "_shopify_marketing",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 650186,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 5,
+    "text_length_battle": 4524
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all?page=3",
+    "title": "All \u2013 Page 3",
+    "elapsed_ms": 43163.8,
+    "items": 0,
+    "items_raw": 5,
+    "text_length": 1572
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

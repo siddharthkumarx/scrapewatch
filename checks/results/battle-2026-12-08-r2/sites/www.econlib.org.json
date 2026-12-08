@@ -1,0 +1,207 @@
+{
+ "host": "www.econlib.org",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 6,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2212.6,
+    "wire_bytes": 28251,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding, Accept-Encoding,Cookie",
+      "last-modified": "Mon, 07 Dec 2026 12:13:58 GMT",
+      "cache-control": "max-age=600, stale-if-error=86400",
+      "x-cache": "HIT: 14",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f899e4c07311a-IAD"
+     },
+     "cookie_names": [
+      "__cf_bm"
+     ],
+     "content_type": "text/html",
+     "title": "Econlib - The Library of Economics and Liberty",
+     "body_bytes": 141539,
+     "text_length": 270,
+     "text_density": 0.0041,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 7104
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Econlib - The Library of Economics and Liberty",
+    "elapsed_ms": 3080.9,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 6430
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2282.4,
+    "wire_bytes": 27912,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept-Encoding, Accept-Encoding,Cookie",
+      "last-modified": "Mon, 07 Dec 2026 12:13:58 GMT",
+      "cache-control": "max-age=600, stale-if-error=86400",
+      "x-cache": "HIT: 16",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f89bfbe26f508-IAD"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Econlib - The Library of Economics and Liberty",
+     "body_bytes": 141539,
+     "text_length": 270,
+     "text_density": 0.0041,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 7104
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Econlib - The Library of Economics and Liberty",
+    "elapsed_ms": 3319.7,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 6430
+   },
+   "truth": null,
+   "truth_rule": "the pair does not match a rule",
+   "review_key": "1d82b4462cc2",
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/page/2/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/page/2/",
+    "elapsed_ms": 2286.5,
+    "wire_bytes": 27871,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept-Encoding, Accept-Encoding,Cookie",
+      "last-modified": "Mon, 07 Dec 2026 12:13:58 GMT",
+      "cache-control": "max-age=600, stale-if-error=86400",
+      "x-cache": "HIT: 2",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f89e2ff00311a-IAD"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Econlib - The Library of Economics and Liberty",
+     "body_bytes": 141365,
+     "text_length": 206,
+     "text_density": 0.0031,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 7104
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/page/2/",
+    "title": "Econlib - The Library of Economics and Liberty",
+    "elapsed_ms": 3149.4,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 6430
+   },
+   "truth": null,
+   "truth_rule": "no items past the end, but the listing had too few to compare",
+   "review_key": "311270207dfb",
+   "edge": "cloudflare"
+  }
+ ]
+}

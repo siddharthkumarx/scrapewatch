@@ -1,0 +1,75 @@
+{
+ "host": "www.noaa.gov",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 6,
+ "reads": 2,
+ "stopped": "refused or unreachable on home (httpx 403, browser 200, label block)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 403,
+    "final": "/",
+    "elapsed_ms": 2033.1,
+    "wire_bytes": 1247,
+    "features": {
+     "status": 403,
+     "headers": {
+      "server": "CloudFront",
+      "content-type": "text/html",
+      "content-length": "919",
+      "x-cache": "Error from cloudfront",
+      "via": "1.1 dc090bc58b80198d911430288153af8e.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "wXfB7C7KbgN-HSvRU4bS_oN40vcm-bgDSEvkGlyLsM7o0ULClxIgBQ=="
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "ERROR: The request could not be satisfied",
+     "body_bytes": 919,
+     "text_length": 511,
+     "text_density": 0.556,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "block",
+     "vendor": "aws_waf",
+     "rule_id": "aws_waf.block",
+     "confidence": 0.8,
+     "signals": [
+      "status in [403]",
+      "header x-cache ~ ^error from cloudfront$"
+     ]
+    },
+    "label": "block",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 511
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "National Oceanic and Atmospheric Administration Home",
+    "elapsed_ms": 3935.0,
+    "items": 4,
+    "items_raw": 4,
+    "text_length": 1505
+   },
+   "truth": "challenge",
+   "truth_rule": "httpx got 403, the browser got the content",
+   "review_key": null,
+   "edge": "cloudfront"
+  }
+ ]
+}

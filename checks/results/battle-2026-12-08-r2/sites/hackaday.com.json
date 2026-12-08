@@ -1,0 +1,197 @@
+{
+ "host": "hackaday.com",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 0,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2261.1,
+    "wire_bytes": 24399,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=UTF-8",
+      "vary": "Accept-Encoding, accept, content-type, X-Geo-Region",
+      "content-encoding": "gzip",
+      "x-cache": "BYPASS",
+      "cache-control": "no-cache, must-revalidate, max-age=0, no-store"
+     },
+     "cookie_names": [
+      "wordpress_test_cookie"
+     ],
+     "content_type": "text/html",
+     "title": "Hackaday | Fresh Hacks Every Day",
+     "body_bytes": 111010,
+     "text_length": 4525,
+     "text_density": 0.069,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 8764
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Hackaday | Fresh Hacks Every Day",
+    "elapsed_ms": 4110.5,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 7935
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/blog/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/blog/",
+    "elapsed_ms": 2297.8,
+    "wire_bytes": 30479,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=UTF-8",
+      "vary": "Accept-Encoding, accept, content-type, X-Geo-Region",
+      "content-encoding": "gzip",
+      "cache-control": "max-age=300, must-revalidate",
+      "x-cache": "MISS"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Blog | Hackaday | Fresh Hacks Every Day",
+     "body_bytes": 123625,
+     "text_length": 13958,
+     "text_density": 0.213,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 7,
+    "items_raw": 7,
+    "text_length_battle": 19815
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/blog/",
+    "title": "Blog | Hackaday | Fresh Hacks Every Day",
+    "elapsed_ms": 3532.4,
+    "items": 7,
+    "items_raw": 7,
+    "text_length": 18935
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/blog/page/12288/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/blog/page/12288/",
+    "elapsed_ms": 2301.6,
+    "wire_bytes": 20648,
+    "features": {
+     "status": 404,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=UTF-8",
+      "vary": "Accept-Encoding, accept, content-type, X-Geo-Region",
+      "content-encoding": "gzip",
+      "x-cache": "MISS"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Page Not Found | Hackaday",
+     "body_bytes": 102605,
+     "text_length": 4874,
+     "text_density": 0.0744,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 8739
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/blog/page/12288/",
+    "title": "Page Not Found | Hackaday",
+    "elapsed_ms": 3590.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 7912
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

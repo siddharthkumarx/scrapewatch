@@ -1,0 +1,215 @@
+{
+ "host": "gregnormancollection.com",
+ "category": "shopify",
+ "kind": "store",
+ "shard": 1,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 9729.7,
+    "wire_bytes": 275906,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:4d933706a1803a277638c87e06ddf6d563a23756c49b1d6de2e66079b9f21df0:62b1a0a3e6f38515e1ba729bee211379\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f7e30faf6b8b6-SJC"
+     },
+     "cookie_names": [
+      "_shopify_essential",
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Greg Norman Collection",
+     "body_bytes": 3470834,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 35,
+    "items_raw": 35,
+    "text_length_battle": 12834
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Greg Norman Collection",
+    "elapsed_ms": 38178.4,
+    "items": 35,
+    "items_raw": 35,
+    "text_length": 4838
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/all",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all",
+    "elapsed_ms": 21267.6,
+    "wire_bytes": 202489,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:0822aa0fc41015df7f72d7036148401081cf75bcebfb0a8c694d1d51b6fed7ec:62b1a0a3e6f38515e1ba729bee211379\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f7fa47fd6f3f6-SJC"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Products \u2013 Greg Norman Collection",
+     "body_bytes": 2080075,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 56,
+    "items_raw": 56,
+    "text_length_battle": 9729
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all",
+    "title": "Products \u2013 Greg Norman Collection",
+    "elapsed_ms": 37724.0,
+    "items": 56,
+    "items_raw": 56,
+    "text_length": 5120
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/all?page=9",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/all?page=9",
+    "elapsed_ms": 20862.1,
+    "wire_bytes": 120914,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"sfr:computation:v2:8a6e9c9b41b78ca8ec785d51fd693b3cc457a2183fadf6fe0ba0192c39277caa:62b1a0a3e6f38515e1ba729bee211379\"",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "vary": "Accept, accept-encoding",
+      "server": "cloudflare",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f811748bbb8b6-SJC"
+     },
+     "cookie_names": [
+      "localization",
+      "cart_currency",
+      "_shopify_cmp"
+     ],
+     "content_type": "text/html",
+     "title": "Products \u2013 Page 9 \u2013 Greg Norman Collection",
+     "body_bytes": 990389,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 9,
+    "text_length_battle": 4298
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/all?page=9",
+    "title": "Products \u2013 Page 9 \u2013 Greg Norman Collection",
+    "elapsed_ms": 31547.3,
+    "items": 0,
+    "items_raw": 9,
+    "text_length": 1241
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

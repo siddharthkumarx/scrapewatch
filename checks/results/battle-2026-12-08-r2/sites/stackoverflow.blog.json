@@ -1,0 +1,195 @@
+{
+ "host": "stackoverflow.blog",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 6,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2267.2,
+    "wire_bytes": 29951,
+    "features": {
+     "status": 200,
+     "headers": {
+      "cache-control": "public,max-age=0,must-revalidate",
+      "content-encoding": "gzip",
+      "content-type": "text/html;charset=utf-8",
+      "server": "Netlify",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "The Stack Overflow Blog - Stack Overflow",
+     "body_bytes": 137178,
+     "text_length": 4815,
+     "text_density": 0.0735,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 40,
+    "items_raw": 40,
+    "text_length_battle": 15351
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "The Stack Overflow Blog - Stack Overflow",
+    "elapsed_ms": 3477.8,
+    "items": 40,
+    "items_raw": 40,
+    "text_length": 15305
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "netlify"
+  },
+  {
+   "role": "listing",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2057.9,
+    "wire_bytes": 29884,
+    "features": {
+     "status": 200,
+     "headers": {
+      "cache-control": "public,max-age=0,must-revalidate",
+      "content-encoding": "gzip",
+      "content-length": "29431",
+      "content-type": "text/html;charset=utf-8",
+      "server": "Netlify",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "The Stack Overflow Blog - Stack Overflow",
+     "body_bytes": 137178,
+     "text_length": 4815,
+     "text_density": 0.0735,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 40,
+    "items_raw": 40,
+    "text_length_battle": 15351
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "The Stack Overflow Blog - Stack Overflow",
+    "elapsed_ms": 3662.0,
+    "items": 40,
+    "items_raw": 40,
+    "text_length": 15305
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "netlify"
+  },
+  {
+   "role": "past_end",
+   "path": "/page/2/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/page/2/",
+    "elapsed_ms": 2084.9,
+    "wire_bytes": 5025,
+    "features": {
+     "status": 404,
+     "headers": {
+      "cache-control": "no-cache",
+      "content-encoding": "gzip",
+      "content-type": "text/html;charset=utf-8",
+      "server": "Netlify",
+      "vary": "Accept-Encoding",
+      "x-frame-options": "DENY"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Page not found!",
+     "body_bytes": 11204,
+     "text_length": 115,
+     "text_density": 0.0103,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "netlify",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 115
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/page/2/",
+    "title": "Page not found!",
+    "elapsed_ms": 3828.0,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 327
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "netlify"
+  }
+ ]
+}

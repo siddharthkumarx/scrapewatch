@@ -1,0 +1,198 @@
+{
+ "host": "ma.tt",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 0,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2328.8,
+    "wire_bytes": 53989,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "Apache",
+      "vary": "Accept-Encoding,Cookie,User-Agent",
+      "cache-control": "max-age=3, must-revalidate",
+      "content-encoding": "gzip",
+      "last-modified": "Tue, 08 Dec 2026 23:14:28 GMT",
+      "content-type": "text/html; charset=UTF-8"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Matt Mullenweg | Unlucky in Cards",
+     "body_bytes": 248837,
+     "text_length": 7580,
+     "text_density": 0.1157,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 20,
+    "items_raw": 20,
+    "text_length_battle": 36924
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Matt Mullenweg | Unlucky in Cards",
+    "elapsed_ms": 4215.1,
+    "items": 20,
+    "items_raw": 20,
+    "text_length": 36584
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2436.4,
+    "wire_bytes": 53989,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "Apache",
+      "vary": "Accept-Encoding,Cookie,User-Agent",
+      "cache-control": "max-age=3, must-revalidate",
+      "content-encoding": "gzip",
+      "last-modified": "Tue, 08 Dec 2026 23:14:28 GMT",
+      "content-type": "text/html; charset=UTF-8"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Matt Mullenweg | Unlucky in Cards",
+     "body_bytes": 248837,
+     "text_length": 7580,
+     "text_density": 0.1157,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 20,
+    "items_raw": 20,
+    "text_length_battle": 36924
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Matt Mullenweg | Unlucky in Cards",
+    "elapsed_ms": 3965.5,
+    "items": 20,
+    "items_raw": 20,
+    "text_length": 36584
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/page/480/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/page/480/",
+    "elapsed_ms": 2769.9,
+    "wire_bytes": 16769,
+    "features": {
+     "status": 404,
+     "headers": {
+      "server": "Apache",
+      "vary": "accept,content-type,accept-encoding,cookie,User-Agent",
+      "cache-control": "no-cache, must-revalidate, max-age=0, no-store, private",
+      "content-encoding": "gzip",
+      "content-length": "16314",
+      "content-type": "text/html; charset=UTF-8"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Page not found | Matt Mullenweg",
+     "body_bytes": 64866,
+     "text_length": 368,
+     "text_density": 0.0057,
+     "markers": [
+      "too many requests"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 368
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/page/480/",
+    "title": "Page not found | Matt Mullenweg",
+    "elapsed_ms": 3515.9,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 280
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

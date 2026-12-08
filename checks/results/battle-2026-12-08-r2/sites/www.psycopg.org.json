@@ -1,0 +1,206 @@
+{
+ "host": "www.psycopg.org",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 7,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2103.7,
+    "wire_bytes": 7291,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "cloudflare",
+      "last-modified": "Tue, 08 Dec 2026 16:51:01 GMT",
+      "cache-control": "max-age=600",
+      "via": "1.1 varnish",
+      "x-cache": "HIT",
+      "vary": "Accept-Encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8a189dce2a8f-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Psycopg - PostgreSQL adapter for Python",
+     "body_bytes": 26523,
+     "text_length": 3245,
+     "text_density": 0.1223,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 1,
+    "items_raw": 1,
+    "text_length_battle": 3245
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Psycopg - PostgreSQL adapter for Python",
+    "elapsed_ms": 2916.8,
+    "items": 1,
+    "items_raw": 1,
+    "text_length": 3266
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/psycopg3/docs/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/psycopg3/docs/",
+    "elapsed_ms": 2154.6,
+    "wire_bytes": 6476,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "cloudflare",
+      "last-modified": "Tue, 08 Dec 2026 16:51:03 GMT",
+      "cache-control": "max-age=600",
+      "via": "1.1 varnish",
+      "x-cache": "MISS",
+      "vary": "Accept-Encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8a37bc992a8f-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "psycopg 3.4.0.dev1 documentation",
+     "body_bytes": 29354,
+     "text_length": 2952,
+     "text_density": 0.1006,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 41,
+    "items_raw": 41,
+    "text_length_battle": 3046
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/psycopg3/docs/",
+    "title": "psycopg 3.4.0.dev1 documentation",
+    "elapsed_ms": 2751.5,
+    "items": 41,
+    "items_raw": 41,
+    "text_length": 2005
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/psycopg3/docs/sw-battle-missing-page/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/psycopg3/docs/sw-battle-missing-page/",
+    "elapsed_ms": 2158.5,
+    "wire_bytes": 2031,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "cloudflare",
+      "via": "1.1 varnish",
+      "x-cache": "MISS",
+      "vary": "Accept-Encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8a566f682a8f-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Psycopg - PostgreSQL adapter for Python",
+     "body_bytes": 3269,
+     "text_length": 203,
+     "text_density": 0.0621,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 203
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/psycopg3/docs/sw-battle-missing-page/",
+    "title": "Psycopg - PostgreSQL adapter for Python",
+    "elapsed_ms": 2852.0,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 196
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

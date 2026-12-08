@@ -1,0 +1,228 @@
+{
+ "host": "shop.baseballhall.org",
+ "category": "bigcommerce",
+ "kind": "store",
+ "shard": 4,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2221.3,
+    "wire_bytes": 32941,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "cf-ray": "a66f856c99e51e11-LAX",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "no-store, no-cache, must-revalidate",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "via": "1.1 google",
+      "x-frame-options": "deny",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "SF-CSRF-TOKEN",
+      "fornax_anonymousId",
+      "athena_short_visit_id",
+      "Shopper-Pref",
+      "Shopper-Pref-v2",
+      "SHOP_SESSION_TOKEN",
+      "__cf_bm"
+     ],
+     "content_type": "text/html",
+     "title": "National Baseball Hall of Fame Online Store",
+     "body_bytes": 265257,
+     "text_length": 2836,
+     "text_density": 0.0433,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 11736
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "National Baseball Hall of Fame Online Store",
+    "elapsed_ms": 12982.0,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 36340
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/hall-of-fame-gear/mens-apparel/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/hall-of-fame-gear/mens-apparel/",
+    "elapsed_ms": 2640.2,
+    "wire_bytes": 43849,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "cf-ray": "a66f85cbac911ffb-LAX",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "no-store, no-cache, must-revalidate",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "via": "1.1 google",
+      "x-frame-options": "deny",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "fornax_anonymousId",
+      "athena_short_visit_id",
+      "Shopper-Pref",
+      "Shopper-Pref-v2",
+      "XSRF-TOKEN",
+      "lastVisitedCategory",
+      "SHOP_SESSION_TOKEN"
+     ],
+     "content_type": "text/html",
+     "title": "Men's Apparel",
+     "body_bytes": 467293,
+     "text_length": 1384,
+     "text_density": 0.0211,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 36,
+    "items_raw": 36,
+    "text_length_battle": 15789
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/hall-of-fame-gear/mens-apparel/",
+    "title": "Men's Apparel",
+    "elapsed_ms": 12418.2,
+    "items": 36,
+    "items_raw": 36,
+    "text_length": 4518
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/hall-of-fame-gear/mens-apparel/?page=7",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/hall-of-fame-gear/mens-apparel/?page=7",
+    "elapsed_ms": 2501.9,
+    "wire_bytes": 31446,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "cf-ray": "a66f8629fea81e11-LAX",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "no-store, no-cache, must-revalidate",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "via": "1.1 google",
+      "x-frame-options": "deny",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "fornax_anonymousId",
+      "athena_short_visit_id",
+      "Shopper-Pref",
+      "Shopper-Pref-v2",
+      "lastVisitedCategory",
+      "SHOP_SESSION_TOKEN"
+     ],
+     "content_type": "text/html",
+     "title": "Men's Apparel - Page 7",
+     "body_bytes": 252470,
+     "text_length": 2701,
+     "text_density": 0.0412,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 11938
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/hall-of-fame-gear/mens-apparel/?page=7",
+    "title": "Men's Apparel - Page 7",
+    "elapsed_ms": 12006.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 942
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

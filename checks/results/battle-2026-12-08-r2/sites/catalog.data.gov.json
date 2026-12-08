@@ -1,0 +1,209 @@
+{
+ "host": "catalog.data.gov",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 8,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2034.1,
+    "wire_bytes": 50138,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "SAMEORIGIN",
+      "cache-control": "public, max-age=3600, must-revalidate",
+      "content-encoding": "gzip",
+      "vary": "Accept-Encoding,Cookie",
+      "x-cache": "Hit from cloudfront",
+      "via": "1.1 4ea27cdf8ff7ba5bd5923d3dc2371c3e.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "x2kv0G6xUjvGG3jrMyAAUkSxqzQkEaK4H6oSJKZbZozVwVGgGv00qA=="
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 229250,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "too many requests"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 20,
+    "items_raw": 20,
+    "text_length_battle": 12878
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Catalog - Data.gov",
+    "elapsed_ms": 3529.1,
+    "items": 20,
+    "items_raw": 20,
+    "text_length": 9759
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudfront"
+  },
+  {
+   "role": "listing",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2017.2,
+    "wire_bytes": 50138,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "SAMEORIGIN",
+      "cache-control": "public, max-age=3600, must-revalidate",
+      "content-encoding": "gzip",
+      "vary": "Accept-Encoding,Cookie",
+      "x-cache": "Hit from cloudfront",
+      "via": "1.1 21d442c62385cffc7e5d8a1f4f6922a8.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "sDEDDWEsR45USvqiimyV-vzmznurZrfezIdFjtbWJvFmVbPTSDC-YA=="
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 229250,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "too many requests"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 20,
+    "items_raw": 20,
+    "text_length_battle": 12878
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Catalog - Data.gov",
+    "elapsed_ms": 3460.8,
+    "items": 20,
+    "items_raw": 20,
+    "text_length": 9759
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudfront"
+  },
+  {
+   "role": "past_end",
+   "path": "/dataset/?page=8192",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2026.7,
+    "wire_bytes": 50815,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "x-frame-options": "SAMEORIGIN",
+      "cache-control": "public, max-age=3600, must-revalidate",
+      "content-encoding": "gzip",
+      "vary": "Accept-Encoding,Cookie",
+      "x-cache": "Hit from cloudfront",
+      "via": "1.1 0267356cf064f354cd0358140b89faca.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "EY2tIKQXQh2AKm7asJ30bawmjH1b9tnFdLw0F5zk5hu9Gjr5gria5w=="
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": null,
+     "body_bytes": 229250,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [
+      "too many requests"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 20,
+    "items_raw": 20,
+    "text_length_battle": 12878
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     301,
+     200
+    ],
+    "final": "/",
+    "title": "Catalog - Data.gov",
+    "elapsed_ms": 3408.6,
+    "items": 20,
+    "items_raw": 20,
+    "text_length": 9759
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "cloudfront"
+  }
+ ]
+}

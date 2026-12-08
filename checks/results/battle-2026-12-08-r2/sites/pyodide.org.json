@@ -1,0 +1,202 @@
+{
+ "host": "pyodide.org",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 7,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/stable/",
+    "elapsed_ms": 2295.7,
+    "wire_bytes": 8890,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "last-modified": "Fri, 13 Nov 2026 20:06:07 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f89e68920155b-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Pyodide \u2014 Version 314.0.8",
+     "body_bytes": 31711,
+     "text_length": 4541,
+     "text_density": 0.1432,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 51,
+    "items_raw": 51,
+    "text_length_battle": 4541
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     302,
+     200
+    ],
+    "final": "/en/stable/",
+    "title": "Pyodide \u2014 Version 314.0.8",
+    "elapsed_ms": 3983.2,
+    "items": 1,
+    "items_raw": 1,
+    "text_length": 3761
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/en/stable/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/stable/",
+    "elapsed_ms": 2086.9,
+    "wire_bytes": 7631,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "last-modified": "Fri, 13 Nov 2026 20:06:07 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8a0c8b94b728-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Pyodide \u2014 Version 314.0.8",
+     "body_bytes": 31711,
+     "text_length": 4541,
+     "text_density": 0.1432,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 51,
+    "items_raw": 51,
+    "text_length_battle": 4541
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/en/stable/",
+    "title": "Pyodide \u2014 Version 314.0.8",
+    "elapsed_ms": 3257.3,
+    "items": 51,
+    "items_raw": 51,
+    "text_length": 3761
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/en/stable/sw-battle-missing-page/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/en/stable/sw-battle-missing-page/",
+    "elapsed_ms": 2249.6,
+    "wire_bytes": 1781,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-cache-status": "DYNAMIC",
+      "cache-control": "max-age=1200",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding, Accept-Language, Cookie",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8a2df8c546c7-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Documentation page not found - Read the Docs Community",
+     "body_bytes": 2546,
+     "text_length": 132,
+     "text_density": 0.0518,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 132
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/en/stable/sw-battle-missing-page/",
+    "title": "Documentation page not found - Read the Docs Community",
+    "elapsed_ms": 2867.2,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 134
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

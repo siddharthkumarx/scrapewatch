@@ -1,0 +1,194 @@
+{
+ "host": "make.wordpress.org",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 5,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2455.3,
+    "wire_bytes": 44319,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=UTF-8",
+      "vary": "Accept-Encoding, accept, content-type",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Make WordPress",
+     "body_bytes": 207942,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 10,
+    "items_raw": 10,
+    "text_length_battle": 8959
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Make WordPress",
+    "elapsed_ms": 3547.1,
+    "items": 10,
+    "items_raw": 10,
+    "text_length": 6231
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/core/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/core/",
+    "elapsed_ms": 3095.9,
+    "wire_bytes": 142208,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=UTF-8",
+      "vary": "Accept-Encoding, accept, content-type",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Make WordPress Core | WordPress Development Updates",
+     "body_bytes": 849440,
+     "text_length": 21,
+     "text_density": 0.0003,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 10,
+    "items_raw": 10,
+    "text_length_battle": 70344
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/core/",
+    "title": "Make WordPress Core | WordPress Development Updates",
+    "elapsed_ms": 3482.5,
+    "items": 10,
+    "items_raw": 10,
+    "text_length": 50755
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/core/page/84/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/core/page/84/",
+    "elapsed_ms": 2645.1,
+    "wire_bytes": 69621,
+    "features": {
+     "status": 404,
+     "headers": {
+      "server": "nginx",
+      "content-type": "text/html; charset=UTF-8",
+      "vary": "Accept-Encoding, accept, content-type",
+      "cache-control": "no-cache, must-revalidate, max-age=0, no-store, private",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Page not found | Make WordPress Core",
+     "body_bytes": 368246,
+     "text_length": 12,
+     "text_density": 0.0002,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 1,
+    "items_raw": 1,
+    "text_length_battle": 7218
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/core/page/84/",
+    "title": "Page not found | Make WordPress Core",
+    "elapsed_ms": 3736.1,
+    "items": 1,
+    "items_raw": 1,
+    "text_length": 2531
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

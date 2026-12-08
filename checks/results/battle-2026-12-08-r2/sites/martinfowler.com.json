@@ -1,0 +1,200 @@
+{
+ "host": "martinfowler.com",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 0,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2221.3,
+    "wire_bytes": 10759,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "Apache",
+      "last-modified": "Sat, 05 Dec 2026 15:32:43 GMT",
+      "etag": "\"88bf-661e4b4249cc0-gzip\"",
+      "vary": "Accept-Encoding",
+      "content-encoding": "gzip",
+      "x-frame-options": "DENY",
+      "content-length": "10152",
+      "content-type": "text/html"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "martinfowler.com",
+     "body_bytes": 35007,
+     "text_length": 12462,
+     "text_density": 0.356,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 1,
+    "items_raw": 1,
+    "text_length_battle": 12462
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "martinfowler.com",
+    "elapsed_ms": 3316.5,
+    "items": 118,
+    "items_raw": 118,
+    "text_length": 11990
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/tags/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/tags/",
+    "elapsed_ms": 2257.1,
+    "wire_bytes": 24840,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "Apache",
+      "last-modified": "Wed, 18 Nov 2026 23:17:00 GMT",
+      "etag": "\"17600-66095353f5300-gzip\"",
+      "vary": "Accept-Encoding",
+      "content-encoding": "gzip",
+      "x-frame-options": "DENY",
+      "content-length": "24232",
+      "content-type": "text/html"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "All Content",
+     "body_bytes": 95744,
+     "text_length": 17838,
+     "text_density": 0.2722,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 118,
+    "items_raw": 118,
+    "text_length_battle": 26310
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/tags/",
+    "title": "All Content",
+    "elapsed_ms": 3254.2,
+    "items": 118,
+    "items_raw": 118,
+    "text_length": 26740
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/sw-battle-missing-page.html",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/sw-battle-missing-page.html",
+    "elapsed_ms": 2268.0,
+    "wire_bytes": 11533,
+    "features": {
+     "status": 404,
+     "headers": {
+      "server": "Apache",
+      "last-modified": "Wed, 18 Nov 2026 23:17:14 GMT",
+      "etag": "\"2ae2-660953614f280\"",
+      "content-length": "10978",
+      "x-frame-options": "DENY",
+      "content-type": "text/html"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "not found",
+     "body_bytes": 10978,
+     "text_length": 710,
+     "text_density": 0.0647,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 710
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/sw-battle-missing-page.html",
+    "title": "not found",
+    "elapsed_ms": 3299.6,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 188
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

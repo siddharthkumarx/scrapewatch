@@ -1,0 +1,206 @@
+{
+ "host": "www.scrapingcourse.com",
+ "category": "practice",
+ "kind": "practice",
+ "shard": 3,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/ecommerce/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/ecommerce/",
+    "elapsed_ms": 2640.8,
+    "wire_bytes": 14929,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f7dd4399f4fe9-SEA"
+     },
+     "cookie_names": [
+      "AWSALB",
+      "AWSALBCORS"
+     ],
+     "content_type": "text/html",
+     "title": "Ecommerce Test Site to Learn Web Scraping \u2013 ScrapingCourse.com",
+     "body_bytes": 85606,
+     "text_length": 1094,
+     "text_density": 0.0167,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 16,
+    "items_raw": 16,
+    "text_length_battle": 1300
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/ecommerce/",
+    "title": "Ecommerce Test Site to Learn Web Scraping \u2013 ScrapingCourse.com",
+    "elapsed_ms": 4729.1,
+    "items": 16,
+    "items_raw": 16,
+    "text_length": 1270
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/ecommerce/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/ecommerce/",
+    "elapsed_ms": 2799.3,
+    "wire_bytes": 14933,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f7e025f524bd5-SEA"
+     },
+     "cookie_names": [
+      "AWSALB",
+      "AWSALBCORS"
+     ],
+     "content_type": "text/html",
+     "title": "Ecommerce Test Site to Learn Web Scraping \u2013 ScrapingCourse.com",
+     "body_bytes": 85606,
+     "text_length": 1094,
+     "text_density": 0.0167,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 16,
+    "items_raw": 16,
+    "text_length_battle": 1300
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/ecommerce/",
+    "title": "Ecommerce Test Site to Learn Web Scraping \u2013 ScrapingCourse.com",
+    "elapsed_ms": 4404.0,
+    "items": 16,
+    "items_raw": 16,
+    "text_length": 1270
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/ecommerce/page/53248/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/ecommerce/",
+    "elapsed_ms": 2521.3,
+    "wire_bytes": 16105,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f7e30db844fe9-SEA"
+     },
+     "cookie_names": [
+      "AWSALB",
+      "AWSALBCORS"
+     ],
+     "content_type": "text/html",
+     "title": "Ecommerce Test Site to Learn Web Scraping \u2013 ScrapingCourse.com",
+     "body_bytes": 85606,
+     "text_length": 1094,
+     "text_density": 0.0167,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 16,
+    "items_raw": 16,
+    "text_length_battle": 1300
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     301,
+     200
+    ],
+    "final": "/ecommerce/",
+    "title": "Ecommerce Test Site to Learn Web Scraping \u2013 ScrapingCourse.com",
+    "elapsed_ms": 3897.2,
+    "items": 16,
+    "items_raw": 16,
+    "text_length": 1270
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

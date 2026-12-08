@@ -1,0 +1,202 @@
+{
+ "host": "www.tracksmith.com",
+ "category": "shopify",
+ "kind": "apparel",
+ "shard": 0,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 8869.2,
+    "wire_bytes": 174805,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "vary": "Accept-Encoding",
+      "server": "BunnyCDN-PHX1-1155",
+      "cache-control": "public, max-age=180",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cf-ray": "a66f6d54bd8f647a-CDG",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Performance Running Gear, Apparel, and Accessories | Tracksmith",
+     "body_bytes": 785067,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 9,
+    "items_raw": 9,
+    "text_length_battle": 3965
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Performance Running Gear, Apparel, and Accessories | Tracksmith",
+    "elapsed_ms": 31697.6,
+    "items": 9,
+    "items_raw": 9,
+    "text_length": 5086
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/collections/women",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/women",
+    "elapsed_ms": 6916.4,
+    "wire_bytes": 485974,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "vary": "Accept-Encoding",
+      "server": "BunnyCDN-PHX1-1155",
+      "cache-control": "public, max-age=180",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cf-ray": "a66ea15a6d0b7f64-CDG",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Women's Performance Running Gear, Apparel & Footwear",
+     "body_bytes": 3867412,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 86,
+    "items_raw": 86,
+    "text_length_battle": 15312
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/women",
+    "title": "Women's Performance Running Gear, Apparel & Footwear",
+    "elapsed_ms": 24642.3,
+    "items": 86,
+    "items_raw": 86,
+    "text_length": 15586
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/collections/women?page=8192",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/collections/women?page=8192",
+    "elapsed_ms": 6694.8,
+    "wire_bytes": 719651,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "vary": "Accept-Encoding",
+      "server": "BunnyCDN-PHX1-1155",
+      "cache-control": "public, max-age=180",
+      "x-frame-options": "DENY",
+      "cf-cache-status": "DYNAMIC",
+      "cf-ray": "a66f678e69e5136a-CDG",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Women's Performance Running Gear, Apparel & Footwear",
+     "body_bytes": 6180086,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 163,
+    "items_raw": 169,
+    "text_length_battle": 25827
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/collections/women",
+    "title": "Women's Performance Running Gear, Apparel & Footwear",
+    "elapsed_ms": 24196.4,
+    "items": 80,
+    "items_raw": 86,
+    "text_length": 15586
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

@@ -1,0 +1,198 @@
+{
+ "host": "data.sa.gov.au",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 9,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2549.7,
+    "wire_bytes": 8687,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "nginx",
+      "vary": "Accept-Encoding, Cookie",
+      "cache-control": "max-age=3600, public",
+      "x-frame-options": "SAMEORIGIN, SAMEORIGIN",
+      "last-modified": "Tue, 01 Dec 2026 00:03:59 GMT",
+      "etag": "W/\"1796083439\"",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Home | Data.SA",
+     "body_bytes": 31723,
+     "text_length": 2902,
+     "text_density": 0.0915,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 7,
+    "items_raw": 7,
+    "text_length_battle": 2902
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Home | Data.SA",
+    "elapsed_ms": 3885.6,
+    "items": 7,
+    "items_raw": 7,
+    "text_length": 1455
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/data/dataset",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/data/dataset",
+    "elapsed_ms": 2842.1,
+    "wire_bytes": 8992,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "nginx",
+      "vary": "Accept-Encoding",
+      "cache-control": "private",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Dataset - data.sa.gov.au",
+     "body_bytes": 49731,
+     "text_length": 5458,
+     "text_density": 0.1098,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 21,
+    "items_raw": 21,
+    "text_length_battle": 5458
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/data/dataset",
+    "title": "Dataset - data.sa.gov.au",
+    "elapsed_ms": 4256.4,
+    "items": 21,
+    "items_raw": 21,
+    "text_length": 5436
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/data/dataset?page=104",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/data/dataset?page=104",
+    "elapsed_ms": 2557.5,
+    "wire_bytes": 6976,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "nginx",
+      "vary": "Accept-Encoding",
+      "cache-control": "private",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Dataset - data.sa.gov.au",
+     "body_bytes": 32179,
+     "text_length": 2074,
+     "text_density": 0.0645,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 2074
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/data/dataset?page=104",
+    "title": "Dataset - data.sa.gov.au",
+    "elapsed_ms": 4249.5,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 2053
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

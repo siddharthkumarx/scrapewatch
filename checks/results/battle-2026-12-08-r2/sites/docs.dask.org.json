@@ -1,0 +1,206 @@
+{
+ "host": "docs.dask.org",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 6,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/stable/",
+    "elapsed_ms": 2114.2,
+    "wire_bytes": 13494,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f89176a5ac952-IAD",
+      "cf-cache-status": "HIT",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "content-encoding": "gzip",
+      "etag": "\"5bf828d599b626fc8081e4a405d43188\"",
+      "last-modified": "Fri, 13 Nov 2026 14:15:23 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Dask \u2014 Dask documentation",
+     "body_bytes": 71745,
+     "text_length": 10517,
+     "text_density": 0.1605,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 140,
+    "items_raw": 140,
+    "text_length_battle": 11644
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     302,
+     200
+    ],
+    "final": "/en/stable/",
+    "title": "Dask \u2014 Dask documentation",
+    "elapsed_ms": 5926.9,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 3030
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/en/stable/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/en/stable/",
+    "elapsed_ms": 2057.7,
+    "wire_bytes": 12413,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f8949585250b1-IAD",
+      "cf-cache-status": "HIT",
+      "cache-control": "max-age=1800, stale-if-error=86400, public",
+      "content-encoding": "gzip",
+      "etag": "\"5bf828d599b626fc8081e4a405d43188\"",
+      "last-modified": "Fri, 13 Nov 2026 14:15:23 GMT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Dask \u2014 Dask documentation",
+     "body_bytes": 71745,
+     "text_length": 10517,
+     "text_density": 0.1605,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 140,
+    "items_raw": 140,
+    "text_length_battle": 11644
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/en/stable/",
+    "title": "Dask \u2014 Dask documentation",
+    "elapsed_ms": 4969.2,
+    "items": 140,
+    "items_raw": 140,
+    "text_length": 3030
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/en/stable/sw-battle-missing-page/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/en/stable/sw-battle-missing-page/",
+    "elapsed_ms": 2145.6,
+    "wire_bytes": 2000,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "cf-ray": "a66f89755deb1b05-IAD",
+      "cf-cache-status": "EXPIRED",
+      "cache-control": "max-age=1200",
+      "content-encoding": "gzip",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding, Accept-Language, Cookie"
+     },
+     "cookie_names": [
+      "_cfuvid"
+     ],
+     "content_type": "text/html",
+     "title": "Documentation page not found - Read the Docs Community",
+     "body_bytes": 2545,
+     "text_length": 134,
+     "text_density": 0.0527,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 134
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/en/stable/sw-battle-missing-page/",
+    "title": "Documentation page not found - Read the Docs Community",
+    "elapsed_ms": 3118.2,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 136
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

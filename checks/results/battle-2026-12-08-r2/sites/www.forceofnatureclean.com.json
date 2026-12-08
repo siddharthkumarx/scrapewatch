@@ -1,0 +1,201 @@
+{
+ "host": "www.forceofnatureclean.com",
+ "category": "woocommerce",
+ "kind": "home and kitchen",
+ "shard": 1,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2085.2,
+    "wire_bytes": 128271,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "cf-cache-status": "HIT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "last-modified": "Tue, 08 Dec 2026 18:43:45 GMT",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8243ab12a230-SJC"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Force of Nature: Non-Toxic Cleaner & EPA-Registered Disinfectant",
+     "body_bytes": 729747,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 8399
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Force of Nature: Non-Toxic Cleaner & EPA-Registered Disinfectant",
+    "elapsed_ms": 11378.3,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 6046
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/shop/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/shop/",
+    "elapsed_ms": 2005.1,
+    "wire_bytes": 65164,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "cf-cache-status": "HIT",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "last-modified": "Tue, 08 Dec 2026 18:57:38 GMT",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8297dd1f5655-SJC"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Shop Non-Toxic Cleaning & Disinfecting Products | Force of Nature",
+     "body_bytes": 360365,
+     "text_length": 41,
+     "text_density": 0.0006,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 15,
+    "items_raw": 15,
+    "text_length_battle": 2961
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/shop/",
+    "title": "Shop Non-Toxic Cleaning & Disinfecting Products | Force of Nature",
+    "elapsed_ms": 11433.9,
+    "items": 15,
+    "items_raw": 15,
+    "text_length": 2699
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/shop/page/2/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/shop/page/2/",
+    "elapsed_ms": 2604.6,
+    "wire_bytes": 58440,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "cf-cache-status": "BYPASS",
+      "cache-control": "no-cache, must-revalidate, max-age=0, no-store, private",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f82ec2f1e5527-SJC"
+     },
+     "cookie_names": [
+      "__cf_bm"
+     ],
+     "content_type": "text/html",
+     "title": "Page not found - Force of Nature",
+     "body_bytes": 277992,
+     "text_length": 135,
+     "text_density": 0.0021,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 2869
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/shop/page/2/",
+    "title": "Page not found - Force of Nature",
+    "elapsed_ms": 12214.1,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 2714
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

@@ -1,0 +1,205 @@
+{
+ "host": "blog.codinghorror.com",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 0,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2072.6,
+    "wire_bytes": 13379,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "via": "1.1 varnish, 1.1 varnish, 1.1 varnish",
+      "cache-control": "public, max-age=0",
+      "server": "cloudflare",
+      "x-cache": "MISS, HIT, HIT",
+      "vary": "Cookie, Accept-Encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f88ee7f64b6a2-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Coding Horror",
+     "body_bytes": 43797,
+     "text_length": 11423,
+     "text_density": 0.2608,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 3,
+    "items_raw": 3,
+    "text_length_battle": 11423
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Coding Horror",
+    "elapsed_ms": 3404.8,
+    "items": 3,
+    "items_raw": 3,
+    "text_length": 11478
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2105.6,
+    "wire_bytes": 13389,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "via": "1.1 varnish, 1.1 varnish, 1.1 varnish",
+      "cache-control": "public, max-age=0",
+      "server": "cloudflare",
+      "x-cache": "MISS, HIT, HIT",
+      "vary": "Cookie, Accept-Encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8910dc063105-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Coding Horror",
+     "body_bytes": 43797,
+     "text_length": 11423,
+     "text_density": 0.2608,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 3,
+    "items_raw": 3,
+    "text_length_battle": 11423
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Coding Horror",
+    "elapsed_ms": 4270.3,
+    "items": 3,
+    "items_raw": 3,
+    "text_length": 11478
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/page/156/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/page/156/",
+    "elapsed_ms": 2204.6,
+    "wire_bytes": 1603,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "server": "cloudflare",
+      "cache-control": "no-cache, max-age=0, no-store, must-revalidate, max-stale=0, post-check=0, pre-check=0",
+      "via": "1.1 varnish, 1.1 varnish, 1.1 varnish",
+      "x-cache": "MISS, HIT, MISS",
+      "vary": "Cookie, Accept-Encoding",
+      "cf-cache-status": "DYNAMIC",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f89388aeb7650-LAX"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "404 \u2014 Page not found.",
+     "body_bytes": 1202,
+     "text_length": 42,
+     "text_density": 0.0349,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 42
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/page/156/",
+    "title": "404 \u2014 Page not found.",
+    "elapsed_ms": 2812.5,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 42
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

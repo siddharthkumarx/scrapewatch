@@ -1,0 +1,216 @@
+{
+ "host": "www.ons.gov.uk",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 2,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2118.8,
+    "wire_bytes": 14554,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "x-frame-options": "SAMEORIGIN",
+      "vary": "accept-encoding",
+      "last-modified": "Tue, 08 Dec 2026 23:27:28 GMT",
+      "cf-cache-status": "HIT",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8a785bd77bb6-IAD"
+     },
+     "cookie_names": [
+      "__cf_bm",
+      "_cfuvid"
+     ],
+     "content_type": "text/html",
+     "title": "Home - Office for National Statistics",
+     "body_bytes": 81192,
+     "text_length": 3716,
+     "text_density": 0.0567,
+     "markers": [
+      "cookie preferences"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 4907
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Home - Office for National Statistics",
+    "elapsed_ms": 2780.5,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 2759
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/releasecalendar",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 200,
+    "final": "/releasecalendar",
+    "elapsed_ms": 2138.2,
+    "wire_bytes": 11122,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "x-frame-options": "SAMEORIGIN",
+      "vary": "accept-encoding",
+      "last-modified": "Tue, 08 Dec 2026 23:27:33 GMT",
+      "cf-cache-status": "EXPIRED",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8a96ed5f7bb6-IAD"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Release calendar - Office for National Statistics",
+     "body_bytes": 61850,
+     "text_length": 3846,
+     "text_density": 0.0622,
+     "markers": [
+      "cookie preferences"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 10,
+    "items_raw": 10,
+    "text_length_battle": 3846
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/releasecalendar",
+    "title": "Release calendar - Office for National Statistics",
+    "elapsed_ms": 2752.9,
+    "items": 10,
+    "items_raw": 10,
+    "text_length": 2579
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/releasecalendar?page=101",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 200,
+    "final": "/releasecalendar?page=101",
+    "elapsed_ms": 2127.1,
+    "wire_bytes": 10123,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "x-frame-options": "SAMEORIGIN",
+      "vary": "accept-encoding",
+      "last-modified": "Tue, 08 Dec 2026 23:27:37 GMT",
+      "cf-cache-status": "EXPIRED",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8ab5890d7bb6-IAD"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Error: Release calendar - Office for National Statistics",
+     "body_bytes": 50634,
+     "text_length": 2857,
+     "text_density": 0.0564,
+     "markers": [
+      "cookie preferences"
+     ],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "empty",
+     "vendor": null,
+     "rule_id": "generic.empty.no_results",
+     "confidence": 0.6,
+     "signals": [
+      "status in [200]",
+      "content-type text/html*",
+      "text length 2857 < 3000",
+      "body ~ >\\s*(?:sorry[,!.]?\\s*)?(?:there (?:are|were) no|no) (?:[a-z]{1,20} )?(?:[a-z]{1,20} )?(?:were |was )?(?:found|matching|in the list)\\b"
+     ]
+    },
+    "label": "empty",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 2857
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/releasecalendar?page=101",
+    "title": "Error: Release calendar - Office for National Statistics",
+    "elapsed_ms": 2740.6,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1587
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

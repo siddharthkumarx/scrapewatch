@@ -1,0 +1,205 @@
+{
+ "host": "www.injinji.com",
+ "category": "magento",
+ "kind": "outdoor",
+ "shard": 3,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2035.8,
+    "wire_bytes": 66912,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "56129",
+      "x-frame-options": "SAMEORIGIN",
+      "content-type": "text/html; charset=UTF-8",
+      "content-encoding": "gzip",
+      "x-cache": "MISS, HIT, HIT",
+      "cache-control": "no-store, no-cache, must-revalidate, max-age=0",
+      "vary": "Accept-Encoding,Cookie"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "High Quality Performance Toesocks | Injinji\u00ae",
+     "body_bytes": 420583,
+     "text_length": 1278,
+     "text_density": 0.0195,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 8,
+    "items_raw": 8,
+    "text_length_battle": 3936
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "High Quality Performance Toesocks | Injinji\u00ae",
+    "elapsed_ms": 12364.5,
+    "items": 8,
+    "items_raw": 8,
+    "text_length": 4596
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/shop/sale.html",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/shop/sale.html",
+    "elapsed_ms": 2015.6,
+    "wire_bytes": 105417,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "94631",
+      "content-type": "text/html; charset=UTF-8",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip",
+      "x-cache": "MISS, MISS, HIT",
+      "cache-control": "no-store, no-cache, must-revalidate, max-age=0",
+      "vary": "Accept-Encoding,Cookie"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Sale | Injinji Performance Toesocks",
+     "body_bytes": 1052247,
+     "text_length": 1754,
+     "text_density": 0.0268,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 24,
+    "items_raw": 24,
+    "text_length_battle": 18237
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/shop/sale.html",
+    "title": "Sale | Injinji Performance Toesocks",
+    "elapsed_ms": 6716.3,
+    "items": 24,
+    "items_raw": 24,
+    "text_length": 5910
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/shop/sale.html?p=3",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/shop/sale.html?p=3",
+    "elapsed_ms": 2771.5,
+    "wire_bytes": 121821,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "x-frame-options": "SAMEORIGIN",
+      "x-cache": "MISS, MISS, MISS",
+      "cache-control": "no-store, no-cache, must-revalidate, max-age=0",
+      "vary": "Accept-Encoding,Cookie"
+     },
+     "cookie_names": [
+      "wp_ga4_user_id",
+      "wp_ga4_customerGroup",
+      "PHPSESSID"
+     ],
+     "content_type": "text/html",
+     "title": "Page 3 | Sale | Injinji Performance Toesocks",
+     "body_bytes": 110605,
+     "text_length": 2688,
+     "text_density": 0.041,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "empty",
+     "vendor": null,
+     "rule_id": "generic.empty.no_results",
+     "confidence": 0.6,
+     "signals": [
+      "status in [200]",
+      "content-type text/html*",
+      "body ~ >\\s*(?:no products were found matching your selection|we can(?:'|\u2019|&#0?39;|&rsquo;)t find products matching the selection|there are no products (?:listed under this category|matching the selection))"
+     ]
+    },
+    "label": "empty",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 3009
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/shop/sale.html?p=3",
+    "title": "Page 3 | Sale | Injinji Performance Toesocks",
+    "elapsed_ms": 6316.7,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 2544
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

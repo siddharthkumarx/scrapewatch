@@ -1,0 +1,212 @@
+{
+ "host": "www.poynter.org",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 0,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2203.0,
+    "wire_bytes": 46557,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "cf-cache-status": "BYPASS",
+      "vary": "Accept-Encoding, Accept-Encoding,Cookie",
+      "last-modified": "Wed, 02 Dec 2026 16:43:21 GMT",
+      "cache-control": "max-age=600, stale-if-error=86400",
+      "x-cache": "HIT: 49",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8978eb8c58da-LAX"
+     },
+     "cookie_names": [
+      "elumine_user_session",
+      "__cf_bm"
+     ],
+     "content_type": "text/html",
+     "title": "Poynter - Poynter",
+     "body_bytes": 265833,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 15,
+    "items_raw": 15,
+    "text_length_battle": 8136
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Poynter - Poynter",
+    "elapsed_ms": 29792.0,
+    "items": 15,
+    "items_raw": 15,
+    "text_length": 4502
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2203.8,
+    "wire_bytes": 46218,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "cf-cache-status": "BYPASS",
+      "vary": "Accept-Encoding, Accept-Encoding,Cookie",
+      "last-modified": "Wed, 02 Dec 2026 16:43:21 GMT",
+      "cache-control": "max-age=600, stale-if-error=86400",
+      "x-cache": "HIT: 57",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8a40e80a3280-LAX"
+     },
+     "cookie_names": [
+      "elumine_user_session"
+     ],
+     "content_type": "text/html",
+     "title": "Poynter - Poynter",
+     "body_bytes": 265833,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 15,
+    "items_raw": 15,
+    "text_length_battle": 8136
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Poynter - Poynter",
+    "elapsed_ms": 25021.2,
+    "items": 15,
+    "items_raw": 15,
+    "text_length": 4502
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/page/2/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/page/2/",
+    "elapsed_ms": 2190.8,
+    "wire_bytes": 46225,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "cf-cache-status": "BYPASS",
+      "vary": "Accept-Encoding, Accept-Encoding,Cookie",
+      "last-modified": "Wed, 02 Dec 2026 16:43:21 GMT",
+      "cache-control": "max-age=600, stale-if-error=86400",
+      "x-cache": "HIT: 2",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8aeb18ca58da-LAX"
+     },
+     "cookie_names": [
+      "elumine_user_session"
+     ],
+     "content_type": "text/html",
+     "title": "Poynter - Poynter",
+     "body_bytes": 265874,
+     "text_length": 0,
+     "text_density": 0.0,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 15,
+    "items_raw": 15,
+    "text_length_battle": 8136
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/page/2/",
+    "title": "Poynter - Poynter",
+    "elapsed_ms": 22019.4,
+    "items": 15,
+    "items_raw": 15,
+    "text_length": 4502
+   },
+   "truth": "ok",
+   "truth_rule": "past the end still lists items in both reads",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

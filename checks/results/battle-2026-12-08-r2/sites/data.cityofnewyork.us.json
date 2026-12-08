@@ -1,0 +1,75 @@
+{
+ "host": "data.cityofnewyork.us",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 6,
+ "reads": 2,
+ "stopped": "refused or unreachable on home (httpx 403, browser 403, label block)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 403,
+    "final": "//www.nyc.gov/opendata",
+    "elapsed_ms": 2524.7,
+    "wire_bytes": 2958,
+    "features": {
+     "status": 403,
+     "headers": {
+      "server": "AkamaiGHost",
+      "content-type": "text/html",
+      "content-length": "371"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Access Denied",
+     "body_bytes": 371,
+     "text_length": 197,
+     "text_density": 0.531,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "block",
+     "vendor": "akamai",
+     "rule_id": "akamai.block",
+     "confidence": 0.9,
+     "signals": [
+      "status in [403]",
+      "header server ~ ^akamaighost",
+      "title ~ ^access denied$"
+     ]
+    },
+    "label": "block",
+    "label_agrees": true,
+    "edge": "akamai",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 197
+   },
+   "browser": {
+    "status": 403,
+    "statuses": [
+     301,
+     301,
+     403
+    ],
+    "final": "//www.nyc.gov/opendata",
+    "title": "Access Denied",
+    "elapsed_ms": 2874.9,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 199
+   },
+   "truth": "block",
+   "truth_rule": "both reads refused (403, 403)",
+   "review_key": null,
+   "edge": "akamai"
+  }
+ ]
+}

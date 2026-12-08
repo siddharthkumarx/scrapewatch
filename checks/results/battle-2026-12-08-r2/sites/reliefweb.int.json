@@ -1,0 +1,74 @@
+{
+ "host": "reliefweb.int",
+ "category": "jobs",
+ "kind": "jobs",
+ "shard": 6,
+ "reads": 2,
+ "stopped": "refused or unreachable on home (httpx 200, browser 403, label ok)",
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2041.2,
+    "wire_bytes": 41999,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-length": "38910",
+      "vary": "Accept-Encoding, Cookie",
+      "cache-control": "max-age=120, public",
+      "last-modified": "Tue, 08 Dec 2026 23:24:27 GMT",
+      "etag": "W/\"1796772267\"",
+      "x-frame-options": "SAMEORIGIN",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "ReliefWeb - Informing humanitarians worldwide",
+     "body_bytes": 137558,
+     "text_length": 9865,
+     "text_density": 0.1505,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 4452
+   },
+   "browser": {
+    "status": 403,
+    "statuses": [
+     403
+    ],
+    "final": "/",
+    "title": "403 Forbidden",
+    "elapsed_ms": 2593.5,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 13
+   },
+   "truth": "ok",
+   "truth_rule": "httpx shows rich content; the browser refused",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

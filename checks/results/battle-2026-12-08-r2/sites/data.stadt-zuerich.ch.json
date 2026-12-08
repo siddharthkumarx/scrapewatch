@@ -1,0 +1,187 @@
+{
+ "host": "data.stadt-zuerich.ch",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 6,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2473.0,
+    "wire_bytes": 18692,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "content-length": "17008",
+      "etag": "\"k7thrc\""
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Open Data Z\u00fcrich - Stadt Z\u00fcrich",
+     "body_bytes": 17008,
+     "text_length": 1102,
+     "text_density": 0.0648,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1102
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "Open Data Z\u00fcrich - Stadt Z\u00fcrich",
+    "elapsed_ms": 6298.8,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 244
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/dataset",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/dataset",
+    "elapsed_ms": 2858.4,
+    "wire_bytes": 339742,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "content-length": "337815",
+      "etag": "\"mhvytq\""
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Open Data Z\u00fcrich - Stadt Z\u00fcrich",
+     "body_bytes": 337815,
+     "text_length": 5467,
+     "text_density": 0.0834,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 20,
+    "items_raw": 20,
+    "text_length_battle": 5467
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/dataset",
+    "title": "Open Data Z\u00fcrich - Stadt Z\u00fcrich",
+    "elapsed_ms": 4959.1,
+    "items": 20,
+    "items_raw": 20,
+    "text_length": 5499
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/dataset?page=49",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/dataset?page=49",
+    "elapsed_ms": 2379.5,
+    "wire_bytes": 28300,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html",
+      "content-length": "26374",
+      "etag": "\"kzp6sw\""
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Open Data Z\u00fcrich - Stadt Z\u00fcrich",
+     "body_bytes": 26374,
+     "text_length": 1057,
+     "text_density": 0.0401,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1057
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/dataset?page=49",
+    "title": "Open Data Z\u00fcrich - Stadt Z\u00fcrich",
+    "elapsed_ms": 4755.6,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1051
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

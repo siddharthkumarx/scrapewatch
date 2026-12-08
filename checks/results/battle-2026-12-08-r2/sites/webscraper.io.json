@@ -1,0 +1,202 @@
+{
+ "host": "webscraper.io",
+ "category": "practice",
+ "kind": "practice",
+ "shard": 9,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/test-sites/e-commerce/static",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/test-sites/e-commerce/static",
+    "elapsed_ms": 2255.9,
+    "wire_bytes": 9166,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-encoding": "gzip",
+      "cache-control": "max-age=300, public",
+      "x-frame-options": "SAMEORIGIN",
+      "vary": "Accept-Encoding",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 4c45a43d7c57bda840ca340644eb34d2.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "-YpEQ0rw8LvysdG1ycshWZalU-_U9nxCtiB-BjDsV412kapYR2tGCQ=="
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Static | Web Scraper Test Sites",
+     "body_bytes": 31464,
+     "text_length": 1344,
+     "text_density": 0.0427,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 3,
+    "items_raw": 3,
+    "text_length_battle": 1344
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/test-sites/e-commerce/static",
+    "title": "Static | Web Scraper Test Sites",
+    "elapsed_ms": 3471.6,
+    "items": 3,
+    "items_raw": 3,
+    "text_length": 1137
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudfront"
+  },
+  {
+   "role": "listing",
+   "path": "/test-sites/e-commerce/static/computers/laptops",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/test-sites/e-commerce/static/computers/laptops",
+    "elapsed_ms": 2270.0,
+    "wire_bytes": 9675,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-encoding": "gzip",
+      "cache-control": "max-age=300, public",
+      "x-frame-options": "SAMEORIGIN",
+      "vary": "Accept-Encoding",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 594d6e43a4b7edb10443ddc27d344208.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "IbTOB2Zj8PPuRyuthXEIgs8B1KCv6GSn6PKYqJmsCsJ2N7pZNI1JEQ=="
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Static | Web Scraper Test Sites",
+     "body_bytes": 38930,
+     "text_length": 1376,
+     "text_density": 0.0353,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 6,
+    "items_raw": 6,
+    "text_length_battle": 1376
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/test-sites/e-commerce/static/computers/laptops",
+    "title": "Static | Web Scraper Test Sites",
+    "elapsed_ms": 3753.2,
+    "items": 6,
+    "items_raw": 6,
+    "text_length": 1181
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudfront"
+  },
+  {
+   "role": "past_end",
+   "path": "/test-sites/e-commerce/static/computers/laptops?page=21",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/test-sites/e-commerce/static/computers/laptops?page=21",
+    "elapsed_ms": 2272.4,
+    "wire_bytes": 8907,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=utf-8",
+      "content-encoding": "gzip",
+      "cache-control": "max-age=300, public",
+      "x-frame-options": "SAMEORIGIN",
+      "vary": "Accept-Encoding",
+      "x-cache": "Miss from cloudfront",
+      "via": "1.1 ea616b46cffefe382adc8a3aaad64c5c.cloudfront.net (CloudFront)",
+      "x-amz-cf-id": "Ue4mPhe6sGiCjP_VWSYTu7RLhb4rc6JFBxRsq1KxihbAhsoq3pBk5A=="
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Static | Web Scraper Test Sites",
+     "body_bytes": 31522,
+     "text_length": 882,
+     "text_density": 0.028,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudfront",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 882
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/test-sites/e-commerce/static/computers/laptops?page=21",
+    "title": "Static | Web Scraper Test Sites",
+    "elapsed_ms": 3485.5,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 653
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "cloudfront"
+  }
+ ]
+}

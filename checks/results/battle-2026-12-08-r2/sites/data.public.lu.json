@@ -1,0 +1,195 @@
+{
+ "host": "data.public.lu",
+ "category": "open_data",
+ "kind": "open data",
+ "shard": 9,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 200,
+    "final": "/fr/",
+    "elapsed_ms": 4144.1,
+    "wire_bytes": 49357,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx/1.24.0 (Ubuntu)",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Cookie",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "udata-prod-session"
+     ],
+     "content_type": "text/html",
+     "title": "Accueil - Portail Open Data",
+     "body_bytes": 180879,
+     "text_length": 2765,
+     "text_density": 0.0422,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 5464
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     302,
+     200
+    ],
+    "final": "/fr/",
+    "title": "Accueil - Portail Open Data",
+    "elapsed_ms": 6337.2,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 3246
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "listing",
+   "path": "/en/datasets/",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 200,
+    "final": "/en/datasets/",
+    "elapsed_ms": 4952.8,
+    "wire_bytes": 99497,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx/1.24.0 (Ubuntu)",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Cookie",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [
+      "udata-prod-session"
+     ],
+     "content_type": "text/html",
+     "title": "Datasets - Portail Open Data",
+     "body_bytes": 509005,
+     "text_length": 34421,
+     "text_density": 0.5252,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 40,
+    "items_raw": 40,
+    "text_length_battle": 1228
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/en/datasets/",
+    "title": "Datasets - Portail Open Data",
+    "elapsed_ms": 8827.4,
+    "items": 40,
+    "items_raw": 40,
+    "text_length": 15247
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "none"
+  },
+  {
+   "role": "past_end",
+   "path": "/en/datasets/?page=83",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 200,
+    "final": "/en/datasets/?page=83",
+    "elapsed_ms": 2696.1,
+    "wire_bytes": 41531,
+    "features": {
+     "status": 200,
+     "headers": {
+      "server": "nginx/1.24.0 (Ubuntu)",
+      "content-type": "text/html; charset=utf-8",
+      "vary": "Cookie",
+      "content-encoding": "gzip"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Datasets - Portail Open Data",
+     "body_bytes": 114378,
+     "text_length": 1257,
+     "text_density": 0.0192,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "none",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1228
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/en/datasets/?page=83",
+    "title": "Page 83 - Datasets - Portail Open Data",
+    "elapsed_ms": 6712.0,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1554
+   },
+   "truth": "empty",
+   "truth_rule": "past the end: no items in either read, listing had items",
+   "review_key": null,
+   "edge": "none"
+  }
+ ]
+}

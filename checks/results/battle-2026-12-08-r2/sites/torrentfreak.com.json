@@ -1,0 +1,202 @@
+{
+ "host": "torrentfreak.com",
+ "category": "blog",
+ "kind": "blog",
+ "shard": 5,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2089.3,
+    "wire_bytes": 14274,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "x-frame-options": "SAMEORIGIN",
+      "last-modified": "Tue, 08 Dec 2026 09:59:53 GMT",
+      "cf-cache-status": "HIT",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8c08ea4d812b-MSP"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "TorrentFreak - News",
+     "body_bytes": 47737,
+     "text_length": 3785,
+     "text_density": 0.0793,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 8,
+    "items_raw": 8,
+    "text_length_battle": 3785
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "TorrentFreak - News",
+    "elapsed_ms": 3369.9,
+    "items": 8,
+    "items_raw": 8,
+    "text_length": 3761
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "listing",
+   "path": "/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2082.6,
+    "wire_bytes": 14284,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "x-frame-options": "SAMEORIGIN",
+      "last-modified": "Tue, 08 Dec 2026 09:59:53 GMT",
+      "cf-cache-status": "HIT",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8c2af8b0a1f1-MSP"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "TorrentFreak - News",
+     "body_bytes": 47737,
+     "text_length": 3785,
+     "text_density": 0.0793,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 8,
+    "items_raw": 8,
+    "text_length_battle": 3785
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "TorrentFreak - News",
+    "elapsed_ms": 3348.2,
+    "items": 8,
+    "items_raw": 8,
+    "text_length": 3761
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "cloudflare"
+  },
+  {
+   "role": "past_end",
+   "path": "/page/3072/",
+   "robots": "robots.txt",
+   "httpx": {
+    "status": 404,
+    "final": "/page/3072/",
+    "elapsed_ms": 2296.5,
+    "wire_bytes": 11904,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-type": "text/html; charset=UTF-8",
+      "server": "cloudflare",
+      "vary": "Accept-Encoding",
+      "cache-control": "no-cache, must-revalidate, max-age=0, no-store, private",
+      "x-frame-options": "SAMEORIGIN",
+      "cf-cache-status": "EXPIRED",
+      "content-encoding": "gzip",
+      "cf-ray": "a66f8c4cfb93acf4-MSP"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "Page Not Found \u22c6 TorrentFreak",
+     "body_bytes": 35726,
+     "text_length": 1151,
+     "text_density": 0.0322,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "cloudflare",
+    "items": 0,
+    "items_raw": 0,
+    "text_length_battle": 1151
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/page/3072/",
+    "title": "Page Not Found \u22c6 TorrentFreak",
+    "elapsed_ms": 2966.0,
+    "items": 0,
+    "items_raw": 0,
+    "text_length": 1091
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "cloudflare"
+  }
+ ]
+}

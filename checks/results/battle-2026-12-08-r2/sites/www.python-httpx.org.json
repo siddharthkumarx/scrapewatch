@@ -1,0 +1,206 @@
+{
+ "host": "www.python-httpx.org",
+ "category": "docs",
+ "kind": "docs",
+ "shard": 9,
+ "reads": 6,
+ "stopped": null,
+ "pages": [
+  {
+   "role": "home",
+   "path": "/",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2122.4,
+    "wire_bytes": 7553,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "6862",
+      "server": "GitHub.com",
+      "content-type": "text/html; charset=utf-8",
+      "last-modified": "Thu, 26 Nov 2026 15:59:02 GMT",
+      "etag": "W/\"6b085746-7e49\"",
+      "cache-control": "max-age=600",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish",
+      "x-cache": "MISS",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "HTTPX",
+     "body_bytes": 32329,
+     "text_length": 3661,
+     "text_density": 0.1132,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 8,
+    "items_raw": 8,
+    "text_length_battle": 3661
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "HTTPX",
+    "elapsed_ms": 3550.7,
+    "items": 8,
+    "items_raw": 8,
+    "text_length": 3270
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "fastly"
+  },
+  {
+   "role": "listing",
+   "path": "/",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 200,
+    "final": "/",
+    "elapsed_ms": 2032.8,
+    "wire_bytes": 7551,
+    "features": {
+     "status": 200,
+     "headers": {
+      "content-length": "6862",
+      "server": "GitHub.com",
+      "content-type": "text/html; charset=utf-8",
+      "last-modified": "Thu, 26 Nov 2026 15:59:02 GMT",
+      "etag": "W/\"6b085746-7e49\"",
+      "cache-control": "max-age=600",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish",
+      "x-cache": "HIT",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "HTTPX",
+     "body_bytes": 32329,
+     "text_length": 3661,
+     "text_density": 0.1132,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 8,
+    "items_raw": 8,
+    "text_length_battle": 3661
+   },
+   "browser": {
+    "status": 200,
+    "statuses": [
+     200
+    ],
+    "final": "/",
+    "title": "HTTPX",
+    "elapsed_ms": 2945.7,
+    "items": 8,
+    "items_raw": 8,
+    "text_length": 3270
+   },
+   "truth": "ok",
+   "truth_rule": "both reads show content",
+   "review_key": null,
+   "edge": "fastly"
+  },
+  {
+   "role": "past_end",
+   "path": "/sw-battle-missing-page/",
+   "robots": "no robots.txt (404)",
+   "httpx": {
+    "status": 404,
+    "final": "/sw-battle-missing-page/",
+    "elapsed_ms": 2100.8,
+    "wire_bytes": 5208,
+    "features": {
+     "status": 404,
+     "headers": {
+      "content-length": "4631",
+      "server": "GitHub.com",
+      "content-type": "text/html; charset=utf-8",
+      "etag": "W/\"6b085746-5a22\"",
+      "content-encoding": "gzip",
+      "via": "1.1 varnish",
+      "x-cache": "MISS",
+      "vary": "Accept-Encoding"
+     },
+     "cookie_names": [],
+     "content_type": "text/html",
+     "title": "HTTPX",
+     "body_bytes": 23074,
+     "text_length": 495,
+     "text_density": 0.0215,
+     "markers": [],
+     "has_form_password": false,
+     "has_captcha_widget": false,
+     "decode_error": false,
+     "transport_error": false
+    },
+    "guard": {
+     "label": "ok",
+     "vendor": null,
+     "rule_id": null,
+     "confidence": 0.0,
+     "signals": []
+    },
+    "label": "ok",
+    "label_agrees": true,
+    "edge": "fastly",
+    "items": 8,
+    "items_raw": 8,
+    "text_length_battle": 495
+   },
+   "browser": {
+    "status": 404,
+    "statuses": [
+     404
+    ],
+    "final": "/sw-battle-missing-page/",
+    "title": "HTTPX",
+    "elapsed_ms": 2859.2,
+    "items": 8,
+    "items_raw": 8,
+    "text_length": 175
+   },
+   "truth": "not_found",
+   "truth_rule": "both reads got 404",
+   "review_key": null,
+   "edge": "fastly"
+  }
+ ]
+}
