@@ -61,7 +61,10 @@ jobs:
           prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
           name: scrapewatch ${{ steps.version.outputs.version }}
           body_path: ${{ runner.temp }}/notes.md
-          files: dist/*
+          # uv build also writes dist/.gitignore; attach only the wheel and the sdist.
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
 
   publish:
     needs: build
