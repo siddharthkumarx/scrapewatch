@@ -531,6 +531,15 @@ v0.2 or later.
   docs/images/), and the report screenshot from item 13. Numbers only from
   docs/benchmarks.md.
 - Done when: the owner approves the README.
+- Notes: built on `v0.1-finish` (2026-12-08); waits for the owner's approval. The owner's
+  rules are in docs/readme-plan.md, additions in D26, the PyPI page in D27. Visuals:
+  `docs/images/{hero,terminal,pipeline}.svg`, `docs/images/report.png`,
+  `assets/social-preview.png`, built by `scripts/visuals/build.py` from
+  `checks/results/2026-12-08-benchmark/` (the recorded held run: `benchmarks/held_run.py`).
+  Checked at 390 px, 1280 px, on a #0D1117 page and with reduced motion
+  (`tests/test_visuals.py`). The `check` CLI printed a summary path twice when `--json` named
+  the file beside `--report` (seen in that run's log); fixed in 9d6fe88. GitHub Sponsors is
+  not set up for the author (checked 2026-12-08), so the README has no sponsoring line.
 
 ### 27. Private explainer (outside this repository)
 
