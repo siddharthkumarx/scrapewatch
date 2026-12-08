@@ -515,7 +515,7 @@ v0.2 or later.
   wheel in a clean venv and checks `scrapewatch --version`, and drafts the release with the
   CHANGELOG section as its body (`scripts/release_notes.py`; a pre-release for rc tags).
   Locally: `scrapewatch, version 0.1.0rc1` from the wheel in a clean venv. Also in this item,
-  on the owner's instructions: the real-data rule and its test (D24), `examples/` renamed to
+  on the owner's instructions: the real-data rule and its test (D24), the recipe directory renamed to
   `recipes/`, the report fields renamed (`Run.evidence`, `keep_values`), the two open notes
   closed (D23, D25), robots.txt checked for every benchmark URL, and the December benchmark
   run `checks/results/2026-12-08-benchmark/` (request f0b3561, results f33ce27), written into
