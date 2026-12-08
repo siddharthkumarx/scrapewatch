@@ -139,50 +139,25 @@ does not depend on it.
 
 ## Continue here
 
-State (2026-12-08): items 1 to 28 are built on branch `v0.1-finish`; item 26 (README)
-waits for the owner's approval; version `0.1.0`; nothing is on PyPI. The next step is the
-publish, which only the owner can start: the build session cannot push tags (its GitHub
-access is limited to branch pushes; docs/incidents.md, 2026-12-08), and PyPI and the
-repository settings need the owner's accounts.
+State (2026-12-09): **scrapewatch 0.1.0 is on PyPI** (https://pypi.org/project/scrapewatch/,
+published 2026-12-08 22:13 UTC by release.yml through Trusted Publishing, approved in the
+`pypi` environment), and the GitHub release v0.1.0 is published. `main` stays at `0.1.0`
+until the first change after the release (the bump to a dev version must also update
+tests/test_release_notes.py, which ties CHANGELOG and CITATION.cff to `__version__`).
+About, website, topics, social preview, private vulnerability reporting, dependency graph
+and Dependabot alerts are set (docs/repo-settings.md). Tags and branch deletions cannot be
+pushed from build sessions: the owner pushes tags from his laptop.
 
-### What the owner does, in order
+Next: the battle-test phase (real sites, false-alarm rate and catch rate) and the launch
+notes in docs/readme-plan.md.
 
-1. Review `v0.1-finish`, then fast-forward `main`:
-   `git fetch origin && git checkout main && git merge --ff-only origin/v0.1-finish && git push origin main`.
-2. Release-candidate dry run (draft pre-release, nothing published):
-   `git tag -a v0.1.0-rc1 fae6e73 -m "scrapewatch 0.1.0rc1: first release candidate (draft release, not on PyPI)"`
-   and `git push origin v0.1.0-rc1`. fae6e73 is the last commit with version `0.1.0rc1`.
-   Check that the `release` workflow is green and that the draft pre-release
-   "scrapewatch 0.1.0rc1" has the wheel, the sdist and the CHANGELOG section. Delete the
-   draft afterwards if you like; keep the tag.
-3. PyPI Trusted Publishing, as for scrapeplanner: on pypi.org, *Your account → Publishing →
-   Add a new pending publisher*: PyPI project name `scrapewatch`, owner `siddharthkumarx`,
-   repository `scrapewatch`, workflow name `release.yml`, environment name `pypi`. No token
-   is created or stored anywhere.
-4. GitHub, *Settings → Environments → New environment* `pypi`, with yourself as required
-   reviewer (the publish job then waits for your approval).
-5. GitHub, *Settings → Secrets and variables → Actions → Variables*: new repository variable
-   `PYPI_PUBLISH` = `true` (release.yml's `publish` job runs only with it).
-6. Tag and push the release on the `main` commit the session prepared (the tag was made in
-   the session but could not be pushed, so make it again):
-   `git tag -a v0.1.0 <final v0.1-finish commit> -m "scrapewatch 0.1.0"` and
-   `git push origin v0.1.0`. release.yml checks that the tag matches the version, builds,
-   runs `twine check`, installs the wheel in a clean venv, drafts the GitHub release, and the
-   `publish` job uploads to PyPI after your approval in the `pypi` environment.
-7. Check: `pip install scrapewatch==0.1.0` in a clean venv, `scrapewatch --version` prints
-   `scrapewatch, version 0.1.0`, and https://pypi.org/project/scrapewatch/ shows the README
-   with its images (pinned to the `v0.1.0` tag, D27). Then publish the draft GitHub release.
-8. Repository settings from docs/repo-settings.md: About, website, topics, social preview
-   (`assets/social-preview.png`), private vulnerability reporting.
+### Done after the publish (2026-12-09)
 
-### What the next session does after the publish
-
-- Add the PyPI version badge to the README (only now: never a broken badge), point the
-  website in docs/repo-settings.md at PyPI, tick docs/publish-checklist.md sections 3 and 4,
-  and start `0.1.1.dev0` with an `Unreleased` section in the CHANGELOG.
-- If the release date differs from 2026-12-08, correct it in CHANGELOG.md and CITATION.cff
-  in the same commit.
-- Open the first contributor issues (docs/readme-plan.md, "Launch notes").
+- PyPI version badge in the README, website in docs/repo-settings.md points at PyPI,
+  docs/publish-checklist.md sections 3 and 4 ticked (except the contributor issues).
+- The release date is 2026-12-08 (UTC), as in CHANGELOG.md and CITATION.cff.
+- Still open: the first contributor issues (docs/readme-plan.md, "Launch notes"), opened at
+  the launch, after the battle-test numbers are in the README.
 
 ### Notes for any session
 

@@ -26,16 +26,16 @@ Sections 3 and 4 run when the owner says "publish".
 
 ## 3. PyPI Trusted Publishing
 
-- [ ] Owner creates the PyPI project `scrapewatch` (or a pending publisher) and adds a
+- [x] Owner creates the PyPI project `scrapewatch` (or a pending publisher) and adds a
   Trusted Publisher: owner `siddharthkumarx`, repo `scrapewatch`, workflow `release.yml`,
   environment `pypi`.
-- [ ] GitHub: create the `pypi` environment with required reviewers = owner.
-- [ ] Set the repository variable `PYPI_PUBLISH=true`.
-- [ ] Tag `v0.1.0` on `main`, push the tag, approve the `publish` job, verify
+- [x] GitHub: create the `pypi` environment with required reviewers = owner.
+- [x] Set the repository variable `PYPI_PUBLISH=true`.
+- [x] Tag `v0.1.0` on `main`, push the tag, approve the `publish` job, verify
   `pip install scrapewatch==0.1.0` in a clean venv and `scrapewatch --version`.
-- [ ] Publish the draft GitHub release with the changelog section.
+- [x] Publish the draft GitHub release with the changelog section.
 
 ## 4. After publish
 
-- [ ] README badges (PyPI version, CI) added; docs/benchmarks.md links verified.
+- [x] README badges (PyPI version, CI) added; docs/benchmarks.md links verified.
 - [ ] Open the first contributor issues from docs/readme-plan.md.

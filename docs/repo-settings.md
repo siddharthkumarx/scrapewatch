@@ -15,8 +15,7 @@ detection", "cost per record".)
 
 ## Website
 
-https://pypi.org/project/scrapewatch/ once 0.1.0 is published; until then
-https://steadydata.co.
+https://pypi.org/project/scrapewatch/ (set on 2026-12-09 with 0.1.0 published).
 
 ## Topics (18)
 
