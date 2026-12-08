@@ -1,0 +1,133 @@
+# Battle test (docs/battle.md): scrapewatch's labels against the truth from two polite reads
+# of about 300 public sites. Weekly on Sunday and on demand. Results are committed by
+# github-actions[bot] to checks/results/battle-<date>/ when the publish gate passes.
+name: battle
+
+on:
+  schedule:
+    - cron: "41 4 * * 0" # Sunday 04:41 UTC
+  workflow_dispatch:
+  # Until this file is on main, a push that changes battle/run-request.yml on a battle-*
+  # branch starts a run on that branch (GitHub dispatches only workflows on main).
+  push:
+    branches: ["battle-*"]
+    paths:
+      - "battle/run-request.yml"
+
+concurrency:
+  group: battle-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SHARDS: "10"
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - run: uv sync --python 3.12 --extra httpx --extra playwright
+
+      # The browser download is quick; its apt dependencies can be slow on a busy mirror,
+      # and ubuntu-latest already has most of them (as in checks.yml).
+      - run: uv run playwright install chromium
+      - timeout-minutes: 5
+        continue-on-error: true
+        run: uv run playwright install-deps chromium
+
+      - name: Read shard ${{ matrix.shard }}
+        # A shard stops reading after 22 minutes; the sites it finished are kept.
+        run: timeout 1320 uv run python -m battle.run --shard ${{ matrix.shard }} --shards "$SHARDS" --out battle-out --concurrency 4 || test $? -eq 124
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: battle-shard-${{ matrix.shard }}
+          path: battle-out/
+          retention-days: 7
+          if-no-files-found: warn
+
+  publish:
+    needs: read
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - run: uv sync --python 3.12 --extra httpx
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: battle-shard-*
+          path: battle-out
+          merge-multiple: true
+
+      # The review queue (text excerpts of at most 300 characters) stays in this artifact,
+      # which GitHub deletes after 7 days; it is never committed.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: battle-review
+          path: battle-out/review/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Metrics and publish gate
+        id: metrics
+        run: |
+          day=$(date -u +%F)
+          id="battle-$day"
+          n=2
+          while [ -e "checks/results/$id" ]; do id="battle-$day-r$n"; n=$((n+1)); done
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          set +e
+          uv run python -m battle.metrics --in battle-out --out "checks/results/$id" --date "$day" \
+            --gate-dir battle-gate --commit "$GITHUB_SHA" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          code=$?
+          set -e
+          if [ "$code" = 2 ]; then echo "published=false" >> "$GITHUB_OUTPUT"; echo "held: not published" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          if [ "$code" != 0 ]; then exit "$code"; fi
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: Commit results
+        if: steps.metrics.outputs.published == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "checks/results/${{ steps.metrics.outputs.id }}"
+          git commit -s -q -m "battle: results for ${{ steps.metrics.outputs.id }}" -m "Run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+          for i in 1 2 3 4; do
+            git push origin "HEAD:${{ github.ref_name }}" && break
+            git pull --rebase -q origin "${{ github.ref_name }}"
+            sleep $((i * 5))
+          done
+
+      - name: Disagreements issue
+        if: steps.metrics.outputs.published == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: uv run python -m battle.issue --run "checks/results/${{ steps.metrics.outputs.id }}"

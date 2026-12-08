@@ -1,0 +1,5 @@
+# Review labels for pairs the truth table cannot decide (docs/battle.md, "Review queue").
+# One entry per review key (battle/run.py: host, page and the answers of both reads). The
+# maintainer labels the queue; the owner's review is the final say. Entries carry the truth
+# label, a one-line reason, who labelled it and when. No page text is kept here.
+labels: []

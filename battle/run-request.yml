@@ -1,0 +1,4 @@
+# Changing this file on a battle-* branch starts .github/workflows/battle.yml on that branch
+# (GitHub dispatches only workflows that are on main). Say why the run is needed.
+run: 1
+why: "First run of the battle test on branch battle-1, before the improvement loop."

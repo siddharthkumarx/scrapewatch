@@ -1,0 +1,323 @@
+"""Merge the shards of one battle run, apply the review labels, compute metrics.json.
+
+    python -m battle.metrics --in battle-out --date 2026-12-13 \
+        --out checks/results/battle-2026-12-13 [--gate-dir DIR] [--run-url URL] [--commit SHA]
+
+Writes ``<out>/sites/<host>.json`` (copied from the shards), ``<out>/metrics.json`` and
+``<out>/disagreements.json``. ``metrics.json`` is staged and promoted through scrapewatch's own
+publish gate: a run that reached fewer than ``MIN_REACHED_SHARE`` of the listed sites is held,
+and then nothing is written to ``<out>`` (exit code 2).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import shutil
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+import scrapewatch
+from battle.sites import CATEGORIES, load_sites
+from battle.truth import ACCEPTED, FINE, PROBLEMS, accepted
+from scrapewatch.checks.rules import DataRules
+from scrapewatch.config import Settings
+from scrapewatch.gate import PublishGate
+from scrapewatch.guard.rules import bundled_rules
+
+LABELS_FILE = Path(__file__).with_name("labels.yaml")
+MIN_REACHED_SHARE = 0.7  # of the listed sites, or the run is held
+# Assumed prices, as in docs/benchmarks.md (not a quote): USD per GB of wire bytes.
+PRICES = {"datacenter": 0.8, "residential": 8.0}
+
+
+def load_labels(path: Path = LABELS_FILE) -> dict[str, dict[str, Any]]:
+    if not path.exists():
+        return {}
+    doc = yaml.safe_load(path.read_text("utf-8")) or {}
+    out = {}
+    for entry in doc.get("labels") or []:
+        if entry["truth"] not in ACCEPTED and entry["truth"] != "unreachable":
+            raise ValueError(f"labels.yaml: unknown truth {entry['truth']!r}")
+        out[entry["key"]] = entry
+    return out
+
+
+def rate(n: int, d: int) -> float | None:
+    return round(n / d, 4) if d else None
+
+
+def compute(
+    sites: list[dict[str, Any]], labels: dict[str, dict[str, Any]], listed: int, skipped_terms: int
+) -> dict[str, Any]:
+    confusion: dict[str, Counter[str]] = defaultdict(Counter)
+    caught = Counter[str]()
+    base = Counter[str]()
+    v_caught = Counter[str]()
+    v_base = Counter[str]()
+    fa = fa_base = 0
+    v_fa = Counter[str]()
+    v_fa_base = Counter[str]()
+    pages = Counter[str](
+        dict.fromkeys(
+            (
+                "planned",
+                "read",
+                "scored",
+                "in_review",
+                "unreachable",
+                "skipped_robots",
+                "not_read_after_stop",
+                "truth_from_pair",
+                "truth_from_review",
+            ),
+            0,
+        )
+    )
+    by_cat: dict[str, Counter[str]] = defaultdict(Counter)
+    disagreements = []
+    review = []
+    reached = 0
+    for s in sites:
+        cat = s["category"]
+        by_cat[cat]["sites"] += 1
+        if any(p.get("httpx") and p["httpx"].get("status") is not None for p in s["pages"]):
+            reached += 1
+            by_cat[cat]["reached"] += 1
+        pages["planned"] += 3
+        pages["read"] += sum(1 for p in s["pages"] if p.get("httpx"))
+        pages["skipped_robots"] += sum(
+            1
+            for p in s["pages"]
+            if not p.get("httpx") and "disallows" in (p.get("truth_rule") or "")
+        )
+        pages["not_read_after_stop"] += 3 - len(s["pages"]) if s.get("stopped") else 0
+        for p in s["pages"]:
+            h = p.get("httpx")
+            if not h:
+                continue
+            by_cat[cat]["wire_bytes"] += int(h.get("wire_bytes") or 0)
+            truth = p.get("truth")
+            source = "pair"
+            if truth is None and p.get("review_key") in labels:
+                truth = labels[p["review_key"]]["truth"]
+                source = "review"
+            if truth is None:
+                pages["in_review"] += 1
+                review.append(
+                    {
+                        "host": s["host"],
+                        "category": cat,
+                        "role": p["role"],
+                        "key": p.get("review_key"),
+                        "guard": h.get("label"),
+                    }
+                )
+                continue
+            if truth == "unreachable":
+                pages["unreachable"] += 1
+                continue
+            pages["scored"] += 1
+            pages[f"truth_from_{source}"] += 1
+            guard = h.get("label") or "error"
+            confusion[truth][guard] += 1
+            vendor = p.get("edge") or "none"
+            good = accepted(truth, guard)
+            if truth in FINE:
+                fa_base += 1
+                v_fa_base[vendor] += 1
+                if not good:
+                    fa += 1
+                    v_fa[vendor] += 1
+            elif truth in PROBLEMS:
+                base[truth] += 1
+                v_base[vendor] += 1
+                if good:
+                    caught[truth] += 1
+                    v_caught[vendor] += 1
+            if truth == "ok" and guard == "ok" and p["role"] != "home":
+                by_cat[cat]["usable_records"] += int(h.get("items") or 0)
+            if not good:
+                disagreements.append(
+                    {
+                        "host": s["host"],
+                        "category": cat,
+                        "role": p["role"],
+                        "path": p["path"],
+                        "truth": truth,
+                        "truth_from": source,
+                        "guard": guard,
+                        "rule_id": (h.get("guard") or {}).get("rule_id"),
+                        "edge": vendor,
+                        "kind": "false_alarm" if truth in FINE else "miss",
+                    }
+                )
+    problems = sum(base.values())
+    cost = {}
+    for cat in CATEGORIES:
+        c = by_cat.get(cat)
+        if not c:
+            continue
+        gb = c["wire_bytes"] / 1e9
+        usable = c["usable_records"]
+        cost[cat] = {
+            "sites": c["sites"],
+            "reached": c["reached"],
+            "wire_bytes": c["wire_bytes"],
+            "usable_records": usable,
+            "usd_per_1000_usable": {
+                k: (round(gb * price / usable * 1000, 6) if usable else None)
+                for k, price in PRICES.items()
+            },
+        }
+    return {
+        "sites": {
+            "listed": listed,
+            "reached": reached,
+            "skipped_by_terms": skipped_terms,
+            "by_category": {
+                k: {"listed": v["sites"], "reached": v["reached"]}
+                for k, v in sorted(by_cat.items())
+            },
+        },
+        "pages": dict(sorted(pages.items())) | {"skipped_terms": 3 * skipped_terms},
+        "false_alarm": {
+            "rate": rate(fa, fa_base),
+            "count": fa,
+            "base": fa_base,
+            "by_vendor": {
+                v: {"count": v_fa[v], "base": n, "rate": rate(v_fa[v], n)}
+                for v, n in sorted(v_fa_base.items())
+            },
+        },
+        "catch": {
+            "rate": rate(sum(caught.values()), problems),
+            "count": sum(caught.values()),
+            "base": problems,
+            "by_label": {
+                k: {"caught": caught[k], "base": n, "rate": rate(caught[k], n)}
+                for k, n in sorted(base.items())
+            },
+            "by_vendor": {
+                v: {"caught": v_caught[v], "base": n, "rate": rate(v_caught[v], n)}
+                for v, n in sorted(v_base.items())
+            },
+        },
+        "confusion": {t: dict(sorted(c.items())) for t, c in sorted(confusion.items())},
+        "cost": {"prices_usd_per_gb_assumed": PRICES, "by_category": cost},
+        "review_queue": review,
+        "disagreements": disagreements,
+    }
+
+
+def gate_metrics(metrics: dict[str, Any], listed: int, gate_dir: Path, run_name: str) -> bool:
+    """Stage metrics.json and promote it through scrapewatch's publish gate."""
+    need = math.ceil(MIN_REACHED_SHARE * listed)
+    rules = DataRules.model_validate(
+        {
+            "name": "battle",
+            "fields": {"host": {"type": "string", "required": True}},
+            "verdict": {
+                "min_usable_records": need,
+                "blocked_share_hold_pct": 100,
+                "blocked_share_warn_pct": 100,
+            },
+        }
+    )
+    settings = Settings(name="battle")
+    settings.history.path = gate_dir / "history"
+    settings.report_dir = gate_dir / "reports"
+    gate = PublishGate(gate_dir / "published" / "metrics.json", keep_good=3, promote_on_warn=True)
+    with (
+        scrapewatch.watch("battle", rules=rules, settings=settings) as w,
+        gate.stage(w.run.run_id) as staging,
+    ):
+        for host in metrics.pop("_reached_hosts"):
+            w.record_record({"host": host})
+        Path(staging).write_text(json.dumps(metrics, indent=1) + "\n", "utf-8")
+    promoted = gate.promote(w.run.run_id, w.verdict)
+    metrics["gate"] = {
+        "verdict": w.verdict.status.value,
+        "reasons": list(w.verdict.reasons),
+        "min_reached": need,
+    }
+    return bool(promoted)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--in", dest="inp", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--date", required=True)
+    ap.add_argument("--gate-dir", default="battle-gate")
+    ap.add_argument("--run-url", default=None)
+    ap.add_argument("--commit", default=None)
+    ap.add_argument("--labels", default=str(LABELS_FILE))
+    args = ap.parse_args()
+    inp, out = Path(args.inp), Path(args.out)
+    sl = load_sites()
+    listed = len(sl.sites)
+    skipped_terms = sum(1 for s in sl.skipped if s.reason.startswith("Terms"))
+    files = sorted(inp.rglob("sites/*.json"))
+    sites = [json.loads(f.read_text("utf-8")) for f in files]
+    shards = [json.loads(f.read_text("utf-8")) for f in sorted(inp.rglob("shard-*.json"))]
+    labels = load_labels(Path(args.labels))
+    earlier: dict[str, Any] = {}
+    if not shards and (inp / "metrics.json").exists():  # recomputing a committed run
+        earlier = json.loads((inp / "metrics.json").read_text("utf-8"))["run"]
+    metrics = compute(sites, labels, listed, skipped_terms)
+    reached_hosts = [
+        s["host"]
+        for s in sites
+        if any((p.get("httpx") or {}).get("status") is not None for p in s["pages"])
+    ]
+    metrics = {
+        "run": {
+            "id": f"battle-{args.date}",
+            "date": args.date,
+            "computed": datetime.now(tz=timezone.utc).isoformat(timespec="seconds"),
+            "scrapewatch_version": scrapewatch.__version__,
+            "rules_version": bundled_rules().rules_version,
+            "sites_built": sl.built.isoformat(),
+            "workflow_run": args.run_url or earlier.get("workflow_run"),
+            "commit": args.commit or earlier.get("commit"),
+            "shards": len(shards) or earlier.get("shards"),
+            "started": min((s["started"] for s in shards), default=earlier.get("started")),
+            "finished": max((s["finished"] for s in shards), default=earlier.get("finished")),
+            "robots_requests": sum(s.get("robots_requests", 0) for s in shards)
+            or earlier.get("robots_requests"),
+            "labels_applied": sum(
+                1
+                for s in sites
+                for p in s["pages"]
+                if p.get("review_key") in labels and p.get("truth") is None
+            ),
+        },
+        **metrics,
+        "_reached_hosts": reached_hosts,
+    }
+    ok = gate_metrics(metrics, listed, Path(args.gate_dir), "battle")
+    print(json.dumps({k: metrics[k] for k in ("sites", "pages", "false_alarm", "gate")}, indent=1))
+    print(json.dumps({"catch": {k: metrics["catch"][k] for k in ("rate", "count", "base")}}))
+    if not ok:
+        print("held: the run is not published", file=sys.stderr)
+        return 2
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "sites").mkdir(exist_ok=True)
+    for f in files:
+        if f.resolve() != (out / "sites" / f.name).resolve():
+            shutil.copyfile(f, out / "sites" / f.name)
+    published = Path(args.gate_dir) / "published" / "metrics.json"
+    final = json.loads(published.read_text("utf-8")) | {"gate": metrics["gate"]}
+    (out / "metrics.json").write_text(json.dumps(final, indent=1) + "\n", "utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

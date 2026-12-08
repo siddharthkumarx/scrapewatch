@@ -1,0 +1,117 @@
+"""Metrics, review labels, the publish gate and the issue text of the battle."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from battle.issue import body, new_disagreements
+from battle.metrics import compute, gate_metrics, load_labels
+
+
+def page(
+    role: str, truth: str | None, label: str, *, items: int = 0, key: str | None = None
+) -> dict[str, Any]:
+    return {
+        "role": role,
+        "path": "/",
+        "robots": "robots.txt",
+        "httpx": {
+            "status": 200,
+            "label": label,
+            "wire_bytes": 50_000,
+            "items": items,
+            "guard": {"rule_id": None},
+        },
+        "browser": {"status": 200},
+        "truth": truth,
+        "truth_rule": "rule",
+        "review_key": key,
+        "edge": "cloudflare",
+    }
+
+
+SITES = [
+    {
+        "host": "a.test",
+        "category": "shopify",
+        "pages": [
+            page("home", "ok", "ok"),
+            page("listing", "ok", "ok", items=20),
+            page("past_end", "empty", "ok"),
+        ],
+    },
+    {
+        "host": "b.test",
+        "category": "docs",
+        "pages": [
+            page("home", "ok", "ok"),
+            page("listing", "ok", "empty", items=5),
+            page("past_end", None, "ok", key="k1"),
+        ],
+    },
+    {
+        "host": "c.test",
+        "category": "blog",
+        "stopped": "refused",
+        "pages": [page("home", "challenge", "block")],
+    },
+]
+
+
+def test_rates_confusion_cost_and_review() -> None:
+    m = compute(SITES, {}, listed=3, skipped_terms=2)
+    assert m["false_alarm"] == {
+        "rate": 0.25,
+        "count": 1,
+        "base": 4,
+        "by_vendor": {"cloudflare": {"count": 1, "base": 4, "rate": 0.25}},
+    }
+    assert m["catch"]["rate"] == 0.5
+    assert m["catch"]["by_label"]["empty"] == {"caught": 0, "base": 1, "rate": 0.0}
+    assert m["catch"]["by_label"]["challenge"] == {"caught": 1, "base": 1, "rate": 1.0}
+    assert m["confusion"]["ok"] == {"empty": 1, "ok": 3}
+    assert m["pages"]["in_review"] == 1
+    assert m["pages"]["not_read_after_stop"] == 2
+    assert m["pages"]["skipped_terms"] == 6
+    assert m["sites"]["reached"] == 3
+    shop = m["cost"]["by_category"]["shopify"]
+    assert shop["usable_records"] == 20
+    assert shop["usd_per_1000_usable"]["datacenter"] == round(150_000 / 1e9 * 0.8 / 20 * 1000, 6)
+    kinds = sorted(d["kind"] for d in m["disagreements"])
+    assert kinds == ["false_alarm", "miss"]
+
+
+def test_review_labels_are_applied(tmp_path: Path) -> None:
+    f = tmp_path / "labels.yaml"
+    f.write_text(
+        "labels:\n  - {key: k1, truth: empty, reason: no rows, host: b.test, page: past_end}\n"
+    )
+    m = compute(SITES, load_labels(f), listed=3, skipped_terms=0)
+    assert m["pages"]["in_review"] == 0
+    assert m["pages"]["truth_from_review"] == 1
+    assert m["catch"]["by_label"]["empty"]["base"] == 2
+
+
+def test_gate_promotes_a_full_run_and_holds_a_thin_one(tmp_path: Path) -> None:
+    m = compute(SITES, {}, listed=3, skipped_terms=0) | {
+        "_reached_hosts": ["a.test", "b.test", "c.test"]
+    }
+    assert gate_metrics(m, 3, tmp_path / "g1", "battle")
+    assert m["gate"]["verdict"] == "pass"
+    assert (tmp_path / "g1" / "published" / "metrics.json").exists()
+    thin = compute(SITES, {}, listed=10, skipped_terms=0) | {"_reached_hosts": ["a.test", "b.test"]}
+    assert not gate_metrics(thin, 10, tmp_path / "g2", "battle")
+    assert thin["gate"]["verdict"] == "hold"
+    assert not (tmp_path / "g2" / "published" / "metrics.json").exists()
+
+
+def test_new_disagreements_and_issue_text() -> None:
+    m = compute(SITES, {}, listed=3, skipped_terms=0)
+    m["run"] = {"id": "battle-2026-12-13", "date": "2026-12-13", "rules_version": "2026.12.0"}
+    old = [d for d in m["disagreements"] if d["kind"] == "miss"]
+    new = new_disagreements(m["disagreements"], old)
+    assert [d["kind"] for d in new] == ["false_alarm"]
+    text = body(m, new, "checks/results/battle-2026-12-13", "owner/repo")
+    assert "| false_alarm | docs | listing | ok | empty |" in text
+    assert "b.test" in text  # only inside the link to the committed features file
