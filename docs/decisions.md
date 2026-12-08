@@ -166,10 +166,10 @@ from a committed run (`checks/results/<id>/`, docs/benchmarks.md) and says where
 that would announce made-up content are banned from README.md, CHANGELOG.md,
 CONTRIBUTING.md, docs/, recipes/, SVG text and (OCR with tesseract) PNG text;
 `tests/test_public_words.py` holds the list and fails on a match. Consequences in item 25:
-the picture of the hand-written fixture report was deleted; `examples/` became `recipes/`;
-before the first release the report fields were renamed (`Run.evidence` with `values`,
-rules option `keep_values`) so that the report, the JSON summary and their docs follow the
-rule too. Tests may still use reserved test hostnames (`example.com`, `a.example`), which no
+the picture of the hand-written fixture report was deleted; the recipe directory became
+`recipes/`; before the first release the report fields were renamed (`Run.evidence` with
+`values`, rules option `keep_values`) so that the report, the JSON summary and their docs
+follow the rule too. Tests may still use the reserved test hostnames of RFC 2606, which no
 page shows. Files under `checks/results/` are run records and stay byte for byte as the
 workflow wrote them, including the id of the 7 November recipe run; public files cite that
 run by date and request commit instead of by path.
