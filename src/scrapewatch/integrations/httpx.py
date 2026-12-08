@@ -12,7 +12,7 @@ response is complete, with ``url`` the first request's URL, ``final_url`` the la
 the bytes of every hop (``response.history``) included. A 3xx that is not followed is an event
 of its own.
 
-Per-request options travel in ``request.extensions["scrapewatch"]``, for example
+Per-request options travel in ``request.extensions["scrapewatch"]``, such as
 ``client.get(url, extensions={"scrapewatch": {"request_key": url, "proxy": "residential"}})``:
 ``proxy``, ``attempt``, ``retry_times``, ``request_key``, ``resource_type``.
 

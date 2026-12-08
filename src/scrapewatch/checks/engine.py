@@ -370,7 +370,7 @@ def check_records(
 
     The verdict fails closed: if anything raises while checking, the run is held with the
     reason, and the records checked so far are returned. ``keep_records=False`` streams: the
-    result holds no records, only the run with its counts and samples. ``failure`` is the
+    result holds no records, only the run with its counts and evidence. ``failure`` is the
     reason of an earlier failure (history unreadable): the run is held with it. A
     :class:`ReadError` from the items (an unreadable input file) is raised, not held. Pass
     ``batch`` to keep the accumulated statistics (field stats, value hashes) for storing.
@@ -411,10 +411,10 @@ def check_records(
 
 
 def fill_record_counts(run: Run, batch: BatchStats) -> None:
-    """Record counters and samples on the Run from a batch."""
+    """Record counters and evidence on the Run from a batch."""
     c = run.counts
-    samples = batch.samples.result()
-    run.samples = samples
+    evidence = batch.evidence.result()
+    run.evidence = evidence
     c.records = batch.records
     c.usable_records = batch.usable
     c.duplicates = batch.duplicates
@@ -422,12 +422,12 @@ def fill_record_counts(run: Run, batch: BatchStats) -> None:
     c.findings_by_severity = {}
     c.fixes_by_normalizer = {}
     c.flags = 0
-    for f in samples.findings:
+    for f in evidence.findings:
         sev = f.severity.value
         c.findings_by_severity[sev] = c.findings_by_severity.get(sev, 0) + f.count
         if f.check.startswith("clean.") and f.severity != Severity.INFO:
             c.flags += f.count
-    for fx in sorted(batch.samples.fixes.values(), key=lambda x: (x.normalizer, x.field)):
+    for fx in sorted(batch.evidence.fixes.values(), key=lambda x: (x.normalizer, x.field)):
         c.fixes_by_normalizer[fx.normalizer] = (
             c.fixes_by_normalizer.get(fx.normalizer, 0) + fx.count
         )

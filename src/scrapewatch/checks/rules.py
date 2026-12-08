@@ -161,7 +161,7 @@ class DataRules(BaseModel):
     cross: list[CrossRule] = Field(default_factory=list)
     batch: BatchRules = Field(default_factory=BatchRules)
     verdict: VerdictThresholds = Field(default_factory=VerdictThresholds)
-    examples: int = Field(default=3, ge=0)  # example values kept per finding for the report
+    keep_values: int = Field(default=3, ge=0)  # values kept per finding for the report
 
     @classmethod
     def from_model(cls, model: type[BaseModel], **values: Any) -> DataRules:

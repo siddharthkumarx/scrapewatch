@@ -14,12 +14,12 @@ from pathlib import Path
 from scrapewatch.models import (
     CostBreakdown,
     Finding,
-    FindingSample,
+    FindingEvidence,
     FindingScope,
-    FixSample,
+    FixEvidence,
     GuardLabel,
     GuardResult,
-    RecordSamples,
+    RecordEvidence,
     ResponseEvent,
     Run,
     RunCounts,
@@ -174,49 +174,49 @@ def run() -> Run:
                 expected={"warn_pct": 2.0},
             ),
         ],
-        samples=RecordSamples(
+        evidence=RecordEvidence(
             findings=[
-                FindingSample(
+                FindingEvidence(
                     check="field.range",
                     field="price",
                     severity=Severity.WARN,
                     count=12,
-                    examples=[1250.0, 1999.0, 1430.5],
+                    values=[1250.0, 1999.0, 1430.5],
                 ),
-                FindingSample(
+                FindingEvidence(
                     check="clean.price.ambiguous_separator",
                     field="price",
                     severity=Severity.WARN,
                     count=3,
-                    examples=["1,299", "2,500", "1,050"],
+                    values=["1,299", "2,500", "1,050"],
                 ),
-                FindingSample(
-                    check="dup.repeat", field=None, severity=Severity.INFO, count=2, examples=[]
+                FindingEvidence(
+                    check="dup.repeat", field=None, severity=Severity.INFO, count=2, values=[]
                 ),
-                FindingSample(
+                FindingEvidence(
                     check="clean.price.extra_conflict",
                     field="currency",
                     severity=Severity.INFO,
                     count=1,
-                    examples=["GBP"],
+                    values=["GBP"],
                 ),
             ],
             fixes=[
-                FixSample(
+                FixEvidence(
                     normalizer="price",
                     field="price",
                     count=980,
-                    examples=[
+                    values=[
                         {"before": "£51.77", "after": 51.77},
                         {"before": "£53.74", "after": 53.74},
                         {"before": "£50.10", "after": 50.1},
                     ],
                 ),
-                FixSample(
+                FixEvidence(
                     normalizer="url",
                     field="url",
                     count=980,
-                    examples=[
+                    values=[
                         {
                             "before": "a-light-in-the-attic_1000/index.html",
                             "after": "https://books.toscrape.com/catalogue/"
@@ -224,13 +224,11 @@ def run() -> Run:
                         }
                     ],
                 ),
-                FixSample(
+                FixEvidence(
                     normalizer="whitespace",
                     field="title",
                     count=412,
-                    examples=[
-                        {"before": "  A Light in the Attic ", "after": "A Light in the Attic"}
-                    ],
+                    values=[{"before": "  A Light in the Attic ", "after": "A Light in the Attic"}],
                 ),
             ],
         ),

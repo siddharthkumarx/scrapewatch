@@ -195,7 +195,7 @@ def test_report_rerenders_a_past_run(tmp_path: Path) -> None:
     assert path.is_file()
 
 
-def test_init_writes_loadable_examples(tmp_path: Path) -> None:
+def test_init_writes_loadable_starter_files(tmp_path: Path) -> None:
     target = tmp_path / "proj"
     result = _run(["init", "--dir", str(target)])
     assert result.exit_code == 0

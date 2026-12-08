@@ -212,5 +212,5 @@
   "monitor_errors_warn": 1,
   "min_usable_records": 1
  },
- "examples": 3
+ "keep_values": 3
 }

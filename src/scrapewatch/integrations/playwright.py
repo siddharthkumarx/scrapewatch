@@ -161,7 +161,7 @@ class _Recorder:
         origin = _origin(request)
         wire = _wire(sizes)
         rtype = resource_type_of(request)
-        self.safely("size sample", note_size, self.watch, rtype, wire)
+        self.safely("size note", note_size, self.watch, rtype, wire)
         return self.watch.record_response(
             origin,
             status=status,

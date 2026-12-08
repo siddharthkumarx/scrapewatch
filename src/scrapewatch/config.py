@@ -194,7 +194,7 @@ def _relative_to(base: Path, value: str) -> Path:
 def _from_env(env: Mapping[str, str]) -> dict[str, Any]:
     """Collect ``SCRAPEWATCH_<FIELD>[__<SUBFIELD>...]`` variables for known settings fields.
 
-    Variables whose first segment is not a settings field (alert credentials, for example)
+    Variables whose first segment is not a settings field (such as alert credentials)
     are ignored here. Values starting with ``[`` or ``{`` are parsed as YAML flow collections.
     """
     out: dict[str, Any] = {}

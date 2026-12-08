@@ -52,7 +52,8 @@
       "measured": 1051,
       "unknown": 1
     },
-    "events_stored": 1052
+    "events_stored": 1052,
+    "unchanged_records": 0
   },
   "cost": {
     "currency": "USD",
@@ -122,7 +123,7 @@
   },
   "findings": [
     {
-      "finding_id": "10f0c56dd8404bc1ae560f0fa93e99cd",
+      "finding_id": "cb161cd0346643d690775ca71700572b",
       "run_id": "9a1b2c3d4e5f60718293a4b5c6d7e8f9",
       "scope": "batch",
       "ref": null,
@@ -137,7 +138,7 @@
       "rule_id": null
     },
     {
-      "finding_id": "d94ee8267d5b49be9c17911a37b1702f",
+      "finding_id": "3ed5123986e548da9ddc3a45d680991f",
       "run_id": "9a1b2c3d4e5f60718293a4b5c6d7e8f9",
       "scope": "batch",
       "ref": null,
@@ -152,7 +153,7 @@
       "rule_id": null
     },
     {
-      "finding_id": "b3e94d2be64b43218be8d4a5369defd9",
+      "finding_id": "b318a574ec274248836f7c4dc47ea0d6",
       "run_id": "9a1b2c3d4e5f60718293a4b5c6d7e8f9",
       "scope": "batch",
       "ref": null,
@@ -167,7 +168,7 @@
       "rule_id": null
     },
     {
-      "finding_id": "3f05be7885474116a77f7b5f54b34134",
+      "finding_id": "5b95a35827d54d30af6cc700ca6a767d",
       "run_id": "9a1b2c3d4e5f60718293a4b5c6d7e8f9",
       "scope": "run",
       "ref": null,
@@ -182,14 +183,14 @@
       "rule_id": null
     }
   ],
-  "samples": {
+  "evidence": {
     "findings": [
       {
         "check": "field.range",
         "field": "price",
         "severity": "warn",
         "count": 12,
-        "examples": [
+        "values": [
           1250.0,
           1999.0,
           1430.5
@@ -200,7 +201,7 @@
         "field": "price",
         "severity": "warn",
         "count": 3,
-        "examples": [
+        "values": [
           "1,299",
           "2,500",
           "1,050"
@@ -211,14 +212,14 @@
         "field": null,
         "severity": "info",
         "count": 2,
-        "examples": []
+        "values": []
       },
       {
         "check": "clean.price.extra_conflict",
         "field": "currency",
         "severity": "info",
         "count": 1,
-        "examples": [
+        "values": [
           "GBP"
         ]
       }
@@ -228,7 +229,7 @@
         "normalizer": "price",
         "field": "price",
         "count": 980,
-        "examples": [
+        "values": [
           {
             "before": "£51.77",
             "after": 51.77
@@ -247,7 +248,7 @@
         "normalizer": "url",
         "field": "url",
         "count": 980,
-        "examples": [
+        "values": [
           {
             "before": "a-light-in-the-attic_1000/index.html",
             "after": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
@@ -258,7 +259,7 @@
         "normalizer": "whitespace",
         "field": "title",
         "count": 412,
-        "examples": [
+        "values": [
           {
             "before": "  A Light in the Attic ",
             "after": "A Light in the Attic"

@@ -493,7 +493,7 @@ def alert_test(channel: str | None) -> int:
 @click.option("--dir", "target", default=".", type=click.Path(file_okay=False))
 @click.option("--force", is_flag=True, help="Overwrite existing files.")
 def init(target: str, force: bool) -> None:
-    """Write an example rules.yml and scrapewatch.yml."""
+    """Write a starter rules.yml and scrapewatch.yml."""
     from scrapewatch.cli._init_files import CONFIG_YML, RULES_YML
 
     folder = Path(target)

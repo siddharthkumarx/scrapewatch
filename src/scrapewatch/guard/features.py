@@ -62,7 +62,7 @@ class Features(BaseModel):
     # Not serialized, like body_seen.
     window_truncated: bool = Field(default=False, exclude=True)
     # In-memory only; never written to history. Fixtures may hold at most
-    # MARKER_SNIPPET_MAX synthetic characters here, for body_regex rules.
+    # MARKER_SNIPPET_MAX hand-written characters here, for body_regex rules.
     body_window: str | None = None
     # In-memory only: the markers searched for in the window (found ones are in ``markers``),
     # so the classifier never scans the window again for them. None for fixtures.

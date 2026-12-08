@@ -216,6 +216,23 @@ def test_larger_costs_headline_per_record() -> None:
 
 def test_notice_banner() -> None:
     run, _, _ = _inputs()
-    html = render_html(run, notice="Synthetic example")
-    assert '<p class="notice">Synthetic example</p>' in html
+    html = render_html(run, notice="Test fixture")
+    assert '<p class="notice">Test fixture</p>' in html
     assert "notice" not in render_html(run).split("<main>")[1]
+
+
+def test_fixture_report_helper_renders_with_its_banner(tmp_path: Path) -> None:
+    """scripts/report_sample.py is a test helper: its page says it holds fixture numbers."""
+    import importlib.util
+
+    path = Path(__file__).resolve().parents[2] / "scripts" / "report_sample.py"
+    spec = importlib.util.spec_from_file_location("report_sample", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    out = tmp_path / "fixture.html"
+    module.main(str(out))
+    html = out.read_text("utf-8")
+    assert '<p class="notice">Test fixture:' in html
+    assert not (path.parents[1] / "docs" / "images" / "report-sample.png").exists()

@@ -17,16 +17,16 @@ from scrapewatch.history.baselines import Baseline
 from scrapewatch.history.stats import TOP_VALUES, StatsAccumulator, value_hash
 from scrapewatch.models import (
     Finding,
-    FindingSample,
+    FindingEvidence,
     FindingScope,
-    FixSample,
+    FixEvidence,
     Record,
-    RecordSamples,
+    RecordEvidence,
     Severity,
 )
 from scrapewatch.redact import redact_url
 
-EXAMPLE_TEXT_MAX = 200  # characters kept of one example string
+SHOWN_TEXT_MAX = 200  # characters kept of one shown string
 PSI_FLOOR = 0.005  # 0.5% floor on both shares, so empty bins do not give infinite PSI
 
 
@@ -40,57 +40,57 @@ def psi(actual_shares: list[float], baseline_shares: list[float]) -> float:
     return total
 
 
-def example_value(value: Any) -> Any:
+def shown_value(value: Any) -> Any:
     """A value as the report may show it: URLs redacted, long text cut, containers summarised."""
     if isinstance(value, str):
         if value.startswith(("http://", "https://", "//")):
             value = redact_url(value)
-        return value if len(value) <= EXAMPLE_TEXT_MAX else value[: EXAMPLE_TEXT_MAX - 1] + "…"
+        return value if len(value) <= SHOWN_TEXT_MAX else value[: SHOWN_TEXT_MAX - 1] + "…"
     if isinstance(value, (dict, list)):
         text = repr(value)
-        return text if len(text) <= EXAMPLE_TEXT_MAX else text[: EXAMPLE_TEXT_MAX - 1] + "…"
+        return text if len(text) <= SHOWN_TEXT_MAX else text[: SHOWN_TEXT_MAX - 1] + "…"
     return value
 
 
-class SampleKeeper:
-    """Counts record findings and fixes by kind and keeps the first few examples of each."""
+class EvidenceKeeper:
+    """Counts record findings and fixes by kind and keeps the first few values of each."""
 
-    def __init__(self, examples: int = 3) -> None:
-        """Keep at most ``examples`` values per kind (0 keeps counts only)."""
-        self.examples = examples
-        self.findings: dict[tuple[str, str | None, Severity], FindingSample] = {}
-        self.fixes: dict[tuple[str, str], FixSample] = {}
+    def __init__(self, keep_values: int = 3) -> None:
+        """Keep at most ``keep_values`` values per kind (0 keeps counts only)."""
+        self.keep_values = keep_values
+        self.findings: dict[tuple[str, str | None, Severity], FindingEvidence] = {}
+        self.fixes: dict[tuple[str, str], FixEvidence] = {}
 
     def add(self, record: Record) -> None:
         """Account the findings and fixes of one record."""
         for f in record.findings:
             key = (f.check, f.field, f.severity)
-            sample = self.findings.get(key)
-            if sample is None:
-                sample = FindingSample(check=f.check, field=f.field, severity=f.severity)
-                self.findings[key] = sample
-            sample.count += 1
-            if f.observed is not None and len(sample.examples) < self.examples:
-                sample.examples.append(example_value(f.observed))
+            item = self.findings.get(key)
+            if item is None:
+                item = FindingEvidence(check=f.check, field=f.field, severity=f.severity)
+                self.findings[key] = item
+            item.count += 1
+            if f.observed is not None and len(item.values) < self.keep_values:
+                item.values.append(shown_value(f.observed))
         for fix in record.fixes:
             fkey = (fix.normalizer, fix.field)
             fs = self.fixes.get(fkey)
             if fs is None:
-                fs = self.fixes[fkey] = FixSample(normalizer=fix.normalizer, field=fix.field)
+                fs = self.fixes[fkey] = FixEvidence(normalizer=fix.normalizer, field=fix.field)
             fs.count += 1
-            if len(fs.examples) < self.examples:
-                fs.examples.append(
-                    {"before": example_value(fix.before), "after": example_value(fix.after)}
+            if len(fs.values) < self.keep_values:
+                fs.values.append(
+                    {"before": shown_value(fix.before), "after": shown_value(fix.after)}
                 )
 
-    def result(self) -> RecordSamples:
-        """Samples ordered by severity (hold first), then count."""
+    def result(self) -> RecordEvidence:
+        """Evidence ordered by severity (hold first), then count."""
         rank = {Severity.HOLD: 0, Severity.WARN: 1, Severity.INFO: 2}
         findings = sorted(
             self.findings.values(), key=lambda s: (rank[s.severity], -s.count, s.check)
         )
         fixes = sorted(self.fixes.values(), key=lambda s: (-s.count, s.normalizer, s.field))
-        return RecordSamples(findings=findings, fixes=fixes)
+        return RecordEvidence(findings=findings, fixes=fixes)
 
 
 def bin_shares(values: list[float], edges: list[float]) -> list[float]:
@@ -120,13 +120,13 @@ class BatchStats:
         self.unchanged_keys: set[str] = set()  # from unchanged pages: not in changed share
         self.currency_checked = 0
         self.currency_mismatches = 0
-        self.currency_examples: list[Any] = []
-        self.samples = SampleKeeper(rules.examples if rules is not None else 3)
+        self.currency_values: list[Any] = []
+        self.evidence = EvidenceKeeper(rules.keep_values if rules is not None else 3)
 
     def add(self, record: Record) -> None:
         """Account one checked record."""
         self.records += 1
-        self.samples.add(record)
+        self.evidence.add(record)
         if record.usable:
             self.usable += 1
         checks = {f.check for f in record.findings}
@@ -153,8 +153,8 @@ class BatchStats:
                 outside = rule.expected is not None and value not in rule.expected
                 if conflict or outside:
                     self.currency_mismatches += 1
-                    if len(self.currency_examples) < 3:
-                        self.currency_examples.append(value)
+                    if len(self.currency_values) < 3:
+                        self.currency_values.append(value)
 
     @classmethod
     def from_records(cls, records: Iterable[Record], rules: DataRules | None) -> BatchStats:
@@ -243,7 +243,7 @@ def batch_findings(
                 f"disagrees with the price or is not one of {b.currency.expected}; "
                 f"the limit is {b.currency.hold_mismatch_pct:g}%.",
                 field=b.currency.field,
-                observed=batch.currency_examples,
+                observed=batch.currency_values,
                 expected=b.currency.expected,
             )
 

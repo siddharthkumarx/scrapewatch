@@ -1,4 +1,4 @@
-"""Example files written by ``scrapewatch init`` (they load through the real loaders)."""
+"""Starter files written by ``scrapewatch init`` (they load through the real loaders)."""
 
 RULES_YML = """\
 # Data rules for scrapewatch: what a good record looks like.
@@ -6,7 +6,7 @@ RULES_YML = """\
 schema_version: 1
 name: books                  # run name; history and baselines are kept per name
 key: [url]                   # fields that identify a record (for duplicates)
-examples: 3                  # example values kept per finding in the report (0 keeps none)
+keep_values: 3               # values kept per finding in the report (0 keeps none)
 fields:
   title:
     type: string
@@ -53,7 +53,7 @@ cost:
   default_proxy: direct
   proxies:                     # price per GB downloaded, by the proxy label you pass
     direct: {per_gb: 0}
-    datacenter: {per_gb: 0.8}  # example prices; use your provider's
+    datacenter: {per_gb: 0.8}  # assumed prices; put in your provider's
     residential: {per_gb: 8.0}
   browser:
     per_minute: 0.0

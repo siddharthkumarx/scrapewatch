@@ -230,10 +230,11 @@ is a dotted id from a fixed vocabulary (section 8.4). `rule_id` is set for guard
 ```
 
 `findings` on the Run holds batch- and run-scope findings only; record findings stay on
-records (and in history as counts plus a sample). `samples` (added in item 11) is that sample:
-`{"findings": [{check, field, severity, count, examples}], "fixes": [{normalizer, field,
-count, examples: [{before, after}]}]}`, ordered hold, warn, info, then by count. At most
-`examples` (rules.yml, default 3) values are kept per kind; strings longer than 200 characters
+records (and in history as counts plus a few values). `evidence` (added in item 11; named
+`samples` before 0.1.0) holds them:
+`{"findings": [{check, field, severity, count, values}], "fixes": [{normalizer, field,
+count, values: [{before, after}]}]}`, ordered hold, warn, info, then by count. At most
+`keep_values` (rules.yml, default 3) values are kept per kind; strings longer than 200 characters
 are cut and URLs are redacted (section 16). The report renders it without the records.
 
 ### 2.5 Verdict
@@ -799,8 +800,8 @@ verdict:
   min_usable_records: 1
 ```
 
-`examples: 3` (top level, default 3) sets how many example values per finding the report keeps
-(section 16); `examples: 0` keeps none. Rules: `schema` and `fields` may be combined (schema first, then field rules). Field `type`
+`keep_values: 3` (top level, default 3) sets how many observed values per finding the report
+keeps (section 16); `keep_values: 0` keeps none. Rules: `schema` and `fields` may be combined (schema first, then field rules). Field `type`
 values: string, number, integer, boolean, date, datetime, url, object, array. A Pydantic model
 can be passed programmatically instead of a schema path (`DataRules.json_schema` accepts a
 dict; `watch(rules=...)` accepts a `DataRules` object; a helper `DataRules.from_model(Model)`
@@ -1299,14 +1300,14 @@ technical detail in a smaller line underneath.
 Details fixed while building (item 13): `report/html.py::render_html(run, *, history=(),
 bad_events=(), gate=None, files=None)` replaces the stub's `findings`/`records_sample`
 arguments: batch and run findings are on the Run, record findings and fixes come from
-`Run.samples`, `bad_events` are the first 20 responses with a bad label (kept in memory by
+`Run.evidence`, `bad_events` are the first 20 responses with a bad label (kept in memory by
 `Watch`, or read from history), `gate` is one sentence on the output and `files` the paths
 shown in the footer. The template is `report/templates/base.html`, filled with
 `string.Template` (CSS braces need no escaping); every value goes through `html.escape`, URLs
 from the data are text, never links, and tables scroll sideways on a phone. Table cells never
 break inside a word (they wrap only at spaces and the usual URL break points); a wide table
-scrolls instead. `render_html(..., notice=...)` adds a banner, used for the synthetic sample
-image. Light and dark
+scrolls instead. `render_html(..., notice=...)` adds a banner, used by the test helper
+`scripts/report_sample.py` (fixture numbers, never committed as a picture). Light and dark
 colour schemes follow `prefers-color-scheme`. The output is deterministic for a given input
 (golden: `tests/fixtures/report/report_warn.html`). `Watch.finish` writes the report and
 summary in a guarded step after the overhead numbers and before the store, so
@@ -1451,8 +1452,8 @@ records `overhead_ms_p50` so a user can see the monitor's cost in their own repo
 - Bodies: never stored; the guard keeps the body window in memory for the duration of one
   `record_response` call. `store_events: false` keeps only summaries and field stats.
 - Records: `data` is stored only as field statistics and value hashes, not as values,
-  except for the three examples per finding shown in the report (configurable `examples: 0`).
-  Users scraping personal data should set `examples: 0`; the project's own examples and
+  except for the three values per finding shown in the report (configurable `keep_values: 0`).
+  Users scraping personal data should set `keep_values: 0`; the project's own recipes and
   fixtures contain none.
 - Fixtures: features only, markers ≤ 200 characters, enforced by test.
 - Dependencies: pip-audit in the full workflow; no `eval`, no `pickle`, YAML via

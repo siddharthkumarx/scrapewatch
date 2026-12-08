@@ -1,4 +1,4 @@
-"""End-to-end cleaning: messy records through check_record and the run samples (item 11)."""
+"""End-to-end cleaning: messy records through check_record and the run evidence (item 11)."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def test_second_pass_over_clean_data_changes_nothing() -> None:
         assert second.fixes == [], second.fixes
 
 
-def test_run_counts_and_samples() -> None:
+def test_run_counts_and_evidence() -> None:
     rules = load_data_rules(CLEAN / "rules_clean.yml")
     run = check_records(_items(), rules).run
     c = run.counts
@@ -61,44 +61,44 @@ def test_run_counts_and_samples() -> None:
         "date": 6,
     }
     assert c.flags == 8  # warn-level clean.* findings (info notes and conflicts excluded)
-    by_kind = {(s.check, s.field): s for s in run.samples.findings}
+    by_kind = {(s.check, s.field): s for s in run.evidence.findings}
     assert by_kind[("field.type", "price")].count == 2
-    assert by_kind[("field.type", "price")].examples == ["1,299", "Price on request"]
+    assert by_kind[("field.type", "price")].values == ["1,299", "Price on request"]
     assert by_kind[("clean.date.relative", "updated_at")].severity.value == "info"
-    fixes = {(s.normalizer, s.field): s for s in run.samples.fixes}
+    fixes = {(s.normalizer, s.field): s for s in run.evidence.fixes}
     assert fixes[("date", "published")].count == 4
-    assert len(fixes[("date", "published")].examples) == 3  # three examples by default
-    assert fixes[("price", "price")].examples[0] == {"before": "£51.77", "after": 51.77}
+    assert len(fixes[("date", "published")].values) == 3  # three values by default
+    assert fixes[("price", "price")].values[0] == {"before": "£51.77", "after": 51.77}
     # warn and hold kinds come before info, then by count
-    ranks = [s.severity.value for s in run.samples.findings]
+    ranks = [s.severity.value for s in run.evidence.findings]
     assert ranks.index("info") > max(i for i, r in enumerate(ranks) if r == "warn")
 
 
-def test_examples_zero_keeps_counts_only() -> None:
-    rules = load_data_rules(CLEAN / "rules_clean.yml").model_copy(update={"examples": 0})
+def test_keep_values_zero_keeps_counts_only() -> None:
+    rules = load_data_rules(CLEAN / "rules_clean.yml").model_copy(update={"keep_values": 0})
     run = check_records(_items(), rules).run
-    assert run.samples.findings
-    assert all(s.examples == [] for s in run.samples.findings)
-    assert all(s.examples == [] for s in run.samples.fixes)
+    assert run.evidence.findings
+    assert all(s.values == [] for s in run.evidence.findings)
+    assert all(s.values == [] for s in run.evidence.fixes)
 
 
-def test_examples_are_redacted_and_cut() -> None:
+def test_values_are_redacted_and_cut() -> None:
     rules = DataRules.model_validate(
         {"fields": {"link": {"allowed": ["https://a.example/"]}, "note": {"regex": "^y"}}}
     )
     items = [{"link": "https://a.example/x?token=abc123", "note": "x" * 500}]
     run = check_records(items, rules).run
-    by_field = {s.field: s for s in run.samples.findings}
-    assert by_field["link"].examples == ["https://a.example/x?token=[redacted]"]
-    note = by_field["note"].examples[0]
+    by_field = {s.field: s for s in run.evidence.findings}
+    assert by_field["link"].values == ["https://a.example/x?token=[redacted]"]
+    note = by_field["note"].values[0]
     assert len(note) == 200
     assert note.endswith("…")
 
 
-def test_watch_fills_samples(tmp_path: Path) -> None:
+def test_watch_fills_evidence(tmp_path: Path) -> None:
     settings = Settings(history={"path": tmp_path})
     with watch("clean", settings=settings, rules=CLEAN / "rules_clean.yml") as w:
         for item in _items():
             w.record_record(item)
-    assert w.run.samples.fixes
+    assert w.run.evidence.fixes
     assert w.run.counts.fixes_by_normalizer["url"] == 5

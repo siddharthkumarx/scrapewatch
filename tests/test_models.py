@@ -88,7 +88,7 @@ def test_run_json_shape() -> None:
         "waste",
         "verdict",
         "findings",
-        "samples",
+        "evidence",
         "report_path",
         "overhead_ms_p50",
         "overhead_ms_p95",

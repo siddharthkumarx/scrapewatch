@@ -34,7 +34,7 @@ SCHEMA_SQL_VERSION = LATEST
 DB_FILE = "history.sqlite"
 BUSY_TIMEOUT_MS = 5000
 RUN_ROWS_KEEP_DAYS = 365
-SIZE_BASELINE_WEIGHT_CAP = 50  # past samples weigh at most this much against a new run
+SIZE_BASELINE_WEIGHT_CAP = 50  # past measurements weigh at most this much against a new run
 
 _DIGITS_RE = re.compile(r"\d+")
 
@@ -302,7 +302,7 @@ class HistoryStore:
         """Fold this run's OK document responses into ``size_baseline``; returns rows updated.
 
         Per (domain, path pattern) the run's median body size is blended with the stored p50,
-        weighting past samples by ``min(n, 50)`` so the baseline follows slow site changes.
+        weighting past measurements by ``min(n, 50)`` so the baseline follows slow site changes.
         """
         rows = self._read(
             "SELECT domain, path_pattern, body_bytes FROM events WHERE run_id = ? AND label = ? "
@@ -422,7 +422,7 @@ class HistoryStore:
         return {r["dedupe_key"]: r["value_hash"] for r in rows}
 
     def size_baseline(self, domain: str, path_pattern: str) -> tuple[int, int] | None:
-        """(p50 body bytes, sample size) of past OK document responses, or None."""
+        """(p50 body bytes, number of measurements) of past OK document responses, or None."""
         rows = self._read(
             "SELECT p50_bytes, n FROM size_baseline WHERE domain = ? AND path_pattern = ?",
             (domain, path_pattern),

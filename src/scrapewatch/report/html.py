@@ -98,15 +98,17 @@ def _duration(run: Run) -> str:
     return f"{minutes} min {sec} s" if minutes else f"{sec} s"
 
 
-def _example(value: Any) -> str:
+def _value_text(value: Any) -> str:
     text = f'"{value}"' if isinstance(value, str) else repr(value)
     if len(text) > EXAMPLE_CHARS:
         text = text[: EXAMPLE_CHARS - 1] + "…"
     return f"<code>{_e(text)}</code>"
 
 
-def _examples(values: Sequence[Any]) -> str:
-    return ", ".join(_example(v) for v in values) if values else '<span class="muted">\u2013</span>'
+def _shown(values: Sequence[Any]) -> str:
+    return (
+        ", ".join(_value_text(v) for v in values) if values else '<span class="muted">\u2013</span>'
+    )
 
 
 def _tile(value: str, key: str) -> str:
@@ -262,7 +264,7 @@ def _batch_value(value: Any) -> str:
     if isinstance(value, dict):
         return _e(", ".join(f"{k} {v}" for k, v in value.items()))
     if isinstance(value, list):
-        return _examples(value)
+        return _shown(value)
     return _e(value)
 
 
@@ -279,7 +281,7 @@ def _data(run: Run) -> str:
     )
     if not c.records:
         out.append("<p>No records were recorded in this run.</p>")
-    kinds = [s for s in run.samples.findings if not s.check.startswith("clean.")]
+    kinds = [s for s in run.evidence.findings if not s.check.startswith("clean.")]
     if kinds:
         rows = [
             [
@@ -287,12 +289,12 @@ def _data(run: Run) -> str:
                 f"<code>{_e(s.check)}</code>",
                 _e(s.field or "\u2013"),
                 _n(s.count),
-                _examples(s.examples),
+                _shown(s.values),
             ]
             for s in kinds
         ]
         out.append("<h3>Record findings</h3>")
-        out.append(_table(["severity", "check", "field", "records", "examples"], rows, num=(3,)))
+        out.append(_table(["severity", "check", "field", "records", "values seen"], rows, num=(3,)))
     elif c.records:
         out.append("<p>Every record passed the schema, field and cross-field rules.</p>")
     batch = [f for f in run.findings if f.scope.value == "batch"]
@@ -320,14 +322,14 @@ def _data(run: Run) -> str:
 
 def _cleaning(run: Run) -> str:
     out = ['<section id="cleaning"><h2>Cleaning</h2>']
-    fixes = run.samples.fixes
+    fixes = run.evidence.fixes
     if fixes:
         total = sum(f.count for f in fixes)
         out.append(f"<p>{_n(total)} values were changed; every change is listed by kind.</p>")
         rows = []
         for f in fixes:
             pairs = ", ".join(
-                f"{_example(x['before'])} → {_example(x['after'])}" for x in f.examples
+                f"{_value_text(x['before'])} → {_value_text(x['after'])}" for x in f.values
             )
             rows.append(
                 [
@@ -337,10 +339,10 @@ def _cleaning(run: Run) -> str:
                     pairs or '<span class="muted">\u2013</span>',
                 ]
             )
-        out.append(_table(["cleaner", "field", "values changed", "examples"], rows, num=(2,)))
+        out.append(_table(["cleaner", "field", "values changed", "before → after"], rows, num=(2,)))
     else:
         out.append("<p>No values were changed.</p>")
-    flags = [s for s in run.samples.findings if s.check.startswith("clean.")]
+    flags = [s for s in run.evidence.findings if s.check.startswith("clean.")]
     if flags:
         rows = [
             [
@@ -349,7 +351,7 @@ def _cleaning(run: Run) -> str:
                 _e(s.check.split(".", 2)[2].replace("_", " ")),
                 _e(s.field or "\u2013"),
                 _n(s.count),
-                _examples(s.examples),
+                _shown(s.values),
             ]
             for s in flags
         ]
@@ -359,7 +361,9 @@ def _cleaning(run: Run) -> str:
             "not changed.</p>"
         )
         out.append(
-            _table(["severity", "cleaner", "reason", "field", "values", "examples"], rows, num=(4,))
+            _table(
+                ["severity", "cleaner", "reason", "field", "values", "values seen"], rows, num=(4,)
+            )
         )
     out.append("</section>")
     return "".join(out)
@@ -540,7 +544,7 @@ def render_html(
     ``history`` are earlier runs of the same name (oldest first; the run itself is added),
     ``bad_events`` the responses without data to list, ``gate`` one sentence on what happened
     to the output, ``files`` paths to show in the footer, ``notice`` a banner shown above
-    everything (for example "Synthetic example" on documentation images).
+    everything (such as the test-fixture banner of scripts/report_sample.py).
     """
     bad = [ev for ev in bad_events if ev.guard.label != GuardLabel.OK]
     banner = f'<p class="notice">{_e(notice)}</p>' if notice else ""

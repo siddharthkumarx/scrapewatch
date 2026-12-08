@@ -9,7 +9,7 @@ from scrapewatch.models import GuardResult, Run
 _MAX_FINDING_LINES = 8
 
 
-def _example(value: Any) -> str:
+def _value_text(value: Any) -> str:
     text = repr(value)
     return text if len(text) <= 40 else text[:39] + "…"
 
@@ -32,10 +32,10 @@ def check_summary(run: Run, *, gate_line: str | None = None, files: list[str] | 
         f"findings: hold {sev.get('hold', 0):,} · warn {sev.get('warn', 0):,}"
         f" · info {sev.get('info', 0):,}"
     )
-    shown = [s for s in run.samples.findings if s.severity.value != "info"]
+    shown = [s for s in run.evidence.findings if s.severity.value != "info"]
     for s in shown[:_MAX_FINDING_LINES]:
         where = f" {s.field}" if s.field else ""
-        eg = f"  e.g. {', '.join(_example(x) for x in s.examples)}" if s.examples else ""
+        eg = f"  such as {', '.join(_value_text(x) for x in s.values)}" if s.values else ""
         lines.append(f"  {s.severity.value:<4} {s.check}{where}: {s.count:,}{eg}")
     if len(shown) > _MAX_FINDING_LINES:
         lines.append(f"  … {len(shown) - _MAX_FINDING_LINES} more kinds in the summary")

@@ -242,7 +242,7 @@ class Watch:
             if self.data_rules is not None:
                 self.checker = RecordChecker(self.data_rules)
                 self._batch.rules = self.data_rules
-                self._batch.samples.examples = self.data_rules.examples
+                self._batch.evidence.keep_values = self.data_rules.keep_values
         except Exception:
             self.checks_failed = True
             raise
@@ -621,7 +621,7 @@ class Watch:
     def _finish_verdict(self, *, crashed: bool) -> None:
         """Batch checks against the baseline, then the verdict. Fails closed (hold)."""
         try:
-            self.run.samples = self._batch.samples.result()
+            self.run.evidence = self._batch.evidence.result()
             rules = self.data_rules
             failed = self.checks_failed or (self.history_failed and rules is not None)
             baseline = Baseline()
@@ -871,7 +871,7 @@ def watch(
 ) -> Iterator[Watch]:
     """The 5-minute path: wrap a scraper run.
 
-    Example::
+    Usage::
 
         with scrapewatch.watch("books", rules="rules.yml") as w:
             ...  # scrape; integrations call w.record_response / w.record_record
