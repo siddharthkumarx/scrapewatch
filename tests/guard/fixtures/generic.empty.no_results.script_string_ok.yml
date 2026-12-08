@@ -1,0 +1,19 @@
+# Features recorded by the battle run battle-2026-12-08 on a Shopify store's listing with items: the same words in a script string are not an empty page.
+rule: generic.empty.no_results
+expect:
+  label: ok
+features:
+  status: 200
+  content_type: text/html
+  title: Shop All Makeup and Brushes | Award-Winning Makeup Brushes
+  body_bytes: 914465
+  text_length: 0
+  text_density: 0.0
+  cookie_names:
+  - localization
+  - cart_currency
+  - _shopify_cmp
+  headers:
+    content-type: text/html; charset=utf-8
+    server: cloudflare
+  body_window: '{"collection.empty":"No products found","search.none":"No results found"}'

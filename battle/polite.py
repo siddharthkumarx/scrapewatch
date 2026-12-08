@@ -60,20 +60,34 @@ def forbidden_host(host: str) -> bool:
 
 @dataclass
 class HostPace:
-    """One request every ``interval`` seconds per host, across every task of a process."""
+    """One request every ``interval`` seconds per host, across every task of a process.
+
+    ``share(host, key)`` paces a host together with every other host under the same key: the
+    stores of one hosted platform answer from one shared edge, which limits a client across
+    all of them (the first run met 429s on Shopify stores read in parallel, each host paced
+    on its own). Shared hosts then get one request every ``interval`` seconds between them.
+    """
 
     interval: float = MIN_INTERVAL_S
     _last: dict[str, float] = field(default_factory=dict)
     _locks: dict[str, asyncio.Lock] = field(default_factory=dict)
+    _shared: dict[str, str] = field(default_factory=dict)
+
+    def share(self, host: str, key: str) -> None:
+        self._shared[host] = key
+
+    def key(self, host: str) -> str:
+        return self._shared.get(host, host)
 
     def lock(self, host: str) -> asyncio.Lock:
-        if host not in self._locks:
-            self._locks[host] = asyncio.Lock()
-        return self._locks[host]
+        k = self.key(host)
+        if k not in self._locks:
+            self._locks[k] = asyncio.Lock()
+        return self._locks[k]
 
     async def wait(self, host: str) -> None:
         """Sleep until the host may be asked again; call with ``lock(host)`` held."""
-        last = self._last.get(host)
+        last = self._last.get(self.key(host))
         if last is not None:
             delay = last + self.interval - time.monotonic()
             if delay > 0:
@@ -81,7 +95,7 @@ class HostPace:
 
     def done(self, host: str) -> None:
         """Mark the end of a request (the next one starts ``interval`` after this)."""
-        self._last[host] = time.monotonic()
+        self._last[self.key(host)] = time.monotonic()
 
 
 @dataclass

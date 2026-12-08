@@ -5,7 +5,7 @@
 # Signals are public product signatures: header names, cookie names, widget class names,
 # interstitial titles and script host names. docs/guard-rules.md lists every rule.
 schema_version: 1
-rules_version: "2026.11.0"
+rules_version: "2026.12.0"
 rules:
   # --- Cloudflare -------------------------------------------------------------------------
   - id: cloudflare.challenge
@@ -264,12 +264,14 @@ rules:
     label: rate_limit
     confidence: 0.7
     since: "2026.11.0"
-    notes: "A short page that says the client is rate limited."
+    notes: "A short page that says the client is rate limited (never a 404 page that mentions it)."
     any:
       - all:
+          - status: [200, 403, 429, 503]
           - body_marker: "too many requests"
           - text_length_below: 1000
       - all:
+          - status: [200, 403, 429, 503]
           - body_marker: "rate limit exceeded"
           - text_length_below: 1000
 
@@ -356,6 +358,27 @@ rules:
           - text_length_below: 200
           - has_captcha_widget: false
 
+  - id: generic.empty.no_results
+    label: empty
+    confidence: 0.6
+    since: "2026.12.0"
+    notes: "A listing that says it has nothing: a stock empty-state sentence of a shop platform (WooCommerce, Magento, BigCommerce), or, on a page with little text, element text such as 'No products found', 'There are no products in the list' or '0 items'. Only text that starts an element counts, never a string in a script."
+    any:
+      - all:
+          - status: [200]
+          - content_type: "text/html"
+          - body_regex: ">\\s*(?:no products were found matching your selection|we can(?:'|\u2019|&#0?39;|&rsquo;)t find products matching the selection|there are no products (?:listed under this category|matching the selection))"
+      - all:
+          - status: [200]
+          - content_type: "text/html"
+          - text_length_below: 3000
+          - body_regex: ">\\s*(?:sorry[,!.]?\\s*)?(?:there (?:are|were) no|no) (?:[a-z]{1,20} )?(?:[a-z]{1,20} )?(?:were |was )?(?:found|matching|in the list)\\b"
+      - all:
+          - status: [200]
+          - content_type: "text/html"
+          - text_length_below: 3000
+          - body_regex: ">\\s*0 (?:items|results|products|datasets|jobs|posts|entries|matches)\\s*<"
+
   - id: generic.error_page.title
     label: error_page
     confidence: 0.65
@@ -371,13 +394,30 @@ rules:
     label: error_page
     confidence: 0.65
     since: "2026.11.0"
-    notes: "Status 200 but the title says the page does not exist (soft 404)."
+    notes: "Status 200 but the title says the page does not exist (soft 404). A 404 counts only as an error code (alone, before a separator or error words, or after 'error'), never as part of a name."
     any:
       - all:
           - status: [200]
-          - title_regex: "\\b(404|page not found|not found|no longer available|does not exist)\\b"
+          - title_regex: "^\\s*404\\s*$|\\b404\\s*(?:[-:|\u2013\u2014\u00b7]|error\\b|not found\\b|page\\b)|\\berror\\s*404\\b|\\b(page not found|not found|no longer available|does not exist)\\b"
 
   # --- Generic: redirects away from the requested page ------------------------------------
+  - id: generic.redirect.meta_refresh
+    label: redirect
+    confidence: 0.7
+    since: "2026.12.0"
+    notes: "A small HTML page whose job is an immediate meta refresh to another URL (delay 0): the data is elsewhere. A page that reloads itself after a delay is not matched."
+    any:
+      - all:
+          - status: [200]
+          - content_type: "text/html"
+          - size_below: 4096
+          - body_regex: "<meta[^>]{0,80}http-equiv=[\"']?refresh[\"']?[^>]{0,40}content=[\"']?\\s*0\\s*;\\s*url="
+      - all:
+          - status: [200]
+          - content_type: "text/html"
+          - size_below: 4096
+          - body_regex: "<meta[^>]{0,40}content=[\"']?\\s*0\\s*;\\s*url=[^>]{0,200}http-equiv=[\"']?refresh"
+
   - id: generic.redirect.login
     label: redirect
     confidence: 0.7

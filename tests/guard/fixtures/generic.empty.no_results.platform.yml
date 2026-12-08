@@ -1,0 +1,16 @@
+# Features recorded by the battle run battle-2026-12-08 on a Magento store's page past the end; body_window holds only Magento's stock empty-category sentence.
+rule: generic.empty.no_results
+expect:
+  label: empty
+  rule_id: generic.empty.no_results
+features:
+  status: 200
+  content_type: text/html
+  title: High-End Planar & Electrostatic Headphones | Dan Clark Audio
+  body_bytes: 102210
+  text_length: 966
+  text_density: 0.0147
+  headers:
+    server: nginx/1.31.9
+    content-type: text/html; charset=UTF-8
+  body_window: '>We can''t find products matching the selection.'

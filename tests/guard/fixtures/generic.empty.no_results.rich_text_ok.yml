@@ -1,0 +1,23 @@
+# Features recorded by the battle run battle-2026-12-08 on a BigCommerce listing with items, text length raised past 3000: a page with plenty of text that also carries a 'No results found' hint is not empty.
+rule: generic.empty.no_results
+expect:
+  label: ok
+features:
+  status: 200
+  content_type: text/html
+  title: Men's Apparel
+  body_bytes: 467293
+  text_length: 4200
+  text_density: 0.0211
+  cookie_names:
+  - fornax_anonymousId
+  - athena_short_visit_id
+  - Shopper-Pref
+  - Shopper-Pref-v2
+  - XSRF-TOKEN
+  - lastVisitedCategory
+  - SHOP_SESSION_TOKEN
+  headers:
+    content-type: text/html; charset=UTF-8
+    server: cloudflare
+  body_window: <p class="search-hint">No results found</p>

@@ -1,0 +1,18 @@
+# Features recorded by the battle run battle-2026-12-08 on a practice site's page past the end; body_window holds only the matched element text.
+rule: generic.empty.no_results
+expect:
+  label: empty
+  rule_id: generic.empty.no_results
+features:
+  status: 200
+  content_type: text/html
+  title: Quotes to Scrape
+  body_bytes: 3050
+  text_length: 184
+  text_density: 0.0603
+  headers:
+    content-type: text/html; charset=utf-8
+  body_window: '>
+
+
+    No quotes found!'

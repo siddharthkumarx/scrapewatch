@@ -2,7 +2,7 @@
  "run": {
   "id": "battle-2026-12-08",
   "date": "2026-12-08",
-  "computed": "2026-12-08T23:06:45+00:00",
+  "computed": "2026-12-08T23:15:11+00:00",
   "scrapewatch_version": "0.1.0",
   "rules_version": "2026.11.0",
   "sites_built": "2026-12-08",
@@ -12,7 +12,7 @@
   "started": "2026-12-08T23:01:55+00:00",
   "finished": "2026-12-08T23:06:31+00:00",
   "robots_requests": 293,
-  "labels_applied": 0
+  "labels_applied": 11
  },
  "sites": {
   "listed": 293,
@@ -58,30 +58,30 @@
   }
  },
  "pages": {
-  "in_review": 13,
+  "in_review": 2,
   "not_read_after_stop": 111,
   "planned": 879,
   "read": 768,
-  "scored": 754,
+  "scored": 765,
   "skipped_robots": 0,
   "truth_from_pair": 754,
-  "truth_from_review": 0,
+  "truth_from_review": 11,
   "unreachable": 1,
   "skipped_terms": 150
  },
  "false_alarm": {
   "rate": 0.0049,
   "count": 3,
-  "base": 613,
+  "base": 617,
   "by_vendor": {
    "akamai": {
     "count": 0,
-    "base": 4,
+    "base": 6,
     "rate": 0.0
    },
    "cloudflare": {
     "count": 0,
-    "base": 400,
+    "base": 402,
     "rate": 0.0
    },
    "cloudfront": {
@@ -112,9 +112,9 @@
   }
  },
  "catch": {
-  "rate": 0.6809,
-  "count": 96,
-  "base": 141,
+  "rate": 0.6554,
+  "count": 97,
+  "base": 148,
   "by_label": {
    "block": {
     "caught": 8,
@@ -128,18 +128,23 @@
    },
    "empty": {
     "caught": 0,
-    "base": 45,
+    "base": 46,
     "rate": 0.0
    },
    "error_page": {
-    "caught": 2,
-    "base": 2,
-    "rate": 1.0
+    "caught": 3,
+    "base": 4,
+    "rate": 0.75
    },
    "rate_limit": {
     "caught": 84,
     "base": 84,
     "rate": 1.0
+   },
+   "redirect": {
+    "caught": 0,
+    "base": 4,
+    "rate": 0.0
    }
   },
   "by_vendor": {
@@ -149,19 +154,24 @@
     "rate": 1.0
    },
    "cloudflare": {
-    "caught": 91,
-    "base": 121,
-    "rate": 0.7521
+    "caught": 92,
+    "base": 123,
+    "rate": 0.748
    },
    "cloudfront": {
     "caught": 3,
     "base": 5,
     "rate": 0.6
    },
+   "fastly": {
+    "caught": 0,
+    "base": 4,
+    "rate": 0.0
+   },
    "none": {
     "caught": 1,
-    "base": 14,
-    "rate": 0.0714
+    "base": 15,
+    "rate": 0.0667
    }
   }
  },
@@ -174,10 +184,11 @@
    "block": 2
   },
   "empty": {
-   "ok": 45
+   "ok": 46
   },
   "error_page": {
-   "error_page": 2
+   "error_page": 3,
+   "ok": 1
   },
   "not_found": {
    "ok": 95,
@@ -185,10 +196,14 @@
   },
   "ok": {
    "error_page": 2,
-   "ok": 515
+   "ok": 519
   },
   "rate_limit": {
    "rate_limit": 84
+  },
+  "redirect": {
+   "empty": 3,
+   "ok": 1
   }
  },
  "cost": {
@@ -261,10 +276,10 @@
     "sites": 24,
     "reached": 24,
     "wire_bytes": 3340903,
-    "usable_records": 364,
+    "usable_records": 374,
     "usd_per_1000_usable": {
-     "datacenter": 0.007343,
-     "residential": 0.073426
+     "datacenter": 0.007146,
+     "residential": 0.071463
     }
    },
    "docs": {
@@ -291,87 +306,10 @@
  },
  "review_queue": [
   {
-   "host": "docs.julialang.org",
-   "category": "docs",
-   "role": "home",
-   "key": "06e9d002125e",
-   "guard": "empty"
-  },
-  {
-   "host": "docs.sqlalchemy.org",
-   "category": "docs",
-   "role": "past_end",
-   "key": "ec18e78ab109",
-   "guard": "error_page"
-  },
-  {
-   "host": "docs.sympy.org",
-   "category": "docs",
-   "role": "home",
-   "key": "b0efda88892e",
-   "guard": "empty"
-  },
-  {
-   "host": "jobs.esa.int",
-   "category": "jobs",
-   "role": "past_end",
-   "key": "3fcced28e378",
-   "guard": "ok"
-  },
-  {
-   "host": "networkx.org",
-   "category": "docs",
-   "role": "home",
-   "key": "9a7ea15f9083",
-   "guard": "empty"
-  },
-  {
-   "host": "scikit-learn.org",
-   "category": "docs",
-   "role": "home",
-   "key": "9e75e7004a97",
-   "guard": "ok"
-  },
-  {
-   "host": "sundownaudio.com",
-   "category": "shopify",
-   "role": "past_end",
-   "key": "179c93fbb64c",
-   "guard": "ok"
-  },
-  {
    "host": "www.analuisa.com",
    "category": "shopify",
    "role": "past_end",
    "key": "e25525c11838",
-   "guard": "ok"
-  },
-  {
-   "host": "www.econlib.org",
-   "category": "blog",
-   "role": "listing",
-   "key": "1d82b4462cc2",
-   "guard": "ok"
-  },
-  {
-   "host": "www.econlib.org",
-   "category": "blog",
-   "role": "past_end",
-   "key": "311270207dfb",
-   "guard": "ok"
-  },
-  {
-   "host": "www.fda.gov",
-   "category": "open_data",
-   "role": "home",
-   "key": "d46b85483b07",
-   "guard": "ok"
-  },
-  {
-   "host": "www.fda.gov",
-   "category": "open_data",
-   "role": "listing",
-   "key": "7f640daeb61f",
    "guard": "ok"
   },
   {
@@ -528,6 +466,30 @@
    "kind": "miss"
   },
   {
+   "host": "docs.julialang.org",
+   "category": "docs",
+   "role": "home",
+   "path": "/",
+   "truth": "redirect",
+   "truth_from": "review",
+   "guard": "empty",
+   "rule_id": "generic.empty.tiny",
+   "edge": "fastly",
+   "kind": "miss"
+  },
+  {
+   "host": "docs.sympy.org",
+   "category": "docs",
+   "role": "home",
+   "path": "/",
+   "truth": "redirect",
+   "truth_from": "review",
+   "guard": "empty",
+   "rule_id": "generic.empty.tiny",
+   "edge": "fastly",
+   "kind": "miss"
+  },
+  {
    "host": "gregnormancollection.com",
    "category": "shopify",
    "role": "past_end",
@@ -561,6 +523,18 @@
    "guard": "ok",
    "rule_id": null,
    "edge": "cloudflare",
+   "kind": "miss"
+  },
+  {
+   "host": "jobs.esa.int",
+   "category": "jobs",
+   "role": "past_end",
+   "path": "/sw-battle-missing-page",
+   "truth": "error_page",
+   "truth_from": "review",
+   "guard": "ok",
+   "rule_id": null,
+   "edge": "none",
    "kind": "miss"
   },
   {
@@ -598,6 +572,18 @@
    "rule_id": "generic.rate_limit.text",
    "edge": "none",
    "kind": "false_alarm"
+  },
+  {
+   "host": "networkx.org",
+   "category": "docs",
+   "role": "home",
+   "path": "/",
+   "truth": "redirect",
+   "truth_from": "review",
+   "guard": "empty",
+   "rule_id": "generic.empty.tiny",
+   "edge": "fastly",
+   "kind": "miss"
   },
   {
    "host": "quotes.toscrape.com",
@@ -648,6 +634,18 @@
    "kind": "miss"
   },
   {
+   "host": "scikit-learn.org",
+   "category": "docs",
+   "role": "home",
+   "path": "/",
+   "truth": "redirect",
+   "truth_from": "review",
+   "guard": "ok",
+   "rule_id": null,
+   "edge": "fastly",
+   "kind": "miss"
+  },
+  {
    "host": "shop.baseballhall.org",
    "category": "bigcommerce",
    "role": "past_end",
@@ -678,6 +676,18 @@
    "path": "/collections/all?page=27",
    "truth": "empty",
    "truth_from": "pair",
+   "guard": "ok",
+   "rule_id": null,
+   "edge": "cloudflare",
+   "kind": "miss"
+  },
+  {
+   "host": "sundownaudio.com",
+   "category": "shopify",
+   "role": "past_end",
+   "path": "/collections/all?page=29",
+   "truth": "empty",
+   "truth_from": "review",
    "guard": "ok",
    "rule_id": null,
    "edge": "cloudflare",

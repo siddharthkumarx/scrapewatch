@@ -74,3 +74,28 @@ def test_edge_vendor() -> None:
     assert edge_vendor({"x-iinfo": "1"}, []) == "imperva"
     assert edge_vendor({}, ["_px3"]) == "human"
     assert edge_vendor({"server": "nginx"}, []) == "none"
+
+
+def test_shared_pace_spaces_hosts_of_one_platform() -> None:
+    import asyncio
+    import time
+
+    from battle.polite import HostPace
+
+    async def go() -> list[float]:
+        pace = HostPace(interval=0.2)
+        pace.share("a.example", "platform:shopify")
+        pace.share("b.example", "platform:shopify")
+        assert pace.lock("a.example") is pace.lock("b.example")
+        assert pace.lock("c.example") is not pace.lock("a.example")
+        stamps = []
+        for host in ("a.example", "b.example", "c.example"):
+            async with pace.lock(host):
+                await pace.wait(host)
+                stamps.append(time.monotonic())
+                pace.done(host)
+        return stamps
+
+    a, b, c = asyncio.run(go())
+    assert b - a >= 0.19  # the second store of the platform waits for the first
+    assert c - b < 0.15  # another host does not

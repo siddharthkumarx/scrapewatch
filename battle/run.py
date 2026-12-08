@@ -407,6 +407,10 @@ def site_json(sr: SiteRun, shard: int) -> dict[str, Any]:
     }
 
 
+# Hosted platforms whose stores share one edge that limits a client across all of them.
+SHARED_EDGE = frozenset({"shopify"})
+
+
 async def main_async(args: argparse.Namespace) -> int:
     from playwright.async_api import async_playwright
 
@@ -420,6 +424,9 @@ async def main_async(args: argparse.Namespace) -> int:
     (out / "review").mkdir(parents=True, exist_ok=True)
     started = datetime.now(tz=timezone.utc)
     pace = HostPace()
+    for s in sites:  # one shared edge for every hosted store of a platform
+        if s.category in SHARED_EDGE:
+            pace.share(s.host, f"platform:{s.category}")
     sem = asyncio.Semaphore(args.concurrency)
     with tempfile.TemporaryDirectory(prefix="battle-") as tmp:
         async with async_playwright() as pw:

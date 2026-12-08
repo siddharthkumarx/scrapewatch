@@ -1,6 +1,6 @@
 # Guard rules
 
-The bundled rule set (`src/scrapewatch/guard/rules/guard-rules.yml`, rules_version `2026.11.0`). Format and evaluation: docs/architecture.md section 6. Every rule has a
+The bundled rule set (`src/scrapewatch/guard/rules/guard-rules.yml`, rules_version `2026.12.0`). Format and evaluation: docs/architecture.md section 6. Every rule has a
 fixture under `tests/guard/fixtures/`; `pytest tests/guard` (or `scrapewatch rules test`
 once the CLI command exists) checks them all.
 
@@ -32,7 +32,7 @@ rate_limit > login > consent > redirect > error_page > empty), then confidence, 
 | `recaptcha.captcha` | recaptcha | captcha | 0.8 | body marker + text length below | g-recaptcha widget on a page with little other text. |
 | `turnstile.captcha` | turnstile | captcha | 0.8 | body marker + text length below | cf-turnstile widget on a page with little other text. |
 | `generic.rate_limit.429` | — | rate_limit | 0.9 | status | HTTP 429 Too Many Requests. |
-| `generic.rate_limit.text` | — | rate_limit | 0.7 | body marker + text length below / body marker + text length below | A short page that says the client is rate limited. |
+| `generic.rate_limit.text` | — | rate_limit | 0.7 | status + body marker + text length below / status + body marker + text length below | A short page that says the client is rate limited (never a 404 page that mentions it; changed in 2026.12.0). |
 | `generic.block.403` | — | block | 0.5 | status | Any 403 no vendor rule explains. |
 | `generic.login.401` | — | login | 0.6 | status | HTTP 401: the page needs credentials. |
 | `generic.error_page.5xx` | — | error_page | 0.6 | status | Server error status no vendor rule explains. |
@@ -40,8 +40,10 @@ rate_limit > login > consent > redirect > error_page > empty), then confidence, 
 | `generic.consent.wall` | — | consent | 0.6 | body marker + text length below / body marker + text length below / body marker + text length below | Consent banner text on a page with little other text. |
 | `generic.empty.small_vs_baseline` | — | empty | 0.7 | content type + size below baseline pct + text density below + has captcha widget | HTML under 30% of the usual size for this path, almost no text, no widget. |
 | `generic.empty.tiny` | — | empty | 0.6 | status + content type + size below + text length below + has captcha widget | An HTML document under 2,048 bytes with under 200 characters of visible text. |
+| `generic.empty.no_results` | — | empty | 0.6 | status + content type + body regex / status + content type + text length below + body regex / status + content type + text length below + body regex | A listing that says it has nothing: a stock empty-state sentence of WooCommerce, Magento or BigCommerce, or, on a page with little text, element text such as 'No products found' or '0 items' (added in 2026.12.0). |
 | `generic.error_page.title` | — | error_page | 0.65 | status + title regex + text length below | Status 200 but the title names a server error, on a short page. |
-| `generic.error_page.soft_404` | — | error_page | 0.65 | status + title regex | Status 200 but the title says the page does not exist (soft 404). |
+| `generic.error_page.soft_404` | — | error_page | 0.65 | status + title regex | Status 200 but the title says the page does not exist (soft 404). A 404 counts only as an error code, never as part of a name (changed in 2026.12.0). |
+| `generic.redirect.meta_refresh` | — | redirect | 0.7 | status + content type + size below + body regex / status + content type + size below + body regex | A small HTML page whose job is an immediate meta refresh (delay 0) to another URL; a page that reloads itself after a delay is not matched (added in 2026.12.0). |
 | `generic.redirect.login` | — | redirect | 0.7 | final url regex | Final URL is a login path. |
 | `generic.redirect.geo` | — | redirect | 0.7 | final url regex / final url regex | Final URL is a region selector or a not-available-in-your-country page. |
 | `generic.redirect.currency` | — | redirect | 0.6 | final url regex | Final URL switches the store currency. |

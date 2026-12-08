@@ -1,0 +1,17 @@
+# Features recorded by the battle run battle-2026-12-08 on a practice site's page past the end: an element whose text is a zero count.
+rule: generic.empty.no_results
+expect:
+  label: empty
+  rule_id: generic.empty.no_results
+features:
+  status: 200
+  content_type: text/html
+  title: 'Hockey Teams: Forms, Searching and Pagination | Scrape This Site | A public sandbox for learning
+    web scraping'
+  body_bytes: 20240
+  text_length: 730
+  text_density: 0.0361
+  headers:
+    content-type: text/html; charset=utf-8
+    server: cloudflare
+  body_window: '>0 items<'
