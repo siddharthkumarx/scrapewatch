@@ -578,7 +578,7 @@ def test_five_minute_example(tmp_path: Path) -> None:
 
 
 def test_httpx_books_recipe_runs_offline(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """recipes/httpx_books/scrape.py against a local stand-in books site (live run: recipes/README.md)."""
+    """recipes/httpx_books/scrape.py against a local stand-in books site (live: recipes/)."""
     import importlib.util
     import shutil
 

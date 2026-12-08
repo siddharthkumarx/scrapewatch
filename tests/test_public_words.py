@@ -81,7 +81,7 @@ def test_public_file_has_no_banned_word(path: Path) -> None:
 
 def _svg_text(path: Path) -> str:
     """Every text node and attribute value a reader or screen reader can meet."""
-    root = ET.parse(path).getroot()  # noqa: S314 - our own files
+    root = ET.parse(path).getroot()
     parts: list[str] = []
     for el in root.iter():
         tag = el.tag.rsplit("}", 1)[-1]
@@ -103,7 +103,7 @@ def test_png_text_has_no_banned_word(path: Path) -> None:
     tesseract = shutil.which("tesseract")
     if tesseract is None:
         pytest.skip("tesseract is not installed; the PNG text is checked where it is")
-    text = subprocess.run(  # noqa: S603 - fixed arguments
+    text = subprocess.run(
         [tesseract, str(path), "-", "--psm", "3"],
         capture_output=True,
         text=True,
