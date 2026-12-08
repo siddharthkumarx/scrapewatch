@@ -6,6 +6,21 @@ always with an entry here).
 
 ## Unreleased
 
+## 0.1.0 (2026-12-08)
+
+First release: 0.1.0rc1 with the README, its visuals and these changes.
+
+### Fixed
+
+- `scrapewatch check` lists a summary path once when `--json` names the file that `--report`
+  writes beside the report.
+
+### Changed
+
+- The Scrapy recipe turns Scrapy's telnet console off.
+- The benchmark checks robots.txt for every URL before fetching it, and records a held run
+  (docs/benchmarks.md, section e).
+
 ## 0.1.0rc1 (2026-12-08)
 
 First release candidate. Published as a draft GitHub release only, not on PyPI.

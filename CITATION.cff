@@ -11,7 +11,7 @@ authors:
 repository-code: "https://github.com/siddharthkumarx/scrapewatch"
 url: "https://github.com/siddharthkumarx/scrapewatch"
 license: MIT
-version: "0.1.0rc1"
+version: "0.1.0"
 date-released: "2026-12-08"
 keywords:
   - web scraping

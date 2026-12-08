@@ -20,6 +20,60 @@ file becomes public.
 
 ## Entries
 
+## 2026-12-08 — The release tag could not be pushed from the build session
+
+- Item: build-progress item 25 (release.yml dry run)
+- Symptom: `git push origin v0.1.0-rc1` was refused with HTTP 403 by the session's git
+  access, which allows pushes to the working branch only; the GitHub API path for tags was
+  refused too. release.yml was therefore not run on a tag from the session.
+- Cause: the build session's GitHub access is limited to branch pushes by design.
+- Fix: none in the repository. Every step of release.yml was run locally instead (wheel and
+  sdist build, `twine check --strict`, the wheel in a clean venv printing
+  `scrapewatch, version 0.1.0rc1`, the release notes from the CHANGELOG). The owner pushes the
+  rc tag (docs/maintainers.md, "Continue here").
+- Prevention: none possible from the session; the owner pushes release tags.
+
+## 2026-12-08 — Chromium's apt dependencies took 13 minutes on the checks runner
+
+- Item: build-progress item 25 (December benchmark)
+- Symptom: in checks.yml run 48083766552, `playwright install --with-deps chromium` ran from
+  14:38 to 14:51 UTC (18 seconds on 2026-11-07); the 30-minute job limit came close.
+- Cause: a slow apt mirror on the runner.
+- Fix: checks.yml downloads Chromium on its own, then installs the apt dependencies in a step
+  capped at 8 minutes that may fail (ubuntu-latest has most of them); job limit 45 minutes.
+- Prevention: the cap.
+- Minutes spent (Actions): one checks.yml run, 17 minutes.
+
+## 2026-12-08 — Two pushes went red on the new public-words test
+
+- Item: build-progress item 25 (real-data rule)
+- Symptom: ci.yml failed on e0c7b0c and f0b3561: `tests/test_public_words.py` found banned
+  words in docs/decisions.md (the new D24 itself quoted them).
+- Cause: D24 was written after the test was last run locally, and the commit went out
+  without a fresh local run.
+- Fix: 2fedadb rewords D24; e4b2f82 fixes the same slip in a build-progress note.
+- Prevention: run `uv run pytest tests/test_public_words.py` after every docs edit; it takes
+  under 2 seconds.
+
+## 2026-12-08 — `scrapewatch check` printed the summary path twice
+
+- Item: runtime (CLI), found in the log of `checks/results/2026-12-08-benchmark/`
+- Symptom: with `--report run-4.html --json run-4.json`, the output listed
+  `summary: .../run-4.json` twice.
+- Cause: `--report` writes a summary beside the report and listed it; `--json` named the
+  same file and listed it again.
+- Fix: 9d6fe88 lists each path once; test `test_summary_listed_once_when_json_is_beside_the_report`.
+- Prevention: the test.
+
+## 2026-12-08 — New advisories for filelock 4.2.9 in the lock file
+
+- Item: build-progress item 25 (pip-audit before the release)
+- Symptom: pip-audit reported 30 advisories for filelock 4.2.9, fixed in 4.3.0.
+- Cause: a transitive dependency (Scrapy via tldextract, and pip-audit) locked before the fix.
+- Fix: `uv lock --upgrade-package filelock` (4.3.3 on Python 3.11+; Python 3.10 resolves 4.1.0,
+  the newest release that supports it, which pip-audit on 3.12 does not check).
+- Prevention: the pip-audit job in full.yml.
+
 ## 2026-11-07 — The benchmark request was not turned off and ran again
 
 - Item: build-progress item 24 (checks workflow)
