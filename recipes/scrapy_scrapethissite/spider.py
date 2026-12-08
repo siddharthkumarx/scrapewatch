@@ -26,6 +26,8 @@ class CountriesSpider(scrapy.Spider):
         "SCRAPEWATCH_RULES": "rules.yml",
         "SCRAPEWATCH_CONFIG": "scrapewatch.yml",
         "SCRAPEWATCH_PROXY": "direct",
+        # No telnet console: its one-time password would otherwise appear in the run log.
+        "TELNETCONSOLE_ENABLED": False,
         "USER_AGENT": "scrapewatch-recipe/0.1 (+https://github.com/siddharthkumarx/scrapewatch)",
         "ROBOTSTXT_OBEY": True,
         "LOG_LEVEL": "INFO",
