@@ -1,0 +1,334 @@
+"""Write the README's "Battle-tested on real sites" section, docs/images/battle.svg and the
+table of runs in docs/battle.md.
+
+    uv run --group visual python scripts/visuals/battle_visual.py           # write all three
+    uv run --group visual python scripts/visuals/battle_visual.py --check   # differs: exit 1
+
+Reads only committed battle runs, ``checks/results/battle-<date>[-rN]/metrics.json`` (the
+weekly workflow commits them; docs/battle.md). The README and the picture show the newest run
+(and the first, as "before"); docs/battle.md lists every run. Every number comes from those
+files; nothing is typed in by hand. Each block sits between its two comment lines and is
+replaced whole.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+import textwrap
+from datetime import date
+from pathlib import Path
+from typing import Any
+from xml.sax.saxutils import escape
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+ROOT = Path(__file__).resolve().parents[2]
+RESULTS = ROOT / "checks" / "results"
+README = ROOT / "README.md"
+SVG = ROOT / "docs" / "images" / "battle.svg"
+START = "<!-- battle:start: written by scripts/visuals/battle_visual.py from metrics.json -->"
+END = "<!-- battle:end -->"
+DOC = ROOT / "docs" / "battle.md"
+HISTORY_START = "<!-- battle-history:start: written by scripts/visuals/battle_visual.py -->"
+HISTORY_END = "<!-- battle-history:end -->"
+WIDTH = 92  # the README's prose width
+REPO = "https://github.com/siddharthkumarx/scrapewatch"
+CATEGORY_NAMES = {
+    "practice": "practice sites",
+    "shopify": "Shopify stores",
+    "woocommerce": "WooCommerce stores",
+    "bigcommerce": "BigCommerce stores",
+    "magento": "Magento stores",
+    "jobs": "job boards",
+    "open_data": "open-data and government portals",
+    "docs": "documentation sites",
+    "blog": "blogs and small publishers",
+}
+LABEL_NAMES = {
+    "empty": "empty pages",
+    "error_page": "error pages",
+    "challenge": "challenges",
+    "block": "blocks",
+    "captcha": "captchas",
+    "rate_limit": "rate limits",
+    "login": "login walls",
+    "consent": "consent walls",
+    "redirect": "redirects",
+}
+
+
+def esc(text: str) -> str:
+    """Text as it stands in an SVG or HTML attribute or text node."""
+    return escape(text, {'"': "&quot;"})
+
+
+def _key(p: Path) -> tuple[str, int]:
+    m = re.fullmatch(r"battle-(\d{4}-\d{2}-\d{2})(?:-r(\d+))?", p.name)
+    assert m, p
+    return m.group(1), int(m.group(2) or 1)
+
+
+def runs() -> list[Path]:
+    """Committed battle runs, oldest first."""
+    found = [p for p in RESULTS.glob("battle-*") if (p / "metrics.json").is_file()]
+    return sorted(found, key=_key)
+
+
+def load(run: Path) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads((run / "metrics.json").read_text("utf-8"))
+    return data
+
+
+def pct(r: float | None) -> str:
+    if r is None:
+        return "n/a"
+    s = f"{r * 100:.1f}"
+    return (s[:-2] if s.endswith(".0") else s) + "%"
+
+
+def day(iso: str) -> str:
+    d = date.fromisoformat(iso[:10])
+    return f"{d.day} {d:%B %Y}"
+
+
+def short_day(iso: str) -> str:
+    d = date.fromisoformat(iso[:10])
+    return f"{d.day} {d:%b %Y}"
+
+
+def _n(x: int) -> str:
+    return f"{x:,}"
+
+
+def categories(m: dict[str, Any]) -> str:
+    by = m["sites"]["by_category"]
+    order = [c for c in CATEGORY_NAMES if c in by]
+    order.sort(key=lambda c: -by[c]["listed"])
+    return ", ".join(f"{by[c]['listed']} {CATEGORY_NAMES[c]}" for c in order)
+
+
+def alt_text(m: dict[str, Any]) -> str:
+    fa, catch, pages, sites = m["false_alarm"], m["catch"], m["pages"], m["sites"]
+    return (
+        f"Battle run of {short_day(m['run']['date'])} on {sites['reached']} public sites: "
+        f"false alarms {pct(fa['rate'])} ({fa['count']} of {fa['base']} pages that were fine), "
+        f"problems caught {pct(catch['rate'])} ({catch['count']} of {catch['base']} pages "
+        f"that were empty, refused or broken); {_n(pages['scored'])} pages scored, "
+        f"rules {m['run']['rules_version']}."
+    )
+
+
+def block(run: Path, first: Path | None) -> str:
+    m = load(run)
+    rel = run.relative_to(ROOT).as_posix()
+    fa, catch, pages, sites = m["false_alarm"], m["catch"], m["pages"], m["sites"]
+    lines = [
+        START,
+        "",
+        '<p align="center">',
+        f'  <img src="docs/images/battle.svg" width="760" alt="{esc(alt_text(m))}">',
+        "</p>",
+        "",
+        f"Every Sunday a GitHub Actions run reads up to three public pages (home, one listing, "
+        f"one page past the last listing page) on each of {sites['listed']} sites: "
+        f"{categories(m)}. Each page is read twice, by scrapewatch over plain httpx and by a "
+        "plain browser, and the pair decides what the page truly was; scrapewatch's label is "
+        "then scored against it. robots.txt is checked for every URL, one request every 2 "
+        "seconds per host, and a refused host is left alone for the rest of the run. Method, "
+        "truth table and rules: [docs/battle.md](docs/battle.md).",
+        "",
+        f"Run of {day(m['run']['date'])}, rules {m['run']['rules_version']} "
+        f"([`{rel}/`]({rel}/), [workflow run]({m['run']['workflow_run']})):",
+        "",
+        f"- **False alarms: {pct(fa['rate'])}.** {fa['count']} of {_n(fa['base'])} pages that "
+        "were fine got a problem label.",
+        f"- **Problems caught: {pct(catch['rate'])}.** {catch['count']} of {catch['base']} "
+        "pages that were empty, refused or broken got the right label"
+        + (
+            " ("
+            + ", ".join(
+                f"{LABEL_NAMES.get(k, k)} {v['caught']} of {v['base']}"
+                for k, v in sorted(catch["by_label"].items(), key=lambda kv: -kv[1]["base"])
+            )
+            + ")."
+            if catch["by_label"]
+            else "."
+        ),
+        f"- **Counted:** {_n(pages['scored'])} pages scored on {sites['reached']} of "
+        f"{sites['listed']} sites reached; {pages['in_review']} pages wait for review, "
+        f"{pages['skipped_robots']} were skipped by robots.txt and "
+        f"{pages['not_read_after_stop']} were not read after a refusal.",
+    ]
+    if first is not None and first != run:
+        f = load(first)
+        frel = first.relative_to(ROOT).as_posix()
+        lines.append(
+            f"- **Before the fixes it led to:** the first run, on {day(f['run']['date'])} with "
+            f"rules {f['run']['rules_version']} ([`{frel}/`]({frel}/)), had false alarms "
+            f"{pct(f['false_alarm']['rate'])} and caught {pct(f['catch']['rate'])}."
+        )
+    lines += ["", END]
+    return "\n".join(_wrap(line) for line in lines)
+
+
+def _wrap(line: str) -> str:
+    """Wrap prose at the README's width; HTML and comment lines stay whole."""
+    if not line or line.startswith(("<", " ")):
+        return line
+    indent = "  " if line.startswith("- ") else ""
+    return textwrap.fill(
+        line, WIDTH, subsequent_indent=indent, break_long_words=False, break_on_hyphens=False
+    )
+
+
+def history_table(found: list[Path]) -> str:
+    """docs/battle.md's table of every committed run, oldest first."""
+    rows = [
+        HISTORY_START,
+        "",
+        "| Run | Rules | Sites reached | Pages scored | False alarms | Problems caught "
+        "| Empty pages caught | Redirects caught | Rate limits met | In review |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for run in found:
+        m = load(run)
+        rel = run.relative_to(ROOT).as_posix()
+        fa, catch = m["false_alarm"], m["catch"]
+
+        def caught(label: str, c: dict[str, Any] = catch) -> str:
+            v = c["by_label"].get(label)
+            return f"{v['caught']} of {v['base']}" if v else "none met"
+
+        met = catch["by_label"].get("rate_limit", {}).get("base", 0)
+        rows.append(
+            f"| [{m['run']['id']}](../{rel}/) | {m['run']['rules_version']} "
+            f"| {m['sites']['reached']} of {m['sites']['listed']} | {_n(m['pages']['scored'])} "
+            f"| {pct(fa['rate'])} ({fa['count']} of {_n(fa['base'])}) "
+            f"| {pct(catch['rate'])} ({catch['count']} of {catch['base']}) "
+            f"| {caught('empty')} | {caught('redirect')} | {met} | {m['pages']['in_review']} |"
+        )
+    rows += ["", HISTORY_END]
+    return "\n".join(rows)
+
+
+def replace_block(current: str, start: str, end: str, new_block: str, name: str) -> str:
+    pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.S)
+    if not pattern.search(current):
+        raise SystemExit(f"{name} has no {start}")
+    return pattern.sub(lambda _: new_block, current)
+
+
+def readme_text(current: str, new_block: str) -> str:
+    pattern = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
+    if not pattern.search(current):
+        raise SystemExit("README.md has no battle block")
+    return pattern.sub(lambda _: new_block, current)
+
+
+def svg(run: Path) -> str:
+    import svgkit as k
+
+    m = load(run)
+    fa, catch = m["false_alarm"], m["catch"]
+    w, pad = 1000, 40
+    c = k.Canvas(w, 640, title="", desc="", duration=8.0)
+    c.add(
+        c.text(
+            pad,
+            78,
+            "Battle-tested on real sites",
+            size=40,
+            weight=800,
+            fill=k.HEAD,
+            bg=k.CANVAS,
+            heading=True,
+        )
+    )
+    c.add(
+        c.text(
+            pad,
+            124,
+            f"{short_day(m['run']['date'])} · {_n(m['pages']['scored'])} pages · "
+            f"{m['sites']['reached']} sites · rules {m['run']['rules_version']}",
+            size=30,
+            fill=k.MUTED,
+            bg=k.CANVAS,
+        )
+    )
+    cards = [
+        (
+            "False alarms",
+            pct(fa["rate"]),
+            f"{fa['count']} of {_n(fa['base'])} fine pages",
+            k.CHANGE,
+            fa["rate"] or 0.0,
+        ),
+        (
+            "Problems caught",
+            pct(catch["rate"]),
+            f"{catch['count']} of {_n(catch['base'])} problem pages",
+            k.ACCENT,
+            catch["rate"] or 0.0,
+        ),
+    ]
+    y = 160
+    bar_w = w - 2 * pad - 60
+    for i, (name, value, sub, colour, share) in enumerate(cards):
+        cy = y + i * 220
+        at = 0.4 + i * 1.6
+        c.add(c.card(pad, cy, w - 2 * pad, 196))
+        c.add(c.text(pad + 30, cy + 58, name, size=30, weight=700, fill=k.BODY))
+        c.group(
+            [c.text(w - pad - 30, cy + 62, value, size=48, weight=800, fill=k.HEAD, anchor="end")],
+            c.appear(at + 1.0),
+        )
+        c.add(
+            f'<rect x="{pad + 30}" y="{cy + 92}" width="{bar_w}" height="22" rx="11" '
+            f'fill="{k.CANVAS}"/>'
+        )
+        fill_w = max(bar_w * share, 22)
+        grow = c.anim(
+            [
+                (0, "transform:scaleX(0)"),
+                (at, "transform:scaleX(0)"),
+                (at + 1.0, "transform:scaleX(1)"),
+            ]
+        )
+        c.add(
+            f'<rect class="{grow}" style="transform-origin:{pad + 30}px 0;transform-box:view-box" '
+            f'x="{pad + 30}" y="{cy + 92}" width="{fill_w:.1f}" height="22" rx="11" '
+            f'fill="{colour}"/>'
+        )
+        c.add(c.text(pad + 30, cy + 162, sub, size=30, fill=k.MUTED))
+    c.height = y + 2 * 220 + pad - 24
+    c.title = "scrapewatch battle run on real public sites"
+    c.desc = alt_text(m)
+    return c.render()
+
+
+def main(argv: list[str]) -> int:
+    found = runs()
+    if not found:
+        print("no committed battle run under checks/results/", file=sys.stderr)
+        return 1
+    latest, first = found[-1], found[0]
+    current = README.read_text("utf-8")
+    wanted = readme_text(current, block(latest, first))
+    doc = DOC.read_text("utf-8")
+    doc_wanted = replace_block(doc, HISTORY_START, HISTORY_END, history_table(found), "docs")
+    if "--check" in argv:
+        if wanted != current or doc_wanted != doc:
+            print("a battle block is not what metrics.json says", file=sys.stderr)
+            return 1
+        return 0
+    README.write_text(wanted, "utf-8")
+    DOC.write_text(doc_wanted, "utf-8")
+    SVG.write_text(svg(latest), "utf-8")
+    print(f"README.md and {SVG.relative_to(ROOT)} from {latest.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

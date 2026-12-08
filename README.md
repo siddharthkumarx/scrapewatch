@@ -20,6 +20,7 @@
   <a href="#what-a-real-run-looks-like">A real run</a> ·
   <a href="#features-block-page-detection-data-checks-cost-per-record">Features</a> ·
   <a href="#works-with-httpx-requests-playwright-scrapy-and-crawlee">Integrations</a> ·
+  <a href="#battle-tested-on-real-sites">Battle test</a> ·
   <a href="#benchmarks-on-public-practice-sites">Benchmarks</a> ·
   <a href="#faq">FAQ</a>
 </p>
@@ -211,6 +212,37 @@ Runnable recipes on public practice sites, each run live on 8 December 2026:
 | [any_language](recipes/any_language/) | books.toscrape.com, 3 pages | pass | 60 (60) | none (a file check) | none |
 
 Run summaries and reports: [recipes/README.md](recipes/README.md).
+
+## Battle-tested on real sites
+
+<!-- battle:start: written by scripts/visuals/battle_visual.py from metrics.json -->
+
+<p align="center">
+  <img src="docs/images/battle.svg" width="760" alt="Battle run of 8 Dec 2026 on 293 public sites: false alarms 0.5% (3 of 617 pages that were fine), problems caught 65.5% (97 of 148 pages that were empty, refused or broken); 765 pages scored, rules 2026.11.0.">
+</p>
+
+Every Sunday a GitHub Actions run reads up to three public pages (home, one listing, one
+page past the last listing page) on each of 293 sites: 130 Shopify stores, 59 documentation
+sites, 38 blogs and small publishers, 24 open-data and government portals, 13 WooCommerce
+stores, 13 job boards, 8 practice sites, 6 BigCommerce stores, 2 Magento stores. Each page
+is read twice, by scrapewatch over plain httpx and by a plain browser, and the pair decides
+what the page truly was; scrapewatch's label is then scored against it. robots.txt is
+checked for every URL, one request every 2 seconds per host, and a refused host is left
+alone for the rest of the run. Method, truth table and rules:
+[docs/battle.md](docs/battle.md).
+
+Run of 8 December 2026, rules 2026.11.0
+([`checks/results/battle-2026-12-08/`](checks/results/battle-2026-12-08/), [workflow
+run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48182490785)):
+
+- **False alarms: 0.5%.** 3 of 617 pages that were fine got a problem label.
+- **Problems caught: 65.5%.** 97 of 148 pages that were empty, refused or broken got the
+  right label (rate limits 84 of 84, empty pages 0 of 46, blocks 8 of 8, error pages 3 of 4,
+  redirects 0 of 4, challenges 2 of 2).
+- **Counted:** 765 pages scored on 293 of 293 sites reached; 2 pages wait for review, 0 were
+  skipped by robots.txt and 111 were not read after a refusal.
+
+<!-- battle:end -->
 
 ## Benchmarks on public practice sites
 

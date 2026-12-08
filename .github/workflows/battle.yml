@@ -78,7 +78,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
 
-      - run: uv sync --python 3.12 --extra httpx
+      - run: uv sync --python 3.12 --extra httpx --group visual
 
       - uses: actions/download-artifact@v4
         with:
@@ -118,7 +118,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "checks/results/${{ steps.metrics.outputs.id }}"
+          # The README section, its picture and the table of runs in docs/battle.md are
+          # written from the committed metrics.json files, never by hand.
+          uv run python scripts/visuals/battle_visual.py
+          git add "checks/results/${{ steps.metrics.outputs.id }}" README.md docs/images/battle.svg docs/battle.md
           git commit -s -q -m "battle: results for ${{ steps.metrics.outputs.id }}" -m "Run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
           for i in 1 2 3 4; do
             git push origin "HEAD:${{ github.ref_name }}" && break

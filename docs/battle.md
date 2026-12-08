@@ -1,8 +1,9 @@
 # Battle test: scrapewatch on real public sites
 
-Every week a GitHub Actions workflow reads about 300 public sites twice per page, once with
-scrapewatch on plain httpx and once with a plain browser, decides from the pair what each
-page really was, and scores scrapewatch's label against it. The results are committed under
+Every week a GitHub Actions workflow reads the public sites of `battle/sites.yaml` (293 when
+the list was built on 2026-12-08) twice per page, once with scrapewatch on plain httpx and
+once with a plain browser, decides from the pair what each page really was, and scores
+scrapewatch's label against it. The results are committed under
 `checks/results/battle-<date>/`; the README quotes the latest published run.
 
 ## The rules (never bent)
@@ -12,7 +13,9 @@ page really was, and scores scrapewatch's label against it. The results are comm
 - robots.txt is read for every URL, for the agent `scrapewatch-battle` (RFC 9309: a missing
   file allows all; a 5xx, 401 or 403 answer, or none, allows nothing).
 - At most one request every 2 seconds per host, at most 6 page reads per site per run (three
-  pages, two reads each). Both reads name `scrapewatch-battle/0.1
+  pages, two reads each). Shopify stores answer from one shared edge, so a shard paces all
+  of its Shopify stores as one host (since the second run; the first met 84 rate limits on
+  Shopify stores read in parallel). Both reads name `scrapewatch-battle/0.1
   (+https://github.com/siddharthkumarx/scrapewatch)` in the user agent; the browser appends
   it to Chromium's own.
 - Public pages only: no login, cart, checkout, account or search pages (`battle/sites.py`
@@ -147,7 +150,9 @@ not scored.
    passes it through scrapewatch's own publish gate: a run that reached fewer than 70% of
    the listed sites is held and not published. A published run is committed by
    github-actions[bot] to `checks/results/battle-<date>/` (`metrics.json` and
-   `sites/<host>.json`). New disagreements (a page whose label the truth does not accept,
+   `sites/<host>.json`), together with the README section, `docs/images/battle.svg` and the
+   table of runs below, all rewritten from the committed `metrics.json` files by
+   `scripts/visuals/battle_visual.py`. New disagreements (a page whose label the truth does not accept,
    not in the previous run) open or update the one issue labelled `battle`.
 
 To rebuild metrics after labelling the queue, without reading the sites again:
@@ -157,4 +162,60 @@ To rebuild metrics after labelling the queue, without reading the sites again:
 
 For every false alarm and every miss: add or fix a guard rule that names a vendor signal or
 a generic pattern (never one host), add a fixture built from the recorded features (no page
-body), bump `rules_version`, re-run, and record the numbers before and after here.
+body; a `body_window` holds at most the matched sentence), bump `rules_version`, re-run, and
+record the numbers before and after here.
+
+### Runs
+
+Written by `scripts/visuals/battle_visual.py` from each run's `metrics.json`; a test fails
+when this table and the committed runs differ.
+
+<!-- battle-history:start: written by scripts/visuals/battle_visual.py -->
+
+| Run | Rules | Sites reached | Pages scored | False alarms | Problems caught | Empty pages caught | Redirects caught | Rate limits met | In review |
+|---|---|---|---|---|---|---|---|---|---|
+| [battle-2026-12-08](../checks/results/battle-2026-12-08/) | 2026.11.0 | 293 of 293 | 765 | 0.5% (3 of 617) | 65.5% (97 of 148) | 0 of 46 | 0 of 4 | 84 | 2 |
+
+<!-- battle-history:end -->
+
+### First loop: rules 2026.11.0 to 2026.12.0
+
+What the first run (`battle-2026-12-08`) found, read from its `disagreements` and review queue:
+
+- **False alarms.** `generic.error_page.soft_404` matched a bare "404" in a title, so a
+  publisher whose name starts with 404 was labelled `error_page` on two fine pages; it now
+  counts 404 only as an error code (alone, before a separator or error words, or after
+  "error"). `generic.rate_limit.text` labelled an honest 404 page that mentions "too many
+  requests"; it now needs a status a rate limit answers with (200, 403, 429 or 503).
+- **Meta-refresh stubs.** Four documentation sites answer their home page with a small page
+  whose only content is `<meta http-equiv="refresh" content="0; url=...">`; three were
+  labelled `empty` and one `ok`. New rule `generic.redirect.meta_refresh` labels them
+  `redirect`; a page that reloads itself after a delay is not matched.
+- **Empty pages past the end.** None was caught. New rule `generic.empty.no_results` reads
+  the stock empty-state sentences of WooCommerce ("No products were found matching your
+  selection"), Magento ("We can't find products matching the selection") and BigCommerce
+  ("There are no products listed under this category"), and, on a page with under 3,000
+  characters of visible text, element text such as "No products found", "There are no
+  products in the list" or "0 items". Only text that starts an element counts, never the
+  same words in a script.
+- **Rate limits met by the battle itself.** Every rate limit in the first run was a Shopify
+  store (behind Cloudflare) read while other Shopify stores of the shard were read in
+  parallel. The guard labelled all of them correctly, but they were the battle's own doing:
+  Shopify stores share one edge. From the second run, a shard paces all its Shopify stores
+  as one host. Fewer rate limits also means fewer problem pages, so the catch rate's base
+  changes between the two runs; compare the rows per label.
+
+What the guard still cannot see, and why:
+
+- **Most empty pages past the end look like full pages in their first 64 KiB.** A Shopify
+  collection page past the end keeps its header, menus, filters and inline scripts; its
+  first 64 KiB are the same as page 1's but for the page number, and the empty-state text
+  (or the empty product list in the analytics script) sits hundreds of kilobytes further
+  down. The guard reads only the first 64 KiB of a body (docs/decisions.md, D25), and the
+  battle gives each site a fresh history, so the size baseline that `generic.empty.small_vs_baseline`
+  needs is not there either. These pages are what scrapewatch's record checks are for: a
+  run whose pages yield no records is held by the row-count check against earlier runs (the
+  real run in the README's first picture). The battle scores the guard's page label alone,
+  on a first run, which is its hardest case.
+- **Soft 404s that serve the home page.** A path that does not exist answering 200 with the
+  site's normal page has no signal in a single response.

@@ -1,0 +1,36 @@
+"""The README's battle section is what the newest committed battle run says (docs/battle.md).
+
+scripts/visuals/battle_visual.py writes the block from
+``checks/results/battle-*/metrics.json``; a hand-edited number, or a new run without a rebuilt
+README, fails here.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts" / "visuals"))
+
+import battle_visual as bv  # noqa: E402
+
+
+def test_readme_battle_block_matches_the_newest_run() -> None:
+    found = bv.runs()
+    assert found, "no committed battle run"
+    current = bv.README.read_text("utf-8")
+    assert current == bv.readme_text(current, bv.block(found[-1], found[0]))
+
+
+def test_battle_svg_describes_the_newest_run() -> None:
+    latest = bv.runs()[-1]
+    svg = (ROOT / "docs" / "images" / "battle.svg").read_text("utf-8")
+    assert bv.esc(bv.alt_text(bv.load(latest))) in svg
+
+
+def test_docs_battle_table_lists_every_run() -> None:
+    doc = bv.DOC.read_text("utf-8")
+    assert doc == bv.replace_block(
+        doc, bv.HISTORY_START, bv.HISTORY_END, bv.history_table(bv.runs()), "docs"
+    )

@@ -6,6 +6,27 @@ always with an entry here).
 
 ## Unreleased
 
+### Added
+
+- Battle test (docs/battle.md): a weekly GitHub Actions run reads three public pages on each
+  site of `battle/sites.yaml` (practice sites, Shopify, WooCommerce, BigCommerce and Magento stores,
+  job boards, open-data portals, documentation sites, blogs), twice per page (scrapewatch on
+  plain httpx and a plain browser), decides from the pair what each page was and scores the
+  guard's label against it. robots.txt is checked for every URL, one request every 2 seconds
+  per host, sites whose Terms name automated access are skipped, and no page body is stored.
+  Results go through scrapewatch's own publish gate and are committed under
+  `checks/results/battle-<date>/`; the README quotes the newest run.
+- Guard rules `generic.empty.no_results` (stock empty-state sentences of WooCommerce, Magento
+  and BigCommerce, and "No products found" or "0 items" on pages with little text) and
+  `generic.redirect.meta_refresh` (a small page whose only job is an immediate meta refresh).
+
+### Changed
+
+- Guard `rules_version` 2026.12.0. `generic.error_page.soft_404` counts 404 in a title only
+  as an error code, never as part of a site name; `generic.rate_limit.text` no longer labels
+  an honest 404 page that mentions rate limits. Both were false alarms in the first battle
+  run.
+
 ## 0.1.0 (2026-12-08)
 
 First release: 0.1.0rc1 with the README, its visuals and these changes.

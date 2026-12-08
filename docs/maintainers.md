@@ -148,8 +148,23 @@ About, website, topics, social preview, private vulnerability reporting, depende
 and Dependabot alerts are set (docs/repo-settings.md). Tags and branch deletions cannot be
 pushed from build sessions: the owner pushes tags from his laptop.
 
-Next: the battle-test phase (real sites, false-alarm rate and catch rate) and the launch
-notes in docs/readme-plan.md.
+Next: the launch notes in docs/readme-plan.md.
+
+### Battle test (branch `battle-1`, 2026-12-08)
+
+- docs/battle.md is the method: `battle/sites.yaml` (robots and Terms checked per site), two
+  reads per page (scrapewatch on httpx, a plain browser), the truth table, the review queue
+  and the improvement loop. `.github/workflows/battle.yml` runs every Sunday and commits
+  `checks/results/battle-<date>/` plus the README section, `docs/images/battle.svg` and the
+  table of runs, all written by `scripts/visuals/battle_visual.py`; never edit those by hand
+  (`tests/test_battle_readme.py`).
+- On a `battle-*` branch, start a run by changing `battle/run-request.yml` (GitHub dispatches
+  only workflows that are on `main`).
+- After a run: download the `battle-review` artifact (7 days), label new keys in
+  `battle/labels.yaml` with a one-line reason (the owner has the final say), recompute with
+  `python -m battle.metrics --in checks/results/<id> --out checks/results/<id> --date <date>`,
+  then `uv run --group visual python scripts/visuals/battle_visual.py`. Every false alarm or
+  miss gets a rule with a fixture from the recorded features and a `rules_version` bump.
 
 ### Done after the publish (2026-12-09)
 
