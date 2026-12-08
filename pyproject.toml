@@ -123,7 +123,7 @@ exclude = ["**/__pycache__"]
 [tool.ruff]
 line-length = 100
 target-version = "py310"
-src = ["src", "tests"]
+src = ["src", "tests", "battle"]
 extend-exclude = ["checks/results", "docs"]
 
 [tool.ruff.lint]
@@ -141,6 +141,7 @@ ignore = [
 "benchmarks/**" = ["T20", "D", "S"]
 "checks/**" = ["T20", "D", "S", "ANN"]
 "recipes/**" = ["T20", "D", "ANN", "S"]
+"battle/**" = ["T20", "D"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -153,7 +154,7 @@ python_version = "3.10"
 strict = true
 warn_unreachable = true
 pretty = true
-files = ["src", "tests", "scripts", "hatch_build.py"]
+files = ["src", "tests", "scripts", "battle", "hatch_build.py"]
 mypy_path = "scripts/visuals"
 plugins = ["pydantic.mypy"]
 
@@ -163,6 +164,7 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-q --strict-markers --cov=scrapewatch --cov-report=term-missing:skip-covered"
 markers = [
   "live: needs network; only runs in the live-checks workflow",
