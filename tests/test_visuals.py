@@ -139,30 +139,35 @@ def test_svg_loop_and_final_frame_hold(path: Path) -> None:
         assert float(dur) == loop
 
 
+STATE_JS = """() => [...document.querySelectorAll('svg *')].map(el => {
+  const cs = getComputedStyle(el);
+  return [el.tagName, el.getAttribute('class') || '', cs.opacity, cs.transform, cs.visibility];
+})"""
+
+
 @pytest.mark.extras
 @pytest.mark.parametrize("path", VISUAL_SVGS, ids=lambda p: f"playwright-{p.stem}")
-def test_svg_reduced_motion_shows_the_final_frame(path: Path, tmp_path: Path) -> None:
-    """Under reduced motion nothing moves, and the picture equals the end of the loop."""
-    sync_api = pytest.importorskip("playwright.sync_api")
-    from PIL import Image, ImageChops
+def test_svg_reduced_motion_shows_the_final_frame(path: Path) -> None:
+    """Under reduced motion nothing moves, and every element looks as at the end of the loop.
 
+    Compared element by element (computed opacity, transform and visibility), not by pixels:
+    text in an animated layer is anti-aliased differently from text in a still one, and by
+    how much depends on the Chromium build.
+    """
+    sync_api = pytest.importorskip("playwright.sync_api")
     raw = path.read_text("utf-8")
     loop = float(ET.fromstring(raw).get("data-loop-seconds", "0"))
-    markup = raw.replace("<svg ", '<svg style="width:1000px;height:auto" ', 1)
-    html = f"<!doctype html><html><body style='margin:0'>{markup}</body></html>"
+    html = f"<!doctype html><html><body style='margin:0'>{raw}</body></html>"
     launch = {}
     if os.environ.get("PW_CHROMIUM_PATH"):
         launch["executable_path"] = os.environ["PW_CHROMIUM_PATH"]
-    shots = {}
+    states = {}
     with sync_api.sync_playwright() as p:
         browser = p.chromium.launch(**launch)
         try:
             for mode in ("reduce", "no-preference"):
-                page = browser.new_context(
-                    viewport={"width": 1000, "height": 400}, reduced_motion=mode
-                ).new_page()
+                page = browser.new_context(reduced_motion=mode).new_page()
                 page.set_content(html)
-                page.evaluate("document.fonts.ready")
                 count = page.evaluate("document.getAnimations().length")
                 if mode == "reduce":
                     assert count == 0
@@ -173,18 +178,14 @@ def test_svg_reduced_motion_shows_the_final_frame(path: Path, tmp_path: Path) ->
                         " a.pause(); a.currentTime = t; })",
                         (loop - 0.05) * 1000,
                     )
-                out = tmp_path / f"{mode}.png"
-                page.locator("svg").first.screenshot(path=str(out))
-                with Image.open(out) as img:
-                    shots[mode] = img.convert("RGB")
+                states[mode] = page.evaluate(STATE_JS)
         finally:
             browser.close()
-    assert shots["reduce"].size == shots["no-preference"].size
-    # Animated elements are drawn in their own compositor layers, which anti-alias text a
-    # little differently (up to about 32 of 255 per channel). A missing, moved or recoloured
-    # element differs by far more, so only differences above 64 count.
-    diff = ImageChops.difference(shots["reduce"], shots["no-preference"]).convert("L")
-    strong = diff.point(lambda v: 255 if v > 64 else 0)
-    assert strong.getbbox() is None, (
-        f"final frame differs from reduced motion in {strong.getbbox()}"
-    )
+    assert len(states["reduce"]) == len(states["no-preference"])
+    differ = [
+        (still, moving)
+        for still, moving in zip(states["reduce"], states["no-preference"], strict=True)
+        if still != moving
+    ]
+    assert not differ, differ[:3]
+    assert any(float(s[2]) == 1.0 for s in states["reduce"] if s[1])
