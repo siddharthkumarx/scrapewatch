@@ -11,15 +11,18 @@ Sections 3 and 4 run when the owner says "publish".
 - [ ] Rename the repository to `scrapewatch` if it still has its working name (owner,
   Settings → General); GitHub redirects the old URLs.
 - [ ] Protect `main` once the build is stable (require CI, no force-push).
-- [ ] Before the release: `git log --format=%B | grep -i -E "generated (with|by)|co-authored-by"`
-  returns nothing, and `gitleaks detect` on a fresh clone returns nothing.
+- [x] Before the release: `git log --format=%B | grep -i -E "generated (with|by)|co-authored-by"`
+  returns nothing, and `gitleaks git` returns nothing (2026-12-08, branch `v0.1-finish`).
 
 ## 2. Workflows
 
 - [x] `full.yml`: runs on push to `main`, on pull requests and on demand.
 - [x] `ci.yml`: the fast check on every push and pull request.
-- [x] `checks.yml`: runs on `main` only; forks cannot commit results (checks/README.md).
-- [ ] `release.yml`: unchanged until the first release.
+- [x] `checks.yml`: runs on `main` and the named release branch only; forks cannot commit
+  results (checks/README.md).
+- [x] `release.yml`: checks the tag against the version, `twine check --strict`, the wheel in a
+  clean venv, a draft release with the CHANGELOG section; tested with `v0.1.0-rc1`
+  (build-progress item 25). `checks.yml` also runs on the release branch `v0.1-finish`.
 
 ## 3. PyPI Trusted Publishing
 

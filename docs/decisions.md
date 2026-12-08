@@ -188,4 +188,33 @@ challenge script or a consent banner far down a page. Decision: keep the 64 KiB 
 the 1.5 ms budget as the target, keep the 3x test limit as the gate, and publish the measured
 number from every benchmark run next to the budget (docs/benchmarks.md, section d), whether
 it is under or over. A user who needs less can lower `guard.body_window_bytes`.
+Measured since: 1.095 ms p50 on the 8 December 2026 runner, within the budget with the same
+code (`checks/results/2026-12-08-benchmark/benchmarks/output/perf.json`), so the November
+figure was the runner more than the code.
 
+
+**D26. The README and its visuals (item 26).** The owner's rules are in docs/readme-plan.md.
+Added beyond them, as in the READMEs of widely used Python tools: a one-line tagline under
+the name and a row of section links; the pipeline picture next to the features; a short
+"runs locally, no server, no account" paragraph in the opening; install extras listed in one
+line; a quick start that shows `rules.yml` before the code that uses it; the recorded run
+explained in plain text before its pictures, so every key number is also in the text; a
+recipes table with each recipe's live result; a comparison table that says where the other
+tools are the better fit; FAQ answers that start with one sentence; CONTRIBUTING.md (adding
+a guard rule in five steps), SECURITY.md, CODE_OF_CONDUCT.md and CITATION.cff; and
+docs/repo-settings.md with the About text and topics. The visuals are built by
+`scripts/visuals/build.py` from the committed December run only; the terminal shows the
+log lines verbatim, wrapped at 46 columns. Fonts: Plus Jakarta Sans and IBM Plex Mono (OFL
+1.1); logos from Simple Icons (CC0), only of tools this repository uses (assets/LICENSES.md).
+Text colours are #0B1416, #3D4B49, #5F716E and #0B7468; the good green #0E8A7D and change
+amber #D98E14 are below 4.5:1 on white, so they mark bars and tints, never text. The
+coverage badge is a static badge from the committed milestone log (no third-party coverage
+service); the PyPI badge waits for the first upload.
+
+**D27. The PyPI page is the README, pinned to the release tag.** PyPI cannot resolve
+relative links, and links to `main` would change under a published release. `hatch_build.py`
+fills the long description at build time with every relative image made absolute on
+raw.githubusercontent.com and every relative link on github.com, both at the tag of the
+version being built (`0.1.0` -> `v0.1.0`); the README file stays relative, so it works on
+GitHub and in forks. `release.yml` refuses a tag that does not match, so the pinned links
+always exist once the tag is pushed. `tests/test_packaging.py` checks the built metadata.

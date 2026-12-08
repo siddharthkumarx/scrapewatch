@@ -498,7 +498,7 @@ v0.2 or later.
 
 ### 25. Packaging and release workflow (publishing off) `[v0.1]`
 
-- [ ] Scope: `uv build` produces wheel and sdist with `py.typed`, the rules YAML and
+- [x] Scope: `uv build` produces wheel and sdist with `py.typed`, the rules YAML and
   `trackers.txt` included; `twine check`; version `0.1.0` in `_version.py`; CHANGELOG;
   release.yml verified by a dry run on a `v0.1.0-rc1` tag with `PYPI_PUBLISH` unset (draft
   release with artifacts, no publish); `scrapewatch --version` from an installed wheel in a
@@ -506,6 +506,22 @@ v0.2 or later.
 - Acceptance: a test unpacks the wheel and checks the data files are present; the rc tag
   workflow run is green and the draft release exists.
 - Done when: done, and docs/publish-checklist.md items that can be ticked now are ticked.
+- Notes: done on branch `v0.1-finish` (2026-12-08). Version `0.1.0rc1` (PEP 440; tag
+  `v0.1.0-rc1`). `tests/test_packaging.py` builds the wheel and sdist with hatchling and checks
+  the data files (`py.typed`, `guard-rules.yml`, `trackers.txt`, the report template), the
+  metadata (classifiers checked against trove-classifiers, project URLs, author) and the
+  PyPI README. `hatch_build.py` pins the README's relative links to the release tag (D27).
+  `release.yml` checks the tag against the version, runs `twine check --strict`, installs the
+  wheel in a clean venv and checks `scrapewatch --version`, and drafts the release with the
+  CHANGELOG section as its body (`scripts/release_notes.py`; a pre-release for rc tags).
+  Locally: `scrapewatch, version 0.1.0rc1` from the wheel in a clean venv. Also in this item,
+  on the owner's instructions: the real-data rule and its test (D24), `examples/` renamed to
+  `recipes/`, the report fields renamed (`Run.evidence`, `keep_values`), the two open notes
+  closed (D23, D25), robots.txt checked for every benchmark URL, and the December benchmark
+  run `checks/results/2026-12-08-benchmark/` (request f0b3561, results f33ce27), written into
+  docs/benchmarks.md next to the November run. pip-audit found new advisories for filelock
+  4.2.9; the lock now has 4.3.3 (Python 3.11+; Python 3.10 resolves 4.1.0, the newest
+  release that supports it).
 
 ### 26. README and animated visuals `[v0.1]`
 

@@ -89,6 +89,12 @@ dev = [
   "pip-audit>=2.7",
   "hatchling>=1.27",
   "twine>=6.1",
+  "pillow>=11",
+]
+# Building the README visuals (scripts/visuals/build.py); Playwright comes with the extra.
+visual = [
+  "fonttools>=4.55",
+  "brotli>=1.1",
 ]
 
 [tool.hatch.version]
@@ -148,10 +154,11 @@ strict = true
 warn_unreachable = true
 pretty = true
 files = ["src", "tests", "scripts", "hatch_build.py"]
+mypy_path = "scripts/visuals"
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["scrapy.*", "playwright.*", "crawlee.*", "pyarrow.*", "twisted.*", "brotli", "itemadapter.*"]
+module = ["scrapy.*", "playwright.*", "crawlee.*", "pyarrow.*", "twisted.*", "brotli", "itemadapter.*", "fontTools.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
