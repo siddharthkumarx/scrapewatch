@@ -52,5 +52,9 @@ jobs:
       - name: Mypy
         run: uv run mypy
 
+      # tests/test_public_words.py reads the text of every PNG when tesseract is present.
+      - name: OCR for the public-words test
+        run: sudo apt-get install -y -q --no-install-recommends tesseract-ocr > /dev/null
+
       - name: Pytest
         run: uv run pytest -m "not live"

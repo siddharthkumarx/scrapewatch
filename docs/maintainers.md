@@ -23,7 +23,7 @@ CLI. Production-grade, adoptable in 5 minutes, every number in docs from a commi
 - This repository is public: every push is visible at once. Never commit private notes
   (`docs/private/` is git-ignored), credentials or tokens.
 - Never use large marketplaces or login-protected sites (Amazon, Walmart, eBay, Etsy,
-  LinkedIn, Indeed, Glassdoor, Zillow, Google) in examples, fixtures, benchmarks or docs.
+  LinkedIn, Indeed, Glassdoor, Zillow, Google) in recipes, fixtures, benchmarks or docs.
   Allowed: books.toscrape.com, quotes.toscrape.com, webscraper.io test sites,
   scrapethissite.com, a few independent Shopify stores, open-data and docs sites.
 - Guard fixtures store features only (headers, cookie names, title, markers ≤ 200 chars),

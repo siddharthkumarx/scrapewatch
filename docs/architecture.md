@@ -230,8 +230,8 @@ is a dotted id from a fixed vocabulary (section 8.4). `rule_id` is set for guard
 ```
 
 `findings` on the Run holds batch- and run-scope findings only; record findings stay on
-records (and in history as counts plus a few values). `evidence` (added in item 11; named
-`samples` before 0.1.0) holds them:
+records (and in history as counts plus a few values). `evidence` (added in item 11, renamed
+before 0.1.0) holds them:
 `{"findings": [{check, field, severity, count, values}], "fixes": [{normalizer, field,
 count, values: [{before, after}]}]}`, ordered hold, warn, info, then by count. At most
 `keep_values` (rules.yml, default 3) values are kept per kind; strings longer than 200 characters
@@ -388,7 +388,7 @@ result.label      # GuardLabel.CHALLENGE
 result.vendor     # "cloudflare"
 ```
 
-### 3.5 Integrations (one short example each)
+### 3.5 Integrations (one short snippet each)
 
 requests:
 
@@ -608,7 +608,7 @@ The window is the first 64 KiB by default. Visible text excludes comments, scrip
 templates and the title, including one the window cut before its closing tag. Non-HTML content
 types (JSON, images) skip text analysis; the guard still applies status and header rules. `extract_features(..., markers=...)` takes the rule set's
 `body_marker` strings (default: the bundled rules). A fixture may carry a `body_window` of at
-most 200 synthetic characters so `body_regex` rules can be tested; it never holds a page.
+most 200 hand-written characters so `body_regex` rules can be tested; it never holds a page.
 
 Regex boundedness (loader): a rule regex must compile, be at most 300 characters, and contain
 no quantified group that itself contains a quantifier (`(.*)+`, `(a+)*`) and no adjacent
@@ -1092,7 +1092,7 @@ _ga]`, `keep_fragment: false`, `sort_query: true`, `trailing_slash: keep|add|str
 | `"/catalogue/x.html"` with `base` | absolute | fix |
 | `"/catalogue/x.html"` without `base` | unchanged | flag `relative` |
 | `"javascript:void(0)"` / `"mailto:"` | unchanged | flag `not_http` |
-| `"https://example.com/ü"` | `"https://example.com/%C3%BC"` | fix (percent-encoding normalised, host IDNA) |
+| `"https://books.toscrape.com/ü"` | `"https://books.toscrape.com/%C3%BC"` | fix (percent-encoding normalised; a non-ASCII host is IDNA-encoded the same way) |
 
 Details fixed while building (item 11): dot segments are removed as in RFC 3986 5.2.4 (empty
 segments such as `a//b` stay), an empty path becomes `/`, a trailing dot on the host goes,
@@ -1180,7 +1180,7 @@ both per-1,000 fields (null when the per-record cost is 0.01 or more), and
 | Playwright | `request.sizes()` at `requestfinished` → `responseBodySize + responseHeadersSize` (encoded) | measured (verified in `tests/integrations/test_playwright.py`: a gzip image counts its encoded size) | Responses served from the browser cache or a service worker report 0 or cached sizes; events carry `cache.unchanged` when `from_cache`-like signals are available. Aborted routes record 0 bytes and an estimate in `bytes_saved_estimate` (median size of that resource type seen earlier in the run, else a fixed table: image 45 KiB, font 60 KiB, media 500 KiB, script 80 KiB, stylesheet 30 KiB). |
 | Scrapy | middleware at priority 900 sees `len(response.body)` before `HttpCompressionMiddleware` (590) decodes it, plus header estimate; 0 for responses flagged `cached` | measured | Verified in `tests/integrations/test_scrapy.py` by a real crawl through the full chain (Scrapy 2.19): the body at 900 equals the gzip bytes the server sent, the spider gets the decoded page. If Scrapy's ordering changes, that test fails; fall back to Content-Length then. The guard gets a window the middleware decodes itself (gzip, deflate, br; at most `guard.body_window_bytes` of output, the full size from the gzip trailer), so a compression bomb costs nothing. |
 | Crawlee | HTTP crawlers: as httpx, through `sw_crawlee.http_client(w)`; Playwright crawler: as Playwright, per page | measured | Verified in `tests/integrations/test_crawlee.py` (Crawlee 1.11, gzip pages, BeautifulSoupCrawler and PlaywrightCrawler). An HTTP crawler on Crawlee's default client (impit) cannot be measured, so `attach()` refuses it. |
-| CLI (`check`) | no responses; cost is reported only if a `--events events.jsonl` file is supplied | n/a | |
+| CLI (`check`) | none: a file check sees records, not responses, so its run has no cost figures (D23) | n/a | Cost needs the scraper's responses: use `watch()` or an integration. A `--events` file input is a v0.2 candidate, not in 0.1. |
 
 Header estimate = Σ (len(name) + len(value) + 4) + 2 over response headers, which is close
 to HTTP/1.1 on the wire and an over-estimate under HTTP/2 (HPACK). The report labels totals
@@ -1247,7 +1247,7 @@ mean share per bin. `HistoryStore.field_stats(run_ids)` returns per-run statisti
 
 Size baselines (`size_baseline`) are updated by `update_size_baselines(run_id)` from the run's
 OK document responses: per domain and path pattern, the run's median body size is blended
-with the stored p50, past samples weighing at most 50.
+with the stored p50, past measurements weighing at most 50.
 
 ### 12.4 Retention and maintenance
 
@@ -1281,10 +1281,10 @@ table when it holds more events than the parent wrote itself.
    output (promoted / held, last good run date) when the gate was used.
 3. Responses: counts by label with a bar; by domain; the top 20 blocked or empty URLs (query
    values redacted) with label, vendor and matched signals.
-4. Data checks: schema/field/cross findings grouped by check with counts and three examples
+4. Data checks: schema/field/cross findings grouped by check with counts and three values seen
    each; batch comparison table (row count, coverage per field, null rate, distribution
    shift, changed share) with baseline values and the threshold that applied.
-5. Cleaning: fixes per normalizer with before/after examples; flagged values with the flag
+5. Cleaning: fixes per normalizer with before/after values; flagged values with the flag
    reason and count.
 6. Cost: total, per domain, per proxy, per usable record; waste table (retries, failed,
    unchanged refetches, blockable resources) in bytes, requests and money; bytes before vs
@@ -1333,7 +1333,7 @@ and returned by `scrapewatch history show`.
 | `scrapewatch history list [--name N] [--limit N]` / `show RUN_ID` / `prune` | inspect history | 0 |
 | `scrapewatch cost RUN_ID` | cost and waste breakdown | 0 |
 | `scrapewatch alert test [--channel C]` | send a test alert | 0 ok, 1 delivery failed |
-| `scrapewatch init [--dir D] [--force]` | write example rules.yml and scrapewatch.yml (never overwrites without `--force`) | 0 |
+| `scrapewatch init [--dir D] [--force]` | write starter rules.yml and scrapewatch.yml (never overwrites without `--force`) | 0 |
 | `scrapewatch --version` | | 0 |
 
 Exit 3 means the tool itself failed (bad arguments, unreadable file, rules error, no
@@ -1416,7 +1416,7 @@ Publishing fails closed:
 ## 15. Overhead budget
 
 Budget per response on the reference runner (ubuntu-latest, Python 3.12), measured by
-`tests/perf/test_overhead.py` over 2,000 synthetic responses, p50 of per-call time:
+`tests/perf/test_overhead.py` over 2,000 generated responses, p50 of per-call time:
 
 | Path | Budget p50 | Test assertion (3× slack for noisy runners) |
 |---|---|---|

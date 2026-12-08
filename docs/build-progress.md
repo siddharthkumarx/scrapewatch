@@ -22,7 +22,7 @@ Conventions for every item:
 - Numbers in docs come from committed runs only (checks/results/ or the perf test log).
 
 Milestones: **M1** core engine (items 1-9), **M2** cleaning, CLI, report (10-14), **M3**
-alerts and integrations (15-19), **M4** waste cutter, examples, benchmarks (20-24),
+alerts and integrations (15-19), **M4** waste cutter, recipes, benchmarks (20-24),
 **v0.1 release** (25-28). Before each milestone the builder runs the full local matrix (see
 docs/maintainers.md "Full local matrix") and records the result in the "Milestone log" at the bottom.
 
@@ -91,10 +91,10 @@ v0.2 or later.
   markers), and wiring into `Watch.record_response` with guard findings `guard.<label>`.
 - Files: `guard/features.py`, `guard/rules.py`, `guard/classify.py`, `tests/guard/`.
 - Public API: `classify`, `extract_features`, `load_rules`, `GuardRuleSet`.
-- Acceptance: features golden: 6 small synthetic HTML files under `tests/fixtures/guard/html/`
+- Acceptance: features golden: 6 small hand-written HTML files under `tests/fixtures/guard/html/`
   (written by the builder, not copied from any site) → expected features JSON; precedence
   test with two matching rules; unbounded regex rejected; `ok.*` fixtures for the three
-  practice sites built from synthetic feature values; `classify()` on a 64 KiB body under
+  practice sites built from hand-written feature values; `classify()` on a 64 KiB body under
   the A§15 budget.
 - Done when: pass with the rules file still empty except two generic rules used by tests,
   coverage ≥ 60.
@@ -115,7 +115,7 @@ v0.2 or later.
   (table of rules with the signal kinds, for contributors).
 - Public API: none new.
 - Acceptance: every rule has a fixture (test from item 4); negative fixtures stay `ok`; a
-  synthetic page containing both a consent marker and a captcha widget classifies as captcha.
+  hand-written page containing both a consent marker and a captcha widget classifies as captcha.
 - Done when: `scrapewatch rules test` (item 14 adds the command; until then `pytest
   tests/guard`) passes, docs/guard-rules.md lists every rule.
 
@@ -162,7 +162,7 @@ v0.2 or later.
   fixtures, one per failure mode (row drop 60% → hold; coverage drop 8 points → warn; PSI
   0.4 → warn; x100 prices → hold; currency mismatch 3% → hold; 2% duplicates → warn) with
   expected findings JSON; verdict truth table test (hold beats warn; `checks_failed` → hold
-  with reason); reasons contain the numbers; PSI hand-computed example matches within 1e-9.
+  with reason); reasons contain the numbers; PSI computed by hand matches within 1e-9.
 - Done when: pass, coverage ≥ 70. **M1 ends: run the full local matrix and log it.**
 
 ### 9. Publish gate `[v0.1]`
@@ -208,8 +208,8 @@ v0.2 or later.
 ### 11. Cleaning: date, text, url, dedupe key; pipeline wiring `[v0.1]`
 
 - [x] Scope: A§10.3 to 10.6; `clean_options` plumbing from rules; fix counts into
-  `RunCounts.fixes_by_normalizer` and `flags`; three examples per finding kept for the
-  report (A§16, `examples` option).
+  `RunCounts.fixes_by_normalizer` and `flags`; three values per finding kept for the
+  report (A§16, `keep_values` option).
 - Files: `clean/date.py`, `clean/text.py`, `clean/url.py`, `clean/dedupe.py`, `tests/clean/`.
 - Public API: normalizers `date`, `whitespace`, `html_entities`, `strip_tags`, `mojibake`,
   `url`; `dedupe_key()`.
@@ -219,8 +219,8 @@ v0.2 or later.
   through `check_record` with the expected `fixes` lists.
 - Done when: pass, coverage ≥ 76.
 - Notes: goldens per normalizer (date 65, url 45, whitespace 10, html_entities 9, strip_tags 13, mojibake 14 cases);
-  `records_messy.jsonl` → `records_clean.jsonl` (8 records). The examples live on the Run as
-  `samples` (A§2.4), accumulated by `BatchStats`, so nothing keeps records. The pipeline's
+  `records_messy.jsonl` → `records_clean.jsonl` (8 records). The values live on the Run as
+  `evidence` (A§2.4), accumulated by `BatchStats`, so nothing keeps records. The pipeline's
   `NotImplementedError` passthrough and the `text` stub are gone.
 
 ### 12. File readers and `scrapewatch check` with exit codes and `--promote-to` `[v0.1]`
@@ -228,8 +228,8 @@ v0.2 or later.
 - [x] Scope: `io/readers.py` (CSV with `csv.DictReader`, JSONL, Parquet via pyarrow extra with
   a clear error when missing), `checks.engine.check`, the `check` CLI command printing the
   text summary and exiting 0/1/2/3, `--promote-to` through `PublishGate` (stage = copy of the
-  input, promote on verdict), `--json`, `--report` (report placeholder until item 13 writes
-  the JSON only).
+  input, promote on verdict), `--json`, `--report` (the JSON only until item 13 writes
+  the HTML).
 - Files: `io/readers.py`, `checks/engine.py`, `cli/main.py`, `tests/cli/test_check.py`,
   `tests/io/`.
 - Public API: `check()`, CLI `check`.
@@ -251,16 +251,16 @@ v0.2 or later.
 - Files: `report/html.py`, `report/summary.py`, `report/_svg.py`, `report/templates/base.html`
   (a Python format-string template with `html.escape`), `tests/report/`.
 - Public API: `render_html`, `write_summary`, `read_summary`.
-- Acceptance: golden `tests/fixtures/report/run_warn.json` (+ findings, sample records,
+- Acceptance: golden `tests/fixtures/report/run_warn.json` (+ findings, record values,
   history) → `report_warn.html` compared after whitespace normalisation; the HTML contains no
   `<script`, no `http://` or `https://` in `src=`/`href=` except the report's own footer
   links to the project; every section heading present; `summary.json` round-trips through
   `Run.model_validate`; report renders with an empty history and with zero records.
-- Done when: pass; a screenshot of the golden report rendered by Playwright (local, offline)
-  is committed to `docs/images/report-sample.png` (a **synthetic example**, labelled so in
-  the image; regenerate with `scripts/report_sample.py`); coverage ≥ 80.
+- Done when: pass; coverage ≥ 80. (A picture of the fixture report was committed at first;
+  it was removed before 0.1.0 under the real-data rule, D24. `scripts/report_sample.py`
+  renders the fixture report for tests only; pictures of the report come from committed runs.)
 - Notes: `render_html` takes `history`, `bad_events`, `gate` and `files` instead of
-  `findings`/`records_sample` (A§13.1 updated); record examples come from `Run.samples`. The
+  `findings`/`records_sample` (A§13.1 updated); record values come from `Run.evidence`. The
   report is checked at phone width (no sideways page scroll) and in dark mode. Golden inputs
   are built by `tests/fixtures/report/make_report_inputs.py`; regenerate the golden with
   `SCRAPEWATCH_REGEN_GOLDEN=1 uv run pytest tests/report` and say why in the commit.
@@ -268,7 +268,7 @@ v0.2 or later.
 ### 14. Remaining CLI commands `[v0.1]`
 
 - [x] Scope: `guard classify`, `guard features`, `rules test`, `rules validate`, `report`,
-  `history list|show|prune`, `cost`, `init` (writes example `rules.yml` and
+  `history list|show|prune`, `cost`, `init` (writes starter `rules.yml` and
   `scrapewatch.yml` with comments), `--version`.
 - Files: `cli/main.py`, `cli/_output.py`, `tests/cli/`.
 - Acceptance: each command has a `CliRunner` test; `guard features` output loads as a valid
@@ -290,7 +290,7 @@ v0.2 or later.
 - Files: `alerts/*.py`, `tests/alerts/`.
 - Acceptance: a local `http.server` thread receives the webhook JSON and the signature
   verifies; Slack and Telegram request bodies match goldens (`tests/fixtures/alerts/*.json`)
-  using a fake `urlopen`; email uses a fake SMTP class and attaches the report when small;
+  using a stand-in `urlopen`; email uses a stand-in SMTP class and attaches the report when small;
   delivery failure → counted, not raised; `on` filtering.
 - Done when: pass, coverage ≥ 83.
 - Notes: the payload gained `cost_per_1000_usable_records` and the message uses the headline
@@ -308,8 +308,8 @@ v0.2 or later.
 - Acceptance: with `httpx.MockTransport` serving gzip bodies, `wire_bytes` equals the
   compressed length plus header estimate and `bytes_source == "measured"`; a hook that is
   monkeypatched to raise does not break the request; async variant same assertions;
-  five-minute example from A§3.1 runs against MockTransport.
-- Done when: pass; `examples/httpx_books/` draft exists (finalised in item 23); coverage ≥ 84.
+  five-minute snippet from A§3.1 runs against MockTransport.
+- Done when: pass; `recipes/httpx_books/` draft exists (finalised in item 23); coverage ≥ 84.
 - Notes: the response hook wraps that response's `read`/`close` (`aread`/`aclose`) and
   records once the body is read or the response closed, so streaming is covered. A followed
   redirect chain is one event (first URL, final URL, bytes of every hop); a 3xx that is not
@@ -318,7 +318,7 @@ v0.2 or later.
   count, so its Content-Length is used and labelled `content_length`. `Watch.monitor_error`
   is new and public: integration hooks report their own failures through it (A§3.1, A§14).
   An error while reading a body is recorded with its status; interrupts and cancellation are
-  not recorded. The draft example has an offline test against a mock books site.
+  not recorded. The draft recipe has an offline test against a local stand-in books site.
 
 ### 17. requests adapter `[v0.1]`
 
@@ -401,7 +401,7 @@ v0.2 or later.
   `crawlee[beautifulsoup,httpx]`. Locally Chromium's sandbox cannot run as root, so the test
   turns it off only when running as root.
 
-## M4 — waste cutter, examples, benchmarks
+## M4 — waste cutter, recipes, benchmarks
 
 ### 21. Waste cutter: Playwright route blocker and compression headers `[v0.1]`
 
@@ -422,7 +422,7 @@ v0.2 or later.
   else the A§11.3 table. The test page adds the allowlisted image after the load event, so
   the blocked images are always estimated from the table; a second test checks the median
   path. `trackers.txt` has 32 hosts. `compression_headers()` offers `br` only when Brotli can
-  be decoded. Tests: `tests/waste/test_routes.py` (rules, estimates, failures, with fakes) and
+  be decoded. Tests: `tests/waste/test_routes.py` (rules, estimates, failures, with stand-ins) and
   `tests/waste/test_routes_playwright{,_async}.py` (real Chromium).
 
 ### 22. Waste cutter: conditional-request cache and in-run URL dedupe
@@ -448,25 +448,26 @@ v0.2 or later.
   real). Cache keys are canonical, redacted URLs; writes batched; failures fail open. Tests:
   `tests/waste/test_cache.py`, `test_cache_httpx.py`, `test_cache_requests.py` (extras).
 
-### 23. Three runnable examples on practice sites `[v0.1]`
+### 23. Runnable recipes on practice sites `[v0.1]`
 
-- [x] Scope: `examples/httpx_books/` (books.toscrape.com, watch + httpx + rules + gate),
-  `examples/playwright_quotes/` (quotes.toscrape.com/js/, Playwright hooks + route blocker),
-  `examples/scrapy_scrapethissite/` (scrapethissite.com/pages/simple/, extension +
-  middleware + pipeline), `examples/any_language/` (a shell+curl scraper writing JSONL and
-  `scrapewatch check`). Each has a README, a `rules.yml`, a `scrapewatch.yml` with a sample
+- [x] Scope: `recipes/httpx_books/` (books.toscrape.com, watch + httpx + rules + gate),
+  `recipes/playwright_quotes/` (quotes.toscrape.com/js/, Playwright hooks + route blocker),
+  `recipes/scrapy_scrapethissite/` (scrapethissite.com/pages/simple/, extension +
+  middleware + pipeline), `recipes/any_language/` (a shell+curl scraper writing JSONL and
+  `scrapewatch check`). Each has a README, a `rules.yml`, a `scrapewatch.yml` with an assumed
   cost model, and a `run.sh`. Each is also a live check: one `checks/request.yml` run that
   executes all four and keeps their `summary.json` and reports as artifacts.
 - Acceptance: the live-check results committed under `checks/results/<id>/` show verdict
-  pass for all four and at least 1 record each; the examples' rules files load in a unit
+  pass for all four and at least 1 record each; the recipes' rules files load in a unit
   test (offline).
-- Done when: results committed and linked from examples/README.md.
-- Notes: done. Live run `checks/results/2026-11-07-examples/` (request at 1eb8261): all four
+- Done when: results committed and linked from recipes/README.md.
+- Notes: done. Live run of 2026-11-07 (request commit 1eb8261, results under `checks/results/`): all four
   pass, records 100, 30, 250 and 60, every command exit 0. `checks/run_check.py` now takes
   artifact globs and keeps repo-relative paths (four `output/` directories would otherwise
   overwrite each other); only reports and summaries are kept, not the scraped data. Gap found,
   not in this item: A§11.3 says `scrapewatch check` reports cost when given `--events`, but the
   CLI has no such option; the any_language README says a file check has no cost figures.
+  Resolved in item 25: A§11.3 corrected, `--events` left for v0.2 (D23).
 
 ### 24. Benchmark run and docs/benchmarks.md `[v0.1]`
 
@@ -475,7 +476,7 @@ v0.2 or later.
   scrapethissite.com and two or three independent Shopify stores named in the request:
   (a) bytes before vs after the waste cutter for the Playwright targets; (b) guard results
   per site (all expected `ok`; any non-ok is investigated, not hidden); (c) cost per usable
-  record under a sample cost model (direct $0, datacenter $0.8/GB, residential $8/GB) for the
+  record under an assumed cost model (direct $0, datacenter $0.8/GB, residential $8/GB) for the
   httpx targets; (d) the overhead perf numbers from `tests/perf` on the runner. Write
   docs/benchmarks.md with the tables, the exact `checks/results/<id>` paths, the date, the
   commit, and the cost model used; every number cites its result file.
@@ -572,7 +573,7 @@ Notes for the next session:
 ## Milestone log
 
 Record each full local matrix here (date, commit, Python versions, pass/fail per version,
-gitleaks and pip-audit result). Example:
+gitleaks and pip-audit result):
 
 | Date | Milestone | Commit | 3.10 | 3.11 | 3.12 | 3.13 | gitleaks | pip-audit | Notes |
 |---|---|---|---|---|---|---|---|---|---|

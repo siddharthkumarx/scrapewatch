@@ -99,7 +99,7 @@ values redacted, and no bodies. This is enforced by the model (`extra="forbid"`,
 rather than by convention.
 
 **D14. Overhead budget tested, not promised.** A test measures the per-response cost of
-recording and classifying on synthetic responses and fails above budget. Numbers quoted in docs
+recording and classifying on generated responses and fails above budget. Numbers quoted in docs
 come from committed runs (`checks/results/`) or from the benchmark item.
 
 **D15. Verdict thresholds compare with the baseline median, not the last run.** One odd run
@@ -138,10 +138,10 @@ hooks measure compressed bytes there unchanged. So HTTP crawlers are supported t
 than guess; `PlaywrightCrawler` gets the Playwright listeners on every page through a
 pre-navigation hook. `AdaptivePlaywrightCrawler` is not supported.
 
-**D21. Practice sites only in examples, fixtures and benchmarks.** books.toscrape.com,
+**D21. Practice sites only in recipes, fixtures and benchmarks.** books.toscrape.com,
 quotes.toscrape.com, webscraper.io test sites, scrapethissite.com, a few independent Shopify
 stores, open-data and docs sites. No large marketplaces, no login-protected sites, so the
-examples stay runnable and the project stays uncontroversial.
+recipes stay runnable and the project stays uncontroversial.
 
 **D22. A 304 is a conditional hit, not waste.** The first cost model counted every event with
 `cache.unchanged` and bytes as an unchanged refetch, so a 304 (a few hundred header bytes,
@@ -152,3 +152,40 @@ equals the stored one (the server ignored the validators or none were sent), whi
 paid for nothing. Records from unchanged pages still count in the row count, because the
 output still holds them, but not in the changed-share check, where they would read as stale
 data.
+
+**D23. `scrapewatch check` reports no cost in 0.1.** A§11.3 once said the CLI would price a
+run when given a `--events events.jsonl` file. The CLI never had that option (found in item
+23). Cost per usable record needs measured bytes per response, which only the integrations
+and `watch()` see; a file of events written by another program would need a documented event
+format, validation and its own tests, and nothing in 0.1 produces one. Decision (item 25):
+A§11.3 now says a file check has no cost figures, as the any_language recipe already did.
+`--events` is a v0.2 candidate if users of other languages ask for it.
+
+**D24. The real-data rule.** Every number, row, log line and picture in a public file comes
+from a committed run (`checks/results/<id>/`, docs/benchmarks.md) and says where. The words
+that would announce made-up content are banned from README.md, CHANGELOG.md,
+CONTRIBUTING.md, docs/, recipes/, SVG text and (OCR with tesseract) PNG text;
+`tests/test_public_words.py` holds the list and fails on a match. Consequences in item 25:
+the picture of the hand-written fixture report was deleted; `examples/` became `recipes/`;
+before the first release the report fields were renamed (`Run.evidence` with `values`,
+rules option `keep_values`) so that the report, the JSON summary and their docs follow the
+rule too. Tests may still use reserved test hostnames (`example.com`, `a.example`), which no
+page shows. Files under `checks/results/` are run records and stay byte for byte as the
+workflow wrote them, including the id of the 7 November recipe run; public files cite that
+run by date and request commit instead of by path.
+
+**D25. The 64 KiB guard path stays at about its 1.5 ms budget.** On the 7 November runner
+the p50 of `record_response` with a 64 KiB HTML body was 1.536 ms against a 1.5 ms budget
+(test limit 4.5 ms). Profiling in item 25 (local, Python 3.12) split the guard's time into
+three linear scans of the window, each already a single pass in C: the 19 rule markers
+searched in the lower-cased window (about 0.45 ms, 23 µs per marker), removing scripts,
+styles and tags with two regular expressions (about 0.23 ms), and collapsing whitespace to
+count visible text (about 0.2 ms). The alternatives measured were slower: one alternation
+regex for all markers (0.95 ms), searching bytes instead of text (0.40 ms, within noise),
+one combined tag-and-whitespace regex (2.2 ms). The only real saving would come from reading
+less of the page, which weakens detection: the window size is what lets the guard see a
+challenge script or a consent banner far down a page. Decision: keep the 64 KiB window and
+the 1.5 ms budget as the target, keep the 3x test limit as the gate, and publish the measured
+number from every benchmark run next to the budget (docs/benchmarks.md, section d), whether
+it is under or over. A user who needs less can lower `guard.body_window_bytes`.
+

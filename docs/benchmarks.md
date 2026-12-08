@@ -45,7 +45,7 @@ How to read it:
   kettleandfire.com, and too low on webscraper.io (0.49 of the measured saving) and
   partakefoods.com (0.68), where blocked fonts and images also stop what they would have
   loaded. Treat it as an order of magnitude; the report labels it an estimate.
-- The three loads of each mode were close (for example 336,924 to 336,968 bytes before on
+- The three loads of each mode were close (such as 336,924 to 336,968 bytes before on
   books.toscrape.com), so the medians are stable for this run.
 - Requests that failed (cancelled or refused third-party requests) happened with and without
   the blocker; the blocker did not add any (partakefoods.com: 16 to 18 per load before, 9 or
@@ -76,15 +76,15 @@ clean: iframes (ad, consent and payment frames) were judged as pages, and one sh
 labelled `captcha` because its 64 KiB guard window held only inline script. Both were fixed
 before this run (commit 4e576b3; docs/incidents.md, 2026-11-07). Sub-resources are judged too
 but are not documents: partakefoods.com had two 403 responses from third-party hosts
-labelled `block` (for example `runs/pw-www.partakefoods.com-after-0/2026-11-07T16-07-55_ce5db550.json`, `counts.by_label`);
+labelled `block` (such as `runs/pw-www.partakefoods.com-after-0/2026-11-07T16-07-55_ce5db550.json`, `counts.by_label`);
 they are not the page, and the verdict's blocked share counts documents only.
 
 ## (c) Cost per usable record (httpx)
 
 One scrape per site with the httpx hooks and `compression_headers()`; records cleaned and
 checked against data rules (title, price, url; for scrapethissite.com name, population,
-area). The run's measured events were then priced under each label of the sample cost model:
-direct $0/GB, datacenter $0.8/GB, residential $8/GB (an example, not a quote; `cost_model` in
+area). The run's measured events were then priced under each label of an assumed cost model:
+direct $0/GB, datacenter $0.8/GB, residential $8/GB (assumed prices, not a quote; `cost_model` in
 `results.json`). Costs in USD per 1,000 usable records, rounded to 3 significant figures
 (full precision in `httpx[].cost`).
 
@@ -108,7 +108,7 @@ without the blocker) moved 59 times the bytes of its httpx fetch on books.toscra
 ## (d) Overhead on the runner
 
 `tests/perf/test_overhead.py` (docs/architecture.md 15) in the same request, without coverage:
-2,000 synthetic calls per path, p50 per call (`perf.json`).
+2,000 generated calls per path, p50 per call (`perf.json`).
 
 | Path | p50 on the runner | Budget | Test limit (3× slack) |
 |---|---|---|---|
