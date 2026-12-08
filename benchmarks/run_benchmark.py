@@ -9,9 +9,12 @@ Measures, against practice sites and the independent Shopify stores named on the
     saved.
 (b) Guard labels of every document response, per site (all expected ``ok``; anything else is
     listed with its rule so it can be investigated).
-(c) httpx targets: cost per usable record under a sample cost model (direct $0, datacenter
+(c) httpx targets: cost per usable record under an assumed cost model (direct $0, datacenter
     $0.8/GB, residential $8/GB), by re-pricing each run's measured events with
     ``scrapewatch.cost.meter.price_event``.
+
+Every URL is checked against its host's robots.txt first (``robots_gate.py``); a disallowed
+URL is skipped, and every check is kept in ``results.json`` under ``robots``.
 
 Writes ``<out>/results.json`` and one JSON summary per run under ``<out>/runs/``. The overhead
 numbers (d) come from ``tests/perf`` in the same request.
@@ -34,6 +37,7 @@ from typing import Any
 
 import httpx
 from parsel import Selector
+from robots_gate import RobotsGate
 
 from scrapewatch.checks.rules import DataRules
 from scrapewatch.config import CostConfig, Settings
@@ -171,15 +175,17 @@ def _documents(events: list[ResponseEvent]) -> list[dict[str, Any]]:
 
 
 def run_httpx(
-    out: Path, site: str, urls: list[str], parse: Parser, rules: DataRules
+    out: Path, site: str, urls: list[str], parse: Parser, rules: DataRules, robots: RobotsGate
 ) -> dict[str, Any]:
-    """One scrape with the httpx hooks, priced under each sample proxy label."""
+    """One scrape with the httpx hooks, priced under each assumed proxy label."""
     w, events = _watch(out, f"httpx-{site}", rules)
     headers = {"user-agent": USER_AGENT, **compression_headers()}
     with httpx.Client(
         event_hooks=sw_httpx.hooks(w, proxy="datacenter"), headers=headers, timeout=30
     ) as client:
         for url in urls:
+            if not robots.allowed(url):
+                continue
             try:
                 r = client.get(url)
             except httpx.RequestError as exc:
@@ -325,6 +331,7 @@ def main(argv: list[str] | None = None) -> int:
         ("webscraper.io", f"{laptops}?page=1"),
     ] + [(host, f"https://{host}/") for host in args.shopify]
 
+    robots = RobotsGate(USER_AGENT)
     results: dict[str, Any] = {
         "started_at": datetime.now(timezone.utc).isoformat(),
         "commit": _commit(),
@@ -337,7 +344,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     for site, urls, parse, rules in httpx_targets:
         print(f"httpx {site} ...", flush=True)
-        row = run_httpx(out, site, urls, parse, rules)
+        row = run_httpx(out, site, urls, parse, rules, robots)
         results["httpx"].append(row)
         dc = row["cost"]["datacenter"]["per_1000_usable_records"]
         print(
@@ -358,6 +365,8 @@ def main(argv: list[str] | None = None) -> int:
         try:
             for site, url in pw_targets:
                 print(f"playwright {site} ...", flush=True)
+                if not robots.allowed(url):
+                    continue
                 row = run_playwright(browser, out, site, url, args.repeats)
                 results["playwright"].append(row)
                 before, after = row["median_wire_bytes_before"], row["median_wire_bytes_after"]
@@ -387,6 +396,7 @@ def main(argv: list[str] | None = None) -> int:
             if d["label"] != "ok":
                 non_ok.append({"site": row["site"], **d})
     results["guard"] = {site: dict(c) for site, c in guard.items()}
+    results["robots"] = robots.checks
     results["guard_non_ok"] = non_ok
     results["finished_at"] = datetime.now(timezone.utc).isoformat()
     (out / "results.json").write_text(

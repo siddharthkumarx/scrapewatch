@@ -5,7 +5,8 @@ name: checks
 
 on:
   push:
-    branches: ["main"]
+    # main, and the release branch the owner names (fast-forwarded into main after review)
+    branches: ["main", "v0.1-finish"]
     paths:
       - "checks/request.yml"
 

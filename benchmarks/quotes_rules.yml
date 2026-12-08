@@ -1,0 +1,9 @@
+# Data rules for the held-run recording (benchmarks/held_run.py and the `scrapewatch check`
+# commands of the same request). docs/architecture.md section 7.
+schema_version: 1
+name: quotes
+key: [text]
+fields:
+  text: {type: string, required: true, min_length: 2, clean: [whitespace]}
+  author: {type: string, required: true, clean: [whitespace]}
+  tags: {type: array}
