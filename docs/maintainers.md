@@ -139,38 +139,70 @@ does not depend on it.
 
 ## Continue here
 
-Next item: **docs/build-progress.md item 25** (packaging and release workflow, publishing off).
-Items 1 to 24 are done and M4 is logged; stop before item 26 (the owner sends the README rules).
-Open: A§11.3 mentions `scrapewatch check --events`, which the CLI does not have (item 23 notes);
-the 64 KiB guard path is 2% over its p50 budget on the runner (docs/benchmarks.md, section d).
-Check that ci.yml and full.yml are green on the last commit of main before starting.
+State (2026-12-08): items 1 to 28 are built on branch `v0.1-finish`; item 26 (README)
+waits for the owner's approval; version `0.1.0`; nothing is on PyPI. The next step is the
+publish, which only the owner can start: the build session cannot push tags (its GitHub
+access is limited to branch pushes; docs/incidents.md, 2026-12-08), and PyPI and the
+repository settings need the owner's accounts.
 
-Notes for the next session:
+### What the owner does, in order
 
+1. Review `v0.1-finish`, then fast-forward `main`:
+   `git fetch origin && git checkout main && git merge --ff-only origin/v0.1-finish && git push origin main`.
+2. Release-candidate dry run (draft pre-release, nothing published):
+   `git tag -a v0.1.0-rc1 fae6e73 -m "scrapewatch 0.1.0rc1: first release candidate (draft release, not on PyPI)"`
+   and `git push origin v0.1.0-rc1`. fae6e73 is the last commit with version `0.1.0rc1`.
+   Check that the `release` workflow is green and that the draft pre-release
+   "scrapewatch 0.1.0rc1" has the wheel, the sdist and the CHANGELOG section. Delete the
+   draft afterwards if you like; keep the tag.
+3. PyPI Trusted Publishing, as for scrapeplanner: on pypi.org, *Your account → Publishing →
+   Add a new pending publisher*: PyPI project name `scrapewatch`, owner `siddharthkumarx`,
+   repository `scrapewatch`, workflow name `release.yml`, environment name `pypi`. No token
+   is created or stored anywhere.
+4. GitHub, *Settings → Environments → New environment* `pypi`, with yourself as required
+   reviewer (the publish job then waits for your approval).
+5. GitHub, *Settings → Secrets and variables → Actions → Variables*: new repository variable
+   `PYPI_PUBLISH` = `true` (release.yml's `publish` job runs only with it).
+6. Tag and push the release on the `main` commit the session prepared (the tag was made in
+   the session but could not be pushed, so make it again):
+   `git tag -a v0.1.0 <final v0.1-finish commit> -m "scrapewatch 0.1.0"` and
+   `git push origin v0.1.0`. release.yml checks that the tag matches the version, builds,
+   runs `twine check`, installs the wheel in a clean venv, drafts the GitHub release, and the
+   `publish` job uploads to PyPI after your approval in the `pypi` environment.
+7. Check: `pip install scrapewatch==0.1.0` in a clean venv, `scrapewatch --version` prints
+   `scrapewatch, version 0.1.0`, and https://pypi.org/project/scrapewatch/ shows the README
+   with its images (pinned to the `v0.1.0` tag, D27). Then publish the draft GitHub release.
+8. Repository settings from docs/repo-settings.md: About, website, topics, social preview
+   (`assets/social-preview.png`), private vulnerability reporting.
+
+### What the next session does after the publish
+
+- Add the PyPI version badge to the README (only now: never a broken badge), point the
+  website in docs/repo-settings.md at PyPI, tick docs/publish-checklist.md sections 3 and 4,
+  and start `0.1.1.dev0` with an `Unreleased` section in the CHANGELOG.
+- If the release date differs from 2026-12-08, correct it in CHANGELOG.md and CITATION.cff
+  in the same commit.
+- Open the first contributor issues (docs/readme-plan.md, "Launch notes").
+
+### Notes for any session
+
+- The real-data rule is permanent (D24): every public number comes from a committed run,
+  and `tests/test_public_words.py` must pass after every docs edit.
+- New numbers: a new `id` in `checks/request.yml` (enabled true), push the working branch,
+  wait for the `checks` workflow, pull, set `enabled: false`. Then
+  `uv sync --group dev --group visual --all-extras`, set `RUN` in `scripts/visuals/build.py`,
+  `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium uv run python scripts/visuals/build.py`, update
+  README.md, docs/benchmarks.md and recipes/README.md from the new files, and check the
+  visuals at 390 px, 1280 px and on a #0D1117 page (docs/maintainers.md, canvas rule).
 - Local gate: `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run
-  pytest -m "not live"`. Export `UV_SYSTEM_CERTS=1` and unset `UV_NATIVE_TLS`. Work with
-  `uv sync --python 3.12 --group dev --all-extras`, and run mypy also after
-  `uv sync --group dev --extra httpx` (CI's environment) before pushing integration tests.
-- Browser tests locally: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` (the locked Playwright
-  wants a newer browser build than the sandbox has; CI installs its own and never skips).
-  Crawlee's Playwright crawler needs Chromium's sandbox off as root (the test does that).
-- Confirm CI from the shell: the public API works without auth, e.g.
-  `curl -s "https://api.github.com/repos/siddharthkumarx/scrapewatch/actions/runs?head_sha=$(git rev-parse HEAD)"`.
-- `tests/conftest.py` runs every test in its own temporary working directory and clears
-  `SCRAPEWATCH_*` variables, so default history paths never touch the repository.
-- Runtime structure (`runtime.py`): response hooks `guard` then `cost`, record hook `checks`;
-  each hook fails open (counted in `monitor_errors`); integrations report their own failures
-  through `Watch.monitor_error`. `finish()` order: flush, aggregate (workers), cost, status,
-  verdict (fails closed), overhead, report (HTML and summary.json), store, alerts, prune,
+  pytest -m "not live"` (ruff also formats the Python blocks in Markdown files). Export
+  `UV_SYSTEM_CERTS=1` and unset `UV_NATIVE_TLS`. Browser tests locally:
+  `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+- Confirm CI from the shell: `curl -s "https://api.github.com/repos/siddharthkumarx/scrapewatch/actions/runs?head_sha=$(git rev-parse HEAD)"`.
+- `tests/conftest.py` runs every test in its own temporary directory and clears
+  `SCRAPEWATCH_*` variables. Tests that need an extra are marked `extras` and carry the
+  extra's name in their id (the reduced-motion render of the visuals is `playwright-*`).
+- Runtime structure (`runtime.py`): response hooks `guard` then `cost`, record hook
+  `checks`; each hook fails open (counted in `monitor_errors`). `finish()` order: flush,
+  aggregate, cost, status, verdict (fails closed), overhead, report, store, alerts, prune,
   close.
-- Guard inputs from integrations: `meta={"body_seen": False}` when the body was never read
-  (only status, header, cookie, URL and content-type signals apply); a body may be a prefix
-  when `body_bytes` (the full decoded length) is larger (`extract_features(total_bytes=)`).
-- `tests/perf/test_overhead.py` (architecture 15) times the hot paths; set
-  `SCRAPEWATCH_PERF_OUT=<file>` to keep its numbers as JSON. pytest treats `ResourceWarning` (and unraisable
-  exceptions) as errors: a dropped `HistoryStore` closes itself when collected, and
-  `tests/conftest.py` closes any history a test left open.
-- Tests that need an extra are marked `extras` and carry the extra's name in their id; the
-  extras jobs of full.yml run `-m "extras and not live" -k <extra>` without coverage.
-- Stop before item 26 (README): the owner sends the README rules first. After M4 (item 24),
-  post a five-line status.

@@ -548,50 +548,24 @@ v0.2 or later.
 
 ### 28. Release candidate checks `[v0.1]`
 
-- [ ] Scope: full local matrix, gitleaks, pip-audit, `full.yml` dispatched once on GitHub,
+- [x] Scope: full local matrix, gitleaks, pip-audit, `full.yml` dispatched once on GitHub,
   docs/incidents.md has at least the template, CHANGELOG `0.1.0` section, tag `v0.1.0`
   prepared but **not pushed** until the owner says "publish".
 - Done when: logged below and reported to the owner.
+- Notes: done on `v0.1-finish` (2026-12-08). Local matrix with all extras and Chromium:
+  1296 passed on 3.10, 3.11, 3.12 and 3.13, coverage 98.81% on each (3.12 and 3.13 also print
+  Python's own DeprecationWarning for `fork()` in a multi-threaded process, from the
+  multiprocessing test of the history store). gitleaks 8.24.3 (checksum verified): no leaks.
+  pip-audit: no known vulnerabilities after the filelock update. docs/incidents.md has the
+  template and the entries of the v0.1 finish. CHANGELOG has the 0.1.0 section; version
+  `0.1.0`. The tag `v0.1.0` was made in the session but cannot be pushed from it; the owner
+  makes and pushes it (docs/maintainers.md, "Continue here").
 
 ---
 
 ## Continue here
 
-Next item: **docs/build-progress.md item 25** (packaging and release workflow, publishing off).
-Items 1 to 24 are done and M4 is logged; stop before item 26 (the owner sends the README rules).
-Open: A§11.3 mentions `scrapewatch check --events`, which the CLI does not have (item 23 notes);
-the 64 KiB guard path is 2% over its p50 budget on the runner (docs/benchmarks.md, section d).
-Check that ci.yml and full.yml are green on the last commit of main before starting.
-
-Notes for the next session:
-
-- Local gate: `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run
-  pytest -m "not live"`. Export `UV_SYSTEM_CERTS=1` and unset `UV_NATIVE_TLS`. Work with
-  `uv sync --python 3.12 --group dev --all-extras`, and run mypy also after
-  `uv sync --group dev --extra httpx` (CI's environment) before pushing integration tests.
-- Browser tests locally: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` (the locked Playwright
-  wants a newer browser build than the sandbox has; CI installs its own and never skips).
-  Crawlee's Playwright crawler needs Chromium's sandbox off as root (the test does that).
-- Confirm CI from the shell: the public API works without auth, e.g.
-  `curl -s "https://api.github.com/repos/siddharthkumarx/scrapewatch/actions/runs?head_sha=$(git rev-parse HEAD)"`.
-- `tests/conftest.py` runs every test in its own temporary working directory and clears
-  `SCRAPEWATCH_*` variables, so default history paths never touch the repository.
-- Runtime structure (`runtime.py`): response hooks `guard` then `cost`, record hook `checks`;
-  each hook fails open (counted in `monitor_errors`); integrations report their own failures
-  through `Watch.monitor_error`. `finish()` order: flush, aggregate (workers), cost, status,
-  verdict (fails closed), overhead, report (HTML and summary.json), store, alerts, prune,
-  close.
-- Guard inputs from integrations: `meta={"body_seen": False}` when the body was never read
-  (only status, header, cookie, URL and content-type signals apply); a body may be a prefix
-  when `body_bytes` (the full decoded length) is larger (`extract_features(total_bytes=)`).
-- `tests/perf/test_overhead.py` (architecture 15) times the hot paths; set
-  `SCRAPEWATCH_PERF_OUT=<file>` to keep its numbers as JSON. pytest treats `ResourceWarning` (and unraisable
-  exceptions) as errors: a dropped `HistoryStore` closes itself when collected, and
-  `tests/conftest.py` closes any history a test left open.
-- Tests that need an extra are marked `extras` and carry the extra's name in their id; the
-  extras jobs of full.yml run `-m "extras and not live" -k <extra>` without coverage.
-- Stop before item 26 (README): the owner sends the README rules first. After M4 (item 24),
-  post a five-line status.
+See docs/maintainers.md, "Continue here" (the publish step and the owner's steps).
 
 ---
 
@@ -606,3 +580,4 @@ gitleaks and pip-audit result):
 | 2026-11-06 | M2 (after item 14) | 6e17034 | green in full.yml | green in full.yml | 1022 passed, 1 skipped (local; coverage 98.6%) | green in full.yml | full.yml run 42268117357 green (gitleaks job) | full.yml run 42268117357 green (pip-audit job, locked deps, all extras) | ci.yml run 42268117699 and full.yml run 42268117357 green on 6e17034; extras jobs now run the Parquet tests |
 | 2026-11-07 | M3 (after item 19) | 53d33ab | 1124 passed | 1124 passed | 1124 passed | 1124 passed | full.yml run 42363961916 green (gitleaks job) | no known vulnerabilities (local, locked deps, all extras) | local matrix with all extras and Chromium (`PW_CHROMIUM_PATH`), coverage 98.7%; ci.yml run 42363961935 green. 3.13 reports ResourceWarnings for SQLite connections left open by tests that never finish a Watch (follow-up: close them in fixtures) |
 | 2026-11-07 | M4 (after item 24) | 3c56f40 | 1213 collected, 0 failed | 1213 collected, 0 failed | 1213 collected, 0 failed | 1213 collected, 0 failed | full.yml run 42390064277 green (gitleaks job) | no known vulnerabilities (local, locked deps, all extras) | local matrix with all extras and Chromium (`PW_CHROMIUM_PATH`), coverage 98.81% on each version, no ResourceWarnings (now errors); ci.yml run 42390064262 green; benchmark in docs/benchmarks.md |
+| 2026-12-08 | v0.1 (after item 28) | ed6d639 | 1296 passed | 1296 passed | 1296 passed | 1296 passed | no leaks (local, gitleaks 8.24.3) | no known vulnerabilities (local, locked deps, all extras) | local matrix with all extras and Chromium, coverage 98.81% on each version; full.yml dispatched on the final head of `v0.1-finish` (see the next commit) |
