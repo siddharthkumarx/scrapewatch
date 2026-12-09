@@ -28,11 +28,13 @@ ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "checks" / "results"
 README = ROOT / "README.md"
 SVG = ROOT / "docs" / "images" / "battle.svg"
-START = "<!-- battle:start: written by scripts/visuals/battle_visual.py from metrics.json -->"
-END = "<!-- battle:end -->"
+README_HEADING = "## Battle-tested on real sites"
 DOC = ROOT / "docs" / "battle.md"
-HISTORY_START = "<!-- battle-history:start: written by scripts/visuals/battle_visual.py -->"
-HISTORY_END = "<!-- battle-history:end -->"
+HISTORY_HEADING = "### Runs"
+HISTORY_NOTE = (
+    "Written by `scripts/visuals/battle_visual.py` from each run's `metrics.json`; a test fails\n"
+    "when this table and the committed runs differ."
+)
 WIDTH = 92  # the README's prose width
 REPO = "https://github.com/siddharthkumarx/scrapewatch"
 CATEGORY_NAMES = {
@@ -125,8 +127,6 @@ def block(run: Path, first: Path | None) -> str:
     rel = run.relative_to(ROOT).as_posix()
     fa, catch, pages, sites = m["false_alarm"], m["catch"], m["pages"], m["sites"]
     lines = [
-        START,
-        "",
         '<p align="center">',
         f'  <img src="docs/images/battle.svg" width="760" alt="{esc(alt_text(m))}">',
         "</p>",
@@ -180,12 +180,11 @@ def block(run: Path, first: Path | None) -> str:
             "rate limits are met, how many pages past the end are read), so the runs compare "
             "label by label: [docs/battle.md](docs/battle.md#runs)."
         )
-    lines += ["", END]
     return "\n".join(_wrap(line) for line in lines)
 
 
 def _wrap(line: str) -> str:
-    """Wrap prose at the README's width; HTML and comment lines stay whole."""
+    """Wrap prose at the README's width; HTML lines stay whole."""
     if not line or line.startswith(("<", " ")):
         return line
     indent = "  " if line.startswith("- ") else ""
@@ -197,7 +196,7 @@ def _wrap(line: str) -> str:
 def history_table(found: list[Path]) -> str:
     """docs/battle.md's table of every committed run, oldest first."""
     rows = [
-        HISTORY_START,
+        HISTORY_NOTE,
         "",
         "| Run | Rules | Sites reached | Pages scored | False alarms | Problems caught "
         "| Empty pages caught | Redirects caught | Rate limits met | In review |",
@@ -220,22 +219,34 @@ def history_table(found: list[Path]) -> str:
             f"| {pct(catch['rate'])} ({catch['count']} of {catch['base']}) "
             f"| {caught('empty')} | {caught('redirect')} | {met} | {m['pages']['in_review']} |"
         )
-    rows += ["", HISTORY_END]
     return "\n".join(rows)
 
 
-def replace_block(current: str, start: str, end: str, new_block: str, name: str) -> str:
-    pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.S)
-    if not pattern.search(current):
-        raise SystemExit(f"{name} has no {start}")
-    return pattern.sub(lambda _: new_block, current)
+def replace_section(current: str, heading: str, new_body: str, name: str) -> str:
+    """Replace the body under ``heading`` up to the next heading of the same or higher level.
+
+    Sections are found by their headings, so the public files carry no marker comments.
+    """
+    lines = current.split("\n")
+    if heading not in lines:
+        raise SystemExit(f"{name} has no heading {heading!r}")
+    start = lines.index(heading)
+    level = len(heading.split(" ", 1)[0])
+    end = start + 1
+    while end < len(lines):
+        mark = lines[end].split(" ", 1)[0]
+        if mark and set(mark) == {"#"} and len(mark) <= level:
+            break
+        end += 1
+    return "\n".join([*lines[: start + 1], "", new_body, "", *lines[end:]])
 
 
 def readme_text(current: str, new_block: str) -> str:
-    pattern = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
-    if not pattern.search(current):
-        raise SystemExit("README.md has no battle block")
-    return pattern.sub(lambda _: new_block, current)
+    return replace_section(current, README_HEADING, new_block, "README.md")
+
+
+def docs_text(current: str, table: str) -> str:
+    return replace_section(current, HISTORY_HEADING, table, "docs/battle.md")
 
 
 def svg(run: Path) -> str:
@@ -328,7 +339,7 @@ def main(argv: list[str]) -> int:
     current = README.read_text("utf-8")
     wanted = readme_text(current, block(latest, first))
     doc = DOC.read_text("utf-8")
-    doc_wanted = replace_block(doc, HISTORY_START, HISTORY_END, history_table(found), "docs")
+    doc_wanted = docs_text(doc, history_table(found))
     if "--check" in argv:
         if wanted != current or doc_wanted != doc:
             print("a battle block is not what metrics.json says", file=sys.stderr)

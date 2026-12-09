@@ -31,6 +31,9 @@ def test_battle_svg_describes_the_newest_run() -> None:
 
 def test_docs_battle_table_lists_every_run() -> None:
     doc = bv.DOC.read_text("utf-8")
-    assert doc == bv.replace_block(
-        doc, bv.HISTORY_START, bv.HISTORY_END, bv.history_table(bv.runs()), "docs"
-    )
+    assert doc == bv.docs_text(doc, bv.history_table(bv.runs()))
+
+
+def test_public_files_carry_no_html_comments() -> None:
+    for path in (bv.README, bv.DOC):
+        assert "<!--" not in path.read_text("utf-8"), path.name

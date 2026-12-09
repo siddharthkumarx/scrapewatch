@@ -170,14 +170,10 @@ record the numbers before and after here.
 Written by `scripts/visuals/battle_visual.py` from each run's `metrics.json`; a test fails
 when this table and the committed runs differ.
 
-<!-- battle-history:start: written by scripts/visuals/battle_visual.py -->
-
 | Run | Rules | Sites reached | Pages scored | False alarms | Problems caught | Empty pages caught | Redirects caught | Rate limits met | In review |
 |---|---|---|---|---|---|---|---|---|---|
 | [battle-2026-12-08](../checks/results/battle-2026-12-08/) | 2026.11.0 | 293 of 293 | 765 | 0.5% (3 of 617) | 65.5% (97 of 148) | 0 of 46 | 0 of 4 | 84 | 2 |
 | [battle-2026-12-08-r2](../checks/results/battle-2026-12-08-r2/) | 2026.12.0 | 292 of 293 | 790 | 0% (0 of 645) | 60.7% (88 of 145) | 5 of 61 | 4 of 4 | 66 | 4 |
-
-<!-- battle-history:end -->
 
 ### First loop: rules 2026.11.0 to 2026.12.0
 

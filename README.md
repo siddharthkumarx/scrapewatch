@@ -215,8 +215,6 @@ Run summaries and reports: [recipes/README.md](recipes/README.md).
 
 ## Battle-tested on real sites
 
-<!-- battle:start: written by scripts/visuals/battle_visual.py from metrics.json -->
-
 <p align="center">
   <img src="docs/images/battle.svg" width="760" alt="Battle run of 8 Dec 2026 on 292 public sites: false alarms 0% (0 of 645 pages that were fine), problems caught 60.7% (88 of 145 pages that were empty, refused or broken); 790 pages scored, rules 2026.12.0.">
 </p>
@@ -247,8 +245,6 @@ run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48185347837)):
   rate limits 84 of 84. The problem pages differ from run to run (how many rate limits are
   met, how many pages past the end are read), so the runs compare label by label:
   [docs/battle.md](docs/battle.md#runs).
-
-<!-- battle:end -->
 
 ## Benchmarks on public practice sites
 
