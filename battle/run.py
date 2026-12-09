@@ -71,6 +71,10 @@ from scrapewatch.integrations import httpx as sw_httpx
 EXCERPT_MAX = 300
 BROWSER_TIMEOUT_MS = 30_000
 SETTLE_MS = 8_000  # wait for network idle after load (an interstitial may move on)
+# A page whose script never yields would block page.content() for good: one browser read
+# gets this long in all, and one site (pacing waits included) gets SITE_DEADLINE_S.
+BROWSER_READ_S = 60
+SITE_DEADLINE_S = 420
 BLOCKED_TYPES = frozenset({"image", "media", "font"})
 
 
@@ -204,7 +208,9 @@ class Reader:
                         else None
                     ),
                 )
-                try:
+
+                async def load() -> dict[str, Any]:
+                    nonlocal html, text
                     await page.goto(url, wait_until="load", timeout=BROWSER_TIMEOUT_MS)
                     # A page that keeps polling never goes idle: the wait just ends.
                     with contextlib.suppress(Exception):
@@ -221,12 +227,15 @@ class Reader:
                             await page.wait_for_timeout(1500)
                     else:
                         title = None
-                    rec = {
+                    return {
                         "status": nav[-1] if nav else None,
                         "statuses": nav[:6],
                         "final": path_of(page.url, host),
                         "title": (title or None) and " ".join(title.split())[:200],
                     }
+
+                try:
+                    rec = await asyncio.wait_for(load(), BROWSER_READ_S)
                 except Exception as exc:
                     rec = {
                         "status": nav[-1] if nav else None,
@@ -234,7 +243,8 @@ class Reader:
                         "error": type(exc).__name__,
                     }
             finally:
-                await ctx.close()
+                with contextlib.suppress(Exception):
+                    await asyncio.wait_for(ctx.close(), 15)
                 self.pace.done(host)
         rec["elapsed_ms"] = round((time.perf_counter() - t0) * 1000, 1)
         if rec.get("error") and rec.get("status") is not None and not html:
@@ -493,7 +503,9 @@ async def main_async(args: argparse.Namespace) -> int:
                 async def one(site: Site) -> None:
                     async with sem:
                         try:
-                            sr = await reader.run_site(site)
+                            sr = await asyncio.wait_for(reader.run_site(site), SITE_DEADLINE_S)
+                        except asyncio.TimeoutError:
+                            sr = SiteRun(site, stopped="site deadline")
                         except Exception as exc:  # one site never stops the shard
                             sr = SiteRun(
                                 site, stopped=f"battle error {type(exc).__name__}: {exc}"[:200]

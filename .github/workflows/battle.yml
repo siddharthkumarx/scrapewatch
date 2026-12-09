@@ -7,7 +7,8 @@
 # repository). This public repository gets aggregates only: proof/runs/<id>.json, the proof/
 # folder, the README section and its picture. Logs print counts, and no job uploads an
 # artifact. Fail closed: without both secrets, or when a push to the vault fails, the run
-# stops and publishes nothing.
+# stops and publishes nothing. A shard that ends without pushing (a runner GitHub shut down)
+# leaves its sites unread; the publish gate then decides whether enough were reached.
 name: battle
 
 on:
@@ -101,6 +102,7 @@ jobs:
 
   publish:
     needs: read
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -135,11 +137,12 @@ jobs:
       - run: uv sync --python 3.12 --extra httpx --group visual
 
       # Actions minutes of this run (every job's wall time, from the jobs API), recorded in
-      # the metrics; the slowest shard must stay under the 30-minute job limit.
-      - name: Actions minutes
+      # the metrics; the slowest shard must stay under the 30-minute job limit. Fails when a
+      # shard's push to the vault failed, or the jobs cannot be read (fail closed).
+      - name: Actions minutes and vault pushes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: uv run python -m battle.actions --repo "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --out battle-actions.json
+        run: uv run python -m battle.actions --repo "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --out battle-actions.json --require-pushes
 
       - name: Metrics and publish gate
         id: metrics

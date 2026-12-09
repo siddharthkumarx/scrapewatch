@@ -240,10 +240,14 @@ and `ssh-key`). Without them the run fails and publishes nothing.
    20 minutes so each job stays under 30. A site's shard is the CRC32 of its host, so a host
    is read by one job only. Each shard pushes its features and review files to the vault
    (`staging/<workflow run>/shard-<n>/`); a shard that cannot push fails, and then the run
-   publishes nothing. The log prints counts only.
+   publishes nothing. A shard whose runner GitHub shuts down ends without pushing: its sites
+   count as not reached, and the publish gate decides. One browser read gets 60 seconds in
+   all and one site 7 minutes (pacing waits included), so a page whose script never yields
+   cannot stall a shard. The log prints counts only.
 2. `publish`, first step: the run's Actions minutes (every job's wall time from the jobs
    API, `battle/actions.py`) go into the metrics under `run.actions`, with the slowest
-   shard and whether every shard stayed under 30 minutes.
+   shard, whether every shard stayed under 30 minutes, and the shards pushed, lost and
+   failed. A failed push, or jobs that cannot be read, stop the run here.
 3. `publish`: merges the shards from the vault, applies the vault's `labels.yaml`, computes
    the metrics and passes them through scrapewatch's own publish gate: a run that reached
    fewer than 70% of the listed sites is held and not published. A published run goes to

@@ -8,6 +8,12 @@ API's ``started_at`` and ``completed_at``; the job still running (publish) count
 ``billable_minutes`` rounds every job up to a whole minute, as GitHub bills private
 repositories (public repositories run free); ``longest_read_minutes`` is the slowest shard,
 which must stay under the 30-minute job limit.
+
+It also counts the shards that pushed to the vault (``shards_pushed``), the shards whose push
+failed (``push_failed``) and the shards that ended without pushing, such as a runner that
+GitHub shut down (``shards_lost``). With ``--require-pushes`` the command fails when a push
+failed or the jobs cannot be read: then the run publishes nothing (fail closed). A lost
+shard only leaves its sites unread; the publish gate decides whether enough were reached.
 """
 
 from __future__ import annotations
@@ -25,6 +31,7 @@ import httpx
 
 API = "https://api.github.com"
 JOB_LIMIT_MINUTES = 30
+PUSH_STEP = "Push the shard to the vault"
 
 
 def _t(s: str | None) -> datetime | None:
@@ -41,6 +48,13 @@ def summarise(jobs: list[dict[str, Any]], now: datetime) -> dict[str, Any]:
         minutes = max(0.0, (end - start).total_seconds() / 60)
         rows.append({"name": j.get("name", ""), "minutes": round(minutes, 2)})
     reads = [r["minutes"] for r in rows if r["name"].startswith("read")]
+    pushes = [
+        next(
+            (s.get("conclusion") for s in j.get("steps") or [] if s.get("name") == PUSH_STEP), None
+        )
+        for j in jobs
+        if str(j.get("name", "")).startswith("read")
+    ]
     return {
         "jobs": len(rows),
         "minutes": round(sum(r["minutes"] for r in rows), 1),
@@ -49,6 +63,9 @@ def summarise(jobs: list[dict[str, Any]], now: datetime) -> dict[str, Any]:
         "longest_read_minutes": round(max(reads), 1) if reads else None,
         "job_limit_minutes": JOB_LIMIT_MINUTES,
         "within_limit": all(m < JOB_LIMIT_MINUTES for m in reads),
+        "shards_pushed": pushes.count("success"),
+        "push_failed": pushes.count("failure"),
+        "shards_lost": sum(1 for p in pushes if p not in ("success", "failure")),
         "source": "GitHub Actions jobs API (started_at, completed_at)",
     }
 
@@ -77,6 +94,11 @@ def main() -> int:
     ap.add_argument("--repo", required=True)
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument(
+        "--require-pushes",
+        action="store_true",
+        help="exit 1 when a shard's vault push failed or the jobs cannot be read",
+    )
     args = ap.parse_args()
     try:
         jobs = fetch(args.repo, args.run_id, os.environ.get("GITHUB_TOKEN"))
@@ -85,6 +107,9 @@ def main() -> int:
         out = {"error": f"jobs API: {type(exc).__name__}"}
     Path(args.out).write_text(json.dumps(out, indent=1) + "\n", "utf-8")
     print(json.dumps(out))
+    if args.require_pushes and ("error" in out or out["push_failed"] or not out["shards_pushed"]):
+        print("a shard's vault push failed (or cannot be checked): nothing is published")
+        return 1
     return 0
 
 
