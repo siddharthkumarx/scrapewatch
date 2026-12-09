@@ -19,7 +19,7 @@ import asyncio
 import json
 import re
 import sys
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -432,7 +432,7 @@ async def main_async(args: argparse.Namespace) -> int:
     ]
     if args.only:
         cands = [c for c in cands if c["host"] in args.only]
-    today = datetime.now(tz=timezone.utc).date()
+    today = datetime.now(tz=UTC).date()
     sem = asyncio.Semaphore(args.concurrency)
     hints: dict[str, dict[str, Any]] = {}
     if vault.sites_file().exists():

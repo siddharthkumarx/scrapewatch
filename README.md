@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://pypi.org/project/scrapewatch/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/scrapewatch?style=flat&color=0B7468&label=PyPI"></a>
   <a href="https://github.com/siddharthkumarx/scrapewatch/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/siddharthkumarx/scrapewatch/ci.yml?branch=main&style=flat&label=CI"></a>
-  <a href="pyproject.toml"><img alt="Python 3.10 to 3.13" src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-0B7468?style=flat"></a>
+  <a href="pyproject.toml"><img alt="Python 3.11 to 3.14" src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-0B7468?style=flat"></a>
   <a href="docs/build-progress.md#milestone-log"><img alt="Coverage 98.8%" src="https://img.shields.io/badge/coverage-98.8%25-0B7468?style=flat"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0B7468?style=flat"></a>
 </p>
@@ -51,7 +51,7 @@ pip install "scrapewatch[httpx]"        # with the httpx integration
 pip install "git+https://github.com/siddharthkumarx/scrapewatch"   # the latest code on main
 ```
 
-Python 3.10 to 3.13. The core needs four packages (pydantic, PyYAML, jsonschema, click).
+Python 3.11 to 3.14. The core needs four packages (pydantic, PyYAML, jsonschema, click).
 Integrations are extras: `[httpx]`, `[requests]`, `[playwright]`, `[scrapy]`, `[crawlee]`,
 `[parquet]`, or `[all]`.
 

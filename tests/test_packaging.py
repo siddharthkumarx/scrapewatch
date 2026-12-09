@@ -82,7 +82,7 @@ def test_metadata_for_search(dist: Path) -> None:
     meta = _metadata(dist)
     assert meta["Name"] == "scrapewatch"
     assert meta["Version"] == __version__
-    assert meta["Requires-Python"] == ">=3.10"
+    assert meta["Requires-Python"] == ">=3.11"
     assert meta["License-Expression"] == "MIT"
     assert meta["Author"] == "Siddharth Kumar"
     assert "block, captcha and empty pages" in meta["Summary"]

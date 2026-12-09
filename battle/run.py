@@ -30,7 +30,7 @@ import time
 import zlib
 from collections import Counter
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -464,7 +464,7 @@ async def main_async(args: argparse.Namespace) -> int:
     out = Path(args.out)
     (out / "sites").mkdir(parents=True, exist_ok=True)
     (out / "review").mkdir(parents=True, exist_ok=True)
-    started = datetime.now(tz=timezone.utc)
+    started = datetime.now(tz=UTC)
     pace = HostPace()
     for s in sites:  # one shared edge for every hosted store of a platform
         if shared_edge(s.host, s.category):
@@ -489,7 +489,7 @@ async def main_async(args: argparse.Namespace) -> int:
                     async with sem:
                         try:
                             sr = await asyncio.wait_for(reader.run_site(site), SITE_DEADLINE_S)
-                        except asyncio.TimeoutError:
+                        except TimeoutError:
                             sr = SiteRun(site, stopped="site deadline")
                         except Exception as exc:  # one site never stops the shard
                             sr = SiteRun(
@@ -518,7 +518,7 @@ async def main_async(args: argparse.Namespace) -> int:
         "shards": args.shards,
         "sites": len(sites),
         "started": started.isoformat(timespec="seconds"),
-        "finished": datetime.now(tz=timezone.utc).isoformat(timespec="seconds"),
+        "finished": datetime.now(tz=UTC).isoformat(timespec="seconds"),
         "robots_requests": robots_requests,
         "user_agent": USER_AGENT,
         "browser_user_agent_suffix": AGENT_TOKEN,

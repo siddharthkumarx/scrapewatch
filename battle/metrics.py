@@ -20,7 +20,7 @@ import math
 import shutil
 import sys
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -390,7 +390,7 @@ def main() -> int:
         "run": {
             "id": args.id,
             "date": args.date,
-            "computed": datetime.now(tz=timezone.utc).isoformat(timespec="seconds"),
+            "computed": datetime.now(tz=UTC).isoformat(timespec="seconds"),
             "scrapewatch_version": earlier.get("scrapewatch_version") or scrapewatch.__version__,
             "rules_version": earlier.get("rules_version") or bundled_rules().rules_version,
             "sites_built": sl.built.isoformat(),

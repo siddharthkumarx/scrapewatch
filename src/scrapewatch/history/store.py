@@ -10,7 +10,7 @@ import statistics
 import threading
 import weakref
 from collections.abc import Iterable, Sequence
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import TracebackType
 from typing import Any
@@ -56,7 +56,7 @@ def path_pattern(url: str) -> str:
 
 
 def _iso(dt: datetime | None) -> str | None:
-    return dt.astimezone(timezone.utc).isoformat() if dt else None
+    return dt.astimezone(UTC).isoformat() if dt else None
 
 
 def _release(conn: sqlite3.Connection, pid: int) -> None:
@@ -312,7 +312,7 @@ class HistoryStore:
         groups: dict[tuple[str, str], list[int]] = {}
         for r in rows:
             groups.setdefault((r["domain"], r["path_pattern"]), []).append(int(r["body_bytes"]))
-        stamp = _iso(now or datetime.now(tz=timezone.utc))
+        stamp = _iso(now or datetime.now(tz=UTC))
         out = []
         for (domain, pattern), sizes in sorted(groups.items()):
             run_p50 = float(statistics.median(sizes))
@@ -499,7 +499,7 @@ class HistoryStore:
         ``keep_runs`` most recent runs of each name; run rows (and their findings) older than
         365 days go. Run rows are otherwise kept.
         """
-        now = now or datetime.now(tz=timezone.utc)
+        now = now or datetime.now(tz=UTC)
         event_cutoff = _iso(now - timedelta(days=keep_event_days))
         run_cutoff = _iso(now - timedelta(days=RUN_ROWS_KEEP_DAYS))
         old_runs = [

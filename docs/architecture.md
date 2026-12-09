@@ -1465,9 +1465,10 @@ records `overhead_ms_p50` so a user can see the monitor's cost in their own repo
 
 ## 17. Compatibility and versioning
 
-- Python 3.10, 3.11, 3.12, 3.13 (3.14 added when every extra supports it).
+- Python 3.11, 3.12, 3.13, 3.14 (3.10 left in 0.2.0: it reached its end of life in October
+  2026). The core matrix runs on all four; the extras are tested on 3.12.
 - Framework ranges: httpx ≥ 0.24 < 1; requests ≥ 2.28; playwright ≥ 1.40; scrapy ≥ 2.11;
-  crawlee ≥ 1.0 < 2; pyarrow ≥ 15 (Python 3.10 users get the last pyarrow that supports it).
+  crawlee ≥ 1.0 < 2; pyarrow ≥ 15.
 - Operating systems: Linux, macOS, Windows (the gate uses `os.replace` and a lock file that
   works on all three; no `fcntl`).
 - Versioning: 0.x may change the API in a minor release with a changelog entry and a

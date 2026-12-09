@@ -5,7 +5,7 @@ import os
 import sqlite3
 import sys
 import warnings
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -177,7 +177,7 @@ def _store_with_runs(
     tmp_path: Path, verdicts: list[VerdictStatus]
 ) -> tuple[HistoryStore, list[Run]]:
     store = open_store(tmp_path)
-    t0 = datetime(2026, 11, 1, tzinfo=timezone.utc)
+    t0 = datetime(2026, 11, 1, tzinfo=UTC)
     runs = []
     for i, v in enumerate(verdicts):
         run = _run("books", v, t0 + timedelta(hours=i), records=100 + 10 * i)
@@ -199,10 +199,10 @@ def _store_with_runs(
 def test_baseline_uses_only_passing_runs(tmp_path: Path) -> None:
     p, h = VerdictStatus.PASS, VerdictStatus.HOLD
     store, runs = _store_with_runs(tmp_path, [p, h, p, h, p])
-    crashed = _run("books", p, datetime(2026, 11, 2, tzinfo=timezone.utc))
+    crashed = _run("books", p, datetime(2026, 11, 2, tzinfo=UTC))
     crashed.status = RunStatus.CRASHED
     store.finish_run(crashed)
-    store.finish_run(_run("other", p, datetime(2026, 11, 3, tzinfo=timezone.utc)))
+    store.finish_run(_run("other", p, datetime(2026, 11, 3, tzinfo=UTC)))
     base = compute_baseline(store, "books")
     passing = [runs[4].run_id, runs[2].run_id, runs[0].run_id]
     assert base.run_ids == passing  # most recent first
@@ -285,7 +285,7 @@ def test_attached_worker_never_updates_run_row(tmp_path: Path) -> None:
 
 def test_prune_deletes_by_window_and_keeps_run_rows(tmp_path: Path) -> None:
     store = open_store(tmp_path)
-    now = datetime(2026, 11, 6, tzinfo=timezone.utc)
+    now = datetime(2026, 11, 6, tzinfo=UTC)
     runs = []
     for i in range(4):
         run = _run("books", VerdictStatus.PASS, now - timedelta(days=40 - i))
@@ -349,7 +349,7 @@ def test_size_baseline_grouping_golden(tmp_path: Path) -> None:
         ev.guard = GuardResult(label=GuardLabel(spec.get("label", "ok")))
         events.append(ev)
     store.write_events(events)
-    now = datetime(2026, 11, 6, tzinfo=timezone.utc)
+    now = datetime(2026, 11, 6, tzinfo=UTC)
     assert store.update_size_baselines("r1", now=now) == len(golden["expected"])
     for exp in golden["expected"]:
         got = store.size_baseline(exp["domain"], exp["path_pattern"])

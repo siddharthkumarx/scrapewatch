@@ -115,6 +115,8 @@ file from a colleague cannot run code.
 current release. Until 1.0, a minor version may change the API with a changelog entry; after
 1.0, semver. The data model has its own `schema_version` and the rules file its own
 `rules_version`, each with a migration path.
+Changed in 0.2.0: Python 3.10 reached its end of life in October 2026 and is no longer
+supported; the range is 3.11 to 3.14.
 
 **D18. Lean CI while private.** One job on one Python for every push; matrix, extras, secret
 scanning and dependency audit on dispatch only; docs-only pushes skip CI. Actions minutes are

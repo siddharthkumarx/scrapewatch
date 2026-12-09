@@ -8,7 +8,7 @@ tests/report/test_html.py (see its docstring), with a reason in the commit messa
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from scrapewatch.models import (
@@ -32,7 +32,7 @@ from scrapewatch.models import (
 )
 
 HERE = Path(__file__).parent
-T0 = datetime(2026, 11, 5, 14, 12, 0, tzinfo=timezone.utc)
+T0 = datetime(2026, 11, 5, 14, 12, 0, tzinfo=UTC)
 RUN_ID = "9a1b2c3d4e5f60718293a4b5c6d7e8f9"
 
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 import sys
+from datetime import UTC
 from pathlib import Path
 from typing import Any, NoReturn
 
@@ -467,7 +468,7 @@ def alert() -> None:
 def alert_test(channel: str | None) -> int:
     """Send a test alert to configured channels (or only --channel). Exit 1 if any failed."""
     import os
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from scrapewatch.alerts.base import CHANNEL_ORDER, AlertPayload, deliver
 
@@ -476,7 +477,7 @@ def alert_test(channel: str | None) -> int:
         name="scrapewatch-test",
         verdict="warn",
         reasons=["This is a test alert from `scrapewatch alert test`; nothing is wrong."],
-        started_at=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        started_at=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
     )
     results = deliver(payload, channels_wanted=[channel] if channel else None, env=os.environ)
     if not results:

@@ -31,7 +31,7 @@ import sys
 import time
 from collections import Counter
 from collections.abc import Callable, Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -333,7 +333,7 @@ def main(argv: list[str] | None = None) -> int:
 
     robots = RobotsGate(USER_AGENT)
     results: dict[str, Any] = {
-        "started_at": datetime.now(timezone.utc).isoformat(),
+        "started_at": datetime.now(UTC).isoformat(),
         "commit": _commit(),
         "python": sys.version.split()[0],
         "user_agent": USER_AGENT,
@@ -398,7 +398,7 @@ def main(argv: list[str] | None = None) -> int:
     results["guard"] = {site: dict(c) for site, c in guard.items()}
     results["robots"] = robots.checks
     results["guard_non_ok"] = non_ok
-    results["finished_at"] = datetime.now(timezone.utc).isoformat()
+    results["finished_at"] = datetime.now(UTC).isoformat()
     (out / "results.json").write_text(
         json.dumps(results, indent=2, sort_keys=False), encoding="utf-8"
     )

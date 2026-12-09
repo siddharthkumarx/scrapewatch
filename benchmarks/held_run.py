@@ -23,7 +23,7 @@ import json
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -150,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     robots = RobotsGate(USER_AGENT)
     results: dict[str, Any] = {
-        "started_at": datetime.now(timezone.utc).isoformat(),
+        "started_at": datetime.now(UTC).isoformat(),
         "user_agent": USER_AGENT,
         "site": "quotes.toscrape.com",
         "runs": [],
@@ -168,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
         for reason in row["reasons"]:
             print(f"    - {reason}", flush=True)
     results["robots"] = robots.checks
-    results["finished_at"] = datetime.now(timezone.utc).isoformat()
+    results["finished_at"] = datetime.now(UTC).isoformat()
     (out / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
     return 0
 

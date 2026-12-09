@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from battle.actions import PUSH_STEP, summarise
 
-NOW = datetime(2026, 12, 9, 13, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 9, 13, 0, tzinfo=UTC)
 
 
 def job(name: str, start: str, end: str | None, push: str | None) -> dict[str, Any]:

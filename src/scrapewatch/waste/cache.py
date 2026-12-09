@@ -31,7 +31,7 @@ import hashlib
 import threading
 import time
 from collections.abc import Mapping
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from types import TracebackType
 from typing import TYPE_CHECKING
@@ -173,7 +173,7 @@ class ConditionalCache:
         if status not in (200, 304):
             return False
         key = self.key(url)
-        now = datetime.now(tz=timezone.utc).isoformat()
+        now = datetime.now(tz=UTC).isoformat()
         etag = _header(headers, "etag")
         last_modified = _header(headers, "last-modified")
         with self._lock:

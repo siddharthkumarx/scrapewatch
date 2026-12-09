@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta, timezone, tzinfo
+from datetime import UTC, date, datetime, time, timedelta, timezone, tzinfo
 from email.utils import parsedate_to_datetime
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -114,7 +114,7 @@ def _zone(text: str | None, value: str) -> tzinfo | None:
         return None
     upper = text.upper()
     if upper in _UTC_NAMES:
-        return timezone.utc
+        return UTC
     m = re.fullmatch(r"([+-])(\d{2}):?(\d{2})?", text)
     if m:
         delta = timedelta(hours=int(m.group(2)), minutes=int(m.group(3) or 0))
@@ -176,7 +176,7 @@ def _reference(options: Mapping[str, Any]) -> datetime | None:
         ref = datetime.fromisoformat(ref.replace("Z", "+00:00"))
     if not isinstance(ref, datetime) or ref.tzinfo is None:
         raise ValueError("reference_time must be an ISO 8601 datetime with a zone")
-    return ref.astimezone(timezone.utc)
+    return ref.astimezone(UTC)
 
 
 def _parse_text(text: str, options: Mapping[str, Any]) -> _Parsed:
@@ -224,8 +224,8 @@ def _parse_text(text: str, options: Mapping[str, Any]) -> _Parsed:
 
 
 def _epoch(n: int) -> _Parsed:
-    dt = datetime.fromtimestamp(n / 1000 if n >= 10**12 else n, tz=timezone.utc)
-    return _Parsed(dt.date(), dt.time(), timezone.utc)
+    dt = datetime.fromtimestamp(n / 1000 if n >= 10**12 else n, tz=UTC)
+    return _Parsed(dt.date(), dt.time(), UTC)
 
 
 def _relative(m: re.Match[str], options: Mapping[str, Any], value: str) -> _Parsed:
@@ -241,7 +241,7 @@ def _relative(m: re.Match[str], options: Mapping[str, Any], value: str) -> _Pars
         raise _FlagError("relative", f"{value!r}: {unit}s have no fixed length")
     n = 1 if groups["n"].lower() in ("a", "an", "one") else int(groups["n"])
     dt = ref - timedelta(seconds=n * _SECONDS[unit])
-    return _Parsed(dt.date(), dt.time(), timezone.utc, note="relative")
+    return _Parsed(dt.date(), dt.time(), UTC, note="relative")
 
 
 def _assume(options: Mapping[str, Any]) -> tzinfo | None:
@@ -249,7 +249,7 @@ def _assume(options: Mapping[str, Any]) -> tzinfo | None:
     if name is None:
         return None
     if str(name).upper() in _UTC_NAMES:
-        return timezone.utc
+        return UTC
     return ZoneInfo(str(name))
 
 
@@ -260,7 +260,7 @@ def _localize(day: date, clock: time, zone: tzinfo, value: str) -> datetime:
         return local
     early, late = local.replace(fold=0), local.replace(fold=1)
     if early.utcoffset() != late.utcoffset():
-        round_trip = early.astimezone(timezone.utc).astimezone(zone).replace(tzinfo=None)
+        round_trip = early.astimezone(UTC).astimezone(zone).replace(tzinfo=None)
         if round_trip != local.replace(tzinfo=None):
             raise _FlagError("nonexistent_time", f"{value!r} does not exist in {zone} (DST change)")
         raise _FlagError("ambiguous_time", f"{value!r} happens twice in {zone} (DST change)")
@@ -268,7 +268,7 @@ def _localize(day: date, clock: time, zone: tzinfo, value: str) -> datetime:
 
 
 def _iso(dt: datetime) -> str:
-    dt = dt.astimezone(timezone.utc)
+    dt = dt.astimezone(UTC)
     spec = "seconds" if not dt.microsecond else "milliseconds"
     if dt.microsecond % 1000:
         spec = "microseconds"
@@ -288,7 +288,7 @@ def _render(parsed: _Parsed, options: Mapping[str, Any], value: str) -> str:
         raise _FlagError("naive", f"{value!r} has no time zone; set clean_options assume_tz")
     dt = _localize(parsed.day, parsed.clock, zone, value)
     if output == "date":
-        return dt.astimezone(timezone.utc).date().isoformat()
+        return dt.astimezone(UTC).date().isoformat()
     return _iso(dt)
 
 

@@ -23,7 +23,7 @@ import json
 import math
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -102,7 +102,7 @@ def main() -> int:
     args = ap.parse_args()
     try:
         jobs = fetch(args.repo, args.run_id, os.environ.get("GITHUB_TOKEN"))
-        out = summarise(jobs, datetime.now(tz=timezone.utc))
+        out = summarise(jobs, datetime.now(tz=UTC))
     except httpx.HTTPError as exc:  # the run is still published; the minutes say why not
         out = {"error": f"jobs API: {type(exc).__name__}"}
     Path(args.out).write_text(json.dumps(out, indent=1) + "\n", "utf-8")

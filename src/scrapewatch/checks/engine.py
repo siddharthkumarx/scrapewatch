@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Mapping
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -484,7 +484,7 @@ def check(
             batch=batch,
         )
         run.status = RunStatus.FINISHED
-        run.finished_at = datetime.now(timezone.utc)
+        run.finished_at = datetime.now(UTC)
         if store is not None:
             store.write_field_stats(run.run_id, batch.stats.result())
             store.write_value_hashes(run.run_id, batch.value_hashes)

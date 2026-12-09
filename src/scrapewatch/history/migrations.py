@@ -8,7 +8,7 @@ by a newer scrapewatch (higher version than :data:`LATEST`) is refused with ``Hi
 from __future__ import annotations
 
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from scrapewatch.errors import HistoryError
 
@@ -69,7 +69,7 @@ def migrate(conn: sqlite3.Connection) -> list[int]:
         )
     applied: list[int] = []
     for target in sorted(v for v in MIGRATIONS if v > version):
-        now = datetime.now(tz=timezone.utc).isoformat()
+        now = datetime.now(tz=UTC).isoformat()
         with conn:
             conn.execute(
                 "CREATE TABLE IF NOT EXISTS migrations "

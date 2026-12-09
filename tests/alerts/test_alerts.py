@@ -9,7 +9,7 @@ import json
 import os
 import threading
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.message import EmailMessage
 from pathlib import Path
 from typing import Any, ClassVar
@@ -33,7 +33,7 @@ REGEN = os.environ.get("SCRAPEWATCH_REGEN_GOLDEN") == "1"
 
 
 def _run(**verdict: Any) -> Run:
-    t0 = datetime(2026, 11, 5, 14, 12, tzinfo=timezone.utc)
+    t0 = datetime(2026, 11, 5, 14, 12, tzinfo=UTC)
     per_usable = 0.41 / 390
     return Run(
         run_id="9a1b2c3d4e5f60718293a4b5c6d7e8f9",

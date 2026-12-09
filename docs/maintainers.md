@@ -88,8 +88,8 @@ uv run mypy
 uv sync --python 3.12 --group dev --all-extras
 
 # full local matrix (optional: full.yml runs the same on every push to main)
-uv python install 3.10 3.11 3.12 3.13
-for v in 3.10 3.11 3.12 3.13; do
+uv python install 3.11 3.12 3.13 3.14
+for v in 3.11 3.12 3.13 3.14; do
   uv sync --python $v --group dev --all-extras && uv run --python $v pytest -m "not live" || echo "FAILED $v"
 done
 uv export --no-emit-project --all-extras --group dev --no-hashes -q > /tmp/requirements.txt
@@ -112,7 +112,7 @@ variable in this sandbox is deprecated; export `UV_SYSTEM_CERTS=1` if uv warns.
   commit-message policy, ruff, mypy, pytest. Concurrency cancels older runs per branch;
   docs-only pushes (`docs/**`, `**/*.md`, `checks/results/**`) skip it; uv cache enabled.
 - `full.yml` on every push to main and on pull requests (docs-only pushes skip it), plus
-  workflow_dispatch: 3.10–3.13 matrix, extras jobs (requests, playwright, scrapy, crawlee,
+  workflow_dispatch: 3.11–3.14 matrix, extras jobs (requests, playwright, scrapy, crawlee,
   parquet), gitleaks, pip-audit.
 - `checks.yml` on pushes to main that change `checks/request.yml`: runs the request and
   commits results under `checks/results/<id>/`. Free, but every run adds a commit: use it
@@ -141,9 +141,10 @@ does not depend on it.
 
 State (2026-12-09): **scrapewatch 0.1.0 is on PyPI** (https://pypi.org/project/scrapewatch/,
 published 2026-12-08 22:13 UTC by release.yml through Trusted Publishing, approved in the
-`pypi` environment), and the GitHub release v0.1.0 is published. `main` stays at `0.1.0`
-until the first change after the release (the bump to a dev version must also update
-tests/test_release_notes.py, which ties CHANGELOG and CITATION.cff to `__version__`).
+`pypi` environment), and the GitHub release v0.1.0 is published. **0.2.0 is prepared**
+(`__version__`, CITATION.cff and the CHANGELOG section, which tests/test_release_notes.py
+ties together; the PyPI README pins its links to `v0.2.0` when built) and **not tagged**:
+the owner tags `v0.2.0` on `main` after review, as for 0.1.0.
 About, website, topics, social preview, private vulnerability reporting, dependency graph
 and Dependabot alerts are set (docs/repo-settings.md). Tags and branch deletions cannot be
 pushed from build sessions: the owner pushes tags from his laptop.

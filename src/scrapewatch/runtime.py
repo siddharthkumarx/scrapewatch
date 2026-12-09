@@ -17,7 +17,7 @@ from collections import OrderedDict, deque
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, TypeVar
 from urllib.parse import urlsplit
@@ -194,7 +194,7 @@ class Watch:
             if self._started:
                 return
             self._started = True
-            self.run.started_at = datetime.now(tz=timezone.utc)
+            self.run.started_at = datetime.now(tz=UTC)
             self.run.status = RunStatus.RUNNING
         self._step("load guard rules", self._load_guard_rules)
         self._step("load data rules", self._load_data_rules)
@@ -561,7 +561,7 @@ class Watch:
             return self.run
         self._step("aggregate", self._finish_aggregate)
         self._step("cost", self._finish_cost)
-        self.run.finished_at = datetime.now(tz=timezone.utc)
+        self.run.finished_at = datetime.now(tz=UTC)
         self.run.status = RunStatus.CRASHED if crashed else RunStatus.FINISHED
         self._step("verdict", lambda: self._finish_verdict(crashed=crashed))
         self._step("overhead", self._finish_overhead)

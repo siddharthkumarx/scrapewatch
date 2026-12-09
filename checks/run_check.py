@@ -18,7 +18,7 @@ import shutil
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
@@ -34,7 +34,7 @@ def main(path: str) -> int:
     meta: dict[str, object] = {
         "id": rid,
         "question": req.get("question"),
-        "started_at": datetime.now(timezone.utc).isoformat(),
+        "started_at": datetime.now(UTC).isoformat(),
         "python": platform.python_version(),
         "platform": platform.platform(),
         "commands": [],
@@ -62,7 +62,7 @@ def main(path: str) -> int:
                 shutil.copytree(src, dest, dirs_exist_ok=True)
                 copied.append(str(src) + "/")
     meta["artifacts"] = copied
-    meta["finished_at"] = datetime.now(timezone.utc).isoformat()
+    meta["finished_at"] = datetime.now(UTC).isoformat()
     meta["exit"] = worst
     (out / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     print(f"results in {out} (exit {worst})")

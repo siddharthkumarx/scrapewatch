@@ -6,6 +6,16 @@ always with an entry here).
 
 ## Unreleased
 
+## 0.2.0 (2026-12-09)
+
+The battle test on 1,000 public sites and the guard rules it led to. Python 3.11 to 3.14.
+
+### Removed
+
+- Python 3.10, which reached its end of life in October 2026: `requires-python` is now
+  `>=3.11`, and the test matrix runs on 3.11, 3.12, 3.13 and 3.14 (3.14 is new). The
+  remaining dependency alerts were on the 3.10 lane of the lock file.
+
 ### Added
 
 - Battle test (docs/battle.md): a weekly GitHub Actions run reads three public pages on each
