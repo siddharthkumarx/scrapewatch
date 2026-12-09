@@ -1,4 +1,4 @@
-"""The site list (battle/sites.yaml): its format, loading and checks."""
+"""The site list (``sites.yaml`` in the private vault, battle/vault.py): format, loading, checks."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from battle import vault
 from battle.polite import MAX_PAGE_READS_PER_SITE, MAX_PAGES_PER_SITE, forbidden_host
 
-SITES_FILE = Path(__file__).with_name("sites.yaml")
 CATEGORIES = (
     "practice",
     "shopify",
@@ -192,5 +192,9 @@ class SiteList(BaseModel):
         return self
 
 
-def load_sites(path: Path = SITES_FILE) -> SiteList:
+def load_sites(path: Path | None = None) -> SiteList:
+    """The site list; by default the vault's, which must be checked out (fail closed)."""
+    if path is None:
+        vault.require()
+        path = vault.sites_file()
     return SiteList.model_validate(yaml.safe_load(path.read_text("utf-8")))

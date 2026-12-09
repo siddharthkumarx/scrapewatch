@@ -3,9 +3,9 @@
     uv run --group visual python scripts/visuals/proof.py           # write all three
     uv run --group visual python scripts/visuals/proof.py --check   # differs: exit 1
 
-One row per battle run (``checks/results/battle-<date>[-rN]/metrics.json``, oldest first):
+One row per battle run (``proof/runs/battle-<date>[-rN].json``, oldest first):
 date, rules version, sites, pages, the false-alarm rate with its 95% upper bound, the catch
-rate per label with its 95% interval, the Actions minutes and a link to the run's folder.
+rate per label with its 95% interval, the Actions minutes and a link to the run's file.
 Intervals are Wilson score intervals computed from the run's own counts
 (``battle.metrics.wilson``). Nothing here is typed by hand; scripts/visuals/battle_visual.py
 calls this script, and the weekly workflow commits what it writes.
@@ -100,7 +100,7 @@ def row(run: Path) -> dict[str, Any]:
         out[f"{lab}_high95"] = ci[1] if ci else None
     actions = m["run"].get("actions") or {}
     out["actions_minutes"] = actions.get("minutes")
-    out["results"] = run.relative_to(ROOT).as_posix() + "/"
+    out["results"] = run.relative_to(ROOT).as_posix()
     return out
 
 
@@ -141,7 +141,7 @@ def readme(rows: list[dict[str, Any]], latest: dict[str, Any]) -> str:
         "# Proof: every battle run",
         "",
         "This folder is written by `scripts/visuals/proof.py` from the committed battle runs",
-        "(`checks/results/battle-*/metrics.json`) and is never edited by hand. Method, truth",
+        "(`proof/runs/battle-*.json`) and is never edited by hand. Method, truth",
         "table and rules: [docs/battle.md](../docs/battle.md). Every interval is a 95% Wilson",
         "score interval from the run's own counts; the false-alarm column gives the rate and",
         "its 95% upper bound. The same rows, with every count, are in",

@@ -6,24 +6,49 @@ from collections import Counter
 
 import pytest
 
-from battle.polite import forbidden_host
-from battle.sites import CATEGORIES, PRIVATE_PATH, load_sites
+from battle.polite import MAX_PAGE_READS_PER_SITE, forbidden_host
+from battle.sites import PRIVATE_PATH, TIERS, load_sites
+from battle.vault import have_vault
+
+# Every tier but practice holds at least this many sites. The practice tier holds every
+# practice and demo site the survey could use: far fewer than 150 such sites exist
+# (docs/battle.md, "The site list").
+TIER_MIN = 150
+
+# The site list is private (battle/vault.py). Its tests run where the vault is checked out,
+# and a failure names the site's position in the list, never its host.
+needs_vault = pytest.mark.skipif(not have_vault(), reason="the battle vault is not checked out")
 
 
-def test_the_list_has_250_to_300_sites_in_every_category() -> None:
+@needs_vault
+def test_the_list_has_1000_sites_in_five_tiers() -> None:
     sl = load_sites()
-    assert 250 <= len(sl.sites) <= 300
-    counts = Counter(s.category for s in sl.sites)
-    assert set(counts) <= set(CATEGORIES)
+    assert len(sl.sites) >= 1000
+    tiers: Counter[str] = Counter(s.tier for s in sl.sites)
+    assert set(tiers) == set(TIERS)
+    for tier in TIERS:
+        if tier != "practice":
+            assert tiers[tier] >= TIER_MIN, (tier, tiers[tier])
 
 
+@needs_vault
+def test_every_plan_keeps_the_read_cap_and_reads_a_missing_page() -> None:
+    for i, s in enumerate(load_sites().sites):
+        assert s.plan_reads() <= MAX_PAGE_READS_PER_SITE, i
+        assert "soft_404" in s.plan(), i
+        assert s.robots.checked, i
+        assert s.terms.checked, i
+
+
+@needs_vault
 def test_no_site_is_on_the_never_read_list_or_banned_by_its_terms() -> None:
-    for s in load_sites().sites:
-        assert not forbidden_host(s.host), s.host
-        assert s.terms.result in ("no_ban", "none_found"), s.host
-        assert s.robots.allowed, s.host
+    for i, s in enumerate(load_sites().sites):
+        assert not forbidden_host(s.host), i
+        assert s.terms.result in ("no_ban", "none_found"), i
+        assert s.robots.allowed, i
 
 
+@needs_vault
 def test_every_skip_has_a_reason_and_a_date() -> None:
     sl = load_sites()
     assert sl.skipped
@@ -32,10 +57,11 @@ def test_every_skip_has_a_reason_and_a_date() -> None:
         assert s.checked
 
 
+@needs_vault
 def test_no_page_is_private_or_a_search() -> None:
-    for s in load_sites().sites:
+    for i, s in enumerate(load_sites().sites):
         for path in (s.home, s.listing, s.soft_404, s.past_end.template if s.past_end else ""):
-            assert not PRIVATE_PATH.search(path), (s.host, path)
+            assert not PRIVATE_PATH.search(path), i
 
 
 @pytest.mark.parametrize(
@@ -47,7 +73,7 @@ def test_no_page_is_private_or_a_search() -> None:
         ("www.reddit.com", True),
         ("www.ebay.de", True),
         ("books.toscrape.com", False),
-        ("boxed.com", False),
+        ("shop.example", False),
     ],
 )
 def test_forbidden_hosts(host: str, forbidden: bool) -> None:

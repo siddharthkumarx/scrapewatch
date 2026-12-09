@@ -484,8 +484,8 @@ v0.2 or later.
   is back to `enabled: false`.
 - Done when: committed. **M4 ends: full local matrix, log it.**
 - Notes: done. Run `checks/results/2026-11-07-benchmark/` (request 21fd5a6), written up in
-  docs/benchmarks.md. Shopify stores chosen at run time: www.beardbrand.com,
-  www.kettleandfire.com, www.partakefoods.com (small catalogues, public `products.json`,
+  docs/benchmarks.md. Shopify stores chosen at run time: shopify-store-a.invalid,
+  shopify-store-b.invalid, shopify-store-c.invalid (small catalogues, public `products.json`,
   robots.txt checked). A local trial first found guard false positives (iframes judged as
   pages; a page whose 64 KiB window held only script read as a captcha), fixed in 4e576b3 and
   logged in docs/incidents.md; the committed run has every document `ok`. Before the run,

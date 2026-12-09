@@ -14,8 +14,8 @@ The development sandbox cannot reach most websites. Anything that needs the netw
    come from a committed result).
 4. Set `enabled: false` again in the next commit that touches the file.
 
-Rules: no secrets in the request, only sites that are fine to name publicly
-(docs/architecture.md "Benchmarks and sites"), and only run when the result answers a
-question. Runs are free on this public repository, but each one adds a commit. Forks
+Rules: no secrets in the request, only practice sites by name (any other site's name stays
+out of public files and commit messages; docs/architecture.md "Benchmarks and sites"), and
+only run when the result answers a question. Runs are free on this public repository, but each one adds a commit. Forks
 cannot commit results: the workflow runs only on branches of this repository listed in
 `.github/workflows/checks.yml`.

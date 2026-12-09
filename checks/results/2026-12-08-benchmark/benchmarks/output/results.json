@@ -211,9 +211,9 @@
       "summary": "benchmarks/output/runs/httpx-webscraper.io/2026-12-08T14-51-28_614ce626.json"
     },
     {
-      "site": "www.beardbrand.com",
+      "site": "shopify-store-a.invalid",
       "urls": [
-        "https://www.beardbrand.com/products.json?limit=250"
+        "https://shopify-store-a.invalid/products.json?limit=250"
       ],
       "verdict": "pass",
       "reasons": [],
@@ -230,7 +230,7 @@
       },
       "documents": [
         {
-          "url": "https://www.beardbrand.com/products.json?limit=250",
+          "url": "https://shopify-store-a.invalid/products.json?limit=250",
           "status": 200,
           "label": "ok",
           "rule_id": null,
@@ -254,12 +254,12 @@
           "per_1000_usable_records": 0.002790030769230769
         }
       },
-      "summary": "benchmarks/output/runs/httpx-www.beardbrand.com/2026-12-08T14-51-30_904e7d57.json"
+      "summary": "benchmarks/output/runs/httpx-shopify-store-a.invalid/2026-12-08T14-51-30_904e7d57.json"
     },
     {
-      "site": "www.kettleandfire.com",
+      "site": "shopify-store-b.invalid",
       "urls": [
-        "https://www.kettleandfire.com/products.json?limit=250"
+        "https://shopify-store-b.invalid/products.json?limit=250"
       ],
       "verdict": "pass",
       "reasons": [],
@@ -276,7 +276,7 @@
       },
       "documents": [
         {
-          "url": "https://www.kettleandfire.com/products.json?limit=250",
+          "url": "https://shopify-store-b.invalid/products.json?limit=250",
           "status": 200,
           "label": "ok",
           "rule_id": null,
@@ -300,12 +300,12 @@
           "per_1000_usable_records": 0.005174363636363636
         }
       },
-      "summary": "benchmarks/output/runs/httpx-www.kettleandfire.com/2026-12-08T14-51-31_c0b575e6.json"
+      "summary": "benchmarks/output/runs/httpx-shopify-store-b.invalid/2026-12-08T14-51-31_c0b575e6.json"
     },
     {
-      "site": "www.partakefoods.com",
+      "site": "shopify-store-c.invalid",
       "urls": [
-        "https://www.partakefoods.com/products.json?limit=250"
+        "https://shopify-store-c.invalid/products.json?limit=250"
       ],
       "verdict": "pass",
       "reasons": [],
@@ -322,7 +322,7 @@
       },
       "documents": [
         {
-          "url": "https://www.partakefoods.com/products.json?limit=250",
+          "url": "https://shopify-store-c.invalid/products.json?limit=250",
           "status": 200,
           "label": "ok",
           "rule_id": null,
@@ -346,7 +346,7 @@
           "per_1000_usable_records": 0.004569066666666666
         }
       },
-      "summary": "benchmarks/output/runs/httpx-www.partakefoods.com/2026-12-08T14-51-32_8531dd47.json"
+      "summary": "benchmarks/output/runs/httpx-shopify-store-c.invalid/2026-12-08T14-51-32_8531dd47.json"
     }
   ],
   "playwright": [
@@ -876,8 +876,8 @@
       }
     },
     {
-      "site": "www.beardbrand.com",
-      "url": "https://www.beardbrand.com/",
+      "site": "shopify-store-a.invalid",
+      "url": "https://shopify-store-a.invalid/",
       "median_wire_bytes_before": 4034154,
       "median_wire_bytes_after": 2545146,
       "measured_saving_bytes": 1489008,
@@ -908,14 +908,14 @@
             "seconds": 4.96,
             "documents": [
               {
-                "url": "https://www.beardbrand.com/",
+                "url": "https://shopify-store-a.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.beardbrand.com-before-0/2026-12-08T14-52-08_f946a0fe.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-a.invalid-before-0/2026-12-08T14-52-08_f946a0fe.json"
           },
           {
             "mode": "before",
@@ -937,14 +937,14 @@
             "seconds": 5.06,
             "documents": [
               {
-                "url": "https://www.beardbrand.com/",
+                "url": "https://shopify-store-a.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.beardbrand.com-before-1/2026-12-08T14-52-19_d686acf0.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-a.invalid-before-1/2026-12-08T14-52-19_d686acf0.json"
           },
           {
             "mode": "before",
@@ -966,14 +966,14 @@
             "seconds": 5.62,
             "documents": [
               {
-                "url": "https://www.beardbrand.com/",
+                "url": "https://shopify-store-a.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.beardbrand.com-before-2/2026-12-08T14-52-30_c34d422a.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-a.invalid-before-2/2026-12-08T14-52-30_c34d422a.json"
           }
         ],
         "after": [
@@ -995,14 +995,14 @@
             "seconds": 4.13,
             "documents": [
               {
-                "url": "https://www.beardbrand.com/",
+                "url": "https://shopify-store-a.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.beardbrand.com-after-0/2026-12-08T14-52-14_d032a48b.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-a.invalid-after-0/2026-12-08T14-52-14_d032a48b.json"
           },
           {
             "mode": "after",
@@ -1022,14 +1022,14 @@
             "seconds": 3.7,
             "documents": [
               {
-                "url": "https://www.beardbrand.com/",
+                "url": "https://shopify-store-a.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.beardbrand.com-after-1/2026-12-08T14-52-25_8443c12c.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-a.invalid-after-1/2026-12-08T14-52-25_8443c12c.json"
           },
           {
             "mode": "after",
@@ -1049,21 +1049,21 @@
             "seconds": 3.64,
             "documents": [
               {
-                "url": "https://www.beardbrand.com/",
+                "url": "https://shopify-store-a.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.beardbrand.com-after-2/2026-12-08T14-52-37_70293a16.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-a.invalid-after-2/2026-12-08T14-52-37_70293a16.json"
           }
         ]
       }
     },
     {
-      "site": "www.kettleandfire.com",
-      "url": "https://www.kettleandfire.com/",
+      "site": "shopify-store-b.invalid",
+      "url": "https://shopify-store-b.invalid/",
       "median_wire_bytes_before": 5501608,
       "median_wire_bytes_after": 2912257,
       "measured_saving_bytes": 2589351,
@@ -1094,14 +1094,14 @@
             "seconds": 6.25,
             "documents": [
               {
-                "url": "https://www.kettleandfire.com/",
+                "url": "https://shopify-store-b.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.kettleandfire.com-before-0/2026-12-08T14-52-41_da2f73e8.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-b.invalid-before-0/2026-12-08T14-52-41_da2f73e8.json"
           },
           {
             "mode": "before",
@@ -1123,14 +1123,14 @@
             "seconds": 5.66,
             "documents": [
               {
-                "url": "https://www.kettleandfire.com/",
+                "url": "https://shopify-store-b.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.kettleandfire.com-before-1/2026-12-08T14-52-58_9b196a1d.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-b.invalid-before-1/2026-12-08T14-52-58_9b196a1d.json"
           },
           {
             "mode": "before",
@@ -1152,14 +1152,14 @@
             "seconds": 6.26,
             "documents": [
               {
-                "url": "https://www.kettleandfire.com/",
+                "url": "https://shopify-store-b.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.kettleandfire.com-before-2/2026-12-08T14-53-14_dd5d4d19.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-b.invalid-before-2/2026-12-08T14-53-14_dd5d4d19.json"
           }
         ],
         "after": [
@@ -1181,14 +1181,14 @@
             "seconds": 8.23,
             "documents": [
               {
-                "url": "https://www.kettleandfire.com/",
+                "url": "https://shopify-store-b.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.kettleandfire.com-after-0/2026-12-08T14-52-49_0a6eaab8.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-b.invalid-after-0/2026-12-08T14-52-49_0a6eaab8.json"
           },
           {
             "mode": "after",
@@ -1208,14 +1208,14 @@
             "seconds": 8.1,
             "documents": [
               {
-                "url": "https://www.kettleandfire.com/",
+                "url": "https://shopify-store-b.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.kettleandfire.com-after-1/2026-12-08T14-53-04_740fd5a1.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-b.invalid-after-1/2026-12-08T14-53-04_740fd5a1.json"
           },
           {
             "mode": "after",
@@ -1235,21 +1235,21 @@
             "seconds": 8.34,
             "documents": [
               {
-                "url": "https://www.kettleandfire.com/",
+                "url": "https://shopify-store-b.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.kettleandfire.com-after-2/2026-12-08T14-53-21_57d1b83e.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-b.invalid-after-2/2026-12-08T14-53-21_57d1b83e.json"
           }
         ]
       }
     },
     {
-      "site": "www.partakefoods.com",
-      "url": "https://www.partakefoods.com/",
+      "site": "shopify-store-c.invalid",
+      "url": "https://shopify-store-c.invalid/",
       "median_wire_bytes_before": 7665533,
       "median_wire_bytes_after": 2992629,
       "measured_saving_bytes": 4672904,
@@ -1280,21 +1280,21 @@
             "seconds": 19.51,
             "documents": [
               {
-                "url": "https://www.partakefoods.com/",
+                "url": "https://shopify-store-c.invalid/",
                 "status": 301,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               },
               {
-                "url": "https://partakefoods.com/",
+                "url": "https://shopify-store-c.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.partakefoods.com-before-0/2026-12-08T14-53-30_7c527777.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-c.invalid-before-0/2026-12-08T14-53-30_7c527777.json"
           },
           {
             "mode": "before",
@@ -1316,21 +1316,21 @@
             "seconds": 19.45,
             "documents": [
               {
-                "url": "https://www.partakefoods.com/",
+                "url": "https://shopify-store-c.invalid/",
                 "status": 301,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               },
               {
-                "url": "https://partakefoods.com/",
+                "url": "https://shopify-store-c.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.partakefoods.com-before-1/2026-12-08T14-53-59_e45635c2.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-c.invalid-before-1/2026-12-08T14-53-59_e45635c2.json"
           },
           {
             "mode": "before",
@@ -1352,21 +1352,21 @@
             "seconds": 19.52,
             "documents": [
               {
-                "url": "https://www.partakefoods.com/",
+                "url": "https://shopify-store-c.invalid/",
                 "status": 301,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               },
               {
-                "url": "https://partakefoods.com/",
+                "url": "https://shopify-store-c.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.partakefoods.com-before-2/2026-12-08T14-54-28_3be397cb.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-c.invalid-before-2/2026-12-08T14-54-28_3be397cb.json"
           }
         ],
         "after": [
@@ -1388,21 +1388,21 @@
             "seconds": 7.43,
             "documents": [
               {
-                "url": "https://www.partakefoods.com/",
+                "url": "https://shopify-store-c.invalid/",
                 "status": 301,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               },
               {
-                "url": "https://partakefoods.com/",
+                "url": "https://shopify-store-c.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.partakefoods.com-after-0/2026-12-08T14-53-51_95d995e0.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-c.invalid-after-0/2026-12-08T14-53-51_95d995e0.json"
           },
           {
             "mode": "after",
@@ -1422,21 +1422,21 @@
             "seconds": 6.74,
             "documents": [
               {
-                "url": "https://www.partakefoods.com/",
+                "url": "https://shopify-store-c.invalid/",
                 "status": 301,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               },
               {
-                "url": "https://partakefoods.com/",
+                "url": "https://shopify-store-c.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.partakefoods.com-after-1/2026-12-08T14-54-20_88163939.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-c.invalid-after-1/2026-12-08T14-54-20_88163939.json"
           },
           {
             "mode": "after",
@@ -1456,21 +1456,21 @@
             "seconds": 8.01,
             "documents": [
               {
-                "url": "https://www.partakefoods.com/",
+                "url": "https://shopify-store-c.invalid/",
                 "status": 301,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               },
               {
-                "url": "https://partakefoods.com/",
+                "url": "https://shopify-store-c.invalid/",
                 "status": 200,
                 "label": "ok",
                 "rule_id": null,
                 "signals": []
               }
             ],
-            "summary": "benchmarks/output/runs/pw-www.partakefoods.com-after-2/2026-12-08T14-54-48_11c4a890.json"
+            "summary": "benchmarks/output/runs/pw-shopify-store-c.invalid-after-2/2026-12-08T14-54-48_11c4a890.json"
           }
         ]
       }
@@ -1486,13 +1486,13 @@
     "webscraper.io": {
       "ok": 9
     },
-    "www.beardbrand.com": {
+    "shopify-store-a.invalid": {
       "ok": 7
     },
-    "www.kettleandfire.com": {
+    "shopify-store-b.invalid": {
       "ok": 7
     },
-    "www.partakefoods.com": {
+    "shopify-store-c.invalid": {
       "ok": 13
     },
     "quotes.toscrape.com": {
@@ -1546,17 +1546,17 @@
       "robots_read": true
     },
     {
-      "url": "https://www.beardbrand.com/products.json?limit=250",
+      "url": "https://shopify-store-a.invalid/products.json?limit=250",
       "allowed": true,
       "robots_read": true
     },
     {
-      "url": "https://www.kettleandfire.com/products.json?limit=250",
+      "url": "https://shopify-store-b.invalid/products.json?limit=250",
       "allowed": true,
       "robots_read": true
     },
     {
-      "url": "https://www.partakefoods.com/products.json?limit=250",
+      "url": "https://shopify-store-c.invalid/products.json?limit=250",
       "allowed": true,
       "robots_read": true
     },
@@ -1576,17 +1576,17 @@
       "robots_read": true
     },
     {
-      "url": "https://www.beardbrand.com/",
+      "url": "https://shopify-store-a.invalid/",
       "allowed": true,
       "robots_read": true
     },
     {
-      "url": "https://www.kettleandfire.com/",
+      "url": "https://shopify-store-b.invalid/",
       "allowed": true,
       "robots_read": true
     },
     {
-      "url": "https://www.partakefoods.com/",
+      "url": "https://shopify-store-c.invalid/",
       "allowed": true,
       "robots_read": true
     }

@@ -1,12 +1,14 @@
-"""Merge the shards of one battle run, apply the review labels, compute metrics.json.
+"""Merge the shards of one battle run, apply the review labels, compute the metrics.
 
-    python -m battle.metrics --in battle-out --date 2026-12-13 \
-        --out checks/results/battle-2026-12-13 [--gate-dir DIR] [--run-url URL] [--commit SHA]
+    python -m battle.metrics --in battle-out --date 2026-12-13 --id battle-2026-12-13 \
+        [--gate-dir DIR] [--run-url URL] [--commit SHA] [--actions FILE]
 
-Writes ``<out>/sites/<host>.json`` (copied from the shards), ``<out>/metrics.json`` and
-``<out>/disagreements.json``. ``metrics.json`` is staged and promoted through scrapewatch's own
-publish gate: a run that reached fewer than ``MIN_REACHED_SHARE`` of the listed sites is held,
-and then nothing is written to ``<out>`` (exit code 2).
+Writes the private part to the vault (battle/vault.py): ``results/<id>/sites/<host>.json``
+(copied from the shards), ``results/<id>/metrics.json`` (everything, with the disagreements)
+and ``review/<id>/queue.json``. Writes the public part to ``proof/runs/<id>.json``: the same
+metrics without anything per site (``public_view``). The metrics are staged and promoted
+through scrapewatch's own publish gate: a run that reached fewer than ``MIN_REACHED_SHARE`` of
+the listed sites is held, and then nothing is written (exit code 2). Output is counts only.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ from typing import Any
 import yaml
 
 import scrapewatch
+from battle import vault
 from battle.sites import CATEGORIES, load_sites
 from battle.truth import ACCEPTED, FINE, PROBLEMS, accepted
 from scrapewatch.checks.rules import DataRules
@@ -31,13 +34,16 @@ from scrapewatch.config import Settings
 from scrapewatch.gate import PublishGate
 from scrapewatch.guard.rules import bundled_rules
 
-LABELS_FILE = Path(__file__).with_name("labels.yaml")
+PUBLIC_RUNS = vault.ROOT / "proof" / "runs"
+# Keys of the full metrics that name sites or quote pages: private, never in proof/runs/.
+PRIVATE_KEYS = ("review_queue", "disagreements")
 MIN_REACHED_SHARE = 0.7  # of the listed sites, or the run is held
 # Assumed prices, as in docs/benchmarks.md (not a quote): USD per GB of wire bytes.
 PRICES = {"datacenter": 0.8, "residential": 8.0}
 
 
-def load_labels(path: Path = LABELS_FILE) -> dict[str, dict[str, Any]]:
+def load_labels(path: Path | None = None) -> dict[str, dict[str, Any]]:
+    path = path or vault.labels_file()
     if not path.exists():
         return {}
     doc = yaml.safe_load(path.read_text("utf-8")) or {}
@@ -318,29 +324,52 @@ def gate_metrics(metrics: dict[str, Any], listed: int, gate_dir: Path, run_name:
     return bool(promoted)
 
 
+def public_view(metrics: dict[str, Any]) -> dict[str, Any]:
+    """The metrics without anything that names a site or quotes a page (proof/runs/)."""
+    out = {k: v for k, v in metrics.items() if k not in PRIVATE_KEYS and not k.startswith("_")}
+    out["review"] = {
+        "queue": len(metrics.get("review_queue") or []),
+        "disagreements": len(metrics.get("disagreements") or []),
+    }
+    return out
+
+
+def counts_line(metrics: dict[str, Any]) -> str:
+    """One log line of counts (Actions logs of a public repository are public)."""
+    fa, c, s = metrics["false_alarm"], metrics["catch"], metrics["sites"]
+    return (
+        f"sites listed {s['listed']} reached {s['reached']}; "
+        f"pages read {metrics['pages']['read']}; "
+        f"false alarms {fa['count']} of {fa['base']}; caught {c['count']} of {c['base']}"
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--in", dest="inp", required=True)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--id", required=True, help="run id, battle-<date>[-rN]")
     ap.add_argument("--date", required=True)
     ap.add_argument("--gate-dir", default="battle-gate")
     ap.add_argument("--run-url", default=None)
     ap.add_argument("--commit", default=None)
-    ap.add_argument("--labels", default=str(LABELS_FILE))
+    ap.add_argument("--labels", default=None, help="default: the vault's labels.yaml")
+    ap.add_argument("--public", default=str(PUBLIC_RUNS), help="folder of the public run files")
     ap.add_argument(
         "--actions", default=None, help="JSON from battle.actions: the run's Actions minutes"
     )
     args = ap.parse_args()
-    inp, out = Path(args.inp), Path(args.out)
+    vault.require()
+    inp = Path(args.inp)
+    out = vault.results_dir() / args.id
     sl = load_sites()
     listed = len(sl.sites)
     skipped_terms = sum(1 for s in sl.skipped if s.reason.startswith("Terms"))
     files = sorted(inp.rglob("sites/*.json"))
     sites = [json.loads(f.read_text("utf-8")) for f in files]
     shards = [json.loads(f.read_text("utf-8")) for f in sorted(inp.rglob("shard-*.json"))]
-    labels = load_labels(Path(args.labels))
+    labels = load_labels(Path(args.labels) if args.labels else None)
     earlier: dict[str, Any] = {}
-    if not shards and (inp / "metrics.json").exists():  # recomputing a committed run
+    if not shards and (inp / "metrics.json").exists():  # recomputing a stored run
         earlier = json.loads((inp / "metrics.json").read_text("utf-8"))["run"]
     metrics = compute(sites, labels, listed, skipped_terms)
     reached_hosts = [
@@ -350,7 +379,7 @@ def main() -> int:
     ]
     metrics = {
         "run": {
-            "id": out.name,
+            "id": args.id,
             "date": args.date,
             "computed": datetime.now(tz=timezone.utc).isoformat(timespec="seconds"),
             "scrapewatch_version": earlier.get("scrapewatch_version") or scrapewatch.__version__,
@@ -379,8 +408,8 @@ def main() -> int:
         "_reached_hosts": reached_hosts,
     }
     ok = gate_metrics(metrics, listed, Path(args.gate_dir), "battle")
-    print(json.dumps({k: metrics[k] for k in ("sites", "pages", "false_alarm", "gate")}, indent=1))
-    print(json.dumps({"catch": {k: metrics["catch"][k] for k in ("rate", "count", "base")}}))
+    print(counts_line(metrics))
+    print(f"gate: {metrics['gate']['verdict']}")
     if not ok:
         print("held: the run is not published", file=sys.stderr)
         return 2
@@ -392,6 +421,16 @@ def main() -> int:
     published = Path(args.gate_dir) / "published" / "metrics.json"
     final = json.loads(published.read_text("utf-8")) | {"gate": metrics["gate"]}
     (out / "metrics.json").write_text(json.dumps(final, indent=1) + "\n", "utf-8")
+    review = vault.review_dir() / args.id
+    review.mkdir(parents=True, exist_ok=True)
+    (review / "queue.json").write_text(
+        json.dumps(final.get("review_queue") or [], indent=1) + "\n", "utf-8"
+    )
+    public = Path(args.public)
+    public.mkdir(parents=True, exist_ok=True)
+    (public / f"{args.id}.json").write_text(
+        json.dumps(public_view(final), indent=1) + "\n", "utf-8"
+    )
     return 0
 
 

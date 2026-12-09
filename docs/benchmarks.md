@@ -6,8 +6,11 @@ Two runs of the same benchmark, both through the checks workflow on GitHub Actio
 two differ somewhat; every number is copied from the committed results of its run.
 
 Sites: books.toscrape.com, quotes.toscrape.com, webscraper.io/test-sites/e-commerce/static,
-scrapethissite.com/pages/simple/, and three independent Shopify stores (www.beardbrand.com,
-grooming; www.kettleandfire.com, broth and soup; www.partakefoods.com, snacks). User agent
+scrapethissite.com/pages/simple/, and three independent Shopify stores, named
+`shopify-store-a.invalid` to `shopify-store-c.invalid` here. Since 9 December 2026 public
+files name practice sites only (docs/battle.md, "Public and private"): the stores' names
+were replaced in this page and in the committed results (file contents and folder names;
+every number unchanged), and the original files are in the private battle vault. User agent
 `scrapewatch-benchmark/0.1 (+https://github.com/siddharthkumarx/scrapewatch)`. The scripts
 are `benchmarks/run_benchmark.py` and `benchmarks/held_run.py`; each request is in the
 history of `checks/request.yml`.
@@ -37,16 +40,16 @@ measured `wire_bytes`. Every load is in `results.json` under `playwright[].loads
 | books.toscrape.com (catalogue page 1) | 336,936 | 111,878 | 225,058 (66.8%) | 31 → 10 | 22 | 1,044,480 | 4.64 |
 | quotes.toscrape.com/js/ | 118,077 | 58,267 | 59,810 (50.7%) | 7 → 5 | 2 | 122,880 | 2.05 |
 | webscraper.io (laptops, page 1) | 949,416 | 297,231 | 652,185 (68.7%) | 18 → 8 | 6 | 379,160 | 0.58 |
-| www.beardbrand.com (home) | 4,034,154 | 2,545,146 | 1,489,008 (36.9%) | 256 → 228 | 27 | 1,266,532 | 0.85 |
-| www.kettleandfire.com (home) | 5,501,608 | 2,912,257 | 2,589,351 (47.1%) | 324 → 283 | 59 | 2,872,320 | 1.11 |
-| www.partakefoods.com (home) | 7,665,533 | 2,992,629 | 4,672,904 (61.0%) | 460 → 377 | 98 | 3,086,448 | 0.66 |
+| shopify-store-a.invalid (home) | 4,034,154 | 2,545,146 | 1,489,008 (36.9%) | 256 → 228 | 27 | 1,266,532 | 0.85 |
+| shopify-store-b.invalid (home) | 5,501,608 | 2,912,257 | 2,589,351 (47.1%) | 324 → 283 | 59 | 2,872,320 | 1.11 |
+| shopify-store-c.invalid (home) | 7,665,533 | 2,992,629 | 4,672,904 (61.0%) | 460 → 377 | 98 | 3,086,448 | 0.66 |
 
 The blocker cut 36.9% to 68.7% of the bytes. Its own per-run estimate was 4.64 times the
 measured saving on books.toscrape.com and 2.05 times on quotes.toscrape.com, within 15% on
-beardbrand.com and kettleandfire.com, and too low on webscraper.io (0.58) and
-partakefoods.com (0.66); as in November, treat it as an order of magnitude. The webscraper.io
+shopify-store-a.invalid and shopify-store-b.invalid, and too low on webscraper.io (0.58) and
+shopify-store-c.invalid (0.66); as in November, treat it as an order of magnitude. The webscraper.io
 page moved 949,416 bytes before the blocker in this run against 2,208,506 in November: the
-page itself changed (18 requests per load now, 34 then). On partakefoods.com the three loads
+page itself changed (18 requests per load now, 34 then). On shopify-store-c.invalid the three loads
 without the blocker never reached network idle and were measured 3 seconds after the load
 event (`network_idle: false`); with the blocker all three did.
 
@@ -57,9 +60,9 @@ event (`network_idle: false`); with the blocker all three did.
 | books.toscrape.com | 11 | ok 11 |
 | scrapethissite.com | 1 | ok 1 |
 | webscraper.io | 9 | ok 9 |
-| www.beardbrand.com | 7 | ok 7 |
-| www.kettleandfire.com | 7 | ok 7 |
-| www.partakefoods.com | 13 | ok 13 |
+| shopify-store-a.invalid | 7 | ok 7 |
+| shopify-store-b.invalid | 7 | ok 7 |
+| shopify-store-c.invalid | 13 | ok 13 |
 | quotes.toscrape.com | 6 | ok 6 |
 
 Every document labelled `ok`, as expected (`guard_non_ok` is empty).
@@ -76,9 +79,9 @@ significant figures (full precision in `httpx[].cost`).
 | books.toscrape.com (5 pages) | 5 | 28,578 | 257,073 | 9.0 | 100 (100) | pass | $0 | $0.000229 | $0.00229 |
 | scrapethissite.com (1 page) | 1 | 11,960 | 203,361 | 17.0 | 250 (250) | pass | $0 | $0.0000383 | $0.000383 |
 | webscraper.io (3 pages) | 3 | 29,205 | 117,100 | 4.0 | 18 (18) | pass | $0 | $0.00130 | $0.0130 |
-| www.beardbrand.com (products.json) | 1 | 22,669 | 223,253 | 9.8 | 65 (65) | pass | $0 | $0.000279 | $0.00279 |
-| www.kettleandfire.com (products.json) | 1 | 56,918 | 467,386 | 8.2 | 88 (88) | pass | $0 | $0.000517 | $0.00517 |
-| www.partakefoods.com (products.json) | 1 | 8,567 | 43,268 | 5.1 | 15 (15) | pass | $0 | $0.000457 | $0.00457 |
+| shopify-store-a.invalid (products.json) | 1 | 22,669 | 223,253 | 9.8 | 65 (65) | pass | $0 | $0.000279 | $0.00279 |
+| shopify-store-b.invalid (products.json) | 1 | 56,918 | 467,386 | 8.2 | 88 (88) | pass | $0 | $0.000517 | $0.00517 |
+| shopify-store-c.invalid (products.json) | 1 | 8,567 | 43,268 | 5.1 | 15 (15) | pass | $0 | $0.000457 | $0.00457 |
 
 Wire bytes were 4.0 to 17.0 times smaller than the decoded bodies, so pricing by decoded size
 would overstate these costs by that factor. The same catalogue page in a browser (section a,
@@ -143,7 +146,7 @@ of 73c3a0f). Every number below is copied from the committed results:
 The script is `benchmarks/run_benchmark.py`; the request is in the history of
 `checks/request.yml`. Sites: books.toscrape.com, quotes.toscrape.com/js/,
 webscraper.io/test-sites/e-commerce/static, scrapethissite.com/pages/simple/, and three
-independent Shopify stores (www.beardbrand.com, www.kettleandfire.com, www.partakefoods.com,
+independent Shopify stores (shopify-store-a.invalid, shopify-store-b.invalid, shopify-store-c.invalid,
 robots.txt checked for every path fetched). User agent
 `scrapewatch-benchmark/0.1 (+https://github.com/siddharthkumarx/scrapewatch)`. These are
 measurements of one run on one day; pages change, so a rerun will differ somewhat.
@@ -161,9 +164,9 @@ is in `results.json` under `playwright[].loads`.
 | books.toscrape.com (catalogue page 1) | 336,944 | 111,932 | 225,012 (66.8%) | 31 → 10 | 22 | 1,044,480 |
 | quotes.toscrape.com/js/ | 118,083 | 58,284 | 59,799 (50.6%) | 7 → 5 | 2 | 122,880 |
 | webscraper.io (laptops, page 1) | 2,208,506 | 466,519 | 1,741,987 (78.9%) | 34 → 17 | 13 | 846,269 |
-| www.beardbrand.com (home) | 3,801,066 | 2,466,866 | 1,334,200 (35.1%) | 245 → 218 | 27 | 1,266,877 |
-| www.kettleandfire.com (home) | 5,419,195 | 2,824,134 | 2,595,061 (47.9%) | 297 → 254 | 59 | 2,872,320 |
-| www.partakefoods.com (home) | 7,562,852 | 2,972,557 | 4,590,295 (60.7%) | 443 → 355 | 97 | 3,099,262 |
+| shopify-store-a.invalid (home) | 3,801,066 | 2,466,866 | 1,334,200 (35.1%) | 245 → 218 | 27 | 1,266,877 |
+| shopify-store-b.invalid (home) | 5,419,195 | 2,824,134 | 2,595,061 (47.9%) | 297 → 254 | 59 | 2,872,320 |
+| shopify-store-c.invalid (home) | 7,562,852 | 2,972,557 | 4,590,295 (60.7%) | 443 → 355 | 97 | 3,099,262 |
 
 How to read it:
 
@@ -172,15 +175,15 @@ How to read it:
   there to compare with (`waste.bytes_saved_estimate`: the run's median size per resource
   type, else the fixed table in docs/architecture.md 11.3). Against the measured saving, the
   estimate was 4.6 times too high on books.toscrape.com (small thumbnails against the 45 KiB
-  image default) and 2.1 times on quotes.toscrape.com, within 11% on beardbrand.com and
-  kettleandfire.com, and too low on webscraper.io (0.49 of the measured saving) and
-  partakefoods.com (0.68), where blocked fonts and images also stop what they would have
+  image default) and 2.1 times on quotes.toscrape.com, within 11% on shopify-store-a.invalid and
+  shopify-store-b.invalid, and too low on webscraper.io (0.49 of the measured saving) and
+  shopify-store-c.invalid (0.68), where blocked fonts and images also stop what they would have
   loaded. Treat it as an order of magnitude; the report labels it an estimate.
 - The three loads of each mode were close (such as 336,924 to 336,968 bytes before on
   books.toscrape.com), so the medians are stable for this run.
 - Requests that failed (cancelled or refused third-party requests) happened with and without
-  the blocker; the blocker did not add any (partakefoods.com: 16 to 18 per load before, 9 or
-  10 after). On beardbrand.com and partakefoods.com some loads never reached network idle
+  the blocker; the blocker did not add any (shopify-store-c.invalid: 16 to 18 per load before, 9 or
+  10 after). On shopify-store-a.invalid and shopify-store-c.invalid some loads never reached network idle
   (polling beacons); those loads were measured 3 seconds after the load event
   (`network_idle: false` in `results.json`).
 - The blocker blocks only what its policy says. Shops still load their scripts and
@@ -198,16 +201,16 @@ loads per site (`results.json`, `guard` and `guard_non_ok`).
 | quotes.toscrape.com | 6 | ok 6 |
 | webscraper.io | 9 | ok 9 |
 | scrapethissite.com | 1 | ok 1 |
-| www.beardbrand.com | 7 | ok 7 |
-| www.kettleandfire.com | 7 | ok 7 |
-| www.partakefoods.com | 13 | ok 13 |
+| shopify-store-a.invalid | 7 | ok 7 |
+| shopify-store-b.invalid | 7 | ok 7 |
+| shopify-store-c.invalid | 13 | ok 13 |
 
 All expected `ok`, all `ok` (`guard_non_ok` is empty). A trial run before this one was not
 clean: iframes (ad, consent and payment frames) were judged as pages, and one shop page was
 labelled `captcha` because its 64 KiB guard window held only inline script. Both were fixed
 before this run (commit 4e576b3; docs/incidents.md, 2026-11-07). Sub-resources are judged too
-but are not documents: partakefoods.com had two 403 responses from third-party hosts
-labelled `block` (such as `runs/pw-www.partakefoods.com-after-0/2026-11-07T16-07-55_ce5db550.json`, `counts.by_label`);
+but are not documents: shopify-store-c.invalid had two 403 responses from third-party hosts
+labelled `block` (such as `runs/pw-shopify-store-c.invalid-after-0/2026-11-07T16-07-55_ce5db550.json`, `counts.by_label`);
 they are not the page, and the verdict's blocked share counts documents only.
 
 ### (c) Cost per usable record (httpx)
@@ -224,9 +227,9 @@ direct $0/GB, datacenter $0.8/GB, residential $8/GB (assumed prices, not a quote
 | books.toscrape.com (5 pages) | 5 | 28,607 | 257,073 | 100 (100) | pass | $0 | $0.000229 | $0.00229 |
 | scrapethissite.com (1 page) | 1 | 11,905 | 203,361 | 250 (250) | pass | $0 | $0.0000381 | $0.000381 |
 | webscraper.io (3 pages) | 3 | 27,772 | 113,812 | 18 (18) | pass | $0 | $0.00123 | $0.0123 |
-| www.beardbrand.com (products.json) | 1 | 23,744 | 236,109 | 68 (68) | pass | $0 | $0.000279 | $0.00279 |
-| www.kettleandfire.com (products.json) | 1 | 60,137 | 522,742 | 99 (99) | pass | $0 | $0.000486 | $0.00486 |
-| www.partakefoods.com (products.json) | 1 | 8,561 | 43,267 | 15 (15) | pass | $0 | $0.000457 | $0.00457 |
+| shopify-store-a.invalid (products.json) | 1 | 23,744 | 236,109 | 68 (68) | pass | $0 | $0.000279 | $0.00279 |
+| shopify-store-b.invalid (products.json) | 1 | 60,137 | 522,742 | 99 (99) | pass | $0 | $0.000486 | $0.00486 |
+| shopify-store-c.invalid (products.json) | 1 | 8,561 | 43,267 | 15 (15) | pass | $0 | $0.000457 | $0.00457 |
 
 Wire bytes are compressed bytes off the network plus a header estimate (docs/architecture.md
 11.3), which is why they are 4 to 17 times smaller than the decoded bodies here: pricing by

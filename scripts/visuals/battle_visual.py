@@ -4,12 +4,12 @@ table of runs in docs/battle.md.
     uv run --group visual python scripts/visuals/battle_visual.py           # write all three
     uv run --group visual python scripts/visuals/battle_visual.py --check   # differs: exit 1
 
-Reads only committed battle runs, ``checks/results/battle-<date>[-rN]/metrics.json`` (the
-weekly workflow commits them; docs/battle.md). The README and the picture show the newest run
-(and the first run on the same site list, as "before"); docs/battle.md lists every run, and
-scripts/visuals/proof.py writes the proof/ folder (every run with 95% intervals). Every
-number comes from those files; nothing is typed in by hand. Each block is found by its
-heading and replaced whole.
+Reads only committed battle runs, ``proof/runs/battle-<date>[-rN].json`` (the public,
+aggregate part of each run's metrics; the weekly workflow commits them, docs/battle.md). The
+README and the picture show the newest run (and the first run on the same site list, as
+"before"); docs/battle.md lists every run, and scripts/visuals/proof.py writes the proof/
+folder (every run with 95% intervals). Every number comes from those files; nothing is
+typed in by hand. Each block is found by its heading and replaced whole.
 """
 
 from __future__ import annotations
@@ -26,14 +26,14 @@ from xml.sax.saxutils import escape
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 ROOT = Path(__file__).resolve().parents[2]
-RESULTS = ROOT / "checks" / "results"
+RESULTS = ROOT / "proof" / "runs"
 README = ROOT / "README.md"
 SVG = ROOT / "docs" / "images" / "battle.svg"
 README_HEADING = "## Battle-tested on real sites"
 DOC = ROOT / "docs" / "battle.md"
 HISTORY_HEADING = "### Runs"
 HISTORY_NOTE = (
-    "Written by `scripts/visuals/battle_visual.py` from each run's `metrics.json`; a test fails\n"
+    "Written by `scripts/visuals/battle_visual.py` from `proof/runs/`; a test fails\n"
     "when this table and the committed runs differ."
 )
 WIDTH = 92  # the README's prose width
@@ -68,19 +68,19 @@ def esc(text: str) -> str:
 
 
 def _key(p: Path) -> tuple[str, int]:
-    m = re.fullmatch(r"battle-(\d{4}-\d{2}-\d{2})(?:-r(\d+))?", p.name)
+    m = re.fullmatch(r"battle-(\d{4}-\d{2}-\d{2})(?:-r(\d+))?", p.stem)
     assert m, p
     return m.group(1), int(m.group(2) or 1)
 
 
 def runs() -> list[Path]:
     """Committed battle runs, oldest first."""
-    found = [p for p in RESULTS.glob("battle-*") if (p / "metrics.json").is_file()]
+    found = [p for p in RESULTS.glob("battle-*.json") if p.is_file()]
     return sorted(found, key=_key)
 
 
 def load(run: Path) -> dict[str, Any]:
-    data: dict[str, Any] = json.loads((run / "metrics.json").read_text("utf-8"))
+    data: dict[str, Any] = json.loads(run.read_text("utf-8"))
     return data
 
 
@@ -197,7 +197,7 @@ def block(run: Path, first: Path | None) -> str:
         "intervals: [proof/](proof/).",
         "",
         f"Run of {day(m['run']['date'])}, rules {m['run']['rules_version']} "
-        f"([`{rel}/`]({rel}/), [workflow run]({m['run']['workflow_run']})); intervals are "
+        f"([`{rel}`]({rel}), [workflow run]({m['run']['workflow_run']})); intervals are "
         "95% Wilson intervals:",
         "",
         f"- **False alarms: {pct(fa['rate'])}** (95% upper bound "
@@ -258,7 +258,7 @@ def block(run: Path, first: Path | None) -> str:
         lines.append(
             f"- **Before the fixes it led to:** the first run on this site list, on "
             f"{day(f['run']['date'])} with rules {f['run']['rules_version']} "
-            f"([`{frel}/`]({frel}/)): false alarms {pct(fa0['rate'])} ({fa0['count']} of "
+            f"([`{frel}`]({frel})): false alarms {pct(fa0['rate'])} ({fa0['count']} of "
             f"{_n(fa0['base'])}; 95% upper bound "
             f"{pct((wilson(fa0['count'], fa0['base']) or (0, 0))[1])}), problems caught "
             f"{pct(c0['rate'])} ({c0['count']} of {_n(c0['base'])}; "
@@ -300,7 +300,7 @@ def history_table(found: list[Path]) -> str:
 
         met = catch["by_label"].get("rate_limit", {}).get("base", 0)
         rows.append(
-            f"| [{m['run']['id']}](../{rel}/) | {m['run']['rules_version']} "
+            f"| [{m['run']['id']}](../{rel}) | {m['run']['rules_version']} "
             f"| {m['sites']['reached']} of {m['sites']['listed']} | {_n(m['pages']['scored'])} "
             f"| {pct(fa['rate'])} ({fa['count']} of {_n(fa['base'])}) "
             f"| {pct(catch['rate'])} ({catch['count']} of {catch['base']}) "
@@ -424,7 +424,7 @@ def main(argv: list[str]) -> int:
 
     found = runs()
     if not found:
-        print("no committed battle run under checks/results/", file=sys.stderr)
+        print("no committed battle run under proof/runs/", file=sys.stderr)
         return 1
     latest = found[-1]
     first = first_on_list(found, latest)

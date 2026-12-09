@@ -39,3 +39,6 @@ recipes/**/*.csv
 
 # Private notes never go in this public repository
 docs/private/
+
+# The private battle vault, checked out here by the weekly workflow (never committed)
+/vault

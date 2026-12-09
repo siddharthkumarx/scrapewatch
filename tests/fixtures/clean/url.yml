@@ -24,7 +24,7 @@ cases:
   - {input: "  https://example.com/x  ", options: {}, expect: {value: "https://example.com/x", changed: true}}
   - {input: "https://example.com/x#reviews", options: {}, expect: {value: "https://example.com/x", changed: true}}
   - {input: "https://example.com/x#reviews", options: {keep_fragment: true}, expect: {}}
-  - {input: "https://ex.com:99999/", options: {}, expect: {flag: invalid}}
+  - {input: "https://ex.example:99999/", options: {}, expect: {flag: invalid}}
   - {input: "https:///x", options: {}, expect: {flag: invalid}}
   - {input: "ftp://example.com/file", options: {}, expect: {flag: not_http}}
   - {input: "tel:+15550100", options: {}, expect: {flag: not_http}}

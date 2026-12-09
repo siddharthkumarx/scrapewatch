@@ -1486,4 +1486,6 @@ quotes.toscrape.com (including the JS and delayed variants), webscraper.io test 
 scrapethissite.com, a few independent Shopify stores chosen at benchmark time (small
 catalogues, public, no login), open-data portals and documentation sites. Never large
 marketplaces or login-protected sites (D21). Every number in README or docs cites the
-committed result directory it came from.
+committed result directory it came from. Since 9 December 2026 public files name practice
+sites only: any other site appears by category, and its name stays in the private battle
+vault (docs/battle.md, "Public and private"; `tests/test_no_site_names.py`).

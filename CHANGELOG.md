@@ -9,19 +9,27 @@ always with an entry here).
 ### Added
 
 - Battle test (docs/battle.md): a weekly GitHub Actions run reads three public pages on each
-  site of `battle/sites.yaml` (practice sites, Shopify, WooCommerce, BigCommerce and Magento stores,
+  site of the battle's site list (practice sites, Shopify, WooCommerce, BigCommerce and Magento stores,
   job boards, open-data portals, documentation sites, blogs), twice per page (scrapewatch on
   plain httpx and a plain browser), decides from the pair what each page was and scores the
   guard's label against it. robots.txt is checked for every URL, one request every 2 seconds
   per host, sites whose Terms name automated access are skipped, and no page body is stored.
-  Results go through scrapewatch's own publish gate and are committed under
-  `checks/results/battle-<date>/`; the README quotes the newest run.
+  Results go through scrapewatch's own publish gate; the aggregates are committed under
+  `proof/runs/` and the README quotes the newest run.
 - Battle, second round: about 1,000 sites in five difficulty tiers (practice and demo sites,
   store platforms, JavaScript-heavy sites, public data sources and publishers, sites behind
   a bot defence), recognised by the survey from each home page. Every site also reads a
   path that does not exist (the soft-404 page), within the same cap of six reads per site.
   The truth table recognises captcha widgets, bot-check scripts and app shells from the
   browser read, and every published rate carries its 95% Wilson interval.
+- Battle data is private per site: the site list, candidates, labels, per-site results and
+  the review queue live in a private vault repository that the workflow reads and writes
+  over SSH with a deploy key, and the run fails closed without it. This repository keeps
+  aggregates only (`proof/runs/`, `proof/`, the README section); logs print counts, no job
+  uploads an artifact, and `tests/test_no_site_names.py` fails when a public file names a
+  site that is not a practice site. The earlier per-site files left the tree (the git
+  history keeps them), and the benchmark's three stores are named
+  `shopify-store-a.invalid` to `shopify-store-c.invalid` in public files.
 - `proof/`: one row per battle run (README table, `history.csv`, an animated trend picture),
   written by `scripts/visuals/proof.py` from the committed runs, never by hand.
 - The battle records the Actions minutes of every run in `metrics.json` (`battle/actions.py`)

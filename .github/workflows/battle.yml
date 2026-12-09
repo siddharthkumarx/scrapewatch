@@ -1,6 +1,13 @@
 # Battle test (docs/battle.md): scrapewatch's labels against the truth from two polite reads
-# of about 1,000 public sites in five tiers. Weekly on Sunday and on demand. Results are committed by
-# github-actions[bot] to checks/results/battle-<date>/ when the publish gate passes.
+# of about 1,000 public sites in five tiers. Weekly on Sunday and on demand.
+#
+# Per-site data is private. The site list, the per-site results, the labels and the review
+# queue live in a private vault repository, read and written over SSH with a deploy key
+# (secrets BATTLE_VAULT_KEY and BATTLE_VAULT_REPO; the vault's folder is named after this
+# repository). This public repository gets aggregates only: proof/runs/<id>.json, the proof/
+# folder, the README section and its picture. Logs print counts, and no job uploads an
+# artifact. Fail closed: without both secrets, or when a push to the vault fails, the run
+# stops and publishes nothing.
 name: battle
 
 on:
@@ -23,6 +30,8 @@ permissions:
 
 env:
   SHARDS: "20"
+  VAULT_PATH: vault-repo
+  BATTLE_VAULT_DIR: vault-repo/${{ github.event.repository.name }}
 
 jobs:
   read:
@@ -33,7 +42,23 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
+      - name: Vault secrets present
+        env:
+          KEY: ${{ secrets.BATTLE_VAULT_KEY }}
+          REPO: ${{ secrets.BATTLE_VAULT_REPO }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$REPO" ]; then
+            echo "::error::BATTLE_VAULT_KEY and BATTLE_VAULT_REPO are required; nothing is read or published"
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.BATTLE_VAULT_REPO }}
+          ssh-key: ${{ secrets.BATTLE_VAULT_KEY }}
+          path: ${{ env.VAULT_PATH }}
 
       - uses: astral-sh/setup-uv@v6
         with:
@@ -51,28 +76,56 @@ jobs:
 
       - name: Read shard ${{ matrix.shard }}
         # A shard stops reading after 20 minutes, so the job stays under 30; the sites it
-        # finished are kept (a site cut short counts as not reached).
+        # finished are kept (a site cut short counts as not reached). The log prints counts.
         run: timeout 1200 uv run python -m battle.run --shard ${{ matrix.shard }} --shards "$SHARDS" --out battle-out --concurrency 6 || test $? -eq 124
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: battle-shard-${{ matrix.shard }}
-          path: battle-out/
-          retention-days: 7
-          if-no-files-found: warn
+      - name: Push the shard to the vault
+        # Each shard writes its own folder, so concurrent pushes rebase cleanly. A push that
+        # still fails fails the job, and then the run publishes nothing.
+        run: |
+          dest="$BATTLE_VAULT_DIR/staging/$GITHUB_RUN_ID/shard-${{ matrix.shard }}"
+          mkdir -p "$dest"
+          cp -r battle-out/. "$dest/"
+          cd "$VAULT_PATH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "staging: run $GITHUB_RUN_ID shard ${{ matrix.shard }}"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git push -q origin HEAD; then exit 0; fi
+            sleep $((i * 3 + RANDOM % 7))
+            git pull -q --rebase origin HEAD
+          done
+          echo "::error::the shard could not be pushed to the vault"
+          exit 1
 
   publish:
     needs: read
-    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: write
       issues: write
     steps:
+      - name: Vault secrets present
+        env:
+          KEY: ${{ secrets.BATTLE_VAULT_KEY }}
+          REPO: ${{ secrets.BATTLE_VAULT_REPO }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$REPO" ]; then
+            echo "::error::BATTLE_VAULT_KEY and BATTLE_VAULT_REPO are required; nothing is published"
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.BATTLE_VAULT_REPO }}
+          ssh-key: ${{ secrets.BATTLE_VAULT_KEY }}
+          path: ${{ env.VAULT_PATH }}
 
       - uses: astral-sh/setup-uv@v6
         with:
@@ -81,23 +134,8 @@ jobs:
 
       - run: uv sync --python 3.12 --extra httpx --group visual
 
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: battle-shard-*
-          path: battle-out
-          merge-multiple: true
-
-      # The review queue (text excerpts of at most 300 characters) stays in this artifact,
-      # which GitHub deletes after 7 days; it is never committed.
-      - uses: actions/upload-artifact@v4
-        with:
-          name: battle-review
-          path: battle-out/review/
-          retention-days: 7
-          if-no-files-found: ignore
-
       # Actions minutes of this run (every job's wall time, from the jobs API), recorded in
-      # metrics.json; the slowest shard must stay under the 30-minute job limit.
+      # the metrics; the slowest shard must stay under the 30-minute job limit.
       - name: Actions minutes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -109,10 +147,10 @@ jobs:
           day=$(date -u +%F)
           id="battle-$day"
           n=2
-          while [ -e "checks/results/$id" ]; do id="battle-$day-r$n"; n=$((n+1)); done
+          while [ -e "proof/runs/$id.json" ] || [ -e "$BATTLE_VAULT_DIR/results/$id" ]; do id="battle-$day-r$n"; n=$((n+1)); done
           echo "id=$id" >> "$GITHUB_OUTPUT"
           set +e
-          uv run python -m battle.metrics --in battle-out --out "checks/results/$id" --date "$day" \
+          uv run python -m battle.metrics --in "$BATTLE_VAULT_DIR/staging/$GITHUB_RUN_ID" --id "$id" --date "$day" \
             --gate-dir battle-gate --commit "$GITHUB_SHA" --actions battle-actions.json \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           code=$?
@@ -121,15 +159,35 @@ jobs:
           if [ "$code" != 0 ]; then exit "$code"; fi
           echo "published=true" >> "$GITHUB_OUTPUT"
 
-      - name: Commit results
+      - name: Push the results to the vault
+        # First the private part; if this push fails, nothing public is committed.
+        if: steps.metrics.outputs.published == 'true'
+        run: |
+          cd "$VAULT_PATH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -rq --ignore-unmatch "${BATTLE_VAULT_DIR#"$VAULT_PATH/"}/staging/$GITHUB_RUN_ID"
+          git add -A
+          git commit -q -m "results: ${{ steps.metrics.outputs.id }} (run $GITHUB_RUN_ID)"
+          for i in 1 2 3 4; do
+            if git push -q origin HEAD; then exit 0; fi
+            sleep $((i * 5))
+            git pull -q --rebase origin HEAD
+          done
+          echo "::error::the results could not be pushed to the vault; nothing is published"
+          exit 1
+
+      - name: Commit the aggregates
         if: steps.metrics.outputs.published == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # The README section, its picture, the table of runs in docs/battle.md and the proof/
-          # folder are written from the committed metrics.json files, never by hand.
+          # folder are written from proof/runs/*.json, never by hand.
           uv run python scripts/visuals/battle_visual.py
-          git add "checks/results/${{ steps.metrics.outputs.id }}" README.md docs/images/battle.svg docs/battle.md proof
+          # No public file may name a site from the vault (prints file:line only).
+          uv run python -m battle.leaks
+          git add README.md docs/images/battle.svg docs/battle.md proof
           git commit -s -q -m "battle: results for ${{ steps.metrics.outputs.id }}" -m "Run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
           for i in 1 2 3 4; do
             git push origin "HEAD:${{ github.ref_name }}" && break
@@ -138,7 +196,8 @@ jobs:
           done
 
       - name: Disagreements issue
+        # Counts by kind, tier, category, page, label, rule and vendor; never a host.
         if: steps.metrics.outputs.published == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: uv run python -m battle.issue --run "checks/results/${{ steps.metrics.outputs.id }}"
+        run: uv run python -m battle.issue --run "${{ steps.metrics.outputs.id }}"

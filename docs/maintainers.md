@@ -152,18 +152,26 @@ Next: the launch notes in docs/readme-plan.md.
 
 ### Battle test (branch `battle-1`, 2026-12-08)
 
-- docs/battle.md is the method: `battle/sites.yaml` (robots and Terms checked per site), two
+- docs/battle.md is the method: the site list (robots and Terms checked per site), two
   reads per page (scrapewatch on httpx, a plain browser), the truth table, the review queue
   and the improvement loop. `.github/workflows/battle.yml` runs every Sunday and commits
-  `checks/results/battle-<date>/` plus the README section, `docs/images/battle.svg` and the
-  table of runs, all written by `scripts/visuals/battle_visual.py`; never edit those by hand
-  (`tests/test_battle_readme.py`).
+  `proof/runs/battle-<date>.json` plus the README section, `docs/images/battle.svg`, the
+  table of runs and the `proof/` folder, all written by `scripts/visuals/battle_visual.py`;
+  never edit those by hand (`tests/test_battle_readme.py`).
+- Since 2026-12-09 everything per site is private (docs/battle.md, "Public and private"): the
+  site list, candidates, labels, per-site results and the review queue live in the private
+  vault repository, folder `scrapewatch/`. The workflow needs the secrets `BATTLE_VAULT_KEY`
+  (a deploy key with write access on the vault) and `BATTLE_VAULT_REPO` (the vault's
+  `owner/name`); without them it fails and publishes nothing. Locally, clone the vault and
+  link it as `vault/` in this checkout (or set `BATTLE_VAULT_DIR`). Never paste a host, URL,
+  excerpt or per-site row into a public file, commit message or issue;
+  `tests/test_no_site_names.py` checks the files.
 - On a `battle-*` branch, start a run by changing `battle/run-request.yml` (GitHub dispatches
   only workflows that are on `main`).
-- After a run: download the `battle-review` artifact (7 days), label new keys in
-  `battle/labels.yaml` with a one-line reason (the owner has the final say), recompute with
-  `python -m battle.metrics --in checks/results/<id> --out checks/results/<id> --date <date>`,
-  then `uv run --group visual python scripts/visuals/battle_visual.py`. Every false alarm or
+- After a run: pull the vault, label new keys of `review/<id>/queue.json` in its
+  `labels.yaml` with a one-line reason (the owner has the final say), recompute with
+  `python -m battle.metrics --in vault/scrapewatch/results/<id> --id <id> --date <date>`,
+  push the vault, then `uv run --group visual python scripts/visuals/battle_visual.py`. Every false alarm or
   miss gets a rule with a fixture from the recorded features and a `rules_version` bump.
 
 ### Done after the publish (2026-12-09)

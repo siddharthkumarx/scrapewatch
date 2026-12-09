@@ -1,4 +1,4 @@
-"""Build battle/sites.yaml from battle/candidates.yaml (run by hand, re-run to refresh).
+"""Build the vault's sites.yaml from its candidates.yaml (run by hand, re-run to refresh).
 
 For every candidate: robots.txt, the home page (platform for stores), the Terms page (the
 fail-closed screen in battle/terms.py, unless a dated reading is given), the listing page and,
@@ -6,7 +6,10 @@ for sites without a known item pattern, page 2 of the listing to learn one. At m
 requests per host, one every 2 seconds, with the battle's user agent. Nothing read is stored
 except the result fields.
 
-    python -m battle.build_sites [--only HOST ...] [--concurrency 16]
+    python -m battle.build_sites [--only HOST ...] [--concurrency 16] [--verbose]
+
+Both files are private (battle/vault.py). The output prints counts; ``--verbose`` adds one
+line per host, for a maintainer's own terminal only, never a public log.
 """
 
 from __future__ import annotations
@@ -24,13 +27,12 @@ from urllib.parse import urlsplit
 import httpx
 import yaml
 
-from battle import platforms, terms
+from battle import platforms, terms, vault
 from battle.edge import bot_defence
 from battle.polite import HostPace, Robots, forbidden_host, new_client
 from battle.sites import (
     CATEGORIES,
     PRIVATE_PATH,
-    SITES_FILE,
     STORE_CATEGORIES,
     TIERS,
     Site,
@@ -48,8 +50,16 @@ from battle.text import (
     visible_text,
 )
 
-CANDIDATES = Path(__file__).with_name("candidates.yaml")
 MIN_ITEMS = 3
+VERBOSE = False
+
+
+def say(msg: str) -> None:
+    """A per-host line, printed only with --verbose (never in a public log)."""
+    if VERBOSE:
+        print(msg, flush=True)
+
+
 SOFT_404_NAME = "sw-battle-no-such-page"
 # The survey asks the shared Shopify edge at most once a second across stores (each store
 # still at most once every 2 seconds); the weekly run keeps the 2-second gap across them.
@@ -324,7 +334,7 @@ class Survey:
             "framework": None,
             "survey": f"home {status}",
         }
-        print(f"ok (refused {status}) {host} {cat}", flush=True)
+        say(f"ok (refused {status}) {host} {cat}")
         return "site", site
 
     async def survey(self, c: dict[str, Any]) -> tuple[str, dict[str, Any]]:
@@ -377,9 +387,7 @@ class Survey:
             "edge": vendor,
             "framework": fw,
         }
-        print(
-            f"ok {host} {site['tier']} {category} items={plan['_n']} {plan['past_end']}", flush=True
-        )
+        say(f"ok {host} {site['tier']} {category} items={plan['_n']} {plan['past_end']}")
         return "site", site
 
 
@@ -427,8 +435,8 @@ async def main_async(args: argparse.Namespace) -> int:
     today = datetime.now(tz=timezone.utc).date()
     sem = asyncio.Semaphore(args.concurrency)
     hints: dict[str, dict[str, Any]] = {}
-    if SITES_FILE.exists():
-        for old in yaml.safe_load(SITES_FILE.read_text("utf-8")).get("sites", []):
+    if vault.sites_file().exists():
+        for old in yaml.safe_load(vault.sites_file().read_text("utf-8")).get("sites", []):
             if isinstance(old.get("past_end"), dict) and old["past_end"].get("template"):
                 hints[old["host"]] = old["past_end"]
     async with new_client() as client:
@@ -478,7 +486,7 @@ async def main_async(args: argparse.Namespace) -> int:
     sites = [r for kind, r in results if kind == "site"]
     skipped = [r for kind, r in results if kind == "skipped"]
     for s in skipped:
-        print(f"skip {s['host']}: {s['reason']}", flush=True)
+        say(f"skip {s['host']}: {s['reason']}")
     out = Path(args.out)
     if args.only and out.exists():
         old = yaml.safe_load(out.read_text("utf-8"))
@@ -497,9 +505,9 @@ async def main_async(args: argparse.Namespace) -> int:
     SiteList.model_validate(doc)
     header = (
         "# Sites the weekly battle reads (docs/battle.md), from `python -m battle.build_sites`\n"
-        "# from battle/candidates.yaml: robots.txt and Terms checked on the date given per site.\n"
+        "# from candidates.yaml: robots.txt and Terms checked on the date given per site.\n"
         "# Sites whose Terms name automated access, or that the survey could not use, are under\n"
-        "# `skipped` with the reason. Public files name practice sites only; others by category.\n"
+        "# `skipped` with the reason. Private: public files hold aggregates only.\n"
         "# Tiers: practice, platform (store platforms), js (JavaScript-heavy), public (data\n"
         "# sources and publishers), protected (a bot-defence signal on the home page).\n"
     )
@@ -511,11 +519,15 @@ async def main_async(args: argparse.Namespace) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*")
-    ap.add_argument("--candidates", default=str(CANDIDATES))
-    ap.add_argument("--out", default=str(SITES_FILE))
+    ap.add_argument("--candidates", default=str(vault.candidates_file()))
+    ap.add_argument("--out", default=str(vault.sites_file()))
     ap.add_argument("--checkpoint", default=None, help="JSON lines of results, to resume")
     ap.add_argument("--concurrency", type=int, default=16)
-    return asyncio.run(main_async(ap.parse_args()))
+    ap.add_argument("--verbose", action="store_true", help="one line per host (local only)")
+    args = ap.parse_args()
+    global VERBOSE
+    VERBOSE = args.verbose
+    return asyncio.run(main_async(args))
 
 
 if __name__ == "__main__":

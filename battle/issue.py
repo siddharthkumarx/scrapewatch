@@ -1,11 +1,13 @@
 """Open or update the one GitHub issue labelled ``battle`` when a run has new disagreements.
 
-    python -m battle.issue --run checks/results/battle-2026-12-13 [--dry-run]
+    python -m battle.issue --run battle-2026-12-13 [--dry-run]
 
 A disagreement is a page where scrapewatch's label is outside what its truth accepts (a false
 alarm or a miss, docs/battle.md). It is new when the previous published run did not have the
-same (host, page, truth, label). Needs ``GITHUB_TOKEN`` and ``GITHUB_REPOSITORY`` unless
-``--dry-run``; the issue lists sites by category and links their committed feature files.
+same (host, page, truth, label). The runs are read from the private vault (battle/vault.py);
+the issue is public, so it holds counts only: new disagreements grouped by kind, tier,
+category, page, truth, label, rule and bot-defence vendor, never a host, URL or excerpt.
+Needs ``GITHUB_TOKEN`` and ``GITHUB_REPOSITORY`` unless ``--dry-run``.
 """
 
 from __future__ import annotations
@@ -15,8 +17,11 @@ import json
 import os
 import sys
 import urllib.request
+from collections import Counter
 from pathlib import Path
 from typing import Any
+
+from battle import vault
 
 LABEL = "battle"
 TITLE = "Battle test: new disagreements"
@@ -29,9 +34,10 @@ def key(d: dict[str, Any]) -> tuple[str, str, str, str]:
 
 def previous_run(run_dir: Path) -> Path | None:
     runs = sorted(
-        p for p in run_dir.parent.glob("battle-*") if p.is_dir() and p.name < run_dir.name
+        p
+        for p in run_dir.parent.glob("battle-*")
+        if p.is_dir() and p.name < run_dir.name and (p / "metrics.json").exists()
     )
-    runs = [p for p in runs if (p / "metrics.json").exists()]
     return runs[-1] if runs else None
 
 
@@ -42,26 +48,34 @@ def new_disagreements(
     return [d for d in current if key(d) not in seen]
 
 
-def body(run: dict[str, Any], new: list[dict[str, Any]], run_dir: str, repo: str) -> str:
+def body(run: dict[str, Any], new: list[dict[str, Any]]) -> str:
     fa, catch = run["false_alarm"], run["catch"]
+    groups = Counter(
+        (
+            d["kind"],
+            d.get("tier") or "-",
+            d["category"],
+            d["role"],
+            d["truth"],
+            d["guard"],
+            d.get("rule_id") or "-",
+            d.get("edge") or "-",
+        )
+        for d in new
+    )
     lines = [
         f"Run `{run['run']['id']}` ({run['run']['date']}, rules {run['run']['rules_version']}): "
         f"false-alarm rate {fa['rate']} ({fa['count']} of {fa['base']}), "
         f"catch rate {catch['rate']} ({catch['count']} of {catch['base']}).",
         "",
-        f"{len(new)} disagreement(s) not in the previous run:",
+        f"{len(new)} disagreement(s) not in the previous run, by kind (counts only; the "
+        "per-site files are in the private battle vault):",
         "",
-        "| Kind | Category | Page | Truth | scrapewatch | Rule | Edge | Features |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Kind | Tier | Category | Page | Truth | scrapewatch | Rule | Vendor | Pages |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
-    for d in new[:60]:
-        link = f"https://github.com/{repo}/blob/main/{run_dir}/sites/{d['host']}.json"
-        lines.append(
-            f"| {d['kind']} | {d['category']} | {d['role']} | {d['truth']} | {d['guard']} | "
-            f"{d.get('rule_id') or '-'} | {d['edge']} | [file]({link}) |"
-        )
-    if len(new) > 60:
-        lines.append(f"\n{len(new) - 60} more in `{run_dir}/metrics.json`.")
+    for g, n in sorted(groups.items(), key=lambda kv: (-kv[1], kv[0])):
+        lines.append("| " + " | ".join(g) + f" | {n} |")
     lines += [
         "",
         "Fix with a guard rule that names a vendor signal or a generic pattern (never one host), "
@@ -87,10 +101,11 @@ def call(method: str, path: str, token: str, data: dict[str, Any] | None = None)
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run", required=True)
+    ap.add_argument("--run", required=True, help="run id, battle-<date>[-rN]")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    run_dir = Path(args.run)
+    vault.require()
+    run_dir = vault.results_dir() / args.run
     run = json.loads((run_dir / "metrics.json").read_text("utf-8"))
     prev_dir = previous_run(run_dir)
     prev = (
@@ -103,7 +118,7 @@ def main() -> int:
         print("no new disagreements")
         return 0
     repo = os.environ.get("GITHUB_REPOSITORY", "siddharthkumarx/scrapewatch")
-    text = body(run, new, run_dir.as_posix(), repo)
+    text = body(run, new)
     if args.dry_run:
         print(text)
         return 0

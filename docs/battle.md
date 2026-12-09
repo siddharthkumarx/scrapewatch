@@ -1,12 +1,13 @@
 # Battle test: scrapewatch on real public sites
 
-Every week a GitHub Actions workflow reads the public sites of `battle/sites.yaml` (293 when
-the list was first built on 2026-12-08; rebuilt in five difficulty tiers for the second
+Every week a GitHub Actions workflow reads the public sites of the battle's site list (293
+when it was first built on 2026-12-08; rebuilt in five difficulty tiers for the second
 battle, see "The site list") twice per page, once with scrapewatch on plain httpx and once
 with a plain browser, decides from the pair what each page really was, and scores
-scrapewatch's label against it. The results are committed under
-`checks/results/battle-<date>/`; the README quotes the latest published run and
-[proof/](../proof/) lists every run with 95% intervals.
+scrapewatch's label against it. Each run's aggregate numbers are committed as
+`proof/runs/battle-<date>.json`; the README quotes the latest published run and
+[proof/](../proof/) lists every run with 95% intervals. Everything per site stays private
+(see "Public and private").
 
 ## The rules (never bent)
 
@@ -24,17 +25,52 @@ scrapewatch's label against it. The results are committed under
   refuses those paths), no personal data.
 - Sites whose Terms name automated access are skipped, and the check is recorded. Large
   marketplaces, search engines and social networks are never read (`battle/polite.py`).
-- No page body is stored in the repository. Committed files hold only what scrapewatch
-  already records: status, the allow-listed headers, cookie names, title, short markers,
-  sizes, and the labels. The review queue's text excerpts (at most 300 characters) live only
-  in the workflow's artifact, which GitHub deletes after 7 days.
+- No page body is stored anywhere. Per-site files hold only what scrapewatch already
+  records: status, the allow-listed headers, cookie names, title, short markers, sizes, and
+  the labels; the review queue adds a text excerpt of at most 300 characters. All of that is
+  private (next section).
 - The real-data rule applies: every number in public files comes from a committed run with
-  its date and a link; the README and its visuals name practice sites only and every other
-  site by category.
+  its date and a link; public files name practice sites only and every other site by tier
+  and category.
+
+## Public and private
+
+Per-site battle data is private since 9 December 2026. It lives in a private vault
+repository, in a folder named after this repository:
+
+| Vault file | What it holds |
+|---|---|
+| `sites.yaml` | the site list: hosts, pages, robots and Terms results with dates, skipped sites |
+| `candidates.yaml` | the candidates the survey reads |
+| `labels.yaml` | the review labels |
+| `results/<run>/` | the full `metrics.json` (with the disagreements) and `sites/<host>.json` |
+| `review/<run>/queue.json` | the review queue, with its text excerpts |
+
+This repository holds aggregates only: `proof/runs/<run>.json` (the metrics without the
+review queue and the disagreements, which name sites; their sizes are kept under
+`review`), the [proof/](../proof/) folder, the table of runs below, the README section and
+its picture. No public file, commit message, workflow log or artifact holds a host, URL,
+store or brand name, per-site row, feature, label or excerpt: the workflow's logs print
+counts, no job uploads an artifact, and the disagreements issue lists counts by kind, tier,
+category, page, label, rule and bot-defence vendor. `tests/test_no_site_names.py` (and
+`python -m battle.leaks`, which the workflow runs before it commits) fails when a public
+file holds a URL that is not a practice site or a service the project uses, or, where the
+vault is checked out, any host from the vault's lists; it reports file and line only.
+
+Earlier runs committed their site list, labels and per-site files to this repository; they
+were moved to the vault on 9 December 2026 and remain in the git history before that date.
+The three stores of the benchmark in docs/benchmarks.md are named `shopify-store-a.invalid`
+to `shopify-store-c.invalid` in public files since the same day.
+
+The code finds the vault at `$BATTLE_VAULT_DIR`, else at `vault/<repository>` in the
+checkout (`vault/` is git-ignored); code that needs it stops when it is missing
+(`battle/vault.py`).
 
 ## The site list
 
-`battle/sites.yaml`, built by `python -m battle.build_sites` from `battle/candidates.yaml`.
+The vault's `sites.yaml`, built by `python -m battle.build_sites` from its `candidates.yaml`
+(the survey prints counts; `--verbose` adds a line per host, for a maintainer's own
+terminal only).
 Every site is in one of five difficulty tiers, set by what the survey's read of its home page
 showed (first match):
 
@@ -182,11 +218,11 @@ A label is right when it is one the truth accepts:
 
 ## Review queue
 
-Pairs the table cannot decide are written to `review/<host>.yaml` in the workflow artifact
-`battle-review` (7 days): the features of both reads and a text excerpt of at most 300
-characters. Each has a key (a hash of host, page and both reads' status and title), so the
-same answer next week has the same key. The maintainer labels the queue in
-`battle/labels.yaml` with a one-line reason; the owner's review is the final say. Labels
+Pairs the table cannot decide go to the vault's `review/<run>/queue.json`: the features of
+both reads and a text excerpt of at most 300 characters. Each has a key (a hash of host,
+page and both reads' status and title), so the same answer next week has the same key. The
+maintainer labels the queue in the vault's `labels.yaml` with a one-line reason; the
+owner's review is the final say. Labels
 apply when metrics are computed; a pair without a label is counted as "in review" and is
 not scored.
 
@@ -194,25 +230,34 @@ not scored.
 
 `.github/workflows/battle.yml`, every Sunday and on demand:
 
+Every job first checks that the secrets `BATTLE_VAULT_KEY` (a deploy key with write access
+to the vault) and `BATTLE_VAULT_REPO` (the vault's name, kept as a secret so no public file
+names it) are set, and checks the vault out over SSH (`actions/checkout` with `repository`
+and `ssh-key`). Without them the run fails and publishes nothing.
+
 1. `read`: 20 shards in parallel, six sites at a time per shard; a shard stops reading after
    20 minutes so each job stays under 30. A site's shard is the CRC32 of its host, so a host
-   is read by one job only. Each shard uploads its features and review files as an
-   artifact.
+   is read by one job only. Each shard pushes its features and review files to the vault
+   (`staging/<workflow run>/shard-<n>/`); a shard that cannot push fails, and then the run
+   publishes nothing. The log prints counts only.
 2. `publish`, first step: the run's Actions minutes (every job's wall time from the jobs
-   API, `battle/actions.py`) go into `metrics.json` under `run.actions`, with the slowest
+   API, `battle/actions.py`) go into the metrics under `run.actions`, with the slowest
    shard and whether every shard stayed under 30 minutes.
-3. `publish`: merges the shards, applies `battle/labels.yaml`, computes `metrics.json` and
-   passes it through scrapewatch's own publish gate: a run that reached fewer than 70% of
-   the listed sites is held and not published. A published run is committed by
-   github-actions[bot] to `checks/results/battle-<date>/` (`metrics.json` and
-   `sites/<host>.json`), together with the README section, `docs/images/battle.svg`, the
-   table of runs below and the [proof/](../proof/) folder (`README.md`, `history.csv`,
-   `trend.svg`), all rewritten from the committed `metrics.json` files by
-   `scripts/visuals/battle_visual.py` and `scripts/visuals/proof.py`. New disagreements (a page whose label the truth does not accept,
-   not in the previous run) open or update the one issue labelled `battle`.
+3. `publish`: merges the shards from the vault, applies the vault's `labels.yaml`, computes
+   the metrics and passes them through scrapewatch's own publish gate: a run that reached
+   fewer than 70% of the listed sites is held and not published. A published run goes to
+   the vault first (`results/<run>/`, `review/<run>/`; the staging folder is removed); if
+   that push fails, nothing public is written. Then `python -m battle.leaks` checks every
+   public file, and github-actions[bot] commits `proof/runs/<run>.json` with the README
+   section, `docs/images/battle.svg`, the table of runs below and the [proof/](../proof/)
+   folder (`README.md`, `history.csv`, `trend.svg`), all rewritten from `proof/runs/` by
+   `scripts/visuals/battle_visual.py` and `scripts/visuals/proof.py`. New disagreements (a
+   page whose label the truth does not accept, not in the previous run) open or update the
+   one issue labelled `battle`, with counts only.
 
-To rebuild metrics after labelling the queue, without reading the sites again:
-`python -m battle.metrics --in checks/results/battle-<date> --out checks/results/battle-<date> --date <date>`.
+To rebuild a run's metrics after labelling the queue, without reading the sites again (the
+vault checked out): `python -m battle.metrics --in vault/<repository>/results/<run> --id <run>
+--date <date>`.
 
 ## Improvement loop
 
@@ -223,13 +268,13 @@ record the numbers before and after here.
 
 ### Runs
 
-Written by `scripts/visuals/battle_visual.py` from each run's `metrics.json`; a test fails
+Written by `scripts/visuals/battle_visual.py` from `proof/runs/`; a test fails
 when this table and the committed runs differ.
 
 | Run | Rules | Sites reached | Pages scored | False alarms | Problems caught | Empty pages caught | Redirects caught | Rate limits met | In review |
 |---|---|---|---|---|---|---|---|---|---|
-| [battle-2026-12-08](../checks/results/battle-2026-12-08/) | 2026.11.0 | 293 of 293 | 765 | 0.5% (3 of 617) | 65.5% (97 of 148) | 0 of 46 | 0 of 4 | 84 | 2 |
-| [battle-2026-12-08-r2](../checks/results/battle-2026-12-08-r2/) | 2026.12.0 | 292 of 293 | 790 | 0% (0 of 645) | 60.7% (88 of 145) | 5 of 61 | 4 of 4 | 66 | 4 |
+| [battle-2026-12-08](../proof/runs/battle-2026-12-08.json) | 2026.11.0 | 293 of 293 | 765 | 0.5% (3 of 617) | 65.5% (97 of 148) | 0 of 46 | 0 of 4 | 84 | 2 |
+| [battle-2026-12-08-r2](../proof/runs/battle-2026-12-08-r2.json) | 2026.12.0 | 292 of 293 | 790 | 0% (0 of 645) | 60.7% (88 of 145) | 5 of 61 | 4 of 4 | 66 | 4 |
 
 ### First loop: rules 2026.11.0 to 2026.12.0
 

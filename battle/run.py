@@ -13,7 +13,8 @@ refused page ends the site for this run (no further pages, no repeat).
 
 Writes ``<out>/sites/<host>.json`` (features and labels, no body) and
 ``<out>/review/<host>.yaml`` (pairs the truth table cannot decide, with a text excerpt of at
-most 300 characters; for the Actions artifact only, never committed).
+most 300 characters). Both are per-site data: the workflow pushes them to the private vault
+(battle/vault.py), never to this repository, an artifact or the log. The log prints counts.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ import sys
 import tempfile
 import time
 import zlib
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -458,7 +460,9 @@ async def main_async(args: argparse.Namespace) -> int:
     from playwright.async_api import async_playwright
 
     sites = [
-        s for s in load_sites(Path(args.sites)).sites if shard_of(s.host, args.shards) == args.shard
+        s
+        for s in load_sites(Path(args.sites) if args.sites else None).sites
+        if shard_of(s.host, args.shards) == args.shard
     ]
     if args.only:
         sites = [s for s in sites if s.host in args.only]
@@ -471,6 +475,7 @@ async def main_async(args: argparse.Namespace) -> int:
         if shared_edge(s.host, s.category):
             pace.share(s.host, f"platform:{shared_edge(s.host, s.category)}")
     sem = asyncio.Semaphore(args.concurrency)
+    tally: Counter[str] = Counter()
     with tempfile.TemporaryDirectory(prefix="battle-") as tmp:
         async with async_playwright() as pw:
             browser = await pw.chromium.launch(
@@ -502,10 +507,11 @@ async def main_async(args: argparse.Namespace) -> int:
                                 yaml.safe_dump(sr.review, sort_keys=False, allow_unicode=True),
                                 "utf-8",
                             )
-                        summary = [
-                            (p.role, p.truth, (p.httpx or {}).get("label")) for p in sr.pages
-                        ]
-                        print(f"{site.host}: {summary} {sr.stopped or ''}", flush=True)
+                        tally["sites"] += 1
+                        tally["stopped"] += bool(sr.stopped)
+                        tally.update(f"truth {p.truth}" for p in sr.pages)
+                        if tally["sites"] % 25 == 0:  # counts only: Actions logs are public
+                            print(f"{tally['sites']} of {len(sites)} sites read", flush=True)
 
                 await asyncio.gather(*(one(s) for s in sites))
                 robots_requests = reader.robots.requests
@@ -521,6 +527,7 @@ async def main_async(args: argparse.Namespace) -> int:
         "browser_user_agent_suffix": AGENT_TOKEN,
     }
     (out / f"shard-{args.shard}.json").write_text(json.dumps(meta, indent=1) + "\n", "utf-8")
+    print(", ".join(f"{k} {v}" for k, v in sorted(tally.items())), flush=True)
     return 0
 
 
@@ -529,7 +536,7 @@ def main() -> int:
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--shards", type=int, default=1)
     ap.add_argument("--out", default="battle-out")
-    ap.add_argument("--sites", default=str(Path(__file__).with_name("sites.yaml")))
+    ap.add_argument("--sites", default=None, help="default: the vault's sites.yaml")
     ap.add_argument("--concurrency", type=int, default=4)
     ap.add_argument("--only", nargs="*")
     return asyncio.run(main_async(ap.parse_args()))

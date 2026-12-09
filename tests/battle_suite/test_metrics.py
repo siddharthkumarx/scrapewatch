@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
 from battle.issue import body, new_disagreements
-from battle.metrics import compute, gate_metrics, load_labels, wilson
+from battle.metrics import compute, gate_metrics, load_labels, public_view, wilson
 
 
 def page(
@@ -122,9 +123,20 @@ def test_new_disagreements_and_issue_text() -> None:
     old = [d for d in m["disagreements"] if d["kind"] == "miss"]
     new = new_disagreements(m["disagreements"], old)
     assert [d["kind"] for d in new] == ["false_alarm"]
-    text = body(m, new, "checks/results/battle-2026-12-13", "owner/repo")
-    assert "| false_alarm | docs | listing | ok | empty |" in text
-    assert "b.test" in text  # only inside the link to the committed features file
+    text = body(m, new)
+    assert "| false_alarm |" in text
+    assert "| docs | listing | ok | empty |" in text
+    assert ".test" not in text  # counts only: no host
+    assert "http" not in text  # and no link
+
+
+def test_public_view_holds_no_site() -> None:
+    m = compute(SITES, {}, listed=3, skipped_terms=0)
+    m["run"] = {"id": "battle-2026-12-13", "date": "2026-12-13"}
+    pub = public_view(m | {"_reached_hosts": ["a.test"]})
+    assert not {"review_queue", "disagreements", "_reached_hosts"} & set(pub)
+    assert pub["review"]["disagreements"] == len(m["disagreements"])
+    assert ".test" not in json.dumps(pub)
 
 
 def test_wilson_interval() -> None:

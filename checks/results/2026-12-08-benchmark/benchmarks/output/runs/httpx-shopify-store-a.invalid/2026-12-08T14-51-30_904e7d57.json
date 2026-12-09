@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "run_id": "904e7d571578404c84be0fcd4e821e10",
+  "name": "httpx-shopify-store-a.invalid",
+  "started_at": "2026-12-08T14:51:30.628119Z",
+  "finished_at": "2026-12-08T14:51:31.420212Z",
+  "status": "finished",
+  "integration": "httpx",
+  "scrapewatch_version": "0.1.0.dev0",
+  "rules_version": "2026.11.0",
+  "config_hash": "1f3b84",
+  "counts": {
+    "responses": 1,
+    "document_responses": 1,
+    "bad_documents": 0,
+    "by_label": {
+      "ok": 1
+    },
+    "by_status": {
+      "200": 1
+    },
+    "retries": 0,
+    "records": 65,
+    "usable_records": 65,
+    "duplicates": 0,
+    "schema_invalid": 0,
+    "findings_by_severity": {},
+    "fixes_by_normalizer": {
+      "price": 65
+    },
+    "flags": 0,
+    "monitor_errors": 0,
+    "wire_bytes": 22669,
+    "by_domain": {
+      "shopify-store-a.invalid": 1
+    },
+    "by_bytes_source": {
+      "measured": 1
+    },
+    "events_stored": 1,
+    "unchanged_records": 0
+  },
+  "cost": {
+    "currency": "USD",
+    "total": 1.81352e-05,
+    "by_domain": {
+      "shopify-store-a.invalid": 1.81352e-05
+    },
+    "by_proxy": {
+      "datacenter": 1.81352e-05
+    },
+    "by_resource_type": {
+      "document": 1.81352e-05
+    },
+    "browser_minutes": 0.0,
+    "browser_cost": 0.0,
+    "api_requests": 0,
+    "api_cost": 0.0,
+    "usable_records": 65,
+    "per_usable_record": 2.790030769230769e-07,
+    "per_record": 2.790030769230769e-07,
+    "per_1000_usable_records": 0.0002790030769230769,
+    "per_1000_records": 0.0002790030769230769
+  },
+  "waste": {
+    "bytes_by_resource_type": {
+      "document": 22669
+    },
+    "retry_requests": 0,
+    "retry_bytes": 0,
+    "retry_cost": 0.0,
+    "failed_requests": 0,
+    "failed_bytes": 0,
+    "failed_cost": 0.0,
+    "unchanged_refetch_requests": 0,
+    "unchanged_refetch_bytes": 0,
+    "unchanged_refetch_cost": 0.0,
+    "blockable_requests": 0,
+    "blockable_bytes": 0,
+    "blockable_cost": 0.0,
+    "total_waste_cost": 0.0,
+    "blocked_requests": 0,
+    "bytes_saved_estimate": 0,
+    "deduped_requests": 0,
+    "conditional_hits": 0
+  },
+  "verdict": {
+    "status": "pass",
+    "reasons": [],
+    "counts": {
+      "info": 1,
+      "warn": 0,
+      "hold": 0
+    },
+    "thresholds": {
+      "blocked_share_warn_pct": 2.0,
+      "blocked_share_hold_pct": 20.0,
+      "schema_invalid_warn_pct": 1.0,
+      "schema_invalid_hold_pct": 5.0,
+      "flagged_warn_pct": 5.0,
+      "monitor_errors_warn": 1,
+      "min_usable_records": 1
+    },
+    "baseline_runs": []
+  },
+  "findings": [
+    {
+      "finding_id": "aca3009c8a564c339b326a3f28d7fc6d",
+      "run_id": "904e7d571578404c84be0fcd4e821e10",
+      "scope": "batch",
+      "ref": null,
+      "check": "batch.baseline",
+      "severity": "info",
+      "field": null,
+      "message": "No baseline yet: 0 of 3 passing runs. History comparisons start once there are enough.",
+      "observed": 0,
+      "expected": 3,
+      "rule_id": null
+    }
+  ],
+  "evidence": {
+    "findings": [],
+    "fixes": [
+      {
+        "normalizer": "price",
+        "field": "price",
+        "count": 65,
+        "values": [
+          {
+            "before": "119.85",
+            "after": 119.85
+          },
+          {
+            "before": "109.65",
+            "after": 109.65
+          },
+          {
+            "before": "109.65",
+            "after": 109.65
+          }
+        ]
+      }
+    ]
+  },
+  "report_path": "/home/runner/work/scrapewatch/scrapewatch/benchmarks/output/runs/httpx-shopify-store-a.invalid/2026-12-08T14-51-30_904e7d57.html",
+  "overhead_ms_p50": 0.0827,
+  "overhead_ms_p95": 0.1619
+}

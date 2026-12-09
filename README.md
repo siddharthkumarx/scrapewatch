@@ -230,7 +230,7 @@ alone for the rest of the run. Method, truth table and rules:
 [docs/battle.md](docs/battle.md). Every run, with 95% intervals: [proof/](proof/).
 
 Run of 8 December 2026, rules 2026.12.0
-([`checks/results/battle-2026-12-08-r2/`](checks/results/battle-2026-12-08-r2/), [workflow
+([`proof/runs/battle-2026-12-08-r2.json`](proof/runs/battle-2026-12-08-r2.json), [workflow
 run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48185347837)); intervals
 are 95% Wilson intervals:
 
@@ -244,7 +244,7 @@ are 95% Wilson intervals:
   skipped by robots.txt and 81 were not read after a refusal.
 - **Before the fixes it led to:** the first run on this site list, on 8 December 2026 with
   rules 2026.11.0
-  ([`checks/results/battle-2026-12-08/`](checks/results/battle-2026-12-08/)): false alarms
+  ([`proof/runs/battle-2026-12-08.json`](proof/runs/battle-2026-12-08.json)): false alarms
   0.5% (3 of 617; 95% upper bound 1.4%), problems caught 65.5% (97 of 148; 57.6–72.7%),
   empty pages 0 of 46 (0–7.7%), redirects 0 of 4 (0–49%). The problem pages differ from run
   to run, so the runs compare label by label: [docs/battle.md](docs/battle.md#runs) and

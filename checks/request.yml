@@ -9,7 +9,7 @@ extras: [httpx, playwright, scrapy]   # parsel comes with scrapy; playwright ins
 env:
   SCRAPEWATCH_PERF_OUT: benchmarks/output/perf.json
 commands:             # run in order from the repo root; stdout/stderr captured to log.txt
-  - python benchmarks/run_benchmark.py --out benchmarks/output --repeats 3 --shopify www.beardbrand.com www.kettleandfire.com www.partakefoods.com
+  - python benchmarks/run_benchmark.py --out benchmarks/output --repeats 3 --shopify shopify-store-a.invalid shopify-store-b.invalid shopify-store-c.invalid
   - python -m pytest tests/perf -m perf -s --no-cov -p no:cacheprovider -q
   - python benchmarks/held_run.py --out benchmarks/output/held
   - scrapewatch check benchmarks/output/held/runs/run-1.jsonl --rules benchmarks/quotes_rules.yml --history benchmarks/output/held/cli-history --promote-to benchmarks/output/held/live/quotes.jsonl --report benchmarks/output/held/cli/run-1.html --json benchmarks/output/held/cli/run-1.json

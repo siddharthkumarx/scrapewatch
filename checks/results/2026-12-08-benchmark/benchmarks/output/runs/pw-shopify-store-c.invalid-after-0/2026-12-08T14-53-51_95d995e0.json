@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "run_id": "95d995e0fa11430eb977bd5c49dc8b85",
+  "name": "pw-shopify-store-c.invalid-after-0",
+  "started_at": "2026-12-08T14:53:51.319184Z",
+  "finished_at": "2026-12-08T14:53:58.771695Z",
+  "status": "finished",
+  "integration": "playwright",
+  "scrapewatch_version": "0.1.0.dev0",
+  "rules_version": "2026.11.0",
+  "config_hash": "9bc46e",
+  "counts": {
+    "responses": 378,
+    "document_responses": 2,
+    "bad_documents": 0,
+    "by_label": {
+      "ok": 367,
+      "error": 9,
+      "block": 2
+    },
+    "by_status": {
+      "301": 1,
+      "200": 359,
+      "302": 2,
+      "204": 1,
+      "null": 9,
+      "403": 2,
+      "404": 1,
+      "304": 1,
+      "202": 2
+    },
+    "retries": 0,
+    "records": 0,
+    "usable_records": 0,
+    "duplicates": 0,
+    "schema_invalid": 0,
+    "findings_by_severity": {
+      "info": 11
+    },
+    "fixes_by_normalizer": {},
+    "flags": 0,
+    "monitor_errors": 0,
+    "wire_bytes": 3004368,
+    "by_domain": {
+      "shopify-store-c.invalid": 2,
+      "cdn.jsdelivr.net": 2,
+      "shopify-store-c.invalid": 263,
+      "cdn.shopify.com": 33,
+      "static.klaviyo.com": 25,
+      "unpkg.com": 4,
+      "shop.app": 3,
+      "cdn.accessibly.app": 2,
+      "app.consentmo.com": 2,
+      "otlp-http-production.shopifysvc.com": 5,
+      "static-tracking.klaviyo.com": 4,
+      "wekre6r5lsxxzzbnlltsbyfm6i0dcqrs.lambda-url.eu-central-1.on.aws": 2,
+      "fast.a.klaviyo.com": 1,
+      "static-forms.klaviyo.com": 1,
+      "fonts.googleapis.com": 1,
+      "apps.bazaarvoice.com": 1,
+      "accessibly.onthemapmarketing.com": 1,
+      "config.gorgias.chat": 3,
+      "media.9gtb.com": 2,
+      "assets.gorgias.chat": 16,
+      "store-c.shopify-checkout.config.gorgias.chat": 1,
+      "gorgias-convert.com": 1,
+      "workers.consentmo.com": 1,
+      "a.klaviyo.com": 2
+    },
+    "by_bytes_source": {
+      "measured": 378
+    },
+    "events_stored": 378,
+    "unchanged_records": 0
+  },
+  "cost": {
+    "currency": "USD",
+    "total": 0.0024034944,
+    "by_domain": {
+      "shopify-store-c.invalid": 5.0548800000000006e-05,
+      "cdn.jsdelivr.net": 3.36896e-05,
+      "shopify-store-c.invalid": 0.0013650568,
+      "cdn.shopify.com": 0.0001235448,
+      "static.klaviyo.com": 0.0002191416,
+      "unpkg.com": 3.77512e-05,
+      "shop.app": 3.544e-07,
+      "cdn.accessibly.app": 3.41512e-05,
+      "app.consentmo.com": 8.648000000000001e-07,
+      "otlp-http-production.shopifysvc.com": 3.112e-07,
+      "static-tracking.klaviyo.com": 2.1056000000000003e-05,
+      "wekre6r5lsxxzzbnlltsbyfm6i0dcqrs.lambda-url.eu-central-1.on.aws": 7.040000000000001e-07,
+      "fast.a.klaviyo.com": 9.92e-07,
+      "static-forms.klaviyo.com": 3.6776e-06,
+      "fonts.googleapis.com": 5.152000000000001e-07,
+      "apps.bazaarvoice.com": 2.2302400000000002e-05,
+      "accessibly.onthemapmarketing.com": 3.2944e-06,
+      "config.gorgias.chat": 1.28808e-05,
+      "media.9gtb.com": 5.23904e-05,
+      "assets.gorgias.chat": 0.0004186408,
+      "store-c.shopify-checkout.config.gorgias.chat": 0.0,
+      "gorgias-convert.com": 4.1760000000000003e-07,
+      "workers.consentmo.com": 3.9360000000000003e-07,
+      "a.klaviyo.com": 8.152e-07
+    },
+    "by_proxy": {
+      "datacenter": 0.0024034944
+    },
+    "by_resource_type": {
+      "document": 5.0548800000000006e-05,
+      "script": 0.0010119776,
+      "stylesheet": 6.9644e-05,
+      "other": 0.0012620192000000001,
+      "xhr": 9.304800000000001e-06
+    },
+    "browser_minutes": 0.12411852836666716,
+    "browser_cost": 0.0,
+    "api_requests": 0,
+    "api_cost": 0.0,
+    "usable_records": 0,
+    "per_usable_record": null,
+    "per_record": null,
+    "per_1000_usable_records": null,
+    "per_1000_records": null
+  },
+  "waste": {
+    "bytes_by_resource_type": {
+      "document": 63186,
+      "script": 1264972,
+      "stylesheet": 87055,
+      "other": 1577524,
+      "xhr": 11631
+    },
+    "retry_requests": 0,
+    "retry_bytes": 0,
+    "retry_cost": 0.0,
+    "failed_requests": 12,
+    "failed_bytes": 1555,
+    "failed_cost": 1.244e-06,
+    "unchanged_refetch_requests": 0,
+    "unchanged_refetch_bytes": 0,
+    "unchanged_refetch_cost": 0.0,
+    "blockable_requests": 0,
+    "blockable_bytes": 0,
+    "blockable_cost": 0.0,
+    "total_waste_cost": 1.244e-06,
+    "blocked_requests": 98,
+    "bytes_saved_estimate": 3086448,
+    "deduped_requests": 0,
+    "conditional_hits": 0
+  },
+  "verdict": {
+    "status": "pass",
+    "reasons": [],
+    "counts": {
+      "info": 11,
+      "warn": 0,
+      "hold": 0
+    },
+    "thresholds": {
+      "blocked_share_warn_pct": 2.0,
+      "blocked_share_hold_pct": 20.0,
+      "schema_invalid_warn_pct": 1.0,
+      "schema_invalid_hold_pct": 5.0,
+      "flagged_warn_pct": 5.0,
+      "monitor_errors_warn": 1,
+      "min_usable_records": 1
+    },
+    "baseline_runs": []
+  },
+  "findings": [],
+  "evidence": {
+    "findings": [],
+    "fixes": []
+  },
+  "report_path": "/home/runner/work/scrapewatch/scrapewatch/benchmarks/output/runs/pw-shopify-store-c.invalid-after-0/2026-12-08T14-53-51_95d995e0.html",
+  "overhead_ms_p50": 0.3337,
+  "overhead_ms_p95": 0.5209
+}
