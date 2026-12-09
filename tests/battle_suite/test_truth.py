@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from battle.truth import ACCEPTED, FINE, PROBLEMS, TRUTH_LABELS, Read, accepted, decide
@@ -125,7 +127,7 @@ def test_redecide_scores_a_stored_site_again() -> None:
     from battle.truth import redecide
 
     page = {"status": 200, "final": "/", "text_length": 5000, "items": 24, "title": "Shop"}
-    site = {
+    site: dict[str, Any] = {
         "host": "shop.test",
         "pages": [
             {
