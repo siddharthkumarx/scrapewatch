@@ -1,11 +1,11 @@
-# Features recorded by the battle run battle-2026-12-08 on a blog's honest 404 page that mentions too many requests: not a rate limit (false alarm in the first run).
+# Features recorded by the battle run battle-2026-12-08 on a blog's honest 404 page that mentions too many requests: not a rate limit (false alarm in the first run); the title is replaced by a neutral one (sites appear by category only).
 rule: generic.rate_limit.text
 expect:
   label: ok
 features:
   status: 404
   content_type: text/html
-  title: Page not found | Matt Mullenweg
+  title: Page not found | Example Blog
   body_bytes: 64866
   text_length: 368
   text_density: 0.0057

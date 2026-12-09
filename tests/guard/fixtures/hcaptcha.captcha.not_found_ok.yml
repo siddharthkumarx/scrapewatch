@@ -1,0 +1,15 @@
+# Features recorded by the battle run battle-2026-12-09 on a job board's honest 404 page
+# (false alarm in that run): the not-found page carries a contact form with an hCaptcha
+# widget, and a 404 is not a captcha. The title is replaced by a neutral one (sites appear
+# by category only).
+rule: hcaptcha.captcha
+expect: {label: ok}
+features:
+  status: 404
+  headers: {content-type: text/html, server: nginx}
+  content_type: text/html
+  title: 404 Page Not Found | Example Jobs
+  body_bytes: 18221
+  text_length: 464
+  text_density: 0.0255
+  markers: [h-captcha]

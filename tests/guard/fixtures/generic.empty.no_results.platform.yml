@@ -1,4 +1,4 @@
-# Features recorded by the battle run battle-2026-12-08 on a Magento store's page past the end; body_window holds only Magento's stock empty-category sentence.
+# Features recorded by the battle run battle-2026-12-08 on a Magento store's page past the end; body_window holds only Magento's stock empty-category sentence; the title is replaced by a neutral one (sites appear by category only).
 rule: generic.empty.no_results
 expect:
   label: empty
@@ -6,7 +6,7 @@ expect:
 features:
   status: 200
   content_type: text/html
-  title: High-End Planar & Electrostatic Headphones | Dan Clark Audio
+  title: Planar Headphones | Example Store
   body_bytes: 102210
   text_length: 966
   text_density: 0.0147

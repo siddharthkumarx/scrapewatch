@@ -5,7 +5,7 @@
 # Signals are public product signatures: header names, cookie names, widget class names,
 # interstitial titles and script host names. docs/guard-rules.md lists every rule.
 schema_version: 1
-rules_version: "2026.12.0"
+rules_version: "2026.12.1"
 rules:
   # --- Cloudflare -------------------------------------------------------------------------
   - id: cloudflare.challenge
@@ -157,9 +157,10 @@ rules:
     label: challenge
     confidence: 0.85
     since: "2026.11.0"
-    notes: "Short page that only loads the _Incapsula_Resource script."
+    notes: "Short page that only loads the _Incapsula_Resource script. Never an honest 404 or 410: Imperva puts the same script on a site's own not-found page."
     any:
       - all:
+          - status: [200, 202, 403, 429, 503]
           - body_marker: "_incapsula_resource"
           - text_length_below: 1000
 
@@ -177,6 +178,18 @@ rules:
       - all:
           - header: {name: x-kasada-ac, exists: "true"}
           - text_length_below: 1000
+
+  # --- Generic: bot-check interstitials ---------------------------------------------------
+  - id: generic.challenge.client_challenge
+    label: challenge
+    confidence: 0.85
+    since: "2026.12.1"
+    notes: "A small interstitial titled 'Client Challenge' that only runs a script before the page is served (a bot-check product's stock title)."
+    any:
+      - all:
+          - status: [200, 202, 403, 429, 503]
+          - title_regex: "^\\s*client challenge\\s*$"
+          - size_below: 20000
 
   # --- AWS WAF ----------------------------------------------------------------------------
   - id: aws_waf.challenge
@@ -222,9 +235,10 @@ rules:
     label: captcha
     confidence: 0.8
     since: "2026.11.0"
-    notes: "h-captcha widget on a page with little other text."
+    notes: "h-captcha widget on a page with little other text. Never an honest 404 or 410 (a not-found page may carry a contact form with the widget)."
     any:
       - all:
+          - status: [200, 202, 403, 405, 429, 503]
           - body_marker: "h-captcha"
           - text_length_below: 1500
 
@@ -233,9 +247,10 @@ rules:
     label: captcha
     confidence: 0.8
     since: "2026.11.0"
-    notes: "g-recaptcha widget on a page with little other text."
+    notes: "g-recaptcha widget on a page with little other text. Never an honest 404 or 410 (a not-found page may carry a contact form with the widget)."
     any:
       - all:
+          - status: [200, 202, 403, 405, 429, 503]
           - body_marker: "g-recaptcha"
           - text_length_below: 1500
 
@@ -244,9 +259,10 @@ rules:
     label: captcha
     confidence: 0.8
     since: "2026.11.0"
-    notes: "cf-turnstile widget on a page with little other text."
+    notes: "cf-turnstile widget on a page with little other text. Never an honest 404 or 410 (a not-found page may carry a contact form with the widget)."
     any:
       - all:
+          - status: [200, 202, 403, 405, 429, 503]
           - body_marker: "cf-turnstile"
           - text_length_below: 1500
 
@@ -321,15 +337,18 @@ rules:
     label: consent
     confidence: 0.6
     since: "2026.11.0"
-    notes: "Consent banner text on a page with little other text."
+    notes: "Consent banner text on a 200 page with little other text. A 404 or other error page that shows the site's banner is not a consent wall."
     any:
       - all:
+          - status: [200]
           - body_marker: "we value your privacy"
           - text_length_below: 1500
       - all:
+          - status: [200]
           - body_marker: "accept all cookies"
           - text_length_below: 1500
       - all:
+          - status: [200]
           - body_marker: "cookie preferences"
           - text_length_below: 1500
 
@@ -383,12 +402,15 @@ rules:
     label: error_page
     confidence: 0.65
     since: "2026.11.0"
-    notes: "Status 200 but the title names a server error, on a short page."
+    notes: "Status 200 but the title names a server error, on a short page; or a title that is nothing but 'Server Error', 'Internal Server Error' or 'Error 5xx', on a page of any size."
     any:
       - all:
           - status: [200]
           - title_regex: "\\b(internal server error|service unavailable|bad gateway|something went wrong|an error occurred|error 5\\d\\d)\\b"
           - text_length_below: 2000
+      - all:
+          - status: [200]
+          - title_regex: "^\\s*(?:server error|internal server error|error 5\\d\\d)\\s*$"
 
   - id: generic.error_page.soft_404
     label: error_page

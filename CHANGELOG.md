@@ -45,6 +45,23 @@ always with an entry here).
   as an error code, never as part of a site name; `generic.rate_limit.text` no longer labels
   an honest 404 page that mentions rate limits. Both were false alarms in the first battle
   run.
+- Guard `rules_version` 2026.12.1, from the battle run of 9 December 2026. The captcha
+  widget rules (`hcaptcha.captcha`, `recaptcha.captcha`, `turnstile.captcha`),
+  `imperva.challenge` and `generic.consent.wall` no longer fire on an honest 404 or 410: a
+  site's own not-found page may carry a contact form with a widget, the bot defence's script
+  or the cookie banner (eight false alarms in that run). New rule
+  `generic.challenge.client_challenge` labels the small 'Client Challenge' interstitial, and
+  `generic.error_page.title` also labels a page whose title is nothing but 'Server Error'.
+- Battle truth table: a path that does not exist and answers 404 is `not_found` even when a
+  script then sends the browser on, and an empty 202 that the browser gets past is a
+  `challenge`. `python -m battle.metrics --redecide` scores a stored run again with the
+  current table, so a run before the change and one after it are compared on the same terms.
+
+### Fixed
+
+- The guard decodes a page whose charset is declared only in a `<meta>` tag (looked for in
+  the first 4 KiB, after the Content-Type header's): a Shift_JIS page was labelled `unknown`
+  as undecodable.
 
 ## 0.1.0 (2026-12-08)
 

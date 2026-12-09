@@ -1,0 +1,15 @@
+# Features recorded by the battle run battle-2026-12-09 on an open-data portal's honest 404
+# page (one of five false alarms of this kind in that run): the page shows the site's
+# cookie banner, and a 404 that shows a banner is not a consent wall. The title is replaced
+# by a neutral one (sites appear by category only).
+rule: generic.consent.wall
+expect: {label: ok}
+features:
+  status: 404
+  headers: {content-type: text/html, server: nginx}
+  content_type: text/html
+  title: Error 404 - Example Data Portal
+  body_bytes: 15860
+  text_length: 1001
+  text_density: 0.0631
+  markers: [cookie preferences]

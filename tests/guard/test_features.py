@@ -77,6 +77,24 @@ def test_unknown_charset_falls_back() -> None:
     assert decode_window(b"\x81\x8d\x8f", None) is None
 
 
+def test_charset_declared_in_a_meta_tag() -> None:
+    # Battle run battle-2026-12-09: an open-data portal sends text/html without a charset and
+    # declares Shift_JIS in a <meta> tag; its bytes are neither UTF-8 nor cp1252.
+    body = '<meta charset="Shift_JIS"><title>\u7d71\u8a08</title>'.encode("shift_jis")
+    assert decode_window(body, None) == '<meta charset="Shift_JIS"><title>\u7d71\u8a08</title>'
+    equiv = b'<meta http-equiv="Content-Type" content="text/html; charset=shift_jis">\x93\x9d'
+    assert decode_window(equiv, None) is not None
+    f = extract_features(
+        status=200,
+        headers={"content-type": "text/html"},
+        body=body,
+        request_url=None,
+        final_url=None,
+    )
+    assert not f.decode_error
+    assert f.title == "\u7d71\u8a08"
+
+
 def test_non_text_content_skips_text_analysis() -> None:
     f = extract_features(
         status=200,

@@ -80,4 +80,4 @@ def test_docs_list_every_rule() -> None:
 
 
 def test_rules_version() -> None:
-    assert bundled_rules().rules_version == "2026.12.0"
+    assert bundled_rules().rules_version == "2026.12.1"

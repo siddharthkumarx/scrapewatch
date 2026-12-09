@@ -1,11 +1,11 @@
-# Features recorded by the battle run battle-2026-12-08 on a publisher's home page: a site name that starts with 404 is not a soft 404 (false alarm in the first run).
+# Features recorded by the battle run battle-2026-12-08 on a publisher's home page: a site name that starts with 404 is not a soft 404 (false alarm in the first run); the title is replaced by a neutral one (sites appear by category only).
 rule: generic.error_page.soft_404
 expect:
   label: ok
 features:
   status: 200
   content_type: text/html
-  title: 404 Media
+  title: 404 Example Magazine
   body_bytes: 66853
   text_length: 4190
   text_density: 0.0639

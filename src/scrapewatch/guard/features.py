@@ -30,6 +30,12 @@ _TAG_RE = re.compile(r"<[^>]*>")
 _SPACE_RE = re.compile(r"\s+")
 _PASSWORD_RE = re.compile(r"<input\b[^>]*\btype\s*=\s*[\"']?password\b", re.IGNORECASE)
 _CHARSET_RE = re.compile(r"charset\s*=\s*[\"']?([\w.:-]+)", re.IGNORECASE)
+# A charset declared in the page itself (<meta charset> or http-equiv), looked for in its
+# first bytes as browsers do.
+_META_CHARSET_RE = re.compile(
+    rb"<meta\b[^>]{0,200}?charset\s*=\s*[\"']?([\w.:-]{1,40})", re.IGNORECASE
+)
+META_CHARSET_BYTES = 4096
 
 
 class Features(BaseModel):
@@ -87,13 +93,16 @@ def _charset(headers: Mapping[str, str]) -> str | None:
 def decode_window(raw: bytes, charset: str | None, *, truncated: bool = False) -> str | None:
     """Decode the first bytes of a body; None when no candidate encoding fits.
 
-    Tries the declared charset, then UTF-8, then cp1252, each strictly. When the window was
-    cut from a longer body (``truncated``), an incomplete multi-byte sequence at its end is
-    not an error. Bytes with NUL characters are treated as binary.
+    Tries the charset of the Content-Type header, then one a ``<meta>`` tag declares in the
+    first 4 KiB, then UTF-8, then cp1252, each strictly. When the window was cut from a longer
+    body (``truncated``), an incomplete multi-byte sequence at its end is not an error. Bytes
+    with NUL characters are treated as binary.
     """
     if b"\x00" in raw:
         return None
-    candidates = [c for c in (charset, "utf-8", "cp1252") if c]
+    m = _META_CHARSET_RE.search(raw[:META_CHARSET_BYTES])
+    meta = m.group(1).decode("ascii", "replace").lower() if m else None
+    candidates = [c for c in (charset, meta, "utf-8", "cp1252") if c]
     for enc in dict.fromkeys(candidates):
         try:
             decoder = codecs.getincrementaldecoder(enc)(errors="strict")

@@ -1,0 +1,13 @@
+# Features recorded by the battle run battle-2026-12-09 on a retail site's listing (missed
+# in that run): a 3 KB page titled 'Client Challenge' with a short notice and a script,
+# while the browser got the listing.
+rule: generic.challenge.client_challenge
+expect: {label: challenge, rule_id: generic.challenge.client_challenge}
+features:
+  status: 200
+  headers: {content-type: text/html}
+  content_type: text/html
+  title: Client Challenge
+  body_bytes: 3038
+  text_length: 286
+  text_density: 0.0941

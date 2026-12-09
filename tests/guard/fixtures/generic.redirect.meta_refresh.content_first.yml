@@ -1,4 +1,4 @@
-# Features recorded by the battle run battle-2026-12-08 on a documentation site's 2 KB home stub; the content attribute written before http-equiv.
+# Features recorded by the battle run battle-2026-12-08 on a documentation site's 2 KB home stub; the content attribute written before http-equiv; the title is replaced by a neutral one (sites appear by category only).
 rule: generic.redirect.meta_refresh
 expect:
   label: redirect
@@ -6,7 +6,7 @@ expect:
 features:
   status: 200
   content_type: text/html
-  title: 'scikit-learn: machine learning in Python — scikit-learn 0.16.1 documentation'
+  title: 'Machine learning in Python — project documentation 0.16.1'
   body_bytes: 2058
   text_length: 0
   text_density: 0.0

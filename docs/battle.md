@@ -280,7 +280,7 @@ when this table and the committed runs differ.
 |---|---|---|---|---|---|---|---|---|---|
 | [battle-2026-12-08](../proof/runs/battle-2026-12-08.json) | 2026.11.0 | 293 of 293 | 765 | 0.5% (3 of 617) | 65.5% (97 of 148) | 0 of 46 | 0 of 4 | 84 | 2 |
 | [battle-2026-12-08-r2](../proof/runs/battle-2026-12-08-r2.json) | 2026.12.0 | 292 of 293 | 790 | 0% (0 of 645) | 60.7% (88 of 145) | 5 of 61 | 4 of 4 | 66 | 4 |
-| [battle-2026-12-09](../proof/runs/battle-2026-12-09.json) | 2026.12.0 | 990 of 1000 | 2,668 | 0.4% (10 of 2,296) | 69.1% (257 of 372) | 8 of 98 | 0 of 3 | 126 | 7 |
+| [battle-2026-12-09](../proof/runs/battle-2026-12-09.json) | 2026.12.0 | 990 of 1000 | 2,668 | 0.4% (10 of 2,301) | 71.4% (262 of 367) | 8 of 93 | 0 of 3 | 126 | 7 |
 
 ### First loop: rules 2026.11.0 to 2026.12.0
 
@@ -336,3 +336,53 @@ What the guard still cannot see, and why:
   on a first run, which is its hardest case.
 - **Soft 404s that serve the home page.** A path that does not exist answering 200 with the
   site's normal page has no signal in a single response.
+
+### Second loop: rules 2026.12.0 to 2026.12.1
+
+What the first run on the full list
+([`battle-2026-12-09`](../proof/runs/battle-2026-12-09.json), rules 2026.12.0) found, read
+from its disagreements and its review queue of 87 pairs (80 labelled by the maintainer, 7 left
+to the owner: stores far past the end where the two reads count items differently):
+
+- **The truth table was wrong twice, and both mistakes are fixed in the table, not in the
+  guard.** A path that does not exist and answers 404 was called a `challenge` when a script
+  then sent the browser to the home page; it is `not_found`. An empty 202 (the answer of a bot
+  check, such as AWS WAF's challenge action) that the browser got past was called an app shell
+  (`empty`); it is a `challenge`. The maintainer had labelled the same pairs this way by eye
+  in the review queue, and all 14 pairs that both decided agree. The stored run was scored
+  again with the corrected table (`python -m battle.metrics --redecide`, 24 pages changed),
+  so it reads 10 false alarms in 2,301 fine pages (0.4%, 95% upper bound 0.8%) and 262 of
+  367 problems caught (71.4%, 66.6–75.8%); this is the "before" for the loop below.
+- **False alarms on honest 404 pages.** Eight of the ten false alarms were a site's own 404
+  page: five showed the cookie banner (`generic.consent.wall`), two carried Imperva's script
+  (`imperva.challenge`) and one a contact form with an hCaptcha widget (`hcaptcha.captcha`).
+  The captcha widget rules, `imperva.challenge` and `generic.consent.wall` now need a status
+  a captcha, challenge or consent wall answers with; a 404 or 410 is the server saying the
+  page does not exist.
+- **Two false alarms were a page the guard could not decode.** An open-data portal sends
+  text/html without a charset and declares Shift_JIS in a `<meta>` tag. The guard now reads
+  a charset declared in the first 4 KiB of the page after the Content-Type header's.
+- **A bot check the guard did not know.** Five pages on two sites (retail, company) answered
+  a 3 KB page titled "Client Challenge" that only runs a script. New rule
+  `generic.challenge.client_challenge`: that stock title on a page under 20 KB.
+- **A server error in a big page.** A path that does not exist answered 200 with a page
+  titled "Server Error" that was larger than the guard's window, so the short-page condition
+  never held. `generic.error_page.title` now also matches a title that is nothing but
+  "Server Error", "Internal Server Error" or "Error 5xx", on a page of any size.
+
+What this loop does not fix, and why:
+
+- **Empty pages past the end (8 of 93 caught).** A probe of the missed pages on the same day
+  (robots.txt checked, the battle's user agent and pace, no body kept; 82 pages answered)
+  found an empty-state sentence such as "No products found" or "There are no products
+  listed under this category" on 33 of them. 31 of those 33 pages are longer than the
+  guard's 64 KiB window, and the sentence sits behind the head's inline scripts, the header
+  and the menus. A window that started at `<body>` instead would reach the sentence on 7 of
+  the 33. The guard keeps its 64 KiB window (docs/decisions.md, D25); scrapewatch's record
+  checks are what catch these pages (a run whose pages yield no records is held).
+- **Soft 404s that serve the home page, and app shells.** A missing path that answers 200
+  with the site's normal page, or a JavaScript site whose not-found message only the browser
+  renders, has no signal in a single plain response.
+- **Too few cases for four labels.** One refusal stops a site for the run, so block,
+  challenge and captcha stay well under 200 cases per run; the README says so next to each
+  number.

@@ -1,0 +1,15 @@
+# Features recorded by the battle run battle-2026-12-09 on a company site's honest 404 page
+# behind Imperva (false alarm in that run): the site's own not-found page loads the same
+# _Incapsula_Resource script, and a 404 is not a challenge. The title is replaced by a
+# neutral one (sites appear by category only).
+rule: imperva.challenge
+expect: {label: ok}
+features:
+  status: 404
+  headers: {content-type: text/html, server: Apache, x-cdn: Imperva}
+  content_type: text/html
+  title: Page not found | Example Company
+  body_bytes: 16202
+  text_length: 144
+  text_density: 0.0089
+  markers: [_incapsula_resource]

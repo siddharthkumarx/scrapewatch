@@ -1,0 +1,12 @@
+# A full article page whose headline is 'Client Challenge' (made up, size raised): only a
+# small page with that stock title is an interstitial.
+rule: generic.challenge.client_challenge
+expect: {label: ok}
+features:
+  status: 200
+  headers: {content-type: text/html}
+  content_type: text/html
+  title: Client Challenge
+  body_bytes: 84000
+  text_length: 6200
+  text_density: 0.0738
