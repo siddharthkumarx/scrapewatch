@@ -58,9 +58,9 @@ def test_the_visuals_exist() -> None:
 
 @pytest.mark.parametrize("path", PNGS, ids=_ids)
 def test_png_edges_are_the_canvas_colour(path: Path) -> None:
-    from PIL import Image
+    pil_image = pytest.importorskip("PIL.Image")
 
-    with Image.open(path) as opened:
+    with pil_image.open(path) as opened:
         img = opened.convert("RGB")
     w, h = img.size
     xs = range(0, w, max(1, w // 200))
@@ -73,16 +73,16 @@ def test_png_edges_are_the_canvas_colour(path: Path) -> None:
 
 
 def test_social_preview_size() -> None:
-    from PIL import Image
+    pil_image = pytest.importorskip("PIL.Image")
 
-    with Image.open(ROOT / "assets" / "social-preview.png") as img:
+    with pil_image.open(ROOT / "assets" / "social-preview.png") as img:
         assert img.size == (1280, 640)
 
 
 def test_report_png_is_2x() -> None:
-    from PIL import Image
+    pil_image = pytest.importorskip("PIL.Image")
 
-    with Image.open(ROOT / "docs" / "images" / "report.png") as img:
+    with pil_image.open(ROOT / "docs" / "images" / "report.png") as img:
         assert img.width >= 2000  # a page about 1,000 CSS px wide, at device scale 2
 
 

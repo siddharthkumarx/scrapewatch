@@ -89,7 +89,8 @@ dev = [
   "pip-audit>=2.7",
   "hatchling>=1.27",
   "twine>=6.1",
-  "pillow>=11",
+  # Pillow 13 (security fixes) needs Python 3.11+; the PNG checks skip on 3.10.
+  "pillow>=13; python_version >= '3.11'",
 ]
 # Building the README visuals (scripts/visuals/build.py); Playwright comes with the extra.
 visual = [
