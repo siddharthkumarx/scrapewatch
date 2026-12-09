@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import re
 import sys
 from datetime import date, datetime, timezone
@@ -26,7 +27,15 @@ import yaml
 from battle import platforms, terms
 from battle.edge import bot_defence
 from battle.polite import HostPace, Robots, forbidden_host, new_client
-from battle.sites import CATEGORIES, PRIVATE_PATH, SITES_FILE, STORE_CATEGORIES, TIERS, SiteList
+from battle.sites import (
+    CATEGORIES,
+    PRIVATE_PATH,
+    SITES_FILE,
+    STORE_CATEGORIES,
+    TIERS,
+    Site,
+    SiteList,
+)
 from battle.text import (
     count_items,
     item_ids,
@@ -436,13 +445,34 @@ async def main_async(args: argparse.Namespace) -> int:
         # they never hold every slot of the survey while they wait.
         shared_sem = asyncio.Semaphore(4)
 
+        # Each result is appended to the checkpoint as it lands; a survey that stops is
+        # started again with the same checkpoint and skips the hosts already done.
+        ckpt = Path(args.checkpoint) if args.checkpoint else None
+        done: dict[str, tuple[str, dict[str, Any]]] = {}
+        if ckpt is not None and ckpt.exists():
+            for line in ckpt.read_text("utf-8").splitlines():
+                kind, rec, cand_host = json.loads(line)
+                done[cand_host] = (kind, rec)
+
         async def one(c: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+            if c["host"] in done:
+                return done[c["host"]]
             shared = sv.pace.key(c["host"].lower()) != c["host"].lower()
             async with shared_sem if shared else sem:
                 try:
-                    return await sv.survey(c)
+                    res = await sv.survey(c)
                 except Exception as exc:  # one odd site never stops the survey
-                    return "skipped", sv.skip(c, f"survey error {type(exc).__name__}")
+                    res = "skipped", sv.skip(c, f"survey error {type(exc).__name__}")
+            if res[0] == "site":
+                try:
+                    Site.model_validate(res[1])
+                except ValueError as exc:  # a plan the hard rules refuse is a skip
+                    why = str(exc).split("\n")[1].strip()[:160] if "\n" in str(exc) else "invalid"
+                    res = "skipped", sv.skip(c, f"plan refused: {why}")
+            if ckpt is not None:
+                with ckpt.open("a", encoding="utf-8") as f:
+                    f.write(json.dumps([res[0], res[1], c["host"]], default=str) + "\n")
+            return res
 
         results = await asyncio.gather(*(one(c) for c in cands))
     sites = [r for kind, r in results if kind == "site"]
@@ -483,6 +513,7 @@ def main() -> int:
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--candidates", default=str(CANDIDATES))
     ap.add_argument("--out", default=str(SITES_FILE))
+    ap.add_argument("--checkpoint", default=None, help="JSON lines of results, to resume")
     ap.add_argument("--concurrency", type=int, default=16)
     return asyncio.run(main_async(ap.parse_args()))
 
