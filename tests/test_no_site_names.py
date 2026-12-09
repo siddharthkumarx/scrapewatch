@@ -44,10 +44,11 @@ def test_the_check_finds_a_vault_host_and_a_foreign_url(tmp_path: Path) -> None:
     doc.write_text(
         "fine: https://books.toscrape.com/ and https://github.com/x and https://a.example/\n"
         "named bare: shop-one.com was read\n"
-        "a sub-host: cdn.news-two.org\n"
+        "a sub-host is only a URL finding: cdn.news-two.org\n"
+        "and with www: www.news-two.org\n"
         f"a URL: {scheme}unlisted-site.io/page\n"
         "a cousin is fine: notshop-one.community\n",
         "utf-8",
     )
     got = [(n, k) for _, n, k in leaks.findings([doc], private)]
-    assert got == [(2, "vault host"), (3, "vault host"), (4, "url")]
+    assert got == [(2, "vault host"), (4, "vault host"), (5, "url")]
