@@ -7,7 +7,7 @@ from collections import Counter
 import pytest
 
 from battle.polite import MAX_PAGE_READS_PER_SITE, forbidden_host
-from battle.sites import PRIVATE_PATH, TIERS, load_sites
+from battle.sites import PRIVATE_PATH, TIERS, Site, load_sites
 from battle.vault import have_vault
 
 # Every tier but practice holds at least this many sites. The practice tier holds every
@@ -78,3 +78,27 @@ def test_no_page_is_private_or_a_search() -> None:
 )
 def test_forbidden_hosts(host: str, forbidden: bool) -> None:
     assert forbidden_host(host) is forbidden
+
+
+def _site(**over: object) -> Site:
+    base: dict[str, object] = {
+        "host": "shop.test",
+        "tier": "public",
+        "category": "blog",
+        "kind": "blog",
+        "home": "/",
+        "listing": "/posts/",
+        "items": "/posts/(\\d+)",
+        "soft_404": "/posts/sw-battle-no-such-page",
+        "robots": {"allowed": True, "source": "robots.txt", "checked": "2026-12-09"},
+        "terms": {"result": "no_ban", "checked": "2026-12-09", "by": "battle terms screen"},
+    }
+    return Site.model_validate(base | over)
+
+
+def test_eight_reads_fit_home_listing_soft_404_and_past_end() -> None:
+    paged = _site(past_end={"template": "/posts/page/{n}/", "hint": 9})
+    assert paged.plan() == ["home", "listing", "soft_404", "past_end"]
+    assert paged.plan_reads() == MAX_PAGE_READS_PER_SITE == 8
+    assert _site().plan() == ["home", "listing", "soft_404"]
+    assert _site(listing="/").plan() == ["listing", "soft_404"]

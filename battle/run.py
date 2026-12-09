@@ -2,9 +2,9 @@
 
     python -m battle.run --shard 0 --shards 10 --out battle-out [--concurrency 4]
 
-Per site, at most three pages (``Site.plan``): the listing, the soft-404 page (a path that
-does not exist) and the page past the end of the listing; a site without pages reads its home
-page instead of the page past the end. Each page is read once
+Per site, at most four pages (``Site.plan``): the home page (when it is not the listing), the
+listing, the soft-404 page (a path that does not exist) and, on a paginated site, the page
+past the end of the listing. Each page is read once
 with scrapewatch on plain httpx (``watch()`` with the httpx hooks; this is the label scored)
 and once with a plain Playwright Chromium load (images, media and fonts not loaded, to keep
 the load light; no other change). Both reads name ``scrapewatch-battle`` in the user agent.

@@ -14,7 +14,9 @@ REPO_URL = "https://github.com/siddharthkumarx/scrapewatch"
 AGENT_TOKEN = "scrapewatch-battle"  # noqa: S105 (the robots.txt agent name)
 USER_AGENT = f"{AGENT_TOKEN}/0.1 (+{REPO_URL})"
 MIN_INTERVAL_S = 2.0  # at most one request every 2 seconds per host
-MAX_PAGE_READS_PER_SITE = 6  # httpx and browser reads together, per site and run
+MAX_PAGE_READS_PER_SITE = (
+    8  # httpx and browser reads together, per site and run (6 until 2026-12-09)
+)
 MAX_PAGES_PER_SITE = MAX_PAGE_READS_PER_SITE // 2  # each page is read twice
 TIMEOUT_S = 20.0
 

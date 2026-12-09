@@ -15,9 +15,11 @@ scrapewatch's label against it. Each run's aggregate numbers are committed as
   or IP rotation. A refused page ends that site for the run: no further pages, no repeat.
 - robots.txt is read for every URL, for the agent `scrapewatch-battle` (RFC 9309: a missing
   file allows all; a 5xx, 401 or 403 answer, or none, allows nothing).
-- At most one request every 2 seconds per host, at most 6 page reads per site per run (three
-  pages, two reads each; `battle/sites.py` refuses a plan with more). Shopify stores answer from one shared edge, so a shard paces all
-  of its Shopify stores as one host (since the second run; the first met 84 rate limits on
+- At most one request every 2 seconds per host, at most 8 page reads per site per run (four
+  pages, two reads each; `battle/sites.py` refuses a plan with more). The cap was 6 reads
+  until 9 December 2026; the owner raised it to 8 that day so the home page, the listing,
+  the soft-404 page and the page past the end all fit. Shopify stores answer from one
+  shared edge, so a shard paces all of its Shopify stores as one host (since the second run; the first met 84 rate limits on
   Shopify stores read in parallel). Both reads name `scrapewatch-battle/0.1
   (+https://github.com/siddharthkumarx/scrapewatch)` in the user agent; the browser appends
   it to Chromium's own.
@@ -87,7 +89,7 @@ its bot product's cookie (such as `__cf_bm`, `_abck`, `datadome`) or header is. 
 site is read only up to its first block or challenge, like every other site.
 The survey reads robots.txt, the home page (to recognise the store platform), the Terms page
 and the listing, with the same pace and user agent as the weekly run. Per site it records the
-host, the category and kind, the three pages, the item pattern, and the robots and Terms
+host, the category and kind, the pages, the item pattern, and the robots and Terms
 results with the date checked. Candidates it cannot use stay in the file under `skipped`
 with the reason (Terms that name automated access, robots.txt, no listing found, a platform
 it does not recognise).
@@ -120,11 +122,10 @@ it does not recognise).
 
 ## The two reads
 
-`battle/run.py`, per site, at most three pages (`Site.plan`, six reads): a paginated site
-reads its listing, the soft-404 page and the page past the end; a site without pages reads
-its home page (when it is not the listing), the listing and the soft-404 page. The six-read
-cap is why a paginated site's home page is no longer read (the first battle read home,
-listing and past the end). Each page is read
+`battle/run.py`, per site, at most four pages (`Site.plan`, eight reads): the home page
+(when it is not the listing), the listing, the soft-404 page and, on a paginated site, the
+page past the end. Under the earlier six-read cap (runs before 9 December 2026's second
+round) a paginated site skipped its home page. Each page is read
 
 1. **httpx** (the label that is scored): scrapewatch's `watch()` with the httpx hooks, a
    plain `httpx.AsyncClient` with the battle's user agent, redirects followed, no history

@@ -144,15 +144,16 @@ class Site(BaseModel):
     def plan(self) -> list[str]:
         """The pages the weekly run reads, in order (at most ``MAX_PAGES_PER_SITE``).
 
-        Every page is read twice (httpx and a browser), and a site gets at most six reads
-        per run, so at most three pages. The soft-404 page comes before the page past the
-        end: its items are the ones every page of the site shows (menus, sidebars), which the
-        page past the end leaves out. A paginated site reads its listing, the soft-404 page
-        and the page past the end; a site without pages reads its home page (when it is not
-        the listing), the listing and the soft-404 page.
+        Every page is read twice (httpx and a browser), and a site gets at most eight reads
+        per run, so at most four pages: the home page (when it is not the listing), the
+        listing, the soft-404 page and, on a paginated site, the page past the end. The
+        soft-404 page comes before the page past the end: its items are the ones every page
+        of the site shows (menus, sidebars), which the page past the end leaves out.
         """
         if self.past_end is not None:
-            return ["listing", "soft_404", "past_end"]
+            if _same_page(self.home, self.listing):
+                return ["listing", "soft_404", "past_end"]
+            return ["home", "listing", "soft_404", "past_end"]
         if _same_page(self.home, self.listing):
             return ["listing", "soft_404"]
         return ["home", "listing", "soft_404"]

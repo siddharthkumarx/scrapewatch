@@ -19,8 +19,9 @@ always with an entry here).
 - Battle, second round: about 1,000 sites in five difficulty tiers (practice and demo sites,
   store platforms, JavaScript-heavy sites, public data sources and publishers, sites behind
   a bot defence), recognised by the survey from each home page. Every site also reads a
-  path that does not exist (the soft-404 page), within the same cap of six reads per site.
-  The truth table recognises captcha widgets, bot-check scripts and app shells from the
+  path that does not exist (the soft-404 page); the cap rises from six to eight reads per
+  site (four pages, two reads each), so the home page, listing, soft-404 page and page past
+  the end all fit. The truth table recognises captcha widgets, bot-check scripts and app shells from the
   browser read, and every published rate carries its 95% Wilson interval.
 - Battle data is private per site: the site list, candidates, labels, per-site results and
   the review queue live in a private vault repository that the workflow reads and writes
