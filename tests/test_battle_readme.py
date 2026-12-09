@@ -1,7 +1,7 @@
 """The README's battle section is what the newest committed battle run says (docs/battle.md).
 
-scripts/visuals/battle_visual.py writes the block from
-``checks/results/battle-*/metrics.json``; a hand-edited number, or a new run without a rebuilt
+scripts/visuals/battle_visual.py writes the block from ``proof/runs/battle-*.json``; a
+hand-edited number, or a new run without a rebuilt
 README, fails here.
 """
 
@@ -16,6 +16,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "visuals"))
 
 import battle_visual as bv  # noqa: E402
+
+
+def test_a_rate_that_is_not_zero_never_reads_as_zero() -> None:
+    assert bv.pct(0.0) == "0%"
+    assert bv.pct(0.0004) == "0.04%"
+    assert bv.pct(0.0001) == "0.01%"
+    assert bv.pct(0.0024) == "0.2%"
+    assert bv.pct(0.717) == "71.7%"
 
 
 def test_readme_battle_block_matches_the_newest_run() -> None:

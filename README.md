@@ -216,7 +216,7 @@ Run summaries and reports: [recipes/README.md](recipes/README.md).
 ## Battle-tested on real sites
 
 <p align="center">
-  <img src="docs/images/battle.svg" width="760" alt="Battle run of 9 Dec 2026 on 989 public sites: false alarms 0% (1 of 2334 pages that were fine), problems caught 71.7% (258 of 360 pages that were empty, refused or broken); 2,694 pages scored, rules 2026.12.1.">
+  <img src="docs/images/battle.svg" width="760" alt="Battle run of 9 Dec 2026 on 989 public sites: false alarms 0.04% (1 of 2335 pages that were fine), problems caught 71.7% (258 of 360 pages that were empty, refused or broken); 2,695 pages scored, rules 2026.12.1.">
 </p>
 
 Every Sunday a GitHub Actions run reads up to four public pages (the home page, the listing,
@@ -234,16 +234,16 @@ Run of 9 December 2026, rules 2026.12.1
 run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48312174083)); intervals
 are 95% Wilson intervals:
 
-- **False alarms: 0%** (95% upper bound 0.2%). 1 of 2,334 pages that were fine got a problem
-  label.
+- **False alarms: 0.04%** (95% upper bound 0.2%). 1 of 2,335 pages that were fine got a
+  problem label.
 - **Problems caught: 71.7%** (66.8–76.1%). 258 of 360 pages that were empty, refused or
   broken got the right label (rate limits 122 of 122 (97–100%), empty pages 8 of 96
   (4.3–15.6%, under 200 cases), captchas 68 of 71 (88.3–98.6%, under 200 cases), challenges
   27 of 28 (82.3–99.4%, under 200 cases), blocks 25 of 26 (81.1–99.3%, under 200 cases),
   error pages 6 of 12 (25.4–74.6%), redirects 0 of 3 (0–56.1%), login walls 2 of 2
   (34.2–100%)).
-- **Counted:** 2,694 pages scored on 989 of 1,000 sites reached; 13 pages wait for review,
-  30 were skipped by robots.txt and 529 were not read after a refusal; Actions time 181.9
+- **Counted:** 2,695 pages scored on 989 of 1,000 sites reached; 9 pages wait for review, 30
+  were skipped by robots.txt and 529 were not read after a refusal; Actions time 181.9
   minutes.
 - **Before the fixes it led to:** the first run on this site list, on 9 December 2026 with
   rules 2026.12.0

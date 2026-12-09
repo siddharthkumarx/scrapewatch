@@ -87,6 +87,8 @@ def load(run: Path) -> dict[str, Any]:
 def pct(r: float | None) -> str:
     if r is None:
         return "n/a"
+    if 0 < r * 100 < 0.1:  # a rate that is not zero never reads as 0%
+        return f"{r * 100:.2f}".rstrip("0") + "%"
     s = f"{r * 100:.1f}"
     return (s[:-2] if s.endswith(".0") else s) + "%"
 

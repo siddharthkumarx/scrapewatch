@@ -2,7 +2,7 @@
  "run": {
   "id": "battle-2026-12-09-r2",
   "date": "2026-12-09",
-  "computed": "2026-12-09T13:40:19+00:00",
+  "computed": "2026-12-09T13:42:30+00:00",
   "scrapewatch_version": "0.1.0",
   "rules_version": "2026.12.1",
   "sites_built": "2026-12-09",
@@ -25,7 +25,7 @@
    "shards_lost": 0,
    "source": "GitHub Actions jobs API (started_at, completed_at)"
   },
-  "labels_applied": 58
+  "labels_applied": 62
  },
  "sites": {
   "listed": 1000,
@@ -110,9 +110,9 @@
    "platform": {
     "listed": 200,
     "reached": 200,
-    "scored": 641,
+    "scored": 642,
     "false_alarms": 0,
-    "fine": 496,
+    "fine": 497,
     "false_alarm_ci95": [
      0.0,
      0.0077
@@ -178,15 +178,15 @@
   }
  },
  "pages": {
-  "in_review": 13,
+  "in_review": 9,
   "not_read_after_stop": 529,
   "planned": 3268,
   "read": 2709,
-  "scored": 2694,
+  "scored": 2695,
   "skipped_robots": 30,
   "truth_from_pair": 2637,
-  "truth_from_review": 57,
-  "unreachable": 2,
+  "truth_from_review": 58,
+  "unreachable": 5,
   "skipped_terms": 1251
  },
  "cases": {
@@ -198,7 +198,7 @@
    "error_page": 12,
    "login": 2,
    "not_found": 803,
-   "ok": 1531,
+   "ok": 1532,
    "rate_limit": 122,
    "redirect": 3
   },
@@ -239,7 +239,7 @@
    },
    "ok": {
     "home": 709,
-    "listing": 749,
+    "listing": 750,
     "past_end": 71,
     "soft_404": 2
    },
@@ -260,7 +260,7 @@
    "empty": 200,
    "fine": 2000
   },
-  "fine": 2334,
+  "fine": 2335,
   "short": {
    "block": {
     "have": 26,
@@ -288,7 +288,7 @@
   ],
   "upper95": 0.0024,
   "count": 1,
-  "base": 2334,
+  "base": 2335,
   "by_vendor": {
    "akamai": {
     "count": 0,
@@ -297,7 +297,7 @@
    },
    "cloudflare": {
     "count": 0,
-    "base": 1016,
+    "base": 1017,
     "rate": 0.0
    },
    "cloudfront": {
@@ -513,7 +513,7 @@
   },
   "ok": {
    "challenge": 1,
-   "ok": 1530
+   "ok": 1531
   },
   "rate_limit": {
    "challenge": 1,
@@ -543,10 +543,10 @@
     "sites": 156,
     "reached": 156,
     "wire_bytes": 49292112,
-    "usable_records": 5081,
+    "usable_records": 5131,
     "usd_per_1000_usable": {
-     "datacenter": 0.007761,
-     "residential": 0.07761
+     "datacenter": 0.007685,
+     "residential": 0.076854
     }
    },
    "woocommerce": {
@@ -677,7 +677,7 @@
   "min_reached": 700
  },
  "review": {
-  "queue": 13,
+  "queue": 9,
   "disagreements": 103
  }
 }

@@ -281,7 +281,7 @@ when this table and the committed runs differ.
 | [battle-2026-12-08](../proof/runs/battle-2026-12-08.json) | 2026.11.0 | 293 of 293 | 765 | 0.5% (3 of 617) | 65.5% (97 of 148) | 0 of 46 | 0 of 4 | 84 | 2 |
 | [battle-2026-12-08-r2](../proof/runs/battle-2026-12-08-r2.json) | 2026.12.0 | 292 of 293 | 790 | 0% (0 of 645) | 60.7% (88 of 145) | 5 of 61 | 4 of 4 | 66 | 4 |
 | [battle-2026-12-09](../proof/runs/battle-2026-12-09.json) | 2026.12.0 | 990 of 1000 | 2,668 | 0.4% (10 of 2,301) | 71.4% (262 of 367) | 8 of 93 | 0 of 3 | 126 | 7 |
-| [battle-2026-12-09-r2](../proof/runs/battle-2026-12-09-r2.json) | 2026.12.1 | 989 of 1000 | 2,694 | 0% (1 of 2,334) | 71.7% (258 of 360) | 8 of 96 | 0 of 3 | 122 | 13 |
+| [battle-2026-12-09-r2](../proof/runs/battle-2026-12-09-r2.json) | 2026.12.1 | 989 of 1000 | 2,695 | 0.04% (1 of 2,335) | 71.7% (258 of 360) | 8 of 96 | 0 of 3 | 122 | 9 |
 
 ### First loop: rules 2026.11.0 to 2026.12.0
 
@@ -387,3 +387,32 @@ What this loop does not fix, and why:
 - **Too few cases for four labels.** One refusal stops a site for the run, so block,
   challenge and captcha stay well under 200 cases per run; the README says so next to each
   number.
+
+What the re-run ([`battle-2026-12-09-r2`](../proof/runs/battle-2026-12-09-r2.json), rules
+2026.12.1, [workflow run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48312174083))
+showed, against the re-scored first run; intervals are 95% Wilson intervals:
+
+| | Before (2026.12.0) | After (2026.12.1) |
+|---|---|---|
+| Sites reached | 990 of 1,000 | 989 of 1,000 |
+| Pages scored | 2,668 | 2,695 |
+| False alarms | 10 of 2,301 (0.4%, upper bound 0.8%) | 1 of 2,335 (0.04%, upper bound 0.24%) |
+| Problems caught | 262 of 367 (71.4%, 66.6–75.8%) | 258 of 360 (71.7%, 66.8–76.1%) |
+| Challenges caught | 28 of 34 (66.5–91.6%) | 27 of 28 (82.3–99.4%) |
+| Captchas caught | 68 of 71 (88.3–98.6%) | 68 of 71 (88.3–98.6%) |
+| Blocks caught | 24 of 25 (80.5–99.3%) | 25 of 26 (81.1–99.3%) |
+| Empty pages caught | 8 of 93 (4.4–16.1%) | 8 of 96 (4.3–15.6%) |
+| Error pages caught | 6 of 13 (23.2–70.9%) | 6 of 12 (25.4–74.6%) |
+
+- None of the eight false alarms on honest 404 pages came back, and the Shift_JIS page is
+  decoded and labelled `ok`.
+- The one false alarm left is the "Client Challenge" page itself, on a company site's home
+  page: httpx got the 3 KB interstitial, the browser got the site, and the truth table
+  counts the interstitial's 286 characters as content on a home page. By eye it is a
+  challenge; the table is left as it is and the false alarm is counted.
+- The catch rate overall did not move: its largest part, empty pages past the end, is the
+  limit described above. The two runs read the same sites on the same day, so the rows per
+  label compare directly; their bases differ by a few pages because sites answer
+  differently from one read to the next.
+- Review queue after the re-run: 13 pairs, 4 labelled by the maintainer (three where httpx
+  got no answer, one where only the browser was refused), 9 left to the owner.
