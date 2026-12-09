@@ -1,4 +1,4 @@
 # Changing this file on a battle-* branch starts .github/workflows/battle.yml on that branch
 # (GitHub dispatches only workflows that are on main). Say why the run is needed.
-run: 2
-why: "Re-run after the first improvement loop: rules 2026.12.0 and one shared pace for Shopify stores."
+run: 3
+why: "Re-run after the second improvement loop: rules 2026.12.1 and the corrected truth table, on the full site list."
