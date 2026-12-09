@@ -299,18 +299,18 @@ def trend_svg(rows: list[dict[str, Any]]) -> str:
     return c.render()
 
 
-def build() -> dict[Path, str]:
+def build(*, picture: bool = True) -> dict[Path, str]:
+    """The three files; ``picture=False`` leaves out trend.svg (it needs the visual group)."""
     found = bv.runs()
     rows = [row(r) for r in found]
-    return {
-        HISTORY: history_csv(rows),
-        README: readme(rows, rows[-1]),
-        TREND: trend_svg(rows),
-    }
+    files = {HISTORY: history_csv(rows), README: readme(rows, rows[-1])}
+    if picture:
+        files[TREND] = trend_svg(rows)
+    return files
 
 
 def main(argv: list[str]) -> int:
-    files = build()
+    files = build(picture="--no-picture" not in argv)
     if "--check" in argv:
         stale = [p for p, text in files.items() if not p.exists() or p.read_text("utf-8") != text]
         for p in stale:

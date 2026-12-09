@@ -10,6 +10,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "visuals"))
 
@@ -36,7 +38,14 @@ def test_docs_battle_table_lists_every_run() -> None:
     assert doc == bv.docs_text(doc, bv.history_table(bv.runs()))
 
 
-def test_proof_folder_is_what_the_runs_say() -> None:
+def test_proof_table_and_csv_are_what_the_runs_say() -> None:
+    import proof
+
+    assert proof.main(["--check", "--no-picture"]) == 0
+
+
+def test_proof_trend_svg_is_what_the_runs_say() -> None:
+    pytest.importorskip("fontTools")
     import proof
 
     assert proof.main(["--check"]) == 0
