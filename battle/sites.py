@@ -10,7 +10,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from battle.polite import MAX_PAGE_READS_PER_SITE, forbidden_host
+from battle.polite import MAX_PAGE_READS_PER_SITE, MAX_PAGES_PER_SITE, forbidden_host
 
 SITES_FILE = Path(__file__).with_name("sites.yaml")
 CATEGORIES = (
@@ -19,11 +19,39 @@ CATEGORIES = (
     "woocommerce",
     "bigcommerce",
     "magento",
+    "retail",
+    "company",
+    "travel",
+    "sports",
     "jobs",
     "open_data",
     "docs",
+    "news",
     "blog",
 )
+Category = Literal[
+    "practice",
+    "shopify",
+    "woocommerce",
+    "bigcommerce",
+    "magento",
+    "retail",
+    "company",
+    "travel",
+    "sports",
+    "jobs",
+    "open_data",
+    "docs",
+    "news",
+    "blog",
+]
+# Difficulty tiers (docs/battle.md, "The site list"), easiest first. The survey sets a site's
+# tier from what its home page showed: practice sites by name; stores by their platform;
+# protected sites by a bot-defence signal in the headers or cookie names; JavaScript-heavy
+# sites by their framework; every other site is a public data source or publisher.
+TIERS = ("practice", "platform", "js", "public", "protected")
+Tier = Literal["practice", "platform", "js", "public", "protected"]
+STORE_CATEGORIES = frozenset({"shopify", "woocommerce", "bigcommerce", "magento"})
 # Paths the battle never reads: accounts, carts, checkout, search with personal input.
 PRIVATE_PATH = re.compile(
     r"/(?:account|accounts|login|log-in|signin|sign-in|register|cart|basket|checkout|my-account"
@@ -53,45 +81,40 @@ class PastEnd(BaseModel):
     """How the battle builds the page past the end of the listing.
 
     ``template`` holds ``{n}``; the run reads the highest page number linked from the listing
-    page and asks for the next one (``hint`` when the listing links none). ``missing`` is a
-    path that does not exist, for sites without pagination.
+    page and asks for the next one (``hint`` when the listing links none).
     """
 
     model_config = ConfigDict(extra="forbid")
-    template: str | None = None
+    template: str
     hint: int | None = None
-    missing: str | None = None
 
-    @model_validator(mode="after")
-    def _one_kind(self) -> PastEnd:
-        if (self.template is None) == (self.missing is None):
-            raise ValueError("past_end needs exactly one of template or missing")
-        if self.template is not None and "{n}" not in self.template:
+    @field_validator("template")
+    @classmethod
+    def _n(cls, v: str) -> str:
+        if "{n}" not in v:
             raise ValueError("past_end.template needs {n}")
-        return self
+        return v
 
 
 class Site(BaseModel):
     model_config = ConfigDict(extra="forbid")
     host: str
-    category: Literal[
-        "practice",
-        "shopify",
-        "woocommerce",
-        "bigcommerce",
-        "magento",
-        "jobs",
-        "open_data",
-        "docs",
-        "blog",
-    ]
+    tier: Tier
+    category: Category
     kind: str  # what the site is, by category only (such as "outdoor"); public files use this
     home: str = "/"
     listing: str
     items: str  # see battle.text.count_items
-    past_end: PastEnd
+    # The page past the end of a paginated listing; None for a listing without pages.
+    past_end: PastEnd | None = None
+    # A path on the site that does not exist (the soft-404 page): an honest site answers 404.
+    soft_404: str
     robots: RobotsCheck
     terms: TermsCheck
+    # What the survey saw on the home page: a bot-defence vendor (protected tier) and the
+    # JavaScript framework (js tier), by their public signatures; None when none was seen.
+    edge: str | None = None
+    framework: str | None = None
     # Set when the survey's own read of the home page was refused (such as "home 403"): the
     # plan then comes from the candidate list, and the weekly run stops at the refused page.
     survey: str | None = None
@@ -106,8 +129,9 @@ class Site(BaseModel):
 
     @model_validator(mode="after")
     def _paths(self) -> Site:
-        paths = [self.home, self.listing]
-        paths.append(self.past_end.template or self.past_end.missing or "")
+        paths = [self.home, self.listing, self.soft_404]
+        if self.past_end is not None:
+            paths.append(self.past_end.template)
         for p in paths:
             if not p.startswith("/"):
                 raise ValueError(f"{self.host}: paths start with /: {p!r}")
@@ -117,8 +141,28 @@ class Site(BaseModel):
             raise ValueError(f"{self.host}: Terms forbid automated access; list it as skipped")
         return self
 
+    def plan(self) -> list[str]:
+        """The pages the weekly run reads, in order (at most ``MAX_PAGES_PER_SITE``).
+
+        Every page is read twice (httpx and a browser), and a site gets at most six reads
+        per run, so at most three pages. The soft-404 page comes before the page past the
+        end: its items are the ones every page of the site shows (menus, sidebars), which the
+        page past the end leaves out. A paginated site reads its listing, the soft-404 page
+        and the page past the end; a site without pages reads its home page (when it is not
+        the listing), the listing and the soft-404 page.
+        """
+        if self.past_end is not None:
+            return ["listing", "soft_404", "past_end"]
+        if _same_page(self.home, self.listing):
+            return ["listing", "soft_404"]
+        return ["home", "listing", "soft_404"]
+
     def plan_reads(self) -> int:
-        return 2 * 3  # three pages, two reads each
+        return 2 * len(self.plan())  # two reads per page
+
+
+def _same_page(a: str, b: str) -> bool:
+    return a.rstrip("/") == b.rstrip("/")
 
 
 class Skipped(BaseModel):
@@ -142,8 +186,9 @@ class SiteList(BaseModel):
         dupes = {h for h in hosts if hosts.count(h) > 1}
         if dupes:
             raise ValueError(f"duplicate hosts: {sorted(dupes)}")
-        if any(s.plan_reads() > MAX_PAGE_READS_PER_SITE for s in self.sites):
-            raise ValueError("a site plans more page reads than allowed")
+        for s in self.sites:
+            if len(s.plan()) > MAX_PAGES_PER_SITE or s.plan_reads() > MAX_PAGE_READS_PER_SITE:
+                raise ValueError(f"{s.host} plans more page reads than allowed")
         return self
 
 

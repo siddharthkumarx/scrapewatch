@@ -15,7 +15,6 @@ import argparse
 import asyncio
 import re
 import sys
-from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -25,20 +24,37 @@ import httpx
 import yaml
 
 from battle import platforms, terms
+from battle.edge import bot_defence
 from battle.polite import HostPace, Robots, forbidden_host, new_client
-from battle.sites import PRIVATE_PATH, SITES_FILE, SiteList
-from battle.text import count_items, item_ids, links, max_page, same_site_paths, total_pages
+from battle.sites import CATEGORIES, PRIVATE_PATH, SITES_FILE, STORE_CATEGORIES, TIERS, SiteList
+from battle.text import (
+    count_items,
+    item_ids,
+    learn_shape,
+    links,
+    max_page,
+    page_template,
+    same_site_paths,
+    total_pages,
+    visible_text,
+)
 
 CANDIDATES = Path(__file__).with_name("candidates.yaml")
-STORE_CATEGORIES = {"shopify", "woocommerce", "bigcommerce", "magento"}
 MIN_ITEMS = 3
+SOFT_404_NAME = "sw-battle-no-such-page"
+# The survey asks the shared Shopify edge at most once a second across stores (each store
+# still at most once every 2 seconds); the weekly run keeps the 2-second gap across them.
+SHOPIFY_SURVEY_GAP_S = 1.0
 SCREEN = "battle terms screen (battle/terms.py)"
 ROBOTS_SOURCE = "robots.txt read for scrapewatch-battle (a missing file allows all)"
 REFUSED_AT_HOME = frozenset({401, 403, 429, 503})
 
 
 class Survey:
-    def __init__(self, client: httpx.AsyncClient, today: date) -> None:
+    def __init__(
+        self, client: httpx.AsyncClient, today: date, hints: dict[str, dict[str, Any]] | None = None
+    ) -> None:
+        self.hints = hints or {}  # host: the past_end of the last list (no new probing)
         self.client = client
         self.pace = HostPace()
         self.robots = Robots(client, self.pace)
@@ -105,65 +121,76 @@ class Survey:
     async def listing_for(
         self, c: dict[str, Any], host: str, home: httpx.Response, platform: str | None
     ) -> tuple[dict[str, Any] | None, str]:
-        """Listing path, item spec and past-end plan, or None with the reason."""
+        """Listing path, item spec and past-end plan, or None with the reason.
+
+        A store's listing is its platform's default or a category from its menu; any other
+        site uses the candidate's listing, or its home page. The item pattern comes from the
+        platform, the candidate, ``<article>`` elements, or the link shape the listing repeats
+        (compared with page 2 when the listing has pages). The page template comes from the
+        candidate, the platform, or the listing's own links to page 2 and on.
+        """
         tries: list[str]
         if c.get("listing"):
             tries = [c["listing"]]
+            if platform is None and c["listing"] != c.get("home", "/"):
+                tries.append(c.get("home", "/"))  # a listing path that moved: try the home page
         elif platform is not None:
             plat = platforms.PLATFORMS[platform]
             tries = [plat.listing] if plat.listing else []
             tries += platforms.category_candidates(home.text, str(home.url), platform)
             tries = tries[:2]
         else:
-            return None, "no listing path"
+            tries = [c.get("home", "/")]
         last_reason = "no listing tried"
         for listing in tries:
             if PRIVATE_PATH.search(listing):
                 continue
             url = f"https://{host}{listing}"
-            r, why = await self.get(url)
-            if r is None:
-                last_reason = why
-                continue
+            if listing == c.get("home", "/"):
+                r: httpx.Response | None = home
+            else:
+                r, why = await self.get(url)
+                if r is None:
+                    last_reason = why
+                    continue
+            assert r is not None
             if r.status_code >= 400 or urlsplit(str(r.url)).hostname != host:
                 last_reason = f"listing {listing} http {r.status_code}"
                 continue
-            listing = urlsplit(str(r.url)).path + (
-                f"?{urlsplit(str(r.url)).query}" if urlsplit(str(r.url)).query else ""
-            )
-            if "missing" in c:
-                template = None
-            elif c.get("template"):
-                template = c["template"]
-            elif platform is not None:
+            q = urlsplit(str(r.url)).query
+            listing = urlsplit(str(r.url)).path + (f"?{q}" if q else "")
+            body = r.text
+            paths = same_site_paths(body, str(r.url))
+            template: str | None = c.get("template")
+            if template is None and platform is not None:
                 suffix = platforms.PLATFORMS[platform].template_suffix
                 sep = "" if suffix.startswith("?") or listing.endswith("/") else "/"
                 if suffix.startswith("?") and "?" in listing:
                     suffix = "&" + suffix[1:]
                 template = listing + sep + suffix
-            else:
-                return None, "no page template"
+            if template is None and "missing" not in c:
+                template = page_template(paths, listing)
             items = c.get("items") or (platforms.PLATFORMS[platform].items if platform else None)
-            body = r.text
-            paths = same_site_paths(body, str(r.url))
             if items is None:
-                assert template is not None
                 items, why = await self.learn_items(host, body, str(r.url), template)
                 if items is None:
-                    return None, why
+                    last_reason = why
+                    continue
             # Menus link products on every page of a store: past the end, leave out the items
             # the home page also shows. The listing itself is judged on its raw count.
-            chrome = item_ids(home.text, str(home.url), items) if platform else set()
+            chrome = item_ids(home.text, str(home.url), items) if listing != "/" else set()
             n = count_items(body, str(r.url), items)
             if n < MIN_ITEMS:
                 last_reason = f"listing {listing} shows {n} items"
                 continue
-            past: dict[str, Any]
-            if template is None:
-                past = {"missing": c["missing"]}
-            else:
-                last = total_pages(body) or max_page(paths, template) or 1
-                hint = await self.first_empty(host, template, items, last, chrome)
+            past: dict[str, Any] | None = None
+            if template is not None:
+                known = self.hints.get(host) or {}
+                if known.get("template") == template and known.get("hint"):
+                    hint = int(known["hint"])  # probed when the list was last built
+                else:
+                    last = total_pages(body) or max_page(paths, template) or 1
+                    hint = await self.first_empty(host, template, items, last, chrome)
                 past = {"template": template, "hint": hint}
             return {"listing": listing, "items": items, "past_end": past, "_n": n}, ""
         return None, last_reason
@@ -211,33 +238,27 @@ class Survey:
         return hi
 
     async def learn_items(
-        self, host: str, body: str, url: str, template: str
+        self, host: str, body: str, url: str, template: str | None
     ) -> tuple[str | None, str]:
-        """An item pattern from the links that differ between page 1 and page 2."""
+        """An item pattern: ``<article>`` elements, else the links that differ between page 1
+        and page 2, else (no pages) the link shape the page repeats most."""
         if len(re.findall(r"<article\b", body, re.I)) >= MIN_ITEMS:
             return r"<article\b", ""
+        p1 = {p for p in same_site_paths(body, url) if "?" not in p}
+        if template is None:
+            shape = learn_shape(p1, 2 * MIN_ITEMS)
+            return (shape, "") if shape else (None, "no item pattern on the listing")
         r2, why = await self.get(f"https://{host}{template.replace('{n}', '2')}")
         if r2 is None or r2.status_code >= 400:
             return None, f"page 2: {why or r2.status_code if r2 else why}"
-        p1 = {p for p in same_site_paths(body, url) if "?" not in p}
         p2 = {p for p in same_site_paths(r2.text, str(r2.url)) if "?" not in p}
-        diff = p1 ^ p2
-        shapes: Counter[tuple[str, int]] = Counter()
-        for p in diff:
-            segs = [s for s in p.strip("/").split("/") if s]
-            if len(segs) < 2:
-                continue
-            first = r"\d{4}" if re.fullmatch(r"\d{4}", segs[0]) else re.escape(segs[0])
-            shapes[(first, len(segs))] += 1
-        if not shapes:
+        shape = learn_shape(p1 ^ p2, 2 * MIN_ITEMS)
+        if shape is None:
             return None, "no item pattern between page 1 and page 2"
-        (first, depth), count = shapes.most_common(1)[0]
-        if count < 2 * MIN_ITEMS:
-            return None, f"item pattern too weak ({count} links)"
-        return f"path:^/{first}(?:/[^/?]+){{{depth - 1}}}/?$", ""
+        return shape, ""
 
     async def refused_site(
-        self, c: dict[str, Any], host: str, status: int
+        self, c: dict[str, Any], host: str, status: int, vendor: str | None
     ) -> tuple[str, dict[str, Any]]:
         """A site that refused the survey's home read: kept with the candidate's plan.
 
@@ -270,29 +291,28 @@ class Survey:
             }
         if found["result"] == "ban":
             return "skipped", self.skip(c, f"Terms name automated access ({found['word']})")
-        cat = c["category"]
+        if c["category"] == "store":
+            return "skipped", self.skip(c, f"home http {status}, store platform unknown")
+        cat = category_of(c)
         plat = platforms.PLATFORMS.get(cat)
-        listing = c.get("listing") or (plat.listing if plat else None)
-        if listing is None:
-            return "skipped", self.skip(c, f"home http {status}, no listing known")
-        if "missing" in c:
-            past: dict[str, Any] = {"missing": c["missing"]}
-        else:
-            template = c.get("template") or (listing + plat.template_suffix if plat else None)
-            if template is None:
-                return "skipped", self.skip(c, f"home http {status}, no page template")
-            past = {"template": template, "hint": 2}
+        listing = c.get("listing") or (plat.listing if plat else None) or c.get("home", "/")
+        template = c.get("template") or (listing + plat.template_suffix if plat else None)
+        past = {"template": template, "hint": 2} if template else None
         items = c.get("items") or (plat.items if plat else r"<article\b")
         site = {
             "host": host,
+            "tier": "platform" if cat in STORE_CATEGORIES else "protected",
             "category": cat,
             "kind": c.get("kind", cat),
             "home": c.get("home", "/"),
             "listing": listing,
             "items": items,
             "past_end": past,
+            "soft_404": c.get("missing") or soft_404_path(listing),
             "robots": {"allowed": True, "source": ROBOTS_SOURCE, "checked": self.today.isoformat()},
             "terms": found,
+            "edge": vendor,
+            "framework": None,
             "survey": f"home {status}",
         }
         print(f"ok (refused {status}) {host} {cat}", flush=True)
@@ -305,8 +325,9 @@ class Survey:
         home, why = await self.get(f"https://{host}{c.get('home', '/')}")
         if home is None:
             return "skipped", self.skip(c, f"home: {why}")
-        if home.status_code in REFUSED_AT_HOME and c["category"] != "store":
-            return await self.refused_site(c, host, home.status_code)
+        vendor = bot_defence(home.headers, cookie_names(home))
+        if home.status_code in REFUSED_AT_HOME and c["category"] != "practice":
+            return await self.refused_site(c, host, home.status_code, vendor)
         if home.status_code >= 400:
             return "skipped", self.skip(c, f"home http {home.status_code}")
         final_host = (home.url.host or host).lower()
@@ -314,15 +335,17 @@ class Survey:
             if forbidden_host(final_host) or not final_host.endswith(host.removeprefix("www.")):
                 return "skipped", self.skip(c, f"home moves to another host {final_host}")
             host = final_host
-        category = c["category"]
-        platform = None
-        if category == "store":
-            platform = platforms.detect(home.text, dict(home.headers))
-            if platform is None:
-                return "skipped", self.skip(c, "store platform not recognised")
-            category = platform
-        elif category in STORE_CATEGORIES:
+        category = category_of(c)
+        platform = platforms.detect(home.text, dict(home.headers))
+        if c["category"] == "store" and platform is None:
+            return "skipped", self.skip(c, "store platform not recognised")
+        if category in STORE_CATEGORIES:
             platform = category
+        elif c["category"] in ("store", "retail") and platform is not None:
+            category = platform
+        else:
+            platform = None if category != "practice" else platform
+        fw = platforms.framework(home.text, len(visible_text(home.text)))
         terms_check = c.get("terms") or await self.terms_for(home, host)
         if terms_check["result"] == "ban":
             word = terms_check.get("word")
@@ -332,30 +355,90 @@ class Survey:
             return "skipped", self.skip(c, why)
         site = {
             "host": host,
+            "tier": tier_of(category, vendor, fw),
             "category": category,
             "kind": c.get("kind", category),
             "home": c.get("home", "/"),
             "listing": plan["listing"],
             "items": plan["items"],
             "past_end": plan["past_end"],
+            "soft_404": c.get("missing") or soft_404_path(plan["listing"]),
             "robots": {"allowed": True, "source": ROBOTS_SOURCE, "checked": self.today.isoformat()},
             "terms": terms_check,
+            "edge": vendor,
+            "framework": fw,
         }
-        print(f"ok {host} {category} items={plan['_n']} {plan['past_end']}", flush=True)
+        print(
+            f"ok {host} {site['tier']} {category} items={plan['_n']} {plan['past_end']}", flush=True
+        )
         return "site", site
 
 
+def cookie_names(r: httpx.Response) -> list[str]:
+    """Names of the cookies a response sets (never their values)."""
+    return [v.split("=", 1)[0].strip() for v in r.headers.get_list("set-cookie")]
+
+
+def category_of(c: dict[str, Any]) -> str:
+    cat = str(c["category"])
+    if cat == "store":
+        return "retail"
+    if cat not in CATEGORIES:
+        raise ValueError(f"{c['host']}: unknown category {cat!r}")
+    return cat
+
+
+def tier_of(category: str, vendor: str | None, fw: str | None) -> str:
+    """The difficulty tier: practice, platform, protected, js, public (first match)."""
+    if category == "practice":
+        return "practice"
+    if category in STORE_CATEGORIES:
+        return "platform"
+    if vendor is not None:
+        return "protected"
+    if fw is not None:
+        return "js"
+    return "public"
+
+
+def soft_404_path(listing: str) -> str:
+    """A path that does not exist, next to the listing (the soft-404 page)."""
+    path = listing.split("?", 1)[0]
+    folder = path if path.endswith("/") else path.rsplit("/", 1)[0] + "/"
+    out = f"{folder}{SOFT_404_NAME}"
+    return out if not PRIVATE_PATH.search(out) else f"/{SOFT_404_NAME}"
+
+
 async def main_async(args: argparse.Namespace) -> int:
-    cands: list[dict[str, Any]] = yaml.safe_load(CANDIDATES.read_text("utf-8"))["candidates"]
+    cands: list[dict[str, Any]] = yaml.safe_load(Path(args.candidates).read_text("utf-8"))[
+        "candidates"
+    ]
     if args.only:
         cands = [c for c in cands if c["host"] in args.only]
     today = datetime.now(tz=timezone.utc).date()
     sem = asyncio.Semaphore(args.concurrency)
+    hints: dict[str, dict[str, Any]] = {}
+    if SITES_FILE.exists():
+        for old in yaml.safe_load(SITES_FILE.read_text("utf-8")).get("sites", []):
+            if isinstance(old.get("past_end"), dict) and old["past_end"].get("template"):
+                hints[old["host"]] = old["past_end"]
     async with new_client() as client:
-        sv = Survey(client, today)
+        sv = Survey(client, today, hints)
+        for c in cands:  # Shopify stores share one edge: pace them as one host
+            if (
+                c.get("platform_guess") == "shopify"
+                or c["category"] == "shopify"
+                or c["host"].endswith(".myshopify.com")
+            ):
+                sv.pace.share(c["host"].lower(), "platform:shopify", SHOPIFY_SURVEY_GAP_S)
+
+        # Stores on a shared edge wait for one another: give them their own few slots, so
+        # they never hold every slot of the survey while they wait.
+        shared_sem = asyncio.Semaphore(4)
 
         async def one(c: dict[str, Any]) -> tuple[str, dict[str, Any]]:
-            async with sem:
+            shared = sv.pace.key(c["host"].lower()) != c["host"].lower()
+            async with shared_sem if shared else sem:
                 try:
                     return await sv.survey(c)
                 except Exception as exc:  # one odd site never stops the survey
@@ -366,8 +449,9 @@ async def main_async(args: argparse.Namespace) -> int:
     skipped = [r for kind, r in results if kind == "skipped"]
     for s in skipped:
         print(f"skip {s['host']}: {s['reason']}", flush=True)
-    if args.only and SITES_FILE.exists():
-        old = yaml.safe_load(SITES_FILE.read_text("utf-8"))
+    out = Path(args.out)
+    if args.only and out.exists():
+        old = yaml.safe_load(out.read_text("utf-8"))
         keep = {c["host"].lower() for c in cands} | {s["host"] for s in sites}
         sites = [s for s in old["sites"] if s["host"] not in keep] + sites
         skipped = [s for s in old.get("skipped", []) if s["host"] not in keep] + skipped
@@ -375,11 +459,9 @@ async def main_async(args: argparse.Namespace) -> int:
     for s in sites:
         unique.setdefault(s["host"], s)
     sites = list(unique.values())
-    order = {
-        c: i
-        for i, c in enumerate(("practice", *STORE_CATEGORIES, "jobs", "open_data", "docs", "blog"))
-    }
-    sites.sort(key=lambda s: (order.get(s["category"], 99), s["host"]))
+    tiers = {t: i for i, t in enumerate(TIERS)}
+    cats = {c: i for i, c in enumerate(CATEGORIES)}
+    sites.sort(key=lambda s: (tiers[s["tier"]], cats[s["category"]], s["host"]))
     skipped.sort(key=lambda s: (s["category"], s["host"]))
     doc = {"version": 1, "built": today.isoformat(), "sites": sites, "skipped": skipped}
     SiteList.model_validate(doc)
@@ -388,8 +470,10 @@ async def main_async(args: argparse.Namespace) -> int:
         "# from battle/candidates.yaml: robots.txt and Terms checked on the date given per site.\n"
         "# Sites whose Terms name automated access, or that the survey could not use, are under\n"
         "# `skipped` with the reason. Public files name practice sites only; others by category.\n"
+        "# Tiers: practice, platform (store platforms), js (JavaScript-heavy), public (data\n"
+        "# sources and publishers), protected (a bot-defence signal on the home page).\n"
     )
-    SITES_FILE.write_text(header + yaml.safe_dump(doc, sort_keys=False, width=110), "utf-8")
+    out.write_text(header + yaml.safe_dump(doc, sort_keys=False, width=110), "utf-8")
     print(f"{len(sites)} sites, {len(skipped)} skipped", file=sys.stderr)
     return 0
 
@@ -397,6 +481,8 @@ async def main_async(args: argparse.Namespace) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--candidates", default=str(CANDIDATES))
+    ap.add_argument("--out", default=str(SITES_FILE))
     ap.add_argument("--concurrency", type=int, default=16)
     return asyncio.run(main_async(ap.parse_args()))
 

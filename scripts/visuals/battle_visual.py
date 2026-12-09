@@ -6,9 +6,10 @@ table of runs in docs/battle.md.
 
 Reads only committed battle runs, ``checks/results/battle-<date>[-rN]/metrics.json`` (the
 weekly workflow commits them; docs/battle.md). The README and the picture show the newest run
-(and the first, as "before"); docs/battle.md lists every run. Every number comes from those
-files; nothing is typed in by hand. Each block sits between its two comment lines and is
-replaced whole.
+(and the first run on the same site list, as "before"); docs/battle.md lists every run, and
+scripts/visuals/proof.py writes the proof/ folder (every run with 95% intervals). Every
+number comes from those files; nothing is typed in by hand. Each block is found by its
+heading and replaced whole.
 """
 
 from __future__ import annotations
@@ -122,45 +123,127 @@ def alt_text(m: dict[str, Any]) -> str:
     )
 
 
+TIER_NAMES = {
+    "practice": "practice and demo sites",
+    "platform": "stores on Shopify, WooCommerce, BigCommerce or Magento",
+    "js": "JavaScript-heavy sites",
+    "public": "public data sources and publishers",
+    "protected": "sites behind a bot defence",
+}
+WANTED = {"block": 200, "challenge": 200, "captcha": 200, "empty": 200}
+FINE_WANTED = 2000
+
+
+def wilson(n: int, d: int) -> tuple[float, float] | None:
+    """95% Wilson score interval (the same formula as battle.metrics.wilson)."""
+    if not d:
+        return None
+    z = 1.959964
+    p = n / d
+    centre = (p + z * z / (2 * d)) / (1 + z * z / d)
+    half = z * (p * (1 - p) / d + z * z / (4 * d * d)) ** 0.5 / (1 + z * z / d)
+    return round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4)
+
+
+def ci(n: int, d: int) -> str:
+    w = wilson(n, d)
+    if w is None:
+        return "n/a"
+    return f"{pct(w[0]).rstrip('%')}\u2013{pct(w[1])}"
+
+
+def tiers(m: dict[str, Any]) -> str:
+    by = m["sites"].get("by_tier")
+    if not by:
+        return categories(m)
+    order = [t for t in TIER_NAMES if t in by]
+    return ", ".join(f"{by[t]['listed']} {TIER_NAMES[t]}" for t in order)
+
+
+def first_on_list(found: list[Path], latest: Path) -> Path:
+    """The first run on the same site list as ``latest`` (the run before the fixes)."""
+    built = load(latest)["run"].get("sites_built")
+    same = [r for r in found if load(r)["run"].get("sites_built") == built]
+    return same[0] if same else found[0]
+
+
+def short_note(label: str, n: int) -> str:
+    want = WANTED.get(label)
+    return f", under {want} cases" if want and n < want else ""
+
+
 def block(run: Path, first: Path | None) -> str:
     m = load(run)
     rel = run.relative_to(ROOT).as_posix()
     fa, catch, pages, sites = m["false_alarm"], m["catch"], m["pages"], m["sites"]
+    plan = (
+        "up to three public pages (the listing, a path that does not exist, and the page past "
+        "the last listing page; the home page instead on sites without pages)"
+        if "by_tier" in sites
+        else "up to three public pages (home, one listing, one page past the last listing page)"
+    )
+    by_label = sorted(catch["by_label"].items(), key=lambda kv: -kv[1]["base"])
     lines = [
         '<p align="center">',
         f'  <img src="docs/images/battle.svg" width="760" alt="{esc(alt_text(m))}">',
         "</p>",
         "",
-        f"Every Sunday a GitHub Actions run reads up to three public pages (home, one listing, "
-        f"one page past the last listing page) on each of {sites['listed']} sites: "
-        f"{categories(m)}. Each page is read twice, by scrapewatch over plain httpx and by a "
+        f"Every Sunday a GitHub Actions run reads {plan} on each of {_n(sites['listed'])} "
+        f"sites: {tiers(m)}. Each page is read twice, by scrapewatch over plain httpx and by a "
         "plain browser, and the pair decides what the page truly was; scrapewatch's label is "
         "then scored against it. robots.txt is checked for every URL, one request every 2 "
         "seconds per host, and a refused host is left alone for the rest of the run. Method, "
-        "truth table and rules: [docs/battle.md](docs/battle.md).",
+        "truth table and rules: [docs/battle.md](docs/battle.md). Every run, with 95% "
+        "intervals: [proof/](proof/).",
         "",
         f"Run of {day(m['run']['date'])}, rules {m['run']['rules_version']} "
-        f"([`{rel}/`]({rel}/), [workflow run]({m['run']['workflow_run']})):",
+        f"([`{rel}/`]({rel}/), [workflow run]({m['run']['workflow_run']})); intervals are "
+        "95% Wilson intervals:",
         "",
-        f"- **False alarms: {pct(fa['rate'])}.** {fa['count']} of {_n(fa['base'])} pages that "
-        "were fine got a problem label.",
-        f"- **Problems caught: {pct(catch['rate'])}.** {catch['count']} of {catch['base']} "
-        "pages that were empty, refused or broken got the right label"
+        f"- **False alarms: {pct(fa['rate'])}** (95% upper bound "
+        f"{pct((wilson(fa['count'], fa['base']) or (0, 0))[1])}). {fa['count']} of "
+        f"{_n(fa['base'])} pages that were fine got a problem label"
+        + (
+            f" (under {_n(FINE_WANTED)} fine pages)."
+            if "cases" in m and fa["base"] < FINE_WANTED
+            else "."
+        ),
+        f"- **Problems caught: {pct(catch['rate'])}** ({ci(catch['count'], catch['base'])}). "
+        f"{catch['count']} of {_n(catch['base'])} pages that were empty, refused or broken got "
+        "the right label"
         + (
             " ("
             + ", ".join(
-                f"{LABEL_NAMES.get(k, k)} {v['caught']} of {v['base']}"
-                for k, v in sorted(catch["by_label"].items(), key=lambda kv: -kv[1]["base"])
+                f"{LABEL_NAMES.get(k, k)} {v['caught']} of {v['base']} "
+                f"({ci(v['caught'], v['base'])}"
+                + (short_note(k, v["base"]) if "cases" in m else "")
+                + ")"
+                for k, v in by_label
             )
             + ")."
-            if catch["by_label"]
+            if by_label
             else "."
         ),
-        f"- **Counted:** {_n(pages['scored'])} pages scored on {sites['reached']} of "
-        f"{sites['listed']} sites reached; {pages['in_review']} pages wait for review, "
-        f"{pages['skipped_robots']} were skipped by robots.txt and "
-        f"{pages['not_read_after_stop']} were not read after a refusal.",
     ]
+    if "cases" in m:
+        missing = [k for k in WANTED if k not in catch["by_label"]]
+        if missing:
+            lines.append(
+                "- **Not met in this run:** "
+                + ", ".join(f"{LABEL_NAMES[k]} (0 cases, under {WANTED[k]})" for k in missing)
+                + "."
+            )
+    lines.append(
+        f"- **Counted:** {_n(pages['scored'])} pages scored on {_n(sites['reached'])} of "
+        f"{_n(sites['listed'])} sites reached; {pages['in_review']} pages wait for review, "
+        f"{pages['skipped_robots']} were skipped by robots.txt and "
+        f"{_n(pages['not_read_after_stop'])} were not read after a refusal"
+        + (
+            f"; Actions time {m['run']['actions']['minutes']:g} minutes."
+            if (m["run"].get("actions") or {}).get("minutes") is not None
+            else "."
+        )
+    )
     if first is not None and first != run:
         f = load(first)
         frel = first.relative_to(ROOT).as_posix()
@@ -168,17 +251,21 @@ def block(run: Path, first: Path | None) -> str:
 
         def lab(c: dict[str, Any], k: str) -> str:
             v = c["by_label"].get(k)
-            return f"{v['caught']} of {v['base']}" if v else "none met"
+            return (
+                f"{v['caught']} of {v['base']} ({ci(v['caught'], v['base'])})" if v else "none met"
+            )
 
         lines.append(
-            f"- **Before the fixes it led to:** the first run, on {day(f['run']['date'])} with "
-            f"rules {f['run']['rules_version']} ([`{frel}/`]({frel}/)): false alarms "
-            f"{pct(fa0['rate'])} ({fa0['count']} of {_n(fa0['base'])}), problems caught "
-            f"{pct(c0['rate'])} ({c0['count']} of {c0['base']}), empty pages "
-            f"{lab(c0, 'empty')}, redirects {lab(c0, 'redirect')}, rate limits "
-            f"{lab(c0, 'rate_limit')}. The problem pages differ from run to run (how many "
-            "rate limits are met, how many pages past the end are read), so the runs compare "
-            "label by label: [docs/battle.md](docs/battle.md#runs)."
+            f"- **Before the fixes it led to:** the first run on this site list, on "
+            f"{day(f['run']['date'])} with rules {f['run']['rules_version']} "
+            f"([`{frel}/`]({frel}/)): false alarms {pct(fa0['rate'])} ({fa0['count']} of "
+            f"{_n(fa0['base'])}; 95% upper bound "
+            f"{pct((wilson(fa0['count'], fa0['base']) or (0, 0))[1])}), problems caught "
+            f"{pct(c0['rate'])} ({c0['count']} of {_n(c0['base'])}; "
+            f"{ci(c0['count'], c0['base'])}), empty pages {lab(c0, 'empty')}, redirects "
+            f"{lab(c0, 'redirect')}. The problem pages differ from run to run, so the runs "
+            "compare label by label: [docs/battle.md](docs/battle.md#runs) and "
+            "[proof/](proof/)."
         )
     return "\n".join(_wrap(line) for line in lines)
 
@@ -283,14 +370,16 @@ def svg(run: Path) -> str:
         (
             "False alarms",
             pct(fa["rate"]),
-            f"{fa['count']} of {_n(fa['base'])} fine pages",
+            f"{fa['count']} of {_n(fa['base'])} fine pages · 95% at most "
+            f"{pct((wilson(fa['count'], fa['base']) or (0, 0))[1])}",
             k.CHANGE,
             fa["rate"] or 0.0,
         ),
         (
             "Problems caught",
             pct(catch["rate"]),
-            f"{catch['count']} of {_n(catch['base'])} problem pages",
+            f"{catch['count']} of {_n(catch['base'])} problem pages · 95% "
+            f"{ci(catch['count'], catch['base'])}",
             k.ACCENT,
             catch["rate"] or 0.0,
         ),
@@ -331,20 +420,24 @@ def svg(run: Path) -> str:
 
 
 def main(argv: list[str]) -> int:
+    import proof
+
     found = runs()
     if not found:
         print("no committed battle run under checks/results/", file=sys.stderr)
         return 1
-    latest, first = found[-1], found[0]
+    latest = found[-1]
+    first = first_on_list(found, latest)
     current = README.read_text("utf-8")
     wanted = readme_text(current, block(latest, first))
     doc = DOC.read_text("utf-8")
     doc_wanted = docs_text(doc, history_table(found))
     if "--check" in argv:
-        if wanted != current or doc_wanted != doc:
+        if wanted != current or doc_wanted != doc or proof.main(["--check"]):
             print("a battle block is not what metrics.json says", file=sys.stderr)
             return 1
         return 0
+    proof.main([])
     README.write_text(wanted, "utf-8")
     DOC.write_text(doc_wanted, "utf-8")
     SVG.write_text(svg(latest), "utf-8")

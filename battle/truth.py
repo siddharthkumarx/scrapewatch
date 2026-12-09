@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 # What a page truly was, in the guard's vocabulary plus two of the battle's own:
 # not_found (an honest 404 or 410: the status says it) and unreachable (no answer to either
@@ -78,8 +79,11 @@ class Read:
     status: int | None  # None: no answer (timeout, DNS, TLS, reset)
     final_url: str | None = None
     text_length: int = 0  # visible characters
-    items: int = 0  # items, leaving out those the home page also shows
+    items: int = 0  # items, leaving out those every page of a store shows
     title: str | None = None
+    not_found_text: bool = False  # the title or the first lines say the page does not exist
+    captcha: str | None = None  # a captcha widget on the page (battle.text.CAPTCHA_WIDGETS)
+    challenge: str | None = None  # a bot-check script (battle.text.CHALLENGE_SCRIPTS)
 
     @property
     def answered(self) -> bool:
@@ -102,15 +106,18 @@ class Read:
     def to_login(self) -> bool:
         return bool(self.final_url and LOGIN_PATH.search(self.final_url))
 
+    @property
+    def at_root(self) -> bool:
+        """The read ended on the site's front page."""
+        return bool(self.final_url) and urlsplit(self.final_url or "").path in ("", "/")
 
-def decide(
-    role: str, h: Read, b: Read, *, missing: bool = False, listing_items: int = 0
-) -> tuple[str | None, str]:
+
+def decide(role: str, h: Read, b: Read, *, listing_items: int = 0) -> tuple[str | None, str]:
     """``(truth label, rule)``; the label is None when the pair cannot decide (review).
 
-    ``role`` is home, listing or past_end; ``missing`` marks a past_end page that is a path
-    that does not exist (sites without pagination); ``listing_items`` is the item count of
-    the listing page in the same run (an empty page needs a listing that had items).
+    ``role`` is home, listing, soft_404 (a path that does not exist) or past_end;
+    ``listing_items`` is the item count of the listing page in the same run (an empty page
+    needs a listing that had items).
     """
     if not h.answered and not b.answered:
         return "unreachable", "neither read got an answer"
@@ -122,16 +129,20 @@ def decide(
         return "login", "both reads ended on a login path"
     if h.status in (404, 410) and b.status in (404, 410):
         return "not_found", f"both reads got {h.status}"
-    if role == "past_end":
-        if missing:
-            return None, "a missing path answered without 404: soft 404 or real page, by eye"
-        if h.success and b.success:
-            if h.items == 0 and b.items == 0:
-                if listing_items >= 3:
-                    return "empty", "past the end: no items in either read, listing had items"
-                return None, "no items past the end, but the listing had too few to compare"
-            if h.items >= 1 and b.items >= 1:
-                return "ok", "past the end still lists items in both reads"
+    if role == "soft_404" and h.success and b.success:
+        if b.not_found_text:
+            return "error_page", "a path that does not exist answers 2xx; the page says not found"
+        if h.at_root and b.at_root:
+            return "redirect", "a path that does not exist is sent to the front page"
+        if h.content(role) and b.content(role):
+            return None, "a path that does not exist answers 2xx with content: by eye"
+    if role == "past_end" and h.success and b.success:
+        if h.items == 0 and b.items == 0:
+            if listing_items >= 3:
+                return "empty", "past the end: no items in either read, listing had items"
+            return None, "no items past the end, but the listing had too few to compare"
+        if h.items >= 1 and b.items >= 1:
+            return "ok", "past the end still lists items in both reads"
     if h.content(role) and b.content(role):
         return "ok", "both reads show content"
     if (
@@ -143,12 +154,25 @@ def decide(
         and min(h.text_length, b.text_length) >= SHORT_TEXT
     ):
         return "ok", "a short home page, the same title and text in both reads"
+    if not h.content(role) and not b.content(role) and (b.captcha or (h.refused and h.captcha)):
+        return "captcha", f"no content; a {b.captcha or h.captcha} captcha is shown"
     if h.status is not None and h.status >= 400 and b.content(role):
         return "challenge", f"httpx got {h.status}, the browser got the content"
+    if not h.content(role) and not b.content(role) and (b.challenge or (h.refused and h.challenge)):
+        return "challenge", f"no content; a {b.challenge or h.challenge} bot check runs"
     if h.refused and b.refused:
         return "block", f"both reads refused ({h.status}, {b.status})"
     if h.status in (500, 502, 504) and b.status in (500, 502, 504):
         return "error_page", f"both reads got a server error ({h.status}, {b.status})"
+    if (
+        role in ("home", "listing")
+        and h.success
+        and h.items == 0
+        and h.text_length < CONTENT_TEXT
+        and b.content(role)
+        and b.items >= 1
+    ):
+        return "empty", "httpx gets an app shell without the content; only scripts fill it in"
     if h.content(role) and h.text_length >= RICH_TEXT and (b.refused or not b.answered):
         why = "refused" if b.refused else "got no answer"
         return "ok", f"httpx shows rich content; the browser {why}"

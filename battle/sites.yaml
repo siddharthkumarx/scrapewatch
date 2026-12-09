@@ -6,6 +6,7 @@ version: 1
 built: '2026-12-08'
 sites:
 - host: books.toscrape.com
+  tier: practice
   category: practice
   kind: practice
   home: /
@@ -14,6 +15,7 @@ sites:
   past_end:
     template: /catalogue/page-{n}.html
     hint: 51
+  soft_404: /catalogue/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -24,7 +26,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: quotes.toscrape.com
+  tier: practice
   category: practice
   kind: practice
   home: /
@@ -33,6 +38,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 11
+  soft_404: /page/1/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -43,7 +49,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: sandbox.oxylabs.io
+  tier: practice
   category: practice
   kind: practice
   home: /
@@ -52,6 +61,7 @@ sites:
   past_end:
     template: /products?page={n}
     hint: 95
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -62,7 +72,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: scrapeme.live
+  tier: practice
   category: practice
   kind: practice
   home: /
@@ -71,6 +84,7 @@ sites:
   past_end:
     template: /shop/page/{n}/
     hint: 56
+  soft_404: /shop/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -81,7 +95,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: web-scraping.dev
+  tier: practice
   category: practice
   kind: practice
   home: /
@@ -90,6 +107,7 @@ sites:
   past_end:
     template: /products?page={n}
     hint: 6
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -100,7 +118,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: webscraper.io
+  tier: practice
   category: practice
   kind: practice
   home: /test-sites/e-commerce/static
@@ -109,6 +130,7 @@ sites:
   past_end:
     template: /test-sites/e-commerce/static/computers/laptops?page={n}
     hint: 21
+  soft_404: /test-sites/e-commerce/static/computers/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -119,7 +141,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.scrapethissite.com
+  tier: practice
   category: practice
   kind: practice
   home: /
@@ -128,6 +153,7 @@ sites:
   past_end:
     template: /pages/forms/?page_num={n}
     hint: 25
+  soft_404: /pages/forms/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -138,7 +164,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.scrapingcourse.com
+  tier: practice
   category: practice
   kind: practice
   home: /ecommerce/
@@ -147,6 +176,7 @@ sites:
   past_end:
     template: /ecommerce/page/{n}/
     hint: 53248
+  soft_404: /ecommerce/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -157,7 +187,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: aeropress.com
+  tier: platform
   category: shopify
   kind: coffee tea
   home: /
@@ -166,6 +199,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 3
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -176,7 +210,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: aersf.com
+  tier: platform
   category: shopify
   kind: outdoor
   home: /
@@ -185,6 +222,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 5
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -195,7 +233,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: allbeauty.com
+  tier: platform
   category: shopify
   kind: store
   home: /
@@ -204,6 +245,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -214,7 +256,10 @@ sites:
     page: /pages/terms-conditions
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: americanbarbell.com
+  tier: platform
   category: shopify
   kind: fitness
   home: /
@@ -223,6 +268,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -233,7 +279,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: angeldear.com
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -242,6 +291,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 32
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -252,7 +302,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: babybrezza.com
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -261,6 +314,7 @@ sites:
   past_end:
     template: /collections/sale-all-products?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -271,7 +325,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: barebonesliving.com
+  tier: platform
   category: shopify
   kind: outdoor
   home: /
@@ -280,6 +337,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 6
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -290,7 +348,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: beautyblender.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -299,6 +360,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 3
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -309,7 +371,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: boxiecat.com
+  tier: platform
   category: shopify
   kind: pet
   home: /
@@ -318,6 +383,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -328,7 +394,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: cabeau.com
+  tier: platform
   category: shopify
   kind: outdoor
   home: /
@@ -337,6 +406,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -347,7 +417,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: canyoncoffee.co
+  tier: platform
   category: shopify
   kind: coffee and tea
   home: /
@@ -356,6 +429,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -366,7 +440,10 @@ sites:
     page: /pages/terms-of-service
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: carawayhome.com
+  tier: platform
   category: shopify
   kind: home and kitchen
   home: /
@@ -375,6 +452,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -385,7 +463,10 @@ sites:
     page: /pages/terms-and-conditions-holiday-2026-december
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: chamberlaincoffee.com
+  tier: platform
   category: shopify
   kind: coffee and tea
   home: /
@@ -394,6 +475,7 @@ sites:
   past_end:
     template: /collections/browse-all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -404,7 +486,10 @@ sites:
     page: /pages/terms-conditions
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: cleeraudio.com
+  tier: platform
   category: shopify
   kind: audio
   home: /
@@ -413,6 +498,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -423,7 +509,10 @@ sites:
     page: null
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: clixo.com
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -432,6 +521,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -442,7 +532,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: danessamyricksbeauty.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -451,6 +544,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 5
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -461,7 +555,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: earthbath.com
+  tier: platform
   category: shopify
   kind: pet
   home: /
@@ -470,6 +567,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -480,7 +578,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: elixrcoffee.com
+  tier: platform
   category: shopify
   kind: coffee tea
   home: /
@@ -489,6 +590,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -499,7 +601,10 @@ sites:
     page: null
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: exoticnutrition.com
+  tier: platform
   category: shopify
   kind: pet
   home: /
@@ -508,6 +613,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 29
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -518,7 +624,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: fieldcompany.com
+  tier: platform
   category: shopify
   kind: home kitchen
   home: /
@@ -527,6 +636,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 5
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -537,7 +647,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: foamnasium.com
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -546,6 +659,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 3
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -556,7 +670,10 @@ sites:
     page: null
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: furhaven.com
+  tier: platform
   category: shopify
   kind: pet
   home: /
@@ -565,6 +682,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -575,7 +693,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: gammasports.com
+  tier: platform
   category: shopify
   kind: fitness
   home: /
@@ -584,6 +705,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 29
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -594,7 +716,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: getprodigal.com
+  tier: platform
   category: shopify
   kind: coffee tea
   home: /
@@ -603,6 +728,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 3
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -613,7 +739,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: getrxd.com
+  tier: platform
   category: shopify
   kind: fitness
   home: /
@@ -622,6 +751,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 32
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -632,7 +762,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: gir.co
+  tier: platform
   category: shopify
   kind: home kitchen
   home: /
@@ -641,6 +774,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 3
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -651,7 +785,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: gradolabs.com
+  tier: platform
   category: shopify
   kind: audio
   home: /
@@ -660,6 +797,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -670,7 +808,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: gravityblankets.com
+  tier: platform
   category: shopify
   kind: home kitchen
   home: /
@@ -679,6 +820,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -689,7 +831,10 @@ sites:
     page: null
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: gregnormancollection.com
+  tier: platform
   category: shopify
   kind: store
   home: /
@@ -698,6 +843,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 9
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -708,7 +854,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: halfmagicbeauty.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -717,6 +866,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 3
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -727,7 +877,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: heinebroscoffee.com
+  tier: platform
   category: shopify
   kind: coffee tea
   home: /
@@ -736,6 +889,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -746,7 +900,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: hellomockingbird.com
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -755,6 +912,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 3
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -765,7 +923,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: hyperlitemountaingear.com
+  tier: platform
   category: shopify
   kind: outdoor
   home: /
@@ -774,6 +935,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -784,7 +946,10 @@ sites:
     page: null
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: hyperwear.com
+  tier: platform
   category: shopify
   kind: fitness
   home: /
@@ -793,6 +958,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -803,7 +969,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: hyperx.com
+  tier: platform
   category: shopify
   kind: audio
   home: /
@@ -812,6 +981,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 12288
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -822,7 +992,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: incipio.com
+  tier: platform
   category: shopify
   kind: tech accessories
   home: /
@@ -831,6 +1004,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 6
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -841,7 +1015,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: innersensebeauty.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -850,6 +1027,7 @@ sites:
   past_end:
     template: /collections/shop-all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -860,7 +1038,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: islesurfandsup.com
+  tier: platform
   category: shopify
   kind: outdoor
   home: /
@@ -869,6 +1050,7 @@ sites:
   past_end:
     template: /collections/all-products?page={n}
     hint: 320
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -879,7 +1061,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: jeffreestarcosmetics.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -888,6 +1073,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 6
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -898,7 +1084,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: jonesnaturalchews.com
+  tier: platform
   category: shopify
   kind: pet
   home: /
@@ -907,6 +1096,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 5
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -917,7 +1107,10 @@ sites:
     page: null
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: joola.com
+  tier: platform
   category: shopify
   kind: fitness
   home: /
@@ -926,6 +1119,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 21
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -936,7 +1130,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: juukdesign.com
+  tier: platform
   category: shopify
   kind: tech accessories
   home: /
@@ -945,6 +1142,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -955,7 +1153,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: keapcandles.com
+  tier: platform
   category: shopify
   kind: home kitchen
   home: /
@@ -964,6 +1165,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -974,7 +1176,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: kettl.co
+  tier: platform
   category: shopify
   kind: coffee tea
   home: /
@@ -983,6 +1188,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 14
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -993,7 +1199,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: ladywhiteco.com
+  tier: platform
   category: shopify
   kind: apparel
   home: /
@@ -1002,6 +1211,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 14
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1012,7 +1222,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: linksoul.com
+  tier: platform
   category: shopify
   kind: apparel
   home: /
@@ -1021,6 +1234,7 @@ sites:
   past_end:
     template: /collections/new-arrivals?page={n}
     hint: 7
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1031,7 +1245,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: littlepartners.com
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -1040,6 +1257,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 10
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1050,7 +1268,10 @@ sites:
     page: null
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: loveamika.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -1059,6 +1280,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1069,7 +1291,10 @@ sites:
     page: /pages/offers
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: maplelandmark.com
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -1078,6 +1303,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 25
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1088,7 +1314,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: mightypaw.com
+  tier: platform
   category: shopify
   kind: pet
   home: /
@@ -1097,6 +1326,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1107,7 +1337,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: modkat.com
+  tier: platform
   category: shopify
   kind: pet
   home: /
@@ -1116,6 +1349,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1126,7 +1360,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: mytopicals.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -1135,6 +1372,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1145,7 +1383,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: nomadgoods.com
+  tier: platform
   category: shopify
   kind: tech accessories
   home: /
@@ -1154,6 +1395,7 @@ sites:
   past_end:
     template: /pages/best-sellers?page={n}
     hint: 8192
+  soft_404: /pages/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1164,7 +1406,10 @@ sites:
     page: /pages/terms
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: nuggetcomfort.com
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -1173,6 +1418,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1183,7 +1429,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: nulo.com
+  tier: platform
   category: shopify
   kind: pet
   home: /
@@ -1192,6 +1441,7 @@ sites:
   past_end:
     template: /collections/products?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1202,7 +1452,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: numitea.com
+  tier: platform
   category: shopify
   kind: coffee tea
   home: /
@@ -1211,6 +1464,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 7
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1221,7 +1475,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: onsentowel.com
+  tier: platform
   category: shopify
   kind: home kitchen
   home: /
@@ -1230,6 +1487,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1240,7 +1498,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: pairofthieves.com
+  tier: platform
   category: shopify
   kind: apparel
   home: /
@@ -1249,6 +1510,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 14
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1259,7 +1521,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: paravel.com
+  tier: platform
   category: shopify
   kind: outdoor
   home: /
@@ -1268,6 +1533,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 5
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1278,7 +1544,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: pebblebee.com
+  tier: platform
   category: shopify
   kind: tech accessories
   home: /
@@ -1287,6 +1556,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1297,7 +1567,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: pupford.com
+  tier: platform
   category: shopify
   kind: pet
   home: /
@@ -1306,6 +1579,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 10
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1316,7 +1590,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: purosound.com
+  tier: platform
   category: shopify
   kind: audio
   home: /
@@ -1325,6 +1602,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1335,7 +1613,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: raindesigninc.com
+  tier: platform
   category: shopify
   kind: tech accessories
   home: /
@@ -1344,6 +1625,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1354,7 +1636,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: rhoback.com
+  tier: platform
   category: shopify
   kind: apparel
   home: /
@@ -1363,6 +1648,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1373,7 +1659,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: sabrent.com
+  tier: platform
   category: shopify
   kind: tech accessories
   home: /
@@ -1382,6 +1671,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 22
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1392,7 +1682,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: saris.com
+  tier: platform
   category: shopify
   kind: fitness
   home: /
@@ -1401,6 +1694,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 13
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1411,7 +1705,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: schoolhouse.com
+  tier: platform
   category: shopify
   kind: home kitchen
   home: /
@@ -1420,6 +1717,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 12
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1430,7 +1728,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: shop.bodybuilding.com
+  tier: platform
   category: shopify
   kind: store
   home: /
@@ -1439,6 +1740,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 32
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1449,7 +1751,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: shop.darcsport.com
+  tier: platform
   category: shopify
   kind: fitness
   home: /
@@ -1458,6 +1763,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 30
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1468,7 +1774,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: shop.smallpetselect.com
+  tier: platform
   category: shopify
   kind: pet
   home: /
@@ -1477,6 +1786,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 13
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1487,7 +1797,10 @@ sites:
     page: /pages/terms-of-service
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: shop.workriteergo.com
+  tier: platform
   category: shopify
   kind: tech accessories
   home: /
@@ -1496,6 +1809,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1506,7 +1820,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: sigmabeauty.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -1515,6 +1832,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1525,7 +1843,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: spibelt.com
+  tier: platform
   category: shopify
   kind: fitness
   home: /
@@ -1534,6 +1855,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1544,7 +1866,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: staminaproducts.com
+  tier: platform
   category: shopify
   kind: fitness
   home: /
@@ -1553,6 +1878,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 27
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1563,7 +1889,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: sundownaudio.com
+  tier: platform
   category: shopify
   kind: audio
   home: /
@@ -1572,6 +1901,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 29
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1582,7 +1912,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: sunski.com
+  tier: platform
   category: shopify
   kind: apparel
   home: /
@@ -1591,6 +1924,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1601,7 +1935,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: sweetbloomcoffee.com
+  tier: platform
   category: shopify
   kind: coffee tea
   home: /
@@ -1610,6 +1947,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1620,7 +1958,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: takeyausa.com
+  tier: platform
   category: shopify
   kind: home kitchen
   home: /
@@ -1629,6 +1970,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1639,7 +1981,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: tivoliaudio.com
+  tier: platform
   category: shopify
   kind: audio
   home: /
@@ -1648,6 +1993,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 5
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1658,7 +2004,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: tula.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -1667,6 +2016,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 5
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1677,7 +2027,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: ubbiworld.com
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -1686,6 +2039,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 6
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1696,7 +2050,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: us.govee.com
+  tier: platform
   category: shopify
   kind: tech accessories
   home: /
@@ -1705,6 +2062,7 @@ sites:
   past_end:
     template: /collections/all-products?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1715,7 +2073,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: vaticpro.com
+  tier: platform
   category: shopify
   kind: fitness
   home: /
@@ -1724,6 +2085,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1734,7 +2096,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: vivo-us.com
+  tier: platform
   category: shopify
   kind: tech accessories
   home: /
@@ -1743,6 +2108,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 85
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1753,7 +2119,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: wildbird.co
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -1762,6 +2131,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 16
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1772,7 +2142,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.64audio.com
+  tier: platform
   category: shopify
   kind: audio
   home: /
@@ -1781,6 +2154,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 10
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1791,7 +2165,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.alteclansing.com
+  tier: platform
   category: shopify
   kind: audio
   home: /
@@ -1800,6 +2177,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 5
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1810,7 +2188,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.analuisa.com
+  tier: platform
   category: shopify
   kind: apparel
   home: /
@@ -1819,6 +2200,7 @@ sites:
   past_end:
     template: /collections/holiday-jewelry/?page={n}
     hint: 28672
+  soft_404: /collections/holiday-jewelry/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1829,7 +2211,10 @@ sites:
     page: /policies/terms-of-service/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.audeze.com
+  tier: platform
   category: shopify
   kind: audio
   home: /
@@ -1838,6 +2223,7 @@ sites:
   past_end:
     template: /collections/accessories?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1848,7 +2234,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.aziocorp.com
+  tier: platform
   category: shopify
   kind: tech accessories
   home: /
@@ -1857,6 +2246,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 3
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1867,7 +2257,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.beautybakerie.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -1876,6 +2269,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 9
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1886,7 +2280,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.bigagnes.com
+  tier: platform
   category: shopify
   kind: outdoor
   home: /
@@ -1895,6 +2292,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 13
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1905,7 +2303,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.birddogs.com
+  tier: platform
   category: shopify
   kind: apparel
   home: /
@@ -1914,6 +2315,7 @@ sites:
   past_end:
     template: /collections/best-sellers?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1924,7 +2326,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.bodyguardz.com
+  tier: platform
   category: shopify
   kind: tech accessories
   home: /
@@ -1933,6 +2338,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 39
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1943,7 +2349,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.briogeohair.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -1952,6 +2361,7 @@ sites:
   past_end:
     template: /collections/all-products?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1962,7 +2372,10 @@ sites:
     page: /pages/briogeo-promotion-terms
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.camillerose.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -1971,6 +2384,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 5
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -1981,7 +2395,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.chubbiesshorts.com
+  tier: platform
   category: shopify
   kind: apparel
   home: /
@@ -1990,6 +2407,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 84
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2000,7 +2418,10 @@ sites:
     page: /pages/terms-of-use
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.crosleyradio.com
+  tier: platform
   category: shopify
   kind: audio
   home: /
@@ -2009,6 +2430,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 19
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2019,7 +2441,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.dagnedover.com
+  tier: platform
   category: shopify
   kind: apparel
   home: /
@@ -2028,6 +2453,7 @@ sites:
   past_end:
     template: /collections/shop-all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2038,7 +2464,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.fourbarrelcoffee.com
+  tier: platform
   category: shopify
   kind: coffee tea
   home: /
@@ -2047,6 +2476,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 26
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2057,7 +2487,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.gardeners.com
+  tier: platform
   category: shopify
   kind: store
   home: /
@@ -2066,6 +2499,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 15
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2076,7 +2510,10 @@ sites:
     page: /pages/help-terms-of-use
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.grovia.com
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -2085,6 +2522,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2095,7 +2533,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.habausa.com
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -2104,6 +2545,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 7
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2114,7 +2556,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.happiestbaby.com
+  tier: platform
   category: shopify
   kind: toys and kids
   home: /
@@ -2123,6 +2568,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2133,7 +2579,10 @@ sites:
     page: /pages/terms-and-conditions-of-sale
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.hedleyandbennett.com
+  tier: platform
   category: shopify
   kind: home and kitchen
   home: /
@@ -2142,6 +2591,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2152,7 +2602,10 @@ sites:
     page: /support/terms-conditions
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.jambys.com
+  tier: platform
   category: shopify
   kind: apparel
   home: /
@@ -2161,6 +2614,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 3
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2171,7 +2625,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.johnnie-o.com
+  tier: platform
   category: shopify
   kind: apparel
   home: /
@@ -2180,6 +2637,7 @@ sites:
   past_end:
     template: /collections/all-products?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2190,7 +2648,10 @@ sites:
     page: /pages/terms-conditions
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.juviasplace.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -2199,6 +2660,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2209,7 +2671,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.kleankanteen.com
+  tier: platform
   category: shopify
   kind: home kitchen
   home: /
@@ -2218,6 +2683,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2228,7 +2694,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.madcapcoffee.com
+  tier: platform
   category: shopify
   kind: coffee tea
   home: /
@@ -2237,6 +2706,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 12
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2247,7 +2717,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.milanicosmetics.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -2256,6 +2729,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 15
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2266,7 +2740,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.nanit.com
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -2275,6 +2752,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2285,7 +2763,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.newtonbaby.com
+  tier: platform
   category: shopify
   kind: toys kids
   home: /
@@ -2294,6 +2775,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2304,7 +2786,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.oofos.com
+  tier: platform
   category: shopify
   kind: fitness
   home: /
@@ -2313,6 +2798,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 6
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2323,7 +2809,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.paddletek.com
+  tier: platform
   category: shopify
   kind: fitness
   home: /
@@ -2332,6 +2821,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 5
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2342,7 +2832,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.pawstruck.com
+  tier: platform
   category: shopify
   kind: pet
   home: /
@@ -2351,6 +2844,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 7
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2361,7 +2855,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.peakdesign.com
+  tier: platform
   category: shopify
   kind: outdoor
   home: /
@@ -2370,6 +2867,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2380,7 +2878,10 @@ sites:
     page: /pages/terms
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.piquelife.com
+  tier: platform
   category: shopify
   kind: coffee tea
   home: /
@@ -2389,6 +2890,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2399,7 +2901,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.playpetbrands.com
+  tier: platform
   category: shopify
   kind: pet
   home: /
@@ -2408,6 +2913,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 29
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2418,7 +2924,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.polarpro.com
+  tier: platform
   category: shopify
   kind: tech accessories
   home: /
@@ -2427,6 +2936,7 @@ sites:
   past_end:
     template: /collections/helix-filters?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2437,7 +2947,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.scotchporter.com
+  tier: platform
   category: shopify
   kind: beauty
   home: /
@@ -2446,6 +2959,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2456,7 +2970,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.tecovas.com
+  tier: platform
   category: shopify
   kind: apparel
   home: /
@@ -2465,6 +2982,7 @@ sites:
   past_end:
     template: /shop?page={n}
     hint: 8192
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2475,7 +2993,10 @@ sites:
     page: /p/terms-and-conditions
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.timbuk2.com
+  tier: platform
   category: shopify
   kind: outdoor
   home: /
@@ -2484,6 +3005,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 2
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2494,7 +3016,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.tombihn.com
+  tier: platform
   category: shopify
   kind: tech accessories
   home: /
@@ -2503,6 +3028,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 7
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2513,7 +3039,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.tortugabackpacks.com
+  tier: platform
   category: shopify
   kind: outdoor
   home: /
@@ -2522,6 +3051,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 3
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2532,7 +3062,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.towerpaddleboards.com
+  tier: platform
   category: shopify
   kind: outdoor
   home: /
@@ -2541,6 +3074,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2551,7 +3085,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.tracksmith.com
+  tier: platform
   category: shopify
   kind: apparel
   home: /
@@ -2560,6 +3097,7 @@ sites:
   past_end:
     template: /collections/women?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2570,7 +3108,10 @@ sites:
     page: /pages/additional-terms
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.turtlebeach.com
+  tier: platform
   category: shopify
   kind: audio
   home: /
@@ -2579,6 +3120,7 @@ sites:
   past_end:
     template: /collections/headsets?page={n}
     hint: 8192
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2589,7 +3131,10 @@ sites:
     page: /pages/terms-of-sale
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.vervecoffee.com
+  tier: platform
   category: shopify
   kind: coffee tea
   home: /
@@ -2598,6 +3143,7 @@ sites:
   past_end:
     template: /collections/all?page={n}
     hint: 4
+  soft_404: /collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2608,7 +3154,10 @@ sites:
     page: /policies/terms-of-service
     word: null
     by: ecommerce-price-monitor Terms check (config/terms-read.yml)
+  edge: null
+  framework: null
 - host: www.wilson.com
+  tier: platform
   category: shopify
   kind: store
   home: /
@@ -2617,6 +3166,7 @@ sites:
   past_end:
     template: /en-us/collections/baseball?page={n}
     hint: 8192
+  soft_404: /en-us/collections/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2627,7 +3177,10 @@ sites:
     page: /en-us/pages/terms-conditions-of-use
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: danclarkaudio.com
+  tier: platform
   category: magento
   kind: audio
   home: /
@@ -2636,6 +3189,7 @@ sites:
   past_end:
     template: /headphones.html?p={n}
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2646,7 +3200,10 @@ sites:
     page: /terms-conditions/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.injinji.com
+  tier: platform
   category: magento
   kind: outdoor
   home: /
@@ -2655,6 +3212,7 @@ sites:
   past_end:
     template: /shop/sale.html?p={n}
     hint: 3
+  soft_404: /shop/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2665,7 +3223,10 @@ sites:
     page: /terms
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: audioengine.com
+  tier: platform
   category: woocommerce
   kind: audio
   home: /
@@ -2674,6 +3235,7 @@ sites:
   past_end:
     template: /shop/page/{n}/
     hint: 4
+  soft_404: /shop/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2684,7 +3246,10 @@ sites:
     page: /terms-conditions/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: bonsoy.com
+  tier: platform
   category: woocommerce
   kind: store
   home: /
@@ -2693,6 +3258,7 @@ sites:
   past_end:
     template: /shop/page/{n}/
     hint: 8192
+  soft_404: /shop/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2703,7 +3269,10 @@ sites:
     page: /terms/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: flourandstone.com.au
+  tier: platform
   category: woocommerce
   kind: store
   home: /
@@ -2712,6 +3281,7 @@ sites:
   past_end:
     template: /shop/page/{n}/
     hint: 7
+  soft_404: /shop/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2722,7 +3292,10 @@ sites:
     page: /terms-and-conditions/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: hackwithdesignhouse.com
+  tier: platform
   category: woocommerce
   kind: apparel
   home: /
@@ -2731,6 +3304,7 @@ sites:
   past_end:
     template: /product-category/apparel/page/{n}/
     hint: 12
+  soft_404: /product-category/apparel/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2741,7 +3315,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: haybcoffee.eu
+  tier: platform
   category: woocommerce
   kind: store
   home: /
@@ -2750,6 +3327,7 @@ sites:
   past_end:
     template: /shop/page/{n}/
     hint: 9
+  soft_404: /shop/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2760,7 +3338,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: helloyumi.com
+  tier: platform
   category: woocommerce
   kind: store
   home: /
@@ -2769,6 +3350,7 @@ sites:
   past_end:
     template: /shop/page/{n}/
     hint: 2
+  soft_404: /shop/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2779,7 +3361,10 @@ sites:
     page: /terms/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: kinesis-ergo.com
+  tier: platform
   category: woocommerce
   kind: store
   home: /
@@ -2788,6 +3373,7 @@ sites:
   past_end:
     template: /shop/adv360-ltd26/page/{n}/
     hint: 8192
+  soft_404: /shop/adv360-ltd26/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2798,7 +3384,10 @@ sites:
     page: /terms-of-use-and-legal/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: restorationgames.com
+  tier: platform
   category: woocommerce
   kind: toys and kids
   home: /
@@ -2807,6 +3396,7 @@ sites:
   past_end:
     template: /shop/page/{n}/
     hint: 11
+  soft_404: /shop/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2817,7 +3407,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.chania-honey.gr
+  tier: platform
   category: woocommerce
   kind: store
   home: /
@@ -2826,6 +3419,7 @@ sites:
   past_end:
     template: /shop/page/{n}/
     hint: 2
+  soft_404: /shop/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2836,7 +3430,10 @@ sites:
     page: /terms-of-use/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.forceofnatureclean.com
+  tier: platform
   category: woocommerce
   kind: home and kitchen
   home: /
@@ -2845,6 +3442,7 @@ sites:
   past_end:
     template: /shop/page/{n}/
     hint: 2
+  soft_404: /shop/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2855,7 +3453,10 @@ sites:
     page: /terms-conditions-page/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.iottie.com
+  tier: platform
   category: woocommerce
   kind: tech accessories
   home: /
@@ -2864,6 +3465,7 @@ sites:
   past_end:
     template: /shop/page/{n}/
     hint: 8
+  soft_404: /shop/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2874,7 +3476,10 @@ sites:
     page: /legal/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.nutribullet.com
+  tier: platform
   category: woocommerce
   kind: store
   home: /
@@ -2883,6 +3488,7 @@ sites:
   past_end:
     template: /shop/page/{n}/
     hint: 2
+  soft_404: /shop/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2893,7 +3499,10 @@ sites:
     page: /mobile-terms/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.ula-equipment.com
+  tier: platform
   category: woocommerce
   kind: outdoor
   home: /
@@ -2902,6 +3511,7 @@ sites:
   past_end:
     template: /packs/page/{n}/
     hint: 8192
+  soft_404: /packs/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2912,7 +3522,10 @@ sites:
     page: /terms-conditions/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: amphipod.com
+  tier: platform
   category: bigcommerce
   kind: fitness
   home: /
@@ -2921,6 +3534,7 @@ sites:
   past_end:
     template: /hydration/?page={n}
     hint: 3
+  soft_404: /hydration/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2931,7 +3545,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: oldspice.com
+  tier: platform
   category: bigcommerce
   kind: store
   home: /
@@ -2940,6 +3557,7 @@ sites:
   past_end:
     template: /shop-on-old-spice/?page={n}
     hint: 2
+  soft_404: /shop-on-old-spice/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2950,7 +3568,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: renegadegamestudios.com
+  tier: platform
   category: bigcommerce
   kind: toys and kids
   home: /
@@ -2959,6 +3580,7 @@ sites:
   past_end:
     template: /renegade-con/?page={n}
     hint: 4
+  soft_404: /renegade-con/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2969,7 +3591,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: shop.baseballhall.org
+  tier: platform
   category: bigcommerce
   kind: store
   home: /
@@ -2978,6 +3603,7 @@ sites:
   past_end:
     template: /hall-of-fame-gear/mens-apparel/?page={n}
     hint: 7
+  soft_404: /hall-of-fame-gear/mens-apparel/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -2988,7 +3614,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.bulkapothecary.com
+  tier: platform
   category: bigcommerce
   kind: store
   home: /
@@ -2997,6 +3626,7 @@ sites:
   past_end:
     template: /categories/clearance-center/?page={n}
     hint: 6
+  soft_404: /categories/clearance-center/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3007,7 +3637,10 @@ sites:
     page: /terms-conditions/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.musicdirect.com
+  tier: platform
   category: bigcommerce
   kind: store
   home: /
@@ -3016,6 +3649,7 @@ sites:
   past_end:
     template: /equipment/?page={n}
     hint: 46
+  soft_404: /equipment/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3026,7 +3660,10 @@ sites:
     page: /sale-terms
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: djangojobs.net
+  tier: public
   category: jobs
   kind: jobs
   home: /
@@ -3035,6 +3672,7 @@ sites:
   past_end:
     template: /jobs/?page={n}
     hint: 17
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3045,7 +3683,10 @@ sites:
     page: /terms
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: jobs.chronicle.com
+  tier: public
   category: jobs
   kind: jobs
   home: /
@@ -3054,6 +3695,7 @@ sites:
   past_end:
     template: /jobs/{n}/
     hint: 5586944
+  soft_404: /jobs/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3064,14 +3706,17 @@ sites:
     page: /jobs/law-and-legal-studies/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: jobs.esa.int
+  tier: public
   category: jobs
   kind: jobs
   home: /
   listing: /
   items: path:^/
-  past_end:
-    missing: /sw-battle-missing-page
+  past_end: null
+  soft_404: /sw-battle-missing-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3082,7 +3727,10 @@ sites:
     page: /errorpage/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: jobs.sciencecareers.org
+  tier: public
   category: jobs
   kind: jobs
   home: /
@@ -3091,6 +3739,7 @@ sites:
   past_end:
     template: /jobs/{n}/
     hint: 90112
+  soft_404: /jobs/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3101,7 +3750,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: jobsinnetwork.com
+  tier: public
   category: jobs
   kind: jobs
   home: /
@@ -3110,6 +3762,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3120,7 +3773,10 @@ sites:
     page: /blog/job-sector/be-or-become-a-advocacy-and-legal-employee
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: reliefweb.int
+  tier: public
   category: jobs
   kind: jobs
   home: /
@@ -3129,6 +3785,7 @@ sites:
   past_end:
     template: /jobs?page={n}
     hint: 51
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3139,14 +3796,17 @@ sites:
     page: /terms-conditions
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: remotive.com
+  tier: public
   category: jobs
   kind: jobs
   home: /
   listing: /remote-jobs
   items: path:^/remote-jobs/[a-z-]+/
-  past_end:
-    missing: /sw-battle-missing-page
+  past_end: null
+  soft_404: /sw-battle-missing-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3157,14 +3817,17 @@ sites:
     page: /remote-jobs/legal
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: weworkremotely.com
+  tier: public
   category: jobs
   kind: jobs
   home: /
   listing: /categories/remote-programming-jobs
   items: path:^/remote-jobs/[a-z0-9-]+$
-  past_end:
-    missing: /categories/sw-battle-missing-page
+  past_end: null
+  soft_404: /categories/sw-battle-missing-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3176,8 +3839,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.arbeitnow.com
+  tier: public
   category: jobs
   kind: jobs
   home: /
@@ -3186,6 +3852,7 @@ sites:
   past_end:
     template: /?page={n}
     hint: 320
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3196,7 +3863,10 @@ sites:
     page: /terms
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.charityjob.co.uk
+  tier: public
   category: jobs
   kind: jobs
   home: /
@@ -3205,6 +3875,7 @@ sites:
   past_end:
     template: /jobs?page={n}
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3216,15 +3887,18 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.golangprojects.com
+  tier: public
   category: jobs
   kind: jobs
   home: /
   listing: /
   items: path:^/golang-go-job-
-  past_end:
-    missing: /sw-battle-missing-page.html
+  past_end: null
+  soft_404: /sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3235,7 +3909,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.python.org
+  tier: public
   category: jobs
   kind: jobs
   home: /
@@ -3244,6 +3921,7 @@ sites:
   past_end:
     template: /jobs/?page={n}
     hint: 2
+  soft_404: /jobs/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3254,7 +3932,10 @@ sites:
     page: /about/legal/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.techjobsforgood.com
+  tier: public
   category: jobs
   kind: jobs
   home: /
@@ -3263,6 +3944,7 @@ sites:
   past_end:
     template: /jobs/?page={n}
     hint: 4
+  soft_404: /jobs/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3273,7 +3955,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: catalog.data.gov
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3282,6 +3967,7 @@ sites:
   past_end:
     template: /dataset/?page={n}
     hint: 8192
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3292,7 +3978,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: dados.gov.pt
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3301,6 +3990,7 @@ sites:
   past_end:
     template: /pt/datasets/?page={n}
     hint: 2048
+  soft_404: /pt/datasets/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3311,7 +4001,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: data.austintexas.gov
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3320,6 +4013,7 @@ sites:
   past_end:
     template: /browse?page={n}
     hint: 8192
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3330,7 +4024,10 @@ sites:
     page: /stories/s/ranj-cccq
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: data.cityofnewyork.us
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3339,6 +4036,7 @@ sites:
   past_end:
     template: /browse?page={n}
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3350,8 +4048,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: data.gov.cz
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3360,6 +4061,7 @@ sites:
   past_end:
     template: /datov%C3%A9-sady?str%C3%A1nka={n}
     hint: 2048
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3370,7 +4072,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: data.gov.ie
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3379,6 +4084,7 @@ sites:
   past_end:
     template: /dataset?page={n}
     hint: 2048
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3389,7 +4095,10 @@ sites:
     page: /dataset
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: data.gov.il
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3398,6 +4107,7 @@ sites:
   past_end:
     template: /dataset?page={n}
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3409,8 +4119,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: data.gov.lv
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3419,6 +4132,7 @@ sites:
   past_end:
     template: /dati/lv/dataset?page={n}
     hint: 80
+  soft_404: /dati/lv/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3429,7 +4143,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: data.ny.gov
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3438,6 +4155,7 @@ sites:
   past_end:
     template: /browse?page={n}
     hint: 8192
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3448,7 +4166,10 @@ sites:
     page: /dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: data.ontario.ca
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3457,6 +4178,7 @@ sites:
   past_end:
     template: /dataset?page={n}
     hint: 80
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3467,7 +4189,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: data.public.lu
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3476,6 +4201,7 @@ sites:
   past_end:
     template: /en/datasets/?page={n}
     hint: 83
+  soft_404: /en/datasets/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3486,7 +4212,10 @@ sites:
     page: /fr/pages/legal/terms
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: data.sa.gov.au
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3495,6 +4224,7 @@ sites:
   past_end:
     template: /data/dataset?page={n}
     hint: 104
+  soft_404: /data/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3505,7 +4235,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: data.stadt-zuerich.ch
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3514,6 +4247,7 @@ sites:
   past_end:
     template: /dataset?page={n}
     hint: 49
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3524,7 +4258,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: open.africa
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3533,6 +4270,7 @@ sites:
   past_end:
     template: /dataset?page={n}
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3544,8 +4282,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: opendata.swiss
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3554,6 +4295,7 @@ sites:
   past_end:
     template: /en/dataset?page={n}
     hint: 816
+  soft_404: /en/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3564,7 +4306,10 @@ sites:
     page: /de/terms-of-use
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.abs.gov.au
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3573,6 +4318,7 @@ sites:
   past_end:
     template: /media-centre/media-releases?page={n}
     hint: 62
+  soft_404: /media-centre/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3583,7 +4329,10 @@ sites:
     page: /statistics/labour/earnings-and-working-conditions/average-weekly-earnings-australia/latest-release
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.archives.gov
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3592,6 +4341,7 @@ sites:
   past_end:
     template: /news?page={n}
     hint: 8192
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3602,14 +4352,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.epa.gov
+  tier: public
   category: open_data
   kind: open data
   home: /
   listing: /newsroom/browse-news-releases
   items: path:^/newsreleases/
-  past_end:
-    missing: /sw-battle-missing-page
+  past_end: null
+  soft_404: /sw-battle-missing-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3620,14 +4373,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.europarl.europa.eu
+  tier: public
   category: open_data
   kind: open data
   home: /
   listing: /news/en/press-room
   items: path:^/news/en/press-room/\d
-  past_end:
-    missing: /news/en/sw-battle-missing-page
+  past_end: null
+  soft_404: /news/en/sw-battle-missing-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3639,15 +4395,18 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.fda.gov
+  tier: public
   category: open_data
   kind: open data
   home: /
   listing: /news-events/fda-newsroom/press-announcements
   items: path:^/news-events/press-announcements/
-  past_end:
-    missing: /sw-battle-missing-page
+  past_end: null
+  soft_404: /sw-battle-missing-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3658,7 +4417,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.noaa.gov
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3667,6 +4429,7 @@ sites:
   past_end:
     template: /news?page={n}
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3678,8 +4441,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.ons.gov.uk
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3688,6 +4454,7 @@ sites:
   past_end:
     template: /releasecalendar?page={n}
     hint: 101
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3698,7 +4465,10 @@ sites:
     page: /help/terms-conditions
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.opendata.nhs.scot
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3707,6 +4477,7 @@ sites:
   past_end:
     template: /dataset?page={n}
     hint: 7
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3717,7 +4488,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.whitehouse.gov
+  tier: public
   category: open_data
   kind: open data
   home: /
@@ -3726,6 +4500,7 @@ sites:
   past_end:
     template: /news/page/{n}/
     hint: 232
+  soft_404: /news/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3736,14 +4511,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: alembic.sqlalchemy.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/latest/
   items: path:^/en/latest/[a-z]
-  past_end:
-    missing: /en/latest/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/latest/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3754,14 +4532,17 @@ sites:
     page: /en/latest/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: black.readthedocs.io
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3772,14 +4553,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: click.palletsprojects.com
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3790,14 +4574,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.aiohttp.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3808,14 +4595,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.astral.sh
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /uv/
   items: path:^/uv/[a-z]
-  past_end:
-    missing: /uv/sw-battle-missing-page/
+  past_end: null
+  soft_404: /uv/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3826,14 +4616,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.bokeh.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/latest/
   items: path:^/en/latest/[a-z]
-  past_end:
-    missing: /en/latest/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/latest/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3844,14 +4637,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.celeryq.dev
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3862,14 +4658,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.dask.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3880,14 +4679,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.djangoproject.com
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/5.1/ref/
   items: path:^/en/5\.1/ref/
-  past_end:
-    missing: /en/5.1/ref/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/5.1/ref/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3898,14 +4700,17 @@ sites:
     page: /en/6.1/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.godotengine.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3916,14 +4721,17 @@ sites:
     page: /en/stable/about/faq.html
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.julialang.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/v1/
   items: path:^/en/v1/[a-z]
-  past_end:
-    missing: /en/v1/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/v1/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3934,14 +4742,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.jupyter.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/latest/
   items: path:^/en/latest/[a-z]
-  past_end:
-    missing: /en/latest/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /en/latest/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3952,14 +4763,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.pola.rs
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /api/python/stable/reference/index.html
   items: path:^/api/python/stable/reference/
-  past_end:
-    missing: /sw-battle-missing-page/
+  past_end: null
+  soft_404: /sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3970,14 +4784,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.pytest.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/reference/index.html
   items: path:^/en/stable/
-  past_end:
-    missing: /en/stable/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -3988,14 +4805,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.python-guide.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /
   items: path:^/[a-z]
-  past_end:
-    missing: /sw-battle-missing-page/
+  past_end: null
+  soft_404: /sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4006,14 +4826,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.python.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /3/library/index.html
   items: path:^/3/library/[a-z0-9_.-]+\.html$
-  past_end:
-    missing: /3/library/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /3/library/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4024,14 +4847,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.scipy.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /doc/scipy/reference/index.html
   items: path:^/doc/scipy/reference/
-  past_end:
-    missing: /doc/scipy/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /doc/scipy/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4042,14 +4868,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.scrapy.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/latest/
   items: path:^/en/latest/[a-z]
-  past_end:
-    missing: /en/latest/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /en/latest/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4060,14 +4889,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.sqlalchemy.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/20/
   items: path:^/en/20/[a-z]
-  past_end:
-    missing: /en/20/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /en/20/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4078,14 +4910,17 @@ sites:
     page: /en/21/notfound.html
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.sympy.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /latest/index.html
   items: path:^/latest/[a-z]
-  past_end:
-    missing: /latest/sw-battle-missing-page/
+  past_end: null
+  soft_404: /latest/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4096,14 +4931,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.wagtail.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4114,14 +4952,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: docs.xarray.dev
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4132,14 +4973,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: fastapi.tiangolo.com
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /tutorial/
   items: path:^/tutorial/[a-z]
-  past_end:
-    missing: /tutorial/sw-battle-missing-page/
+  past_end: null
+  soft_404: /tutorial/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4150,14 +4994,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: flask.palletsprojects.com
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4168,14 +5015,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: git-scm.com
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /docs
   items: path:^/docs/git-
-  past_end:
-    missing: /docs/sw-battle-missing-page
+  past_end: null
+  soft_404: /docs/sw-battle-missing-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4186,14 +5036,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: go.dev
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /doc/
   items: path:^/doc/[a-z]
-  past_end:
-    missing: /doc/sw-battle-missing-page
+  past_end: null
+  soft_404: /doc/sw-battle-missing-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4204,14 +5057,17 @@ sites:
     page: /tos
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: httpd.apache.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /docs/2.4/
   items: path:^/docs/2\.4/[a-z]
-  past_end:
-    missing: /docs/2.4/sw-battle-missing-page/
+  past_end: null
+  soft_404: /docs/2.4/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4222,14 +5078,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: jinja.palletsprojects.com
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4240,14 +5099,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: lxml.de
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /
   items: path:^/[a-z]
-  past_end:
-    missing: /sw-battle-missing-page/
+  past_end: null
+  soft_404: /sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4258,14 +5120,17 @@ sites:
     page: /index.html
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: man7.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /linux/man-pages/dir_section_1.html
   items: path:^/linux/man-pages/man1/
-  past_end:
-    missing: /linux/man-pages/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /linux/man-pages/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4276,14 +5141,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: matplotlib.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /stable/api/index.html
   items: path:^/stable/api/
-  past_end:
-    missing: /stable/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /stable/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4294,14 +5162,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: mypy.readthedocs.io
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4312,14 +5183,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: networkx.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /documentation/stable/reference/index.html
   items: path:^/documentation/stable/reference/[a-z]
-  past_end:
-    missing: /documentation/stable/reference/sw-battle-missing-page/
+  past_end: null
+  soft_404: /documentation/stable/reference/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4330,14 +5204,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: nginx.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/docs/
   items: path:^/en/docs/[a-z]
-  past_end:
-    missing: /en/docs/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/docs/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4348,14 +5225,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: nox.thea.codes
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4366,14 +5246,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: packaging.python.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/latest/
   items: path:^/en/latest/[a-z]
-  past_end:
-    missing: /en/latest/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/latest/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4384,14 +5267,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: pandas.pydata.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /docs/reference/index.html
   items: path:^/docs/reference/
-  past_end:
-    missing: /docs/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /docs/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4402,14 +5288,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: pillow.readthedocs.io
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4420,14 +5309,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: pip.pypa.io
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4438,14 +5330,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: pyodide.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4456,14 +5351,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: requests.readthedocs.io
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/latest/
   items: path:^/en/latest/[a-z]
-  past_end:
-    missing: /en/latest/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/latest/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4474,14 +5372,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: scikit-learn.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /stable/api/index.html
   items: path:^/stable/
-  past_end:
-    missing: /stable/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /stable/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4492,14 +5393,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: setuptools.pypa.io
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/latest/
   items: path:^/en/latest/[a-z]
-  past_end:
-    missing: /en/latest/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /en/latest/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4510,14 +5414,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: svelte.dev
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /docs
   items: path:^/[a-z]
-  past_end:
-    missing: /sw-battle-missing-page/
+  past_end: null
+  soft_404: /sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4528,14 +5435,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: tox.wiki
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/latest/
   items: path:^/en/latest/[a-z]
-  past_end:
-    missing: /en/latest/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/latest/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4546,14 +5456,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: typing.python.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/latest/
   items: path:^/en/latest/[a-z]
-  past_end:
-    missing: /en/latest/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /en/latest/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4564,14 +5477,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: urllib3.readthedocs.io
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4582,14 +5498,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: vuejs.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /guide/introduction
   items: path:^/guide/[a-z]
-  past_end:
-    missing: /guide/sw-battle-missing-page/
+  past_end: null
+  soft_404: /guide/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4600,14 +5519,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: werkzeug.palletsprojects.com
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4618,14 +5540,17 @@ sites:
     page: /en/stable/terms/
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.attrs.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/stable/
   items: path:^/en/stable/[a-z]
-  past_end:
-    missing: /en/stable/sw-battle-missing-page/
+  past_end: null
+  soft_404: /en/stable/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4636,14 +5561,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.gnu.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /software/bash/manual/html_node/index.html
   items: path:^/software/bash/manual/html_node/[A-Za-z-]+\.html$
-  past_end:
-    missing: /software/bash/manual/html_node/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /software/bash/manual/html_node/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4654,14 +5582,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.mkdocs.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /user-guide/
   items: path:^/user-guide/[a-z]
-  past_end:
-    missing: /sw-battle-missing-page/
+  past_end: null
+  soft_404: /sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4672,14 +5603,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.postgresql.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /docs/current/index.html
   items: path:^/docs/current/[a-z-]+\.html$
-  past_end:
-    missing: /docs/current/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /docs/current/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4690,14 +5624,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.psycopg.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /psycopg3/docs/
   items: path:^/psycopg3/docs/[a-z]
-  past_end:
-    missing: /psycopg3/docs/sw-battle-missing-page/
+  past_end: null
+  soft_404: /psycopg3/docs/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4708,14 +5645,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.python-httpx.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /
   items: path:^/[a-z-]+/$
-  past_end:
-    missing: /sw-battle-missing-page/
+  past_end: null
+  soft_404: /sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4726,14 +5666,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.sphinx-doc.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /en/master/
   items: path:^/en/master/[a-z]
-  past_end:
-    missing: /en/master/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /en/master/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4744,14 +5687,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.sqlalchemy.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /library.html
   items: path:^/[a-z]
-  past_end:
-    missing: /sw-battle-missing-page/
+  past_end: null
+  soft_404: /sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4762,14 +5708,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.sqlite.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /docs.html
   items: path:^/[a-z0-9_]+\.html$
-  past_end:
-    missing: /sw-battle-missing-page.html
+  past_end: null
+  soft_404: /sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4780,14 +5729,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.typescriptlang.org
+  tier: public
   category: docs
   kind: docs
   home: /
   listing: /docs/
   items: path:^/docs/[a-z]
-  past_end:
-    missing: /docs/sw-battle-missing-page/
+  past_end: null
+  soft_404: /docs/sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4798,7 +5750,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: blog.adafruit.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -4807,6 +5762,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 8192
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4817,7 +5773,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: blog.codinghorror.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -4826,6 +5785,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 156
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4836,7 +5796,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: blog.pypi.org
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -4845,6 +5808,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4855,14 +5819,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: blog.rust-lang.org
+  tier: public
   category: blog
   kind: blog
   home: /
   listing: /
   items: path:^/\d{4}/
-  past_end:
-    missing: /sw-battle-missing-page.html
+  past_end: null
+  soft_404: /sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4873,7 +5840,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: boingboing.net
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -4882,6 +5852,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4892,7 +5863,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: cookieandkate.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -4901,6 +5875,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4912,8 +5887,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: hackaday.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -4922,6 +5900,7 @@ sites:
   past_end:
     template: /blog/page/{n}/
     hint: 12288
+  soft_404: /blog/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4932,14 +5911,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: jvns.ca
+  tier: public
   category: blog
   kind: blog
   home: /
   listing: /
   items: path:^/blog/\d{4}/
-  past_end:
-    missing: /sw-battle-missing-page/
+  past_end: null
+  soft_404: /sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4950,7 +5932,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: lwn.net
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -4959,6 +5944,7 @@ sites:
   past_end:
     template: /Archives/?offset={n}
     hint: 2048
+  soft_404: /Archives/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4969,7 +5955,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: ma.tt
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -4978,6 +5967,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 480
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -4988,7 +5978,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: make.wordpress.org
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -4997,6 +5990,7 @@ sites:
   past_end:
     template: /core/page/{n}/
     hint: 84
+  soft_404: /core/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5007,7 +6001,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: marginalrevolution.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5016,6 +6013,7 @@ sites:
   past_end:
     template: /page/{n}
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5027,15 +6025,18 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: martinfowler.com
+  tier: public
   category: blog
   kind: blog
   home: /
   listing: /tags/
   items: path:^/tags/
-  past_end:
-    missing: /sw-battle-missing-page.html
+  past_end: null
+  soft_404: /sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5046,14 +6047,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: planet.debian.org
+  tier: public
   category: blog
   kind: blog
   home: /
   listing: /
   items: <div class=\"entry
-  past_end:
-    missing: /sw-battle-missing-page/
+  past_end: null
+  soft_404: /sw-battle-missing-page/
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5064,7 +6068,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: stackoverflow.blog
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5073,6 +6080,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5083,7 +6091,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: themarkup.org
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5092,6 +6103,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5102,7 +6114,10 @@ sites:
     page: /terms
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: torrentfreak.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5111,6 +6126,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 3072
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5121,7 +6137,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.404media.co
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5130,6 +6149,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 320
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5140,14 +6160,17 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.brendangregg.com
+  tier: public
   category: blog
   kind: blog
   home: /
   listing: /blog/
   items: path:^/blog/\d{4}-\d{2}-\d{2}/
-  past_end:
-    missing: /blog/sw-battle-missing-page.html
+  past_end: null
+  soft_404: /blog/sw-battle-missing-page.html
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5158,7 +6181,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.designboom.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5167,6 +6193,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 8192
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5177,7 +6204,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.dezeen.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5186,6 +6216,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 51
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5196,7 +6227,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.djangoproject.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5205,6 +6239,7 @@ sites:
   past_end:
     template: /weblog/?page={n}
     hint: 91
+  soft_404: /weblog/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5215,7 +6250,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.econlib.org
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5224,6 +6262,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5235,8 +6274,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.eff.org
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5245,6 +6287,7 @@ sites:
   past_end:
     template: /deeplinks?page={n}
     hint: 8192
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5255,7 +6298,10 @@ sites:
     page: /pages/legal-cases
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.ghacks.net
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5264,6 +6310,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5275,8 +6322,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.hackster.io
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5285,6 +6335,7 @@ sites:
   past_end:
     template: /news?page={n}
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5295,8 +6346,11 @@ sites:
     page: /terms
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.justonecookbook.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5305,6 +6359,7 @@ sites:
   past_end:
     template: /blog/page/{n}/
     hint: 2
+  soft_404: /blog/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5316,8 +6371,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.lawfaremedia.org
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5326,6 +6384,7 @@ sites:
   past_end:
     template: /page/{n}
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5337,8 +6396,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.linuxjournal.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5347,6 +6409,7 @@ sites:
   past_end:
     template: /?page={n}
     hint: 8192
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5357,7 +6420,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.loveandlemons.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5366,6 +6432,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 320
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5376,7 +6443,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.metafilter.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5385,6 +6455,7 @@ sites:
   past_end:
     template: /?page={n}
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5396,8 +6467,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.nakedcapitalism.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5406,6 +6480,7 @@ sites:
   past_end:
     template: /page/{n}
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5417,15 +6492,18 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.overcomingbias.com
+  tier: public
   category: blog
   kind: blog
   home: /
   listing: /archive
   items: path:^/p/
-  past_end:
-    missing: /sw-battle-missing-page
+  past_end: null
+  soft_404: /sw-battle-missing-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5436,7 +6514,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.poynter.org
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5445,6 +6526,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5456,8 +6538,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.raspberrypi.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5466,6 +6551,7 @@ sites:
   past_end:
     template: /news/page/{n}/
     hint: 2
+  soft_404: /news/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5477,8 +6563,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.smashingmagazine.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5487,6 +6576,7 @@ sites:
   past_end:
     template: /articles/page/{n}/
     hint: 512
+  soft_404: /articles/sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5497,7 +6587,10 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 - host: www.techdirt.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5506,6 +6599,7 @@ sites:
   past_end:
     template: /page/{n}/
     hint: 2
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5517,8 +6611,11 @@ sites:
     word: null
     by: battle terms screen (battle/terms.py)
     note: home and Terms paths refused the survey (http 403)
+  edge: null
+  framework: null
   survey: home 403
 - host: www.tomshardware.com
+  tier: public
   category: blog
   kind: blog
   home: /
@@ -5527,6 +6624,7 @@ sites:
   past_end:
     template: /news/page/{n}
     hint: 40960
+  soft_404: /sw-battle-no-such-page
   robots:
     allowed: true
     source: robots.txt read for scrapewatch-battle (a missing file allows all)
@@ -5537,6 +6635,8 @@ sites:
     page: null
     word: null
     by: battle terms screen (battle/terms.py)
+  edge: null
+  framework: null
 skipped:
 - host: blog.cloudflare.com
   category: blog

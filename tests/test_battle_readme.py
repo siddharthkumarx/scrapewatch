@@ -20,7 +20,9 @@ def test_readme_battle_block_matches_the_newest_run() -> None:
     found = bv.runs()
     assert found, "no committed battle run"
     current = bv.README.read_text("utf-8")
-    assert current == bv.readme_text(current, bv.block(found[-1], found[0]))
+    assert current == bv.readme_text(
+        current, bv.block(found[-1], bv.first_on_list(found, found[-1]))
+    )
 
 
 def test_battle_svg_describes_the_newest_run() -> None:
@@ -34,6 +36,12 @@ def test_docs_battle_table_lists_every_run() -> None:
     assert doc == bv.docs_text(doc, bv.history_table(bv.runs()))
 
 
+def test_proof_folder_is_what_the_runs_say() -> None:
+    import proof
+
+    assert proof.main(["--check"]) == 0
+
+
 def test_public_files_carry_no_html_comments() -> None:
-    for path in (bv.README, bv.DOC):
+    for path in (bv.README, bv.DOC, ROOT / "proof" / "README.md"):
         assert "<!--" not in path.read_text("utf-8"), path.name

@@ -8,6 +8,7 @@ from battle.truth import ACCEPTED, FINE, PROBLEMS, TRUTH_LABELS, Read, accepted,
 
 PAGE = Read(200, "https://shop.test/", text_length=5000, items=24, title="Shop")
 NONE = Read(None)
+DEEP = Read(200, "https://shop.test/a/b", text_length=5000, items=24, title="Shop")
 
 
 @pytest.mark.parametrize(
@@ -39,6 +40,31 @@ NONE = Read(None)
             "ok",
         ),
         ("listing", PAGE, Read(403), {}, "ok"),
+        ("soft_404", Read(404), Read(404), {}, "not_found"),
+        (
+            "soft_404",
+            Read(200, "https://x.test/a/sw", 900, title="Shop"),
+            Read(200, "https://x.test/a/sw", 900, title="Page not found", not_found_text=True),
+            {},
+            "error_page",
+        ),
+        (
+            "soft_404",
+            Read(200, "https://x.test/", 900, items=4),
+            Read(200, "https://x.test/", 900, items=4),
+            {},
+            "redirect",
+        ),
+        ("home", Read(403), Read(403, captcha="datadome"), {}, "captcha"),
+        (
+            "listing",
+            Read(200, text_length=50),
+            Read(200, text_length=40, captcha="hcaptcha"),
+            {},
+            "captcha",
+        ),
+        ("home", Read(503), Read(503, challenge="cloudflare"), {}, "challenge"),
+        ("listing", Read(200, text_length=40), PAGE, {}, "empty"),
         ("listing", PAGE, NONE, {}, "ok"),
         (
             "home",
@@ -57,25 +83,25 @@ NONE = Read(None)
     ],
 )
 def test_decided(role: str, h: Read, b: Read, kw: dict[str, int], truth: str) -> None:
-    label, rule = decide(role, h, b, **kw)  # type: ignore[arg-type]
+    label, rule = decide(role, h, b, **kw)
     assert label == truth, rule
 
 
 @pytest.mark.parametrize(
     ("role", "h", "b", "kw"),
     [
-        # a missing path answered 200: soft 404 or a real page, a person decides
-        ("past_end", Read(200, text_length=900), Read(200, text_length=900), {"missing": True}),
+        # a missing path answered 200 with content and no not-found text: a person decides
+        ("soft_404", DEEP, DEEP, {}),
         # no items past the end, but the listing had too few to compare
         ("past_end", Read(200, text_length=900), Read(200, text_length=900), {"listing_items": 1}),
-        # httpx got a thin 200 page, the browser the content: a JS shell or an interstitial
-        ("listing", Read(200, text_length=40), PAGE, {}),
+        # httpx got a thin 200 page with a few items, the browser more: by eye
+        ("listing", Read(200, text_length=40, items=2), PAGE, {}),
         # a short httpx page while the browser was refused
         ("home", Read(200, text_length=300), Read(403), {}),
     ],
 )
 def test_undecided_pairs_go_to_review(role: str, h: Read, b: Read, kw: dict[str, int]) -> None:
-    label, rule = decide(role, h, b, **kw)  # type: ignore[arg-type]
+    label, rule = decide(role, h, b, **kw)
     assert label is None
     assert rule
 

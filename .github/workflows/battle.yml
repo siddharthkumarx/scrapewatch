@@ -1,5 +1,5 @@
 # Battle test (docs/battle.md): scrapewatch's labels against the truth from two polite reads
-# of about 300 public sites. Weekly on Sunday and on demand. Results are committed by
+# of about 1,000 public sites in five tiers. Weekly on Sunday and on demand. Results are committed by
 # github-actions[bot] to checks/results/battle-<date>/ when the publish gate passes.
 name: battle
 
@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 env:
-  SHARDS: "10"
+  SHARDS: "20"
 
 jobs:
   read:
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@v4
 
@@ -50,8 +50,9 @@ jobs:
         run: uv run playwright install-deps chromium
 
       - name: Read shard ${{ matrix.shard }}
-        # A shard stops reading after 22 minutes; the sites it finished are kept.
-        run: timeout 1320 uv run python -m battle.run --shard ${{ matrix.shard }} --shards "$SHARDS" --out battle-out --concurrency 4 || test $? -eq 124
+        # A shard stops reading after 20 minutes, so the job stays under 30; the sites it
+        # finished are kept (a site cut short counts as not reached).
+        run: timeout 1200 uv run python -m battle.run --shard ${{ matrix.shard }} --shards "$SHARDS" --out battle-out --concurrency 6 || test $? -eq 124
 
       - uses: actions/upload-artifact@v4
         with:
@@ -95,6 +96,13 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # Actions minutes of this run (every job's wall time, from the jobs API), recorded in
+      # metrics.json; the slowest shard must stay under the 30-minute job limit.
+      - name: Actions minutes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: uv run python -m battle.actions --repo "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --out battle-actions.json
+
       - name: Metrics and publish gate
         id: metrics
         run: |
@@ -105,7 +113,7 @@ jobs:
           echo "id=$id" >> "$GITHUB_OUTPUT"
           set +e
           uv run python -m battle.metrics --in battle-out --out "checks/results/$id" --date "$day" \
-            --gate-dir battle-gate --commit "$GITHUB_SHA" \
+            --gate-dir battle-gate --commit "$GITHUB_SHA" --actions battle-actions.json \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           code=$?
           set -e
@@ -118,10 +126,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # The README section, its picture and the table of runs in docs/battle.md are
-          # written from the committed metrics.json files, never by hand.
+          # The README section, its picture, the table of runs in docs/battle.md and the proof/
+          # folder are written from the committed metrics.json files, never by hand.
           uv run python scripts/visuals/battle_visual.py
-          git add "checks/results/${{ steps.metrics.outputs.id }}" README.md docs/images/battle.svg docs/battle.md
+          git add "checks/results/${{ steps.metrics.outputs.id }}" README.md docs/images/battle.svg docs/battle.md proof
           git commit -s -q -m "battle: results for ${{ steps.metrics.outputs.id }}" -m "Run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
           for i in 1 2 3 4; do
             git push origin "HEAD:${{ github.ref_name }}" && break

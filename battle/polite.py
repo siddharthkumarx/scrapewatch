@@ -15,6 +15,7 @@ AGENT_TOKEN = "scrapewatch-battle"  # noqa: S105 (the robots.txt agent name)
 USER_AGENT = f"{AGENT_TOKEN}/0.1 (+{REPO_URL})"
 MIN_INTERVAL_S = 2.0  # at most one request every 2 seconds per host
 MAX_PAGE_READS_PER_SITE = 6  # httpx and browser reads together, per site and run
+MAX_PAGES_PER_SITE = MAX_PAGE_READS_PER_SITE // 2  # each page is read twice
 TIMEOUT_S = 20.0
 
 # Never read, whatever a list says (the hard rules in docs/battle.md): large marketplaces,
@@ -72,9 +73,15 @@ class HostPace:
     _last: dict[str, float] = field(default_factory=dict)
     _locks: dict[str, asyncio.Lock] = field(default_factory=dict)
     _shared: dict[str, str] = field(default_factory=dict)
+    _key_interval: dict[str, float] = field(default_factory=dict)
+    _host_last: dict[str, float] = field(default_factory=dict)
 
-    def share(self, host: str, key: str) -> None:
+    def share(self, host: str, key: str, interval: float | None = None) -> None:
+        """Pace ``host`` with every host under ``key``; ``interval`` (never below the
+        per-host one) sets the gap between requests to the shared edge."""
         self._shared[host] = key
+        if interval is not None:
+            self._key_interval[key] = interval
 
     def key(self, host: str) -> str:
         return self._shared.get(host, host)
@@ -86,16 +93,28 @@ class HostPace:
         return self._locks[k]
 
     async def wait(self, host: str) -> None:
-        """Sleep until the host may be asked again; call with ``lock(host)`` held."""
-        last = self._last.get(self.key(host))
+        """Sleep until the host may be asked again; call with ``lock(host)`` held.
+
+        A shared edge with a shorter gap still keeps each of its hosts to one request every
+        ``interval`` seconds.
+        """
+        own = self._host_last.get(host)
+        if own is not None and self.key(host) != host:
+            delay = own + self.interval - time.monotonic()
+            if delay > 0:
+                await asyncio.sleep(delay)
+        key = self.key(host)
+        last = self._last.get(key)
         if last is not None:
-            delay = last + self.interval - time.monotonic()
+            delay = last + self._key_interval.get(key, self.interval) - time.monotonic()
             if delay > 0:
                 await asyncio.sleep(delay)
 
     def done(self, host: str) -> None:
         """Mark the end of a request (the next one starts ``interval`` after this)."""
-        self._last[self.key(host)] = time.monotonic()
+        now = time.monotonic()
+        self._last[self.key(host)] = now
+        self._host_last[host] = now
 
 
 @dataclass

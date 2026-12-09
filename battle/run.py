@@ -2,7 +2,9 @@
 
     python -m battle.run --shard 0 --shards 10 --out battle-out [--concurrency 4]
 
-Per site: home, listing, and the page past the end of the listing. Each page is read once
+Per site, at most three pages (``Site.plan``): the listing, the soft-404 page (a path that
+does not exist) and the page past the end of the listing; a site without pages reads its home
+page instead of the page past the end. Each page is read once
 with scrapewatch on plain httpx (``watch()`` with the httpx hooks; this is the label scored)
 and once with a plain Playwright Chromium load (images, media and fonts not loaded, to keep
 the load light; no other change). Both reads name ``scrapewatch-battle`` in the user agent.
@@ -45,8 +47,18 @@ from battle.polite import (
     HostPace,
     Robots,
 )
-from battle.sites import Site, load_sites
-from battle.text import item_ids, max_page, same_site_paths, title_of, total_pages, visible_text
+from battle.sites import STORE_CATEGORIES, Site, load_sites
+from battle.text import (
+    captcha_widget,
+    challenge_script,
+    item_ids,
+    max_page,
+    same_site_paths,
+    says_not_found,
+    title_of,
+    total_pages,
+    visible_text,
+)
 from battle.truth import REFUSED, Read, decide
 from scrapewatch.config import Settings
 from scrapewatch.guard.classify import classify_features
@@ -55,7 +67,6 @@ from scrapewatch.guard.rules import bundled_rules
 from scrapewatch.integrations import httpx as sw_httpx
 
 EXCERPT_MAX = 300
-STORE_CATEGORIES = frozenset({"shopify", "woocommerce", "bigcommerce", "magento"})
 BROWSER_TIMEOUT_MS = 30_000
 SETTLE_MS = 8_000  # wait for network idle after load (an interstitial may move on)
 BLOCKED_TYPES = frozenset({"image", "media", "font"})
@@ -245,7 +256,7 @@ class Reader:
                 follow_redirects=True,
                 event_hooks=sw_httpx.async_hooks(w),
             ) as client:
-                for role in ("home", "listing", "past_end"):
+                for role in site.plan():
                     if sr.stopped:
                         break
                     path = self.path_for(site, role, listing_body)
@@ -268,23 +279,44 @@ class Reader:
                     final_h = str(httpx.URL(url).join(hrec.get("final") or path))
                     hids = item_ids(hbody, final_h, site.items) if hbody else set()
                     bids = item_ids(bhtml, url, site.items) if bhtml else set()
-                    if role == "home" and site.category in STORE_CATEGORIES:
+                    if role == "soft_404" and site.category in STORE_CATEGORIES:
                         chrome_h, chrome_b = hids, bids
                     # Past the end, a store's menus still link products: leave out the items
-                    # its home page shows. Home and listing are judged on their raw counts.
+                    # its soft-404 page shows (menus, featured products; read just before).
+                    # The other pages are judged on their raw counts.
                     h_items, b_items = len(hids), len(bids)
                     if role == "past_end":
                         h_items = len({i for i in hids if i.startswith("#") or i not in chrome_h})
                         b_items = len({i for i in bids if i.startswith("#") or i not in chrome_b})
-                    htext = len(visible_text(hbody)) if hbody else 0
+                    hvis = visible_text(hbody) if hbody else ""
+                    htext = len(hvis)
+                    htitle = title_of(hbody) if hbody else None
+                    # The battle's own reading of what each read was shown (docs/battle.md,
+                    # "Truth table"): a not-found message, a captcha widget, a bot-check script.
+                    hmarks: dict[str, Any] = {
+                        "not_found_text": says_not_found(htitle, hvis),
+                        "captcha": captcha_widget(hbody) if hbody else None,
+                        "challenge": challenge_script(hbody) if hbody else None,
+                    }
+                    bmarks: dict[str, Any] = {
+                        "not_found_text": says_not_found(brec.get("title"), btext),
+                        "captcha": captcha_widget(bhtml) if bhtml else None,
+                        "challenge": challenge_script(bhtml) if bhtml else None,
+                    }
                     hrec.update(
-                        {"items": h_items, "items_raw": len(hids), "text_length_battle": htext}
+                        {
+                            "items": h_items,
+                            "items_raw": len(hids),
+                            "text_length_battle": htext,
+                            "battle_marks": hmarks,
+                        }
                     )
                     brec.update(
                         {
                             "items": b_items,
                             "items_raw": len(bids),
                             "text_length": len(btext.strip()),
+                            "battle_marks": bmarks,
                         }
                     )
                     if role == "listing":
@@ -296,7 +328,10 @@ class Reader:
                         final_h,
                         htext,
                         h_items,
-                        title_of(hbody) if hbody else None,
+                        htitle,
+                        not_found_text=bool(hmarks["not_found_text"]),
+                        captcha=hmarks["captcha"] or None,
+                        challenge=hmarks["challenge"] or None,
                     )
                     b = Read(
                         brec.get("status"),
@@ -304,14 +339,11 @@ class Reader:
                         brec["text_length"],
                         b_items,
                         brec.get("title"),
+                        not_found_text=bool(bmarks["not_found_text"]),
+                        captcha=bmarks["captcha"] or None,
+                        challenge=bmarks["challenge"] or None,
                     )
-                    truth, rule = decide(
-                        role,
-                        h,
-                        b,
-                        missing=role == "past_end" and site.past_end.missing is not None,
-                        listing_items=listing_items,
-                    )
+                    truth, rule = decide(role, h, b, listing_items=listing_items)
                     page.truth, page.truth_rule = truth, rule
                     if truth is None:
                         page.review_key = review_key(host, role, hrec, brec)
@@ -330,10 +362,10 @@ class Reader:
             return site.home
         if role == "listing":
             return site.listing
+        if role == "soft_404":
+            return site.soft_404
         pe = site.past_end
-        if pe.missing is not None:
-            return pe.missing
-        assert pe.template is not None
+        assert pe is not None
         if not listing_body:
             return None
         total = total_pages(listing_body)
@@ -398,8 +430,10 @@ def site_json(sr: SiteRun, shard: int) -> dict[str, Any]:
     s = sr.site
     return {
         "host": s.host,
+        "tier": s.tier,
         "category": s.category,
         "kind": s.kind,
+        "planned": len(s.plan()),
         "shard": shard,
         "reads": sr.reads,
         "stopped": sr.stopped,
@@ -409,6 +443,15 @@ def site_json(sr: SiteRun, shard: int) -> dict[str, Any]:
 
 # Hosted platforms whose stores share one edge that limits a client across all of them.
 SHARED_EDGE = frozenset({"shopify"})
+
+
+def shared_edge(host: str, category: str) -> str | None:
+    """The shared edge a site answers from (Shopify stores, also its theme demo stores)."""
+    if category in SHARED_EDGE:
+        return category
+    if host.endswith(".myshopify.com"):
+        return "shopify"
+    return None
 
 
 async def main_async(args: argparse.Namespace) -> int:
@@ -425,8 +468,8 @@ async def main_async(args: argparse.Namespace) -> int:
     started = datetime.now(tz=timezone.utc)
     pace = HostPace()
     for s in sites:  # one shared edge for every hosted store of a platform
-        if s.category in SHARED_EDGE:
-            pace.share(s.host, f"platform:{s.category}")
+        if shared_edge(s.host, s.category):
+            pace.share(s.host, f"platform:{shared_edge(s.host, s.category)}")
     sem = asyncio.Semaphore(args.concurrency)
     with tempfile.TemporaryDirectory(prefix="battle-") as tmp:
         async with async_playwright() as pw:

@@ -227,24 +227,28 @@ is read twice, by scrapewatch over plain httpx and by a plain browser, and the p
 what the page truly was; scrapewatch's label is then scored against it. robots.txt is
 checked for every URL, one request every 2 seconds per host, and a refused host is left
 alone for the rest of the run. Method, truth table and rules:
-[docs/battle.md](docs/battle.md).
+[docs/battle.md](docs/battle.md). Every run, with 95% intervals: [proof/](proof/).
 
 Run of 8 December 2026, rules 2026.12.0
 ([`checks/results/battle-2026-12-08-r2/`](checks/results/battle-2026-12-08-r2/), [workflow
-run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48185347837)):
+run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48185347837)); intervals
+are 95% Wilson intervals:
 
-- **False alarms: 0%.** 0 of 645 pages that were fine got a problem label.
-- **Problems caught: 60.7%.** 88 of 145 pages that were empty, refused or broken got the
-  right label (rate limits 66 of 66, empty pages 5 of 61, blocks 8 of 8, error pages 3 of 4,
-  redirects 4 of 4, challenges 2 of 2).
+- **False alarms: 0%** (95% upper bound 0.6%). 0 of 645 pages that were fine got a problem
+  label.
+- **Problems caught: 60.7%** (52.6–68.3%). 88 of 145 pages that were empty, refused or
+  broken got the right label (rate limits 66 of 66 (94.5–100%), empty pages 5 of 61
+  (3.5–17.8%), blocks 8 of 8 (67.6–100%), error pages 3 of 4 (30.1–95.4%), redirects 4 of 4
+  (51–100%), challenges 2 of 2 (34.2–100%)).
 - **Counted:** 790 pages scored on 292 of 293 sites reached; 4 pages wait for review, 3 were
   skipped by robots.txt and 81 were not read after a refusal.
-- **Before the fixes it led to:** the first run, on 8 December 2026 with rules 2026.11.0
+- **Before the fixes it led to:** the first run on this site list, on 8 December 2026 with
+  rules 2026.11.0
   ([`checks/results/battle-2026-12-08/`](checks/results/battle-2026-12-08/)): false alarms
-  0.5% (3 of 617), problems caught 65.5% (97 of 148), empty pages 0 of 46, redirects 0 of 4,
-  rate limits 84 of 84. The problem pages differ from run to run (how many rate limits are
-  met, how many pages past the end are read), so the runs compare label by label:
-  [docs/battle.md](docs/battle.md#runs).
+  0.5% (3 of 617; 95% upper bound 1.4%), problems caught 65.5% (97 of 148; 57.6–72.7%),
+  empty pages 0 of 46 (0–7.7%), redirects 0 of 4 (0–49%). The problem pages differ from run
+  to run, so the runs compare label by label: [docs/battle.md](docs/battle.md#runs) and
+  [proof/](proof/).
 
 ## Benchmarks on public practice sites
 

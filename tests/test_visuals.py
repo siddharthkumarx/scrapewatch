@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CANVAS = (0xF3, 0xF8, 0xF7)
 SVG_NS = "{http://www.w3.org/2000/svg}"
 VISUAL_SVGS = sorted(
-    p for d in ("docs/images", "assets") for p in (ROOT / d).glob("*.svg") if p.is_file()
+    p for d in ("docs/images", "assets", "proof") for p in (ROOT / d).glob("*.svg") if p.is_file()
 )
 PUBLIC_DIRS = ("docs", "assets", "recipes", ".github")
 PNGS = sorted(
@@ -52,6 +52,7 @@ def test_the_visuals_exist() -> None:
         "docs/images/pipeline.svg",
         "docs/images/report.png",
         "assets/social-preview.png",
+        "proof/trend.svg",
     ):
         assert name in names, name
 

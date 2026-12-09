@@ -94,3 +94,29 @@ def category_candidates(body: str, base_url: str, platform: str, limit: int = 4)
         if len(out) >= limit:
             break
     return out
+
+
+# JavaScript frameworks by their public signatures in a page's HTML (the js tier).
+FRAMEWORKS = (
+    ("next", ("__next_data__", "/_next/static/")),
+    ("nuxt", ("__nuxt__", "/_nuxt/", "data-n-head")),
+    ("gatsby", ("___gatsby",)),
+    ("docusaurus", ('content="docusaurus', "__docusaurus")),
+    ("sveltekit", ("__sveltekit", "data-sveltekit")),
+    ("remix", ("__remixcontext", "__remixmanifest")),
+    ("astro", ("<astro-island",)),
+    ("angular", (" ng-version=", "<app-root")),
+    ("opendatasoft", ("ods-app", "opendatasoft")),
+)
+_SPA_ROOT = re.compile(r"<div\s+id=[\"'](?:root|app|__app|application)[\"'][^>]*>\s*</div>", re.I)
+
+
+def framework(body: str, visible_chars: int) -> str | None:
+    """The JavaScript framework a page is built with, or ``spa`` for a bare app shell."""
+    low = body[:400_000].lower()
+    for name, marks in FRAMEWORKS:
+        if any(m in low for m in marks):
+            return name
+    if _SPA_ROOT.search(body) and visible_chars < 200:
+        return "spa"
+    return None

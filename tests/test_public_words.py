@@ -45,7 +45,7 @@ def _files(*roots: str) -> list[Path]:
 def _all(suffix: str) -> list[Path]:
     """Files of one kind at the top level and in the public directories."""
     found = {*ROOT.glob(f"*{suffix}")}
-    for name in ("docs", "assets", "recipes", ".github"):
+    for name in ("docs", "assets", "recipes", ".github", "proof"):
         found |= set((ROOT / name).rglob(f"*{suffix}"))
     return sorted(p for p in found if not SKIP_DIRS.intersection(p.relative_to(ROOT).parts))
 

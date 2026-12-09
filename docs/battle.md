@@ -1,10 +1,12 @@
 # Battle test: scrapewatch on real public sites
 
 Every week a GitHub Actions workflow reads the public sites of `battle/sites.yaml` (293 when
-the list was built on 2026-12-08) twice per page, once with scrapewatch on plain httpx and
-once with a plain browser, decides from the pair what each page really was, and scores
+the list was first built on 2026-12-08; rebuilt in five difficulty tiers for the second
+battle, see "The site list") twice per page, once with scrapewatch on plain httpx and once
+with a plain browser, decides from the pair what each page really was, and scores
 scrapewatch's label against it. The results are committed under
-`checks/results/battle-<date>/`; the README quotes the latest published run.
+`checks/results/battle-<date>/`; the README quotes the latest published run and
+[proof/](../proof/) lists every run with 95% intervals.
 
 ## The rules (never bent)
 
@@ -13,7 +15,7 @@ scrapewatch's label against it. The results are committed under
 - robots.txt is read for every URL, for the agent `scrapewatch-battle` (RFC 9309: a missing
   file allows all; a 5xx, 401 or 403 answer, or none, allows nothing).
 - At most one request every 2 seconds per host, at most 6 page reads per site per run (three
-  pages, two reads each). Shopify stores answer from one shared edge, so a shard paces all
+  pages, two reads each; `battle/sites.py` refuses a plan with more). Shopify stores answer from one shared edge, so a shard paces all
   of its Shopify stores as one host (since the second run; the first met 84 rate limits on
   Shopify stores read in parallel). Both reads name `scrapewatch-battle/0.1
   (+https://github.com/siddharthkumarx/scrapewatch)` in the user agent; the browser appends
@@ -33,6 +35,20 @@ scrapewatch's label against it. The results are committed under
 ## The site list
 
 `battle/sites.yaml`, built by `python -m battle.build_sites` from `battle/candidates.yaml`.
+Every site is in one of five difficulty tiers, set by what the survey's read of its home page
+showed (first match):
+
+| Tier | Sites | Recognised by |
+|---|---|---|
+| `practice` | practice sites and public demo stores made for testing | the candidate list |
+| `platform` | stores on Shopify, WooCommerce, BigCommerce or Magento | the platform's public signatures (`battle/platforms.py`) |
+| `protected` | sites behind a bot defence: Cloudflare, Akamai, DataDome, HUMAN, Imperva, Kasada, AWS WAF, F5 | the bot product's cookie names or headers (`battle.edge.bot_defence`), or a refused home page |
+| `js` | JavaScript-heavy sites: Next.js, Nuxt, Gatsby, Docusaurus, SvelteKit, Remix, Astro, Angular, single-page app shells | the framework's signatures (`battle.platforms.framework`) |
+| `public` | public data sources and publishers: documentation, open-data portals, job boards, news, blogs | everything else |
+
+A content network alone (a `cf-ray` header, an Akamai server header) is not a bot defence;
+its bot product's cookie (such as `__cf_bm`, `_abck`, `datadome`) or header is. A protected
+site is read only up to its first block or challenge, like every other site.
 The survey reads robots.txt, the home page (to recognise the store platform), the Terms page
 and the listing, with the same pace and user agent as the weekly run. Per site it records the
 host, the category and kind, the three pages, the item pattern, and the robots and Terms
@@ -50,14 +66,29 @@ it does not recognise).
 - Sites whose home page refused the survey's own read (`survey: home 403`) are kept with the
   plan from the candidate list: they are the real refusals the catch rate needs. Their Terms
   were tried on the common paths; when those were refused too, the record says so.
+- The listing is the platform's default listing, a category from a store's menu, the
+  candidate's listing, or the home page. The item pattern comes from the platform, the
+  candidate, `<article>` elements, or the link shape the listing repeats (compared with
+  page 2 when the listing has pages); the page template from the candidate, the platform or
+  the listing's own links to page 2 and on.
 - The page past the end of a listing is the page after the last one the listing names
   ("Page 1 of 50", or the highest page linked). The survey probes up to 6 pages to find the
-  first empty one and keeps it as a hint; the weekly run takes the larger of the two. Sites
-  without pagination use a path that does not exist.
+  first empty one and keeps it as a hint (a site already on the list keeps its hint); the
+  weekly run takes the larger of the two.
+- The soft-404 page is a path that does not exist next to the listing
+  (`<listing folder>/sw-battle-no-such-page`, or the candidate's own missing path): an
+  honest site answers 404; a soft 404 answers 200 with a "not found" page, the front page, or
+  a normal-looking page.
+- Shopify stores share one edge, so the survey asks it at most once a second across stores
+  (each store at most once every 2 seconds), with at most four stores in flight.
 
 ## The two reads
 
-`battle/run.py`, per site: home, listing, past the end. Each page is read
+`battle/run.py`, per site, at most three pages (`Site.plan`, six reads): a paginated site
+reads its listing, the soft-404 page and the page past the end; a site without pages reads
+its home page (when it is not the listing), the listing and the soft-404 page. The six-read
+cap is why a paginated site's home page is no longer read (the first battle read home,
+listing and past the end). Each page is read
 
 1. **httpx** (the label that is scored): scrapewatch's `watch()` with the httpx hooks, a
    plain `httpx.AsyncClient` with the battle's user agent, redirects followed, no history
@@ -70,7 +101,13 @@ it does not recognise).
 Items are counted by the site's item pattern: product ids for stores (Shopify product
 handles, WooCommerce `post-<id>`, BigCommerce and Magento product ids), links of the item
 shape for other sites, or `<article>` elements. Past the end of a store's listing, items the
-home page also links (menus, featured products) are left out.
+soft-404 page also links (menus, featured products; it is read just before) are left out.
+
+Each read also records the battle's own reading of the page (`battle_marks`, in
+`battle/text.py`, independent of the guard's rules): whether the title or the first lines
+say the page does not exist, which captcha widget it shows (reCAPTCHA, hCaptcha, Turnstile,
+DataDome, HUMAN, Arkose, GeeTest, AWS WAF) and which bot-check script it runs (Cloudflare,
+Akamai, Imperva, Kasada, AWS WAF). Only the names are kept.
 
 ## Truth table
 
@@ -85,17 +122,22 @@ means status 2xx, at least 200 visible characters, and, for a listing, at least 
 | 3 | any | 401 | any | `login` |
 | 4 | any | ends on a login path | ends on a login path, or no answer | `login` |
 | 5 | any | 404 or 410 | 404 or 410 | `not_found` |
-| 6 | past the end, a path that does not exist | answered | answered | review |
-| 7 | past the end | 2xx, no items | 2xx, no items (listing had 3 or more) | `empty` |
-| 8 | past the end | 2xx, no items | 2xx, no items (listing had fewer than 3) | review |
-| 9 | past the end | 2xx, items | 2xx, items | `ok` |
-| 10 | any | content | content | `ok` |
-| 11 | home | 2xx, 100+ characters | 2xx, same title, 100+ characters | `ok` |
-| 12 | any | 4xx or 5xx | content | `challenge` |
-| 13 | any | refused | refused | `block` |
-| 14 | any | 500, 502 or 504 | 500, 502 or 504 | `error_page` |
-| 15 | any | content, 1,000+ characters | refused, or no answer | `ok` |
-| 16 | any | anything else | | review |
+| 6 | soft-404 | 2xx | 2xx, says not found | `error_page` |
+| 7 | soft-404 | 2xx, ends on the front page | 2xx, ends on the front page | `redirect` |
+| 8 | soft-404 | content | content | review |
+| 9 | past the end | 2xx, no items | 2xx, no items (listing had 3 or more) | `empty` |
+| 10 | past the end | 2xx, no items | 2xx, no items (listing had fewer than 3) | review |
+| 11 | past the end | 2xx, items | 2xx, items | `ok` |
+| 12 | any | content | content | `ok` |
+| 13 | home | 2xx, 100+ characters | 2xx, same title, 100+ characters | `ok` |
+| 14 | any | no content (refused, or showing it) | no content, a captcha widget | `captcha` |
+| 15 | any | 4xx or 5xx | content | `challenge` |
+| 16 | any | no content (refused, or running it) | no content, a bot-check script | `challenge` |
+| 17 | any | refused | refused | `block` |
+| 18 | any | 500, 502 or 504 | 500, 502 or 504 | `error_page` |
+| 19 | home or listing | 2xx, no items, under 200 characters | content with items | `empty` (an app shell: only scripts fill it in) |
+| 20 | any | content, 1,000+ characters | refused, or no answer | `ok` |
+| 21 | any | anything else | | review |
 
 The truth never reads scrapewatch's label or features: only statuses, final URLs, visible
 text, titles and item counts that the battle measures itself (`battle/text.py`).
@@ -119,8 +161,17 @@ A label is right when it is one the truth accepts:
   truth does not accept, over all fine pages.
 - **Catch rate**: problem pages (truth `empty`, `error_page`, `challenge`, `block`,
   `captcha`, `rate_limit`, `login`, `consent` or `redirect`) that got an accepted label, over
-  all problem pages; also per truth label and per edge vendor (the battle's own reading of
-  the headers and cookie names, `battle/edge.py`).
+  all problem pages; also per truth label, per tier and per edge vendor (the battle's own
+  reading of the headers and cookie names, `battle/edge.py`).
+- **Intervals**: every rate carries its 95% Wilson score interval from the run's own counts
+  (`battle.metrics.wilson`); the false-alarm rate also its 95% upper bound (0 of 645 is at
+  most 0.6%).
+- **Cases**: the truth labels counted per run (`cases` in `metrics.json`), also by page. The
+  battle wants at least 200 cases each of `block`, `challenge`, `captcha` and `empty`, and
+  2,000 fine pages, per run; a label below that is marked next to its number in the README
+  and in proof/, not hidden. A refused site ends at its first refusal, so each site gives
+  at most one block, challenge or captcha: those counts are bounded by the protected sites
+  that refuse the battle's reads.
 - **Confusion matrix**: truth label by scrapewatch label, every scored page.
 - **Cost per 1,000 usable records**, per category: the wire bytes of every httpx read
   (scrapewatch's measured bytes), priced at the assumed $0.8/GB (datacenter) and $8/GB
@@ -143,16 +194,21 @@ not scored.
 
 `.github/workflows/battle.yml`, every Sunday and on demand:
 
-1. `read`: 10 shards in parallel, each under 30 minutes; a site's shard is the CRC32 of its
-   host, so a host is read by one job only. Each shard uploads its features and review
-   files as an artifact.
-2. `publish`: merges the shards, applies `battle/labels.yaml`, computes `metrics.json` and
+1. `read`: 20 shards in parallel, six sites at a time per shard; a shard stops reading after
+   20 minutes so each job stays under 30. A site's shard is the CRC32 of its host, so a host
+   is read by one job only. Each shard uploads its features and review files as an
+   artifact.
+2. `publish`, first step: the run's Actions minutes (every job's wall time from the jobs
+   API, `battle/actions.py`) go into `metrics.json` under `run.actions`, with the slowest
+   shard and whether every shard stayed under 30 minutes.
+3. `publish`: merges the shards, applies `battle/labels.yaml`, computes `metrics.json` and
    passes it through scrapewatch's own publish gate: a run that reached fewer than 70% of
    the listed sites is held and not published. A published run is committed by
    github-actions[bot] to `checks/results/battle-<date>/` (`metrics.json` and
-   `sites/<host>.json`), together with the README section, `docs/images/battle.svg` and the
-   table of runs below, all rewritten from the committed `metrics.json` files by
-   `scripts/visuals/battle_visual.py`. New disagreements (a page whose label the truth does not accept,
+   `sites/<host>.json`), together with the README section, `docs/images/battle.svg`, the
+   table of runs below and the [proof/](../proof/) folder (`README.md`, `history.csv`,
+   `trend.svg`), all rewritten from the committed `metrics.json` files by
+   `scripts/visuals/battle_visual.py` and `scripts/visuals/proof.py`. New disagreements (a page whose label the truth does not accept,
    not in the previous run) open or update the one issue labelled `battle`.
 
 To rebuild metrics after labelling the queue, without reading the sites again:

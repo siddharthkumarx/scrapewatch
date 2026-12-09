@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from battle.issue import body, new_disagreements
-from battle.metrics import compute, gate_metrics, load_labels
+from battle.metrics import compute, gate_metrics, load_labels, wilson
 
 
 def page(
@@ -63,13 +63,23 @@ def test_rates_confusion_cost_and_review() -> None:
     m = compute(SITES, {}, listed=3, skipped_terms=2)
     assert m["false_alarm"] == {
         "rate": 0.25,
+        "ci95": wilson(1, 4),
+        "upper95": wilson(1, 4)[1],  # type: ignore[index]
         "count": 1,
         "base": 4,
         "by_vendor": {"cloudflare": {"count": 1, "base": 4, "rate": 0.25}},
     }
     assert m["catch"]["rate"] == 0.5
-    assert m["catch"]["by_label"]["empty"] == {"caught": 0, "base": 1, "rate": 0.0}
-    assert m["catch"]["by_label"]["challenge"] == {"caught": 1, "base": 1, "rate": 1.0}
+    assert m["catch"]["by_label"]["empty"] == {
+        "caught": 0,
+        "base": 1,
+        "rate": 0.0,
+        "ci95": wilson(0, 1),
+    }
+    assert m["catch"]["by_label"]["challenge"]["caught"] == 1
+    assert m["cases"]["by_truth"] == {"challenge": 1, "empty": 1, "ok": 4}
+    assert m["cases"]["short"]["block"] == {"have": 0, "wanted": 200}
+    assert m["sites"]["by_tier"]["public"]["listed"] == 3
     assert m["confusion"]["ok"] == {"empty": 1, "ok": 3}
     assert m["pages"]["in_review"] == 1
     assert m["pages"]["not_read_after_stop"] == 2
@@ -115,3 +125,11 @@ def test_new_disagreements_and_issue_text() -> None:
     text = body(m, new, "checks/results/battle-2026-12-13", "owner/repo")
     assert "| false_alarm | docs | listing | ok | empty |" in text
     assert "b.test" in text  # only inside the link to the committed features file
+
+
+def test_wilson_interval() -> None:
+    assert wilson(0, 0) is None
+    assert wilson(0, 645) == [0.0, 0.0059]
+    low, high = wilson(88, 145)  # type: ignore[misc]
+    assert low < 88 / 145 < high
+    assert wilson(10, 10)[1] == 1.0  # type: ignore[index]

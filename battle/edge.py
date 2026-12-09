@@ -54,3 +54,32 @@ def edge_vendor(headers: Mapping[str, str], cookie_names: Iterable[str]) -> str:
     if "x-shopid" in h or "shopify" in h.get("powered-by", ""):
         return "shopify"
     return "none"
+
+
+# Bot-defence products by their public signatures (the protected tier). A content network
+# alone (a cf-ray header, an Akamai server header) is not a bot defence; its bot product's
+# cookies or headers are.
+def bot_defence(headers: Mapping[str, str], cookie_names: Iterable[str]) -> str | None:
+    h = {k.lower(): str(v).lower() for k, v in headers.items()}
+    cookies = {c.lower() for c in cookie_names}
+    if "x-datadome" in h or "datadome" in cookies:
+        return "datadome"
+    if any(c.startswith("_px") for c in cookies):
+        return "human"
+    if "x-iinfo" in h or any(
+        c.startswith(("incap_ses", "visid_incap", "reese84")) for c in cookies
+    ):
+        return "imperva"
+    if any(k.startswith("x-kpsdk") for k in h):
+        return "kasada"
+    if cookies & {"_abck", "bm_sz", "ak_bmsc", "bm_sv"}:
+        return "akamai"
+    if "x-amzn-waf-action" in h or "aws-waf-token" in cookies:
+        return "aws"
+    if "__cf_bm" in cookies or "cf-mitigated" in h or "cf_clearance" in cookies:
+        return "cloudflare"
+    if any(
+        len(c) >= 8 and c.startswith("ts") and c[2:].isalnum() and c[2:4] == "01" for c in cookies
+    ):
+        return "f5"
+    return None

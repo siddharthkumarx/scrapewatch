@@ -53,6 +53,26 @@ def rate(n: int, d: int) -> float | None:
     return round(n / d, 4) if d else None
 
 
+Z95 = 1.959964  # two-sided 95%
+# The number of independently labelled cases every hard label should reach per run.
+CASES_WANTED = {"block": 200, "challenge": 200, "captcha": 200, "empty": 200}
+FINE_WANTED = 2000
+
+
+def wilson(n: int, d: int, z: float = Z95) -> list[float] | None:
+    """The Wilson score interval for n of d, as [low, high] (95% by default).
+
+    Used for every rate the battle publishes: it stays inside [0, 1] and gives a useful
+    upper bound when nothing was seen (0 of 645 gives [0, 0.0059]).
+    """
+    if not d:
+        return None
+    p = n / d
+    centre = (p + z * z / (2 * d)) / (1 + z * z / d)
+    half = z * math.sqrt(p * (1 - p) / d + z * z / (4 * d * d)) / (1 + z * z / d)
+    return [round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4)]
+
+
 def compute(
     sites: list[dict[str, Any]], labels: dict[str, dict[str, Any]], listed: int, skipped_terms: int
 ) -> dict[str, Any]:
@@ -81,23 +101,30 @@ def compute(
         )
     )
     by_cat: dict[str, Counter[str]] = defaultdict(Counter)
+    by_tier: dict[str, Counter[str]] = defaultdict(Counter)
+    cases = Counter[str]()
+    by_role: dict[str, Counter[str]] = defaultdict(Counter)
     disagreements = []
     review = []
     reached = 0
     for s in sites:
         cat = s["category"]
+        tier = s.get("tier") or "public"
+        planned = int(s.get("planned") or 3)
         by_cat[cat]["sites"] += 1
+        by_tier[tier]["sites"] += 1
         if any(p.get("httpx") and p["httpx"].get("status") is not None for p in s["pages"]):
             reached += 1
             by_cat[cat]["reached"] += 1
-        pages["planned"] += 3
+            by_tier[tier]["reached"] += 1
+        pages["planned"] += planned
         pages["read"] += sum(1 for p in s["pages"] if p.get("httpx"))
         pages["skipped_robots"] += sum(
             1
             for p in s["pages"]
             if not p.get("httpx") and "disallows" in (p.get("truth_rule") or "")
         )
-        pages["not_read_after_stop"] += 3 - len(s["pages"]) if s.get("stopped") else 0
+        pages["not_read_after_stop"] += planned - len(s["pages"]) if s.get("stopped") else 0
         for p in s["pages"]:
             h = p.get("httpx")
             if not h:
@@ -113,6 +140,7 @@ def compute(
                 review.append(
                     {
                         "host": s["host"],
+                        "tier": tier,
                         "category": cat,
                         "role": p["role"],
                         "key": p.get("review_key"),
@@ -127,26 +155,34 @@ def compute(
             pages[f"truth_from_{source}"] += 1
             guard = h.get("label") or "error"
             confusion[truth][guard] += 1
+            cases[truth] += 1
+            by_role[truth][p["role"]] += 1
+            by_tier[tier]["scored"] += 1
             vendor = p.get("edge") or "none"
             good = accepted(truth, guard)
             if truth in FINE:
                 fa_base += 1
                 v_fa_base[vendor] += 1
+                by_tier[tier]["fine"] += 1
                 if not good:
                     fa += 1
                     v_fa[vendor] += 1
+                    by_tier[tier]["false_alarms"] += 1
             elif truth in PROBLEMS:
                 base[truth] += 1
                 v_base[vendor] += 1
+                by_tier[tier]["problems"] += 1
                 if good:
                     caught[truth] += 1
                     v_caught[vendor] += 1
+                    by_tier[tier]["caught"] += 1
             if truth == "ok" and guard == "ok" and p["role"] != "home":
                 by_cat[cat]["usable_records"] += int(h.get("items") or 0)
             if not good:
                 disagreements.append(
                     {
                         "host": s["host"],
+                        "tier": tier,
                         "category": cat,
                         "role": p["role"],
                         "path": p["path"],
@@ -185,10 +221,36 @@ def compute(
                 k: {"listed": v["sites"], "reached": v["reached"]}
                 for k, v in sorted(by_cat.items())
             },
+            "by_tier": {
+                k: {
+                    "listed": v["sites"],
+                    "reached": v["reached"],
+                    "scored": v["scored"],
+                    "false_alarms": v["false_alarms"],
+                    "fine": v["fine"],
+                    "false_alarm_ci95": wilson(v["false_alarms"], v["fine"]),
+                    "caught": v["caught"],
+                    "problems": v["problems"],
+                    "catch_ci95": wilson(v["caught"], v["problems"]),
+                }
+                for k, v in sorted(by_tier.items())
+            },
         },
         "pages": dict(sorted(pages.items())) | {"skipped_terms": 3 * skipped_terms},
+        "cases": {
+            "by_truth": dict(sorted(cases.items())),
+            "by_truth_and_page": {t: dict(sorted(r.items())) for t, r in sorted(by_role.items())},
+            "wanted": CASES_WANTED | {"fine": FINE_WANTED},
+            "fine": fa_base,
+            "short": {
+                k: {"have": cases[k], "wanted": n} for k, n in CASES_WANTED.items() if cases[k] < n
+            }
+            | ({"fine": {"have": fa_base, "wanted": FINE_WANTED}} if fa_base < FINE_WANTED else {}),
+        },
         "false_alarm": {
             "rate": rate(fa, fa_base),
+            "ci95": wilson(fa, fa_base),
+            "upper95": fa_ci[1] if (fa_ci := wilson(fa, fa_base)) else None,
             "count": fa,
             "base": fa_base,
             "by_vendor": {
@@ -198,10 +260,16 @@ def compute(
         },
         "catch": {
             "rate": rate(sum(caught.values()), problems),
+            "ci95": wilson(sum(caught.values()), problems),
             "count": sum(caught.values()),
             "base": problems,
             "by_label": {
-                k: {"caught": caught[k], "base": n, "rate": rate(caught[k], n)}
+                k: {
+                    "caught": caught[k],
+                    "base": n,
+                    "rate": rate(caught[k], n),
+                    "ci95": wilson(caught[k], n),
+                }
                 for k, n in sorted(base.items())
             },
             "by_vendor": {
@@ -259,6 +327,9 @@ def main() -> int:
     ap.add_argument("--run-url", default=None)
     ap.add_argument("--commit", default=None)
     ap.add_argument("--labels", default=str(LABELS_FILE))
+    ap.add_argument(
+        "--actions", default=None, help="JSON from battle.actions: the run's Actions minutes"
+    )
     args = ap.parse_args()
     inp, out = Path(args.inp), Path(args.out)
     sl = load_sites()
@@ -292,6 +363,11 @@ def main() -> int:
             "finished": max((s["finished"] for s in shards), default=earlier.get("finished")),
             "robots_requests": sum(s.get("robots_requests", 0) for s in shards)
             or earlier.get("robots_requests"),
+            "actions": (
+                json.loads(Path(args.actions).read_text("utf-8"))
+                if args.actions
+                else earlier.get("actions")
+            ),
             "labels_applied": sum(
                 1
                 for s in sites

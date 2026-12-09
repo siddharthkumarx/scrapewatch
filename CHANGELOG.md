@@ -16,6 +16,16 @@ always with an entry here).
   per host, sites whose Terms name automated access are skipped, and no page body is stored.
   Results go through scrapewatch's own publish gate and are committed under
   `checks/results/battle-<date>/`; the README quotes the newest run.
+- Battle, second round: about 1,000 sites in five difficulty tiers (practice and demo sites,
+  store platforms, JavaScript-heavy sites, public data sources and publishers, sites behind
+  a bot defence), recognised by the survey from each home page. Every site also reads a
+  path that does not exist (the soft-404 page), within the same cap of six reads per site.
+  The truth table recognises captcha widgets, bot-check scripts and app shells from the
+  browser read, and every published rate carries its 95% Wilson interval.
+- `proof/`: one row per battle run (README table, `history.csv`, an animated trend picture),
+  written by `scripts/visuals/proof.py` from the committed runs, never by hand.
+- The battle records the Actions minutes of every run in `metrics.json` (`battle/actions.py`)
+  and reads in 20 shards, each job under 30 minutes.
 - Guard rules `generic.empty.no_results` (stock empty-state sentences of WooCommerce, Magento
   and BigCommerce, and "No products found" or "0 items" on pages with little text) and
   `generic.redirect.meta_refresh` (a small page whose only job is an immediate meta refresh).
