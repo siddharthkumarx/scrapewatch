@@ -177,8 +177,8 @@ def block(run: Path, first: Path | None) -> str:
     rel = run.relative_to(ROOT).as_posix()
     fa, catch, pages, sites = m["false_alarm"], m["catch"], m["pages"], m["sites"]
     plan = (
-        "up to three public pages (the listing, a path that does not exist, and the page past "
-        "the last listing page; the home page instead on sites without pages)"
+        "up to four public pages (the home page, the listing, a path that does not exist, "
+        "and the page past the last listing page on sites with pages)"
         if "by_tier" in sites
         else "up to three public pages (home, one listing, one page past the last listing page)"
     )

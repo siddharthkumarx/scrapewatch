@@ -216,39 +216,34 @@ Run summaries and reports: [recipes/README.md](recipes/README.md).
 ## Battle-tested on real sites
 
 <p align="center">
-  <img src="docs/images/battle.svg" width="760" alt="Battle run of 8 Dec 2026 on 292 public sites: false alarms 0% (0 of 645 pages that were fine), problems caught 60.7% (88 of 145 pages that were empty, refused or broken); 790 pages scored, rules 2026.12.0.">
+  <img src="docs/images/battle.svg" width="760" alt="Battle run of 9 Dec 2026 on 990 public sites: false alarms 0.4% (10 of 2235 pages that were fine), problems caught 70.2% (250 of 356 pages that were empty, refused or broken); 2,591 pages scored, rules 2026.12.0.">
 </p>
 
-Every Sunday a GitHub Actions run reads up to three public pages (home, one listing, one
-page past the last listing page) on each of 293 sites: 130 Shopify stores, 59 documentation
-sites, 38 blogs and small publishers, 24 open-data and government portals, 13 WooCommerce
-stores, 13 job boards, 8 practice sites, 6 BigCommerce stores, 2 Magento stores. Each page
-is read twice, by scrapewatch over plain httpx and by a plain browser, and the pair decides
-what the page truly was; scrapewatch's label is then scored against it. robots.txt is
-checked for every URL, one request every 2 seconds per host, and a refused host is left
-alone for the rest of the run. Method, truth table and rules:
-[docs/battle.md](docs/battle.md). Every run, with 95% intervals: [proof/](proof/).
+Every Sunday a GitHub Actions run reads up to four public pages (the home page, the listing,
+a path that does not exist, and the page past the last listing page on sites with pages) on
+each of 1,000 sites: 28 practice and demo sites, 200 stores on Shopify, WooCommerce,
+BigCommerce or Magento, 220 JavaScript-heavy sites, 250 public data sources and publishers,
+302 sites behind a bot defence. Each page is read twice, by scrapewatch over plain httpx and
+by a plain browser, and the pair decides what the page truly was; scrapewatch's label is
+then scored against it. robots.txt is checked for every URL, one request every 2 seconds per
+host, and a refused host is left alone for the rest of the run. Method, truth table and
+rules: [docs/battle.md](docs/battle.md). Every run, with 95% intervals: [proof/](proof/).
 
-Run of 8 December 2026, rules 2026.12.0
-([`proof/runs/battle-2026-12-08-r2.json`](proof/runs/battle-2026-12-08-r2.json), [workflow
-run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48185347837)); intervals
+Run of 9 December 2026, rules 2026.12.0
+([`proof/runs/battle-2026-12-09.json`](proof/runs/battle-2026-12-09.json), [workflow
+run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48306093842)); intervals
 are 95% Wilson intervals:
 
-- **False alarms: 0%** (95% upper bound 0.6%). 0 of 645 pages that were fine got a problem
-  label.
-- **Problems caught: 60.7%** (52.6–68.3%). 88 of 145 pages that were empty, refused or
-  broken got the right label (rate limits 66 of 66 (94.5–100%), empty pages 5 of 61
-  (3.5–17.8%), blocks 8 of 8 (67.6–100%), error pages 3 of 4 (30.1–95.4%), redirects 4 of 4
-  (51–100%), challenges 2 of 2 (34.2–100%)).
-- **Counted:** 790 pages scored on 292 of 293 sites reached; 4 pages wait for review, 3 were
-  skipped by robots.txt and 81 were not read after a refusal.
-- **Before the fixes it led to:** the first run on this site list, on 8 December 2026 with
-  rules 2026.11.0
-  ([`proof/runs/battle-2026-12-08.json`](proof/runs/battle-2026-12-08.json)): false alarms
-  0.5% (3 of 617; 95% upper bound 1.4%), problems caught 65.5% (97 of 148; 57.6–72.7%),
-  empty pages 0 of 46 (0–7.7%), redirects 0 of 4 (0–49%). The problem pages differ from run
-  to run, so the runs compare label by label: [docs/battle.md](docs/battle.md#runs) and
-  [proof/](proof/).
+- **False alarms: 0.4%** (95% upper bound 0.8%). 10 of 2,235 pages that were fine got a
+  problem label.
+- **Problems caught: 70.2%** (65.3–74.7%). 250 of 356 pages that were empty, refused or
+  broken got the right label (rate limits 126 of 126 (97–100%), empty pages 7 of 94
+  (3.6–14.6%, under 200 cases), captchas 68 of 72 (86.6–97.8%, under 200 cases), challenges
+  20 of 25 (60.9–91.1%, under 200 cases), blocks 22 of 23 (79–99.2%, under 200 cases), error
+  pages 5 of 11 (21.3–72%), redirects 0 of 3 (0–56.1%), login walls 2 of 2 (34.2–100%)).
+- **Counted:** 2,591 pages scored on 990 of 1,000 sites reached; 87 pages wait for review,
+  27 were skipped by robots.txt and 560 were not read after a refusal; Actions time 171.6
+  minutes.
 
 ## Benchmarks on public practice sites
 

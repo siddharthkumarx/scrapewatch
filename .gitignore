@@ -42,3 +42,7 @@ docs/private/
 
 # The private battle vault, checked out here by the weekly workflow (never committed)
 /vault
+# Scratch of the battle workflow (gate workspace, shard output, minutes)
+/battle-gate/
+/battle-out/
+/battle-actions.json

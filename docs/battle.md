@@ -280,6 +280,7 @@ when this table and the committed runs differ.
 |---|---|---|---|---|---|---|---|---|---|
 | [battle-2026-12-08](../proof/runs/battle-2026-12-08.json) | 2026.11.0 | 293 of 293 | 765 | 0.5% (3 of 617) | 65.5% (97 of 148) | 0 of 46 | 0 of 4 | 84 | 2 |
 | [battle-2026-12-08-r2](../proof/runs/battle-2026-12-08-r2.json) | 2026.12.0 | 292 of 293 | 790 | 0% (0 of 645) | 60.7% (88 of 145) | 5 of 61 | 4 of 4 | 66 | 4 |
+| [battle-2026-12-09](../proof/runs/battle-2026-12-09.json) | 2026.12.0 | 990 of 1000 | 2,591 | 0.4% (10 of 2,235) | 70.2% (250 of 356) | 7 of 94 | 0 of 3 | 126 | 87 |
 
 ### First loop: rules 2026.11.0 to 2026.12.0
 
