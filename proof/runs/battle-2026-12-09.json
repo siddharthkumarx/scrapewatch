@@ -2,7 +2,7 @@
  "run": {
   "id": "battle-2026-12-09",
   "date": "2026-12-09",
-  "computed": "2026-12-09T13:04:56+00:00",
+  "computed": "2026-12-09T13:10:49+00:00",
   "scrapewatch_version": "0.1.0",
   "rules_version": "2026.12.0",
   "sites_built": "2026-12-09",
@@ -25,7 +25,7 @@
    "shards_lost": 0,
    "source": "GitHub Actions jobs API (started_at, completed_at)"
   },
-  "labels_applied": 3
+  "labels_applied": 83
  },
  "sites": {
   "listed": 1000,
@@ -93,46 +93,46 @@
    "js": {
     "listed": 220,
     "reached": 216,
-    "scored": 640,
+    "scored": 658,
     "false_alarms": 2,
-    "fine": 622,
+    "fine": 638,
     "false_alarm_ci95": [
      0.0009,
-     0.0116
+     0.0114
     ],
-    "caught": 5,
-    "problems": 18,
+    "caught": 6,
+    "problems": 20,
     "catch_ci95": [
-     0.125,
-     0.5087
+     0.1455,
+     0.519
     ]
    },
    "platform": {
     "listed": 200,
     "reached": 200,
-    "scored": 602,
+    "scored": 608,
     "false_alarms": 0,
-    "fine": 455,
+    "fine": 459,
     "false_alarm_ci95": [
      0.0,
-     0.0084
+     0.0083
     ],
     "caught": 103,
-    "problems": 147,
+    "problems": 149,
     "catch_ci95": [
-     0.6223,
-     0.7688
+     0.6131,
+     0.7599
     ]
    },
    "practice": {
     "listed": 28,
     "reached": 28,
-    "scored": 80,
+    "scored": 81,
     "false_alarms": 1,
-    "fine": 59,
+    "fine": 60,
     "false_alarm_ci95": [
-     0.003,
-     0.09
+     0.0029,
+     0.0886
     ],
     "caught": 16,
     "problems": 21,
@@ -144,68 +144,68 @@
    "protected": {
     "listed": 302,
     "reached": 300,
-    "scored": 554,
+    "scored": 574,
     "false_alarms": 2,
-    "fine": 424,
+    "fine": 440,
     "false_alarm_ci95": [
-     0.0013,
-     0.017
+     0.0012,
+     0.0164
     ],
-    "caught": 119,
-    "problems": 130,
+    "caught": 122,
+    "problems": 134,
     "catch_ci95": [
-     0.8548,
-     0.9521
+     0.85,
+     0.948
     ]
    },
    "public": {
     "listed": 250,
     "reached": 246,
-    "scored": 715,
+    "scored": 747,
     "false_alarms": 5,
-    "fine": 675,
+    "fine": 699,
     "false_alarm_ci95": [
-     0.0032,
-     0.0172
+     0.0031,
+     0.0166
     ],
-    "caught": 7,
-    "problems": 40,
+    "caught": 10,
+    "problems": 48,
     "catch_ci95": [
-     0.0875,
-     0.3195
+     0.1173,
+     0.3426
     ]
    }
   }
  },
  "pages": {
-  "in_review": 87,
+  "in_review": 7,
   "not_read_after_stop": 560,
   "planned": 3268,
   "read": 2681,
-  "scored": 2591,
+  "scored": 2668,
   "skipped_robots": 27,
   "truth_from_pair": 2588,
-  "truth_from_review": 3,
-  "unreachable": 3,
+  "truth_from_review": 80,
+  "unreachable": 6,
   "skipped_terms": 1251
  },
  "cases": {
   "by_truth": {
-   "block": 23,
+   "block": 25,
    "captcha": 72,
-   "challenge": 25,
-   "empty": 94,
-   "error_page": 11,
+   "challenge": 33,
+   "empty": 98,
+   "error_page": 13,
    "login": 2,
-   "not_found": 758,
-   "ok": 1477,
+   "not_found": 797,
+   "ok": 1499,
    "rate_limit": 126,
    "redirect": 3
   },
   "by_truth_and_page": {
    "block": {
-    "home": 18,
-    "listing": 4,
+    "home": 19,
+    "listing": 5,
     "soft_404": 1
    },
    "captcha": {
@@ -215,18 +215,18 @@
     "soft_404": 3
    },
    "challenge": {
-    "home": 16,
-    "listing": 3,
-    "past_end": 1,
-    "soft_404": 5
+    "home": 17,
+    "listing": 5,
+    "past_end": 2,
+    "soft_404": 9
    },
    "empty": {
     "home": 9,
-    "past_end": 85
+    "past_end": 89
    },
    "error_page": {
     "past_end": 3,
-    "soft_404": 8
+    "soft_404": 10
    },
    "login": {
     "home": 1,
@@ -234,12 +234,12 @@
    },
    "not_found": {
     "listing": 2,
-    "past_end": 119,
-    "soft_404": 637
+    "past_end": 125,
+    "soft_404": 670
    },
    "ok": {
-    "home": 702,
-    "listing": 700,
+    "home": 709,
+    "listing": 715,
     "past_end": 73,
     "soft_404": 2
    },
@@ -260,14 +260,14 @@
    "empty": 200,
    "fine": 2000
   },
-  "fine": 2235,
+  "fine": 2296,
   "short": {
    "block": {
-    "have": 23,
+    "have": 25,
     "wanted": 200
    },
    "challenge": {
-    "have": 25,
+    "have": 33,
     "wanted": 200
    },
    "captcha": {
@@ -275,35 +275,35 @@
     "wanted": 200
    },
    "empty": {
-    "have": 94,
+    "have": 98,
     "wanted": 200
    }
   }
  },
  "false_alarm": {
-  "rate": 0.0045,
+  "rate": 0.0044,
   "ci95": [
    0.0024,
-   0.0082
+   0.008
   ],
-  "upper95": 0.0082,
+  "upper95": 0.008,
   "count": 10,
-  "base": 2235,
+  "base": 2296,
   "by_vendor": {
    "akamai": {
     "count": 0,
-    "base": 74,
+    "base": 80,
     "rate": 0.0
    },
    "cloudflare": {
     "count": 1,
-    "base": 963,
+    "base": 979,
     "rate": 0.001
    },
    "cloudfront": {
     "count": 3,
-    "base": 211,
-    "rate": 0.0142
+    "base": 219,
+    "rate": 0.0137
    },
    "datadome": {
     "count": 0,
@@ -312,12 +312,12 @@
    },
    "fastly": {
     "count": 0,
-    "base": 167,
+    "base": 170,
     "rate": 0.0
    },
    "human": {
     "count": 0,
-    "base": 3,
+    "base": 5,
     "rate": 0.0
    },
    "imperva": {
@@ -332,32 +332,32 @@
    },
    "none": {
     "count": 2,
-    "base": 529,
-    "rate": 0.0038
+    "base": 552,
+    "rate": 0.0036
    },
    "vercel": {
     "count": 2,
-    "base": 152,
-    "rate": 0.0132
+    "base": 155,
+    "rate": 0.0129
    }
   }
  },
  "catch": {
-  "rate": 0.7022,
+  "rate": 0.6909,
   "ci95": [
-   0.6528,
-   0.7474
+   0.6421,
+   0.7357
   ],
-  "count": 250,
-  "base": 356,
+  "count": 257,
+  "base": 372,
   "by_label": {
    "block": {
-    "caught": 22,
-    "base": 23,
-    "rate": 0.9565,
+    "caught": 24,
+    "base": 25,
+    "rate": 0.96,
     "ci95": [
-     0.7901,
-     0.9923
+     0.8046,
+     0.9929
     ]
    },
    "captcha": {
@@ -370,30 +370,30 @@
     ]
    },
    "challenge": {
-    "caught": 20,
-    "base": 25,
-    "rate": 0.8,
+    "caught": 23,
+    "base": 33,
+    "rate": 0.697,
     "ci95": [
-     0.6087,
-     0.9114
+     0.5266,
+     0.8262
     ]
    },
    "empty": {
-    "caught": 7,
-    "base": 94,
-    "rate": 0.0745,
+    "caught": 8,
+    "base": 98,
+    "rate": 0.0816,
     "ci95": [
-     0.0365,
-     0.1458
+     0.0419,
+     0.1529
     ]
    },
    "error_page": {
-    "caught": 5,
-    "base": 11,
-    "rate": 0.4545,
+    "caught": 6,
+    "base": 13,
+    "rate": 0.4615,
     "ci95": [
-     0.2127,
-     0.7199
+     0.2321,
+     0.7086
     ]
    },
    "login": {
@@ -426,19 +426,19 @@
   },
   "by_vendor": {
    "akamai": {
-    "caught": 13,
-    "base": 14,
-    "rate": 0.9286
+    "caught": 14,
+    "base": 16,
+    "rate": 0.875
    },
    "cloudflare": {
     "caught": 174,
-    "base": 237,
-    "rate": 0.7342
+    "base": 238,
+    "rate": 0.7311
    },
    "cloudfront": {
-    "caught": 10,
-    "base": 26,
-    "rate": 0.3846
+    "caught": 15,
+    "base": 31,
+    "rate": 0.4839
    },
    "datadome": {
     "caught": 28,
@@ -447,7 +447,7 @@
    },
    "fastly": {
     "caught": 0,
-    "base": 4,
+    "base": 6,
     "rate": 0.0
    },
    "human": {
@@ -466,9 +466,9 @@
     "rate": 1.0
    },
    "none": {
-    "caught": 11,
-    "base": 30,
-    "rate": 0.3667
+    "caught": 12,
+    "base": 36,
+    "rate": 0.3333
    },
    "vercel": {
     "caught": 8,
@@ -479,7 +479,7 @@
  },
  "confusion": {
   "block": {
-   "block": 20,
+   "block": 22,
    "challenge": 2,
    "error_page": 1
   },
@@ -491,18 +491,18 @@
   },
   "challenge": {
    "block": 5,
-   "challenge": 15,
-   "ok": 5
+   "challenge": 18,
+   "ok": 10
   },
   "empty": {
    "challenge": 5,
    "consent": 1,
-   "empty": 7,
-   "ok": 81
+   "empty": 8,
+   "ok": 84
   },
   "error_page": {
-   "error_page": 5,
-   "ok": 6
+   "error_page": 6,
+   "ok": 7
   },
   "login": {
    "login": 2
@@ -511,11 +511,13 @@
    "captcha": 1,
    "challenge": 2,
    "consent": 5,
-   "ok": 749,
+   "empty": 1,
+   "error_page": 1,
+   "ok": 786,
    "unknown": 1
   },
   "ok": {
-   "ok": 1476,
+   "ok": 1498,
    "unknown": 1
   },
   "rate_limit": {
@@ -586,30 +588,30 @@
     "sites": 97,
     "reached": 93,
     "wire_bytes": 19818972,
-    "usable_records": 2911,
+    "usable_records": 3045,
     "usd_per_1000_usable": {
-     "datacenter": 0.005447,
-     "residential": 0.054466
+     "datacenter": 0.005207,
+     "residential": 0.05207
     }
    },
    "company": {
     "sites": 61,
     "reached": 60,
     "wire_bytes": 15235539,
-    "usable_records": 2387,
+    "usable_records": 2407,
     "usd_per_1000_usable": {
-     "datacenter": 0.005106,
-     "residential": 0.051062
+     "datacenter": 0.005064,
+     "residential": 0.050637
     }
    },
    "travel": {
     "sites": 43,
     "reached": 43,
     "wire_bytes": 6099507,
-    "usable_records": 1052,
+    "usable_records": 1057,
     "usd_per_1000_usable": {
-     "datacenter": 0.004638,
-     "residential": 0.046384
+     "datacenter": 0.004616,
+     "residential": 0.046165
     }
    },
    "sports": {
@@ -626,20 +628,20 @@
     "sites": 56,
     "reached": 56,
     "wire_bytes": 5793227,
-    "usable_records": 1742,
+    "usable_records": 1799,
     "usd_per_1000_usable": {
-     "datacenter": 0.00266,
-     "residential": 0.026605
+     "datacenter": 0.002576,
+     "residential": 0.025762
     }
    },
    "open_data": {
     "sites": 77,
     "reached": 76,
     "wire_bytes": 11983028,
-    "usable_records": 1757,
+    "usable_records": 1769,
     "usd_per_1000_usable": {
-     "datacenter": 0.005456,
-     "residential": 0.054561
+     "datacenter": 0.005419,
+     "residential": 0.054191
     }
    },
    "docs": {
@@ -656,10 +658,10 @@
     "sites": 125,
     "reached": 124,
     "wire_bytes": 43584371,
-    "usable_records": 3424,
+    "usable_records": 3601,
     "usd_per_1000_usable": {
-     "datacenter": 0.010183,
-     "residential": 0.101833
+     "datacenter": 0.009683,
+     "residential": 0.096827
     }
    },
    "blog": {
@@ -680,7 +682,7 @@
   "min_reached": 700
  },
  "review": {
-  "queue": 87,
-  "disagreements": 116
+  "queue": 7,
+  "disagreements": 125
  }
 }

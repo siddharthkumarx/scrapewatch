@@ -4,11 +4,11 @@
         [--gate-dir DIR] [--run-url URL] [--commit SHA] [--actions FILE]
 
 Writes the private part to the vault (battle/vault.py): ``results/<id>/sites/<host>.json``
-(copied from the shards), ``results/<id>/metrics.json`` (everything, with the disagreements)
-and ``review/<id>/queue.json``. Writes the public part to ``proof/runs/<id>.json``: the same
-metrics without anything per site (``public_view``). The metrics are staged and promoted
-through scrapewatch's own publish gate: a run that reached fewer than ``MIN_REACHED_SHARE`` of
-the listed sites is held, and then nothing is written (exit code 2). Output is counts only.
+(copied from the shards), ``results/<id>/metrics.json`` (everything, with the disagreements),
+``review/<id>/queue.json`` and ``review/<id>/pairs/<host>.yaml`` (the pairs with excerpts).
+Writes the public part to ``proof/runs/<id>.json``: the same metrics without anything per
+site (``public_view``). The metrics are staged and promoted through scrapewatch's own publish
+gate: a run that reached fewer than ``MIN_REACHED_SHARE`` of the listed sites is held, and then nothing is written (exit code 2). Output is counts only.
 """
 
 from __future__ import annotations
@@ -423,6 +423,11 @@ def main() -> int:
     (out / "metrics.json").write_text(json.dumps(final, indent=1) + "\n", "utf-8")
     review = vault.review_dir() / args.id
     review.mkdir(parents=True, exist_ok=True)
+    # The pairs to label, with their excerpts (from the shards' review/ folders).
+    for f in sorted(inp.rglob("review/*.yaml")):
+        (review / "pairs").mkdir(exist_ok=True)
+        if f.resolve() != (review / "pairs" / f.name).resolve():
+            shutil.copyfile(f, review / "pairs" / f.name)
     (review / "queue.json").write_text(
         json.dumps(final.get("review_queue") or [], indent=1) + "\n", "utf-8"
     )
