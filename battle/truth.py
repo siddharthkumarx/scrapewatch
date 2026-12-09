@@ -8,8 +8,10 @@ queue, where a person labels it (battle/labels.yaml).
 
 from __future__ import annotations
 
+import hashlib
 import re
 from dataclasses import dataclass
+from typing import Any
 from urllib.parse import urlsplit
 
 # What a page truly was, in the guard's vocabulary plus two of the battle's own:
@@ -129,6 +131,10 @@ def decide(role: str, h: Read, b: Read, *, listing_items: int = 0) -> tuple[str 
         return "login", "both reads ended on a login path"
     if h.status in (404, 410) and b.status in (404, 410):
         return "not_found", f"both reads got {h.status}"
+    if role == "soft_404" and h.status in (404, 410):
+        # The path does not exist and the server says so; a browser that is then sent on
+        # by a script to another page does not make the 404 a refusal.
+        return "not_found", f"a path that does not exist answers {h.status}"
     if role == "soft_404" and h.success and b.success:
         if b.not_found_text:
             return "error_page", "a path that does not exist answers 2xx; the page says not found"
@@ -164,6 +170,10 @@ def decide(role: str, h: Read, b: Read, *, listing_items: int = 0) -> tuple[str 
         return "block", f"both reads refused ({h.status}, {b.status})"
     if h.status in (500, 502, 504) and b.status in (500, 502, 504):
         return "error_page", f"both reads got a server error ({h.status}, {b.status})"
+    if h.status == 202 and h.text_length == 0 and b.content(role):
+        # 202 Accepted with nothing in it is a bot check's answer (AWS WAF's challenge
+        # action, for one); the browser ran the check and got the page.
+        return "challenge", "httpx got an empty 202, the browser passed a check to the content"
     if (
         role in ("home", "listing")
         and h.success
@@ -181,3 +191,63 @@ def decide(role: str, h: Read, b: Read, *, listing_items: int = 0) -> tuple[str 
 
 def accepted(truth: str, guard: str) -> bool:
     return guard in ACCEPTED.get(truth, frozenset())
+
+
+def review_key(host: str, role: str, h: dict[str, Any], b: dict[str, Any]) -> str:
+    """Stable id of an undecided pair: the same answer next week gets the same key."""
+    feats = h.get("features") or {}
+    parts = [
+        host,
+        role,
+        str(h.get("status")),
+        str(feats.get("title")),
+        str(b.get("status")),
+        str(b.get("title")),
+    ]
+    return hashlib.sha256("|".join(parts).encode()).hexdigest()[:12]
+
+
+def _read(rec: dict[str, Any], *, httpx_read: bool) -> Read:
+    feats = rec.get("features") or {}
+    marks = rec.get("battle_marks") or {}
+    return Read(
+        rec.get("status"),
+        rec.get("final"),
+        rec.get("text_length_battle", feats.get("text_length", 0))
+        if httpx_read
+        else rec.get("text_length", 0),
+        rec.get("items", 0),
+        feats.get("title") if httpx_read else rec.get("title"),
+        not_found_text=bool(marks.get("not_found_text")),
+        captcha=marks.get("captcha") or None,
+        challenge=marks.get("challenge") or None,
+    )
+
+
+def redecide(site: dict[str, Any]) -> int:
+    """Decide the truth of a recorded site again with this truth table; pages changed.
+
+    Reads only what the run recorded (statuses, final paths, text lengths, item counts,
+    titles and the battle's marks), so a stored run can be scored with a corrected table
+    and compared with a new run on the same terms.
+    """
+    changed = 0
+    listing_items = 0
+    for page in site["pages"]:
+        h, b = page.get("httpx"), page.get("browser")
+        if not h or b is None:
+            continue
+        if page["role"] == "listing":
+            listing_items = h.get("items", 0)
+        truth, rule = decide(
+            page["role"],
+            _read(h, httpx_read=True),
+            _read(b, httpx_read=False),
+            listing_items=listing_items,
+        )
+        if truth != page.get("truth"):
+            changed += 1
+        page["truth"], page["truth_rule"] = truth, rule
+        if truth is None and not page.get("review_key"):
+            page["review_key"] = review_key(site["host"], page["role"], h, b)
+    return changed

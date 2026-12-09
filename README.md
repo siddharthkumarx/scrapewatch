@@ -216,7 +216,7 @@ Run summaries and reports: [recipes/README.md](recipes/README.md).
 ## Battle-tested on real sites
 
 <p align="center">
-  <img src="docs/images/battle.svg" width="760" alt="Battle run of 9 Dec 2026 on 990 public sites: false alarms 0.4% (10 of 2296 pages that were fine), problems caught 69.1% (257 of 372 pages that were empty, refused or broken); 2,668 pages scored, rules 2026.12.0.">
+  <img src="docs/images/battle.svg" width="760" alt="Battle run of 9 Dec 2026 on 990 public sites: false alarms 0.4% (10 of 2301 pages that were fine), problems caught 71.4% (262 of 367 pages that were empty, refused or broken); 2,668 pages scored, rules 2026.12.0.">
 </p>
 
 Every Sunday a GitHub Actions run reads up to four public pages (the home page, the listing,
@@ -234,12 +234,12 @@ Run of 9 December 2026, rules 2026.12.0
 run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48306093842)); intervals
 are 95% Wilson intervals:
 
-- **False alarms: 0.4%** (95% upper bound 0.8%). 10 of 2,296 pages that were fine got a
+- **False alarms: 0.4%** (95% upper bound 0.8%). 10 of 2,301 pages that were fine got a
   problem label.
-- **Problems caught: 69.1%** (64.2–73.6%). 257 of 372 pages that were empty, refused or
-  broken got the right label (rate limits 126 of 126 (97–100%), empty pages 8 of 98
-  (4.2–15.3%, under 200 cases), captchas 68 of 72 (86.6–97.8%, under 200 cases), challenges
-  23 of 33 (52.7–82.6%, under 200 cases), blocks 24 of 25 (80.5–99.3%, under 200 cases),
+- **Problems caught: 71.4%** (66.6–75.8%). 262 of 367 pages that were empty, refused or
+  broken got the right label (rate limits 126 of 126 (97–100%), empty pages 8 of 93
+  (4.4–16.1%, under 200 cases), captchas 68 of 71 (88.3–98.6%, under 200 cases), challenges
+  28 of 34 (66.5–91.6%, under 200 cases), blocks 24 of 25 (80.5–99.3%, under 200 cases),
   error pages 6 of 13 (23.2–70.9%), redirects 0 of 3 (0–56.1%), login walls 2 of 2
   (34.2–100%)).
 - **Counted:** 2,668 pages scored on 990 of 1,000 sites reached; 7 pages wait for review, 27

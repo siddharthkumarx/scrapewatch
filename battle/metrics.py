@@ -8,7 +8,8 @@ Writes the private part to the vault (battle/vault.py): ``results/<id>/sites/<ho
 ``review/<id>/queue.json`` and ``review/<id>/pairs/<host>.yaml`` (the pairs with excerpts).
 Writes the public part to ``proof/runs/<id>.json``: the same metrics without anything per
 site (``public_view``). The metrics are staged and promoted through scrapewatch's own publish
-gate: a run that reached fewer than ``MIN_REACHED_SHARE`` of the listed sites is held, and then nothing is written (exit code 2). Output is counts only.
+gate: a run that reached fewer than ``MIN_REACHED_SHARE`` of the listed sites is held, and then
+nothing is written (exit code 2). Output is counts only.
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ import yaml
 import scrapewatch
 from battle import vault
 from battle.sites import CATEGORIES, load_sites
-from battle.truth import ACCEPTED, FINE, PROBLEMS, accepted
+from battle.truth import ACCEPTED, FINE, PROBLEMS, accepted, redecide
 from scrapewatch.checks.rules import DataRules
 from scrapewatch.config import Settings
 from scrapewatch.gate import PublishGate
@@ -357,6 +358,11 @@ def main() -> int:
     ap.add_argument(
         "--actions", default=None, help="JSON from battle.actions: the run's Actions minutes"
     )
+    ap.add_argument(
+        "--redecide",
+        action="store_true",
+        help="decide every truth again with the current truth table (a stored run)",
+    )
     args = ap.parse_args()
     vault.require()
     inp = Path(args.inp)
@@ -366,6 +372,9 @@ def main() -> int:
     skipped_terms = sum(1 for s in sl.skipped if s.reason.startswith("Terms"))
     files = sorted(inp.rglob("sites/*.json"))
     sites = [json.loads(f.read_text("utf-8")) for f in files]
+    redecided = sum(redecide(s) for s in sites) if args.redecide else 0
+    if args.redecide:
+        print(f"truth decided again on {redecided} pages")
     shards = [json.loads(f.read_text("utf-8")) for f in sorted(inp.rglob("shard-*.json"))]
     labels = load_labels(Path(args.labels) if args.labels else None)
     earlier: dict[str, Any] = {}
@@ -403,6 +412,7 @@ def main() -> int:
                 for p in s["pages"]
                 if p.get("review_key") in labels and p.get("truth") is None
             ),
+            **({"truth_redecided": redecided} if args.redecide else {}),
         },
         **metrics,
         "_reached_hosts": reached_hosts,
@@ -415,9 +425,12 @@ def main() -> int:
         return 2
     out.mkdir(parents=True, exist_ok=True)
     (out / "sites").mkdir(exist_ok=True)
-    for f in files:
-        if f.resolve() != (out / "sites" / f.name).resolve():
-            shutil.copyfile(f, out / "sites" / f.name)
+    for f, site in zip(files, sites, strict=True):
+        target = out / "sites" / f.name
+        if args.redecide:
+            target.write_text(json.dumps(site, indent=1) + "\n", "utf-8")
+        elif f.resolve() != target.resolve():
+            shutil.copyfile(f, target)
     published = Path(args.gate_dir) / "published" / "metrics.json"
     final = json.loads(published.read_text("utf-8")) | {"gate": metrics["gate"]}
     (out / "metrics.json").write_text(json.dumps(final, indent=1) + "\n", "utf-8")

@@ -22,7 +22,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import contextlib
-import hashlib
 import json
 import os
 import sys
@@ -61,7 +60,7 @@ from battle.text import (
     total_pages,
     visible_text,
 )
-from battle.truth import REFUSED, Read, decide
+from battle.truth import REFUSED, Read, decide, review_key
 from scrapewatch.config import Settings
 from scrapewatch.guard.classify import classify_features
 from scrapewatch.guard.features import extract_features, markers_for_fixture
@@ -389,20 +388,6 @@ class Reader:
             )
             n = max((linked or 1) + 1, pe.hint or 2)
         return pe.template.replace("{n}", str(n))
-
-
-def review_key(host: str, role: str, h: dict[str, Any], b: dict[str, Any]) -> str:
-    """Stable id of an undecided pair: the same answer next week gets the same key."""
-    feats = h.get("features") or {}
-    parts = [
-        host,
-        role,
-        str(h.get("status")),
-        str(feats.get("title")),
-        str(b.get("status")),
-        str(b.get("title")),
-    ]
-    return hashlib.sha256("|".join(parts).encode()).hexdigest()[:12]
 
 
 def review_entry(

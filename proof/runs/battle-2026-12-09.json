@@ -2,7 +2,7 @@
  "run": {
   "id": "battle-2026-12-09",
   "date": "2026-12-09",
-  "computed": "2026-12-09T13:10:49+00:00",
+  "computed": "2026-12-09T13:16:39+00:00",
   "scrapewatch_version": "0.1.0",
   "rules_version": "2026.12.0",
   "sites_built": "2026-12-09",
@@ -25,7 +25,8 @@
    "shards_lost": 0,
    "source": "GitHub Actions jobs API (started_at, completed_at)"
   },
-  "labels_applied": 83
+  "labels_applied": 69,
+  "truth_redecided": 24
  },
  "sites": {
   "listed": 1000,
@@ -112,16 +113,16 @@
     "reached": 200,
     "scored": 608,
     "false_alarms": 0,
-    "fine": 459,
+    "fine": 463,
     "false_alarm_ci95": [
      0.0,
-     0.0083
+     0.0082
     ],
     "caught": 103,
-    "problems": 149,
+    "problems": 145,
     "catch_ci95": [
-     0.6131,
-     0.7599
+     0.6318,
+     0.778
     ]
    },
    "practice": {
@@ -146,16 +147,16 @@
     "reached": 300,
     "scored": 574,
     "false_alarms": 2,
-    "fine": 440,
+    "fine": 441,
     "false_alarm_ci95": [
      0.0012,
      0.0164
     ],
     "caught": 122,
-    "problems": 134,
+    "problems": 133,
     "catch_ci95": [
-     0.85,
-     0.948
+     0.858,
+     0.9532
     ]
    },
    "public": {
@@ -168,11 +169,11 @@
      0.0031,
      0.0166
     ],
-    "caught": 10,
+    "caught": 15,
     "problems": 48,
     "catch_ci95": [
-     0.1173,
-     0.3426
+     0.1995,
+     0.4533
     ]
    }
   }
@@ -184,20 +185,20 @@
   "read": 2681,
   "scored": 2668,
   "skipped_robots": 27,
-  "truth_from_pair": 2588,
-  "truth_from_review": 80,
+  "truth_from_pair": 2602,
+  "truth_from_review": 66,
   "unreachable": 6,
   "skipped_terms": 1251
  },
  "cases": {
   "by_truth": {
    "block": 25,
-   "captcha": 72,
-   "challenge": 33,
-   "empty": 98,
+   "captcha": 71,
+   "challenge": 34,
+   "empty": 93,
    "error_page": 13,
    "login": 2,
-   "not_found": 797,
+   "not_found": 802,
    "ok": 1499,
    "rate_limit": 126,
    "redirect": 3
@@ -212,16 +213,16 @@
     "home": 48,
     "listing": 18,
     "past_end": 3,
-    "soft_404": 3
+    "soft_404": 2
    },
    "challenge": {
-    "home": 17,
+    "home": 22,
     "listing": 5,
     "past_end": 2,
-    "soft_404": 9
+    "soft_404": 5
    },
    "empty": {
-    "home": 9,
+    "home": 4,
     "past_end": 89
    },
    "error_page": {
@@ -235,7 +236,7 @@
    "not_found": {
     "listing": 2,
     "past_end": 125,
-    "soft_404": 670
+    "soft_404": 675
    },
    "ok": {
     "home": 709,
@@ -260,35 +261,35 @@
    "empty": 200,
    "fine": 2000
   },
-  "fine": 2296,
+  "fine": 2301,
   "short": {
    "block": {
     "have": 25,
     "wanted": 200
    },
    "challenge": {
-    "have": 33,
+    "have": 34,
     "wanted": 200
    },
    "captcha": {
-    "have": 72,
+    "have": 71,
     "wanted": 200
    },
    "empty": {
-    "have": 98,
+    "have": 93,
     "wanted": 200
    }
   }
  },
  "false_alarm": {
-  "rate": 0.0044,
+  "rate": 0.0043,
   "ci95": [
    0.0024,
    0.008
   ],
   "upper95": 0.008,
   "count": 10,
-  "base": 2296,
+  "base": 2301,
   "by_vendor": {
    "akamai": {
     "count": 0,
@@ -297,7 +298,7 @@
    },
    "cloudflare": {
     "count": 1,
-    "base": 979,
+    "base": 983,
     "rate": 0.001
    },
    "cloudfront": {
@@ -317,7 +318,7 @@
    },
    "human": {
     "count": 0,
-    "base": 5,
+    "base": 6,
     "rate": 0.0
    },
    "imperva": {
@@ -343,13 +344,13 @@
   }
  },
  "catch": {
-  "rate": 0.6909,
+  "rate": 0.7139,
   "ci95": [
-   0.6421,
-   0.7357
+   0.6656,
+   0.7577
   ],
-  "count": 257,
-  "base": 372,
+  "count": 262,
+  "base": 367,
   "by_label": {
    "block": {
     "caught": 24,
@@ -362,29 +363,29 @@
    },
    "captcha": {
     "caught": 68,
-    "base": 72,
-    "rate": 0.9444,
+    "base": 71,
+    "rate": 0.9577,
     "ci95": [
-     0.8657,
-     0.9782
+     0.883,
+     0.9855
     ]
    },
    "challenge": {
-    "caught": 23,
-    "base": 33,
-    "rate": 0.697,
+    "caught": 28,
+    "base": 34,
+    "rate": 0.8235,
     "ci95": [
-     0.5266,
-     0.8262
+     0.6649,
+     0.9165
     ]
    },
    "empty": {
     "caught": 8,
-    "base": 98,
-    "rate": 0.0816,
+    "base": 93,
+    "rate": 0.086,
     "ci95": [
-     0.0419,
-     0.1529
+     0.0442,
+     0.1607
     ]
    },
    "error_page": {
@@ -432,13 +433,13 @@
    },
    "cloudflare": {
     "caught": 174,
-    "base": 238,
-    "rate": 0.7311
+    "base": 234,
+    "rate": 0.7436
    },
    "cloudfront": {
-    "caught": 15,
+    "caught": 20,
     "base": 31,
-    "rate": 0.4839
+    "rate": 0.6452
    },
    "datadome": {
     "caught": 28,
@@ -452,8 +453,8 @@
    },
    "human": {
     "caught": 3,
-    "base": 4,
-    "rate": 0.75
+    "base": 3,
+    "rate": 1.0
    },
    "imperva": {
     "caught": 2,
@@ -487,15 +488,14 @@
    "block": 3,
    "captcha": 32,
    "challenge": 33,
-   "ok": 4
+   "ok": 3
   },
   "challenge": {
    "block": 5,
-   "challenge": 18,
-   "ok": 10
+   "challenge": 23,
+   "ok": 6
   },
   "empty": {
-   "challenge": 5,
    "consent": 1,
    "empty": 8,
    "ok": 84
@@ -513,7 +513,7 @@
    "consent": 5,
    "empty": 1,
    "error_page": 1,
-   "ok": 786,
+   "ok": 791,
    "unknown": 1
   },
   "ok": {
@@ -683,6 +683,6 @@
  },
  "review": {
   "queue": 7,
-  "disagreements": 125
+  "disagreements": 115
  }
 }

@@ -41,6 +41,10 @@ DEEP = Read(200, "https://shop.test/a/b", text_length=5000, items=24, title="Sho
         ),
         ("listing", PAGE, Read(403), {}, "ok"),
         ("soft_404", Read(404), Read(404), {}, "not_found"),
+        # a missing path answers 404; a script then sends the browser to the home page
+        ("soft_404", Read(404, text_length=0), PAGE, {}, "not_found"),
+        # an empty 202 (a bot check's answer) that the browser gets past
+        ("home", Read(202, text_length=0), PAGE, {}, "challenge"),
         (
             "soft_404",
             Read(200, "https://x.test/a/sw", 900, title="Shop"),
@@ -115,3 +119,31 @@ def test_vocabularies() -> None:
     assert not accepted("ok", "empty")
     assert accepted("not_found", "ok")
     assert not accepted("not_found", "block")
+
+
+def test_redecide_scores_a_stored_site_again() -> None:
+    from battle.truth import redecide
+
+    page = {"status": 200, "final": "/", "text_length": 5000, "items": 24, "title": "Shop"}
+    site = {
+        "host": "shop.test",
+        "pages": [
+            {
+                "role": "soft_404",
+                "httpx": {"status": 404, "final": "/zz", "features": {"title": "Not found"}},
+                "browser": page,
+                "truth": "challenge",
+                "truth_rule": "httpx got 404, the browser got the content",
+            },
+            {
+                "role": "home",
+                "httpx": {"status": 202, "final": "/", "text_length_battle": 0, "items": 0},
+                "browser": page,
+                "truth": "empty",
+            },
+            {"role": "listing", "httpx": None, "browser": None, "truth": None},
+        ],
+    }
+    assert redecide(site) == 2
+    assert [p["truth"] for p in site["pages"]] == ["not_found", "challenge", None]
+    assert site["pages"][2].get("review_key") is None
