@@ -260,6 +260,7 @@ class Reader:
         chrome_b: set[str] = set()
         listing_items = 0
         listing_body = ""
+        listing: tuple[Read, Read] | None = None
         with scrapewatch.watch(f"battle-{host}", settings=settings, integration="httpx") as w:
             async with httpx.AsyncClient(
                 headers={"user-agent": USER_AGENT},
@@ -343,6 +344,7 @@ class Reader:
                         not_found_text=bool(hmarks["not_found_text"]),
                         captcha=hmarks["captcha"] or None,
                         challenge=hmarks["challenge"] or None,
+                        items_raw=len(hids),
                     )
                     b = Read(
                         brec.get("status"),
@@ -353,8 +355,11 @@ class Reader:
                         not_found_text=bool(bmarks["not_found_text"]),
                         captcha=bmarks["captcha"] or None,
                         challenge=bmarks["challenge"] or None,
+                        items_raw=len(bids),
                     )
-                    truth, rule = decide(role, h, b, listing_items=listing_items)
+                    if role == "listing":
+                        listing = (h, b)
+                    truth, rule = decide(role, h, b, listing_items=listing_items, listing=listing)
                     page.truth, page.truth_rule = truth, rule
                     if truth is None:
                         page.review_key = review_key(host, role, hrec, brec)

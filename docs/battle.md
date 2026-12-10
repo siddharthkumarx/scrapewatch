@@ -159,22 +159,35 @@ means status 2xx, at least 200 visible characters, and, for a listing, at least 
 | 3 | any | 401 | any | `login` |
 | 4 | any | ends on a login path | ends on a login path, or no answer | `login` |
 | 5 | any | 404 or 410 | 404 or 410 | `not_found` |
-| 6 | soft-404 | 2xx | 2xx, says not found | `error_page` |
-| 7 | soft-404 | 2xx, ends on the front page | 2xx, ends on the front page | `redirect` |
-| 8 | soft-404 | content | content | review |
-| 9 | past the end | 2xx, no items | 2xx, no items (listing had 3 or more) | `empty` |
-| 10 | past the end | 2xx, no items | 2xx, no items (listing had fewer than 3) | review |
-| 11 | past the end | 2xx, items | 2xx, items | `ok` |
-| 12 | any | content | content | `ok` |
-| 13 | home | 2xx, 100+ characters | 2xx, same title, 100+ characters | `ok` |
-| 14 | any | no content (refused, or showing it) | no content, a captcha widget | `captcha` |
-| 15 | any | 4xx or 5xx | content | `challenge` |
-| 16 | any | no content (refused, or running it) | no content, a bot-check script | `challenge` |
-| 17 | any | refused | refused | `block` |
-| 18 | any | 500, 502 or 504 | 500, 502 or 504 | `error_page` |
-| 19 | home or listing | 2xx, no items, under 200 characters | content with items | `empty` (an app shell: only scripts fill it in) |
-| 20 | any | content, 1,000+ characters | refused, or no answer | `ok` |
-| 21 | any | anything else | | review |
+| 6 | any | another 4xx, not refused, says not found | the same status, says not found | `not_found` |
+| 7 | soft-404 | 2xx | 2xx, says not found | `error_page` |
+| 8 | soft-404 | 2xx, ends on the front page | 2xx, ends on the front page | `redirect` |
+| 9 | soft-404 | content | content | review |
+| 10 | past the end | 2xx, no items, but the listing's first page again | the same | `ok` |
+| 11 | past the end | 2xx, no items | 2xx, no items (listing had 3 or more) | `empty` |
+| 12 | past the end | 2xx, no items | 2xx, no items (listing had fewer than 3) | review |
+| 13 | past the end | 2xx, items | 2xx, items | `ok` |
+| 14 | any | content | content | `ok` |
+| 15 | home | 2xx, 100+ characters | 2xx, same title, 100+ characters | `ok` |
+| 16 | any | no page of its own (refused, showing it, or no content) | no content, a captcha widget | `captcha` |
+| 17 | any | 4xx or 5xx | content | `challenge` |
+| 18 | any | no page of its own (refused, running it, or no content) | no content, a bot-check script | `challenge` |
+| 19 | any | refused | refused | `block` |
+| 20 | any | 500, 502 or 504 | 500, 502 or 504 | `error_page` |
+| 21 | home or listing | 2xx, no items, under 200 characters | content with items | `empty` (an app shell: only scripts fill it in) |
+| 22 | any | content, 1,000+ characters | refused, or no answer | `ok` |
+| 23 | home or listing | a full page | refused | `ok` |
+| 24 | any | anything else | | review |
+
+"Another 4xx" (row 6) is a status from 400 to 499 that is not a refusal (such as 400 or
+422), both reads getting the same one and both saying the page does not exist; a bot-check
+script the site embeds in every page does not make such a page a refusal. "The listing's first
+page again" (row 10) means the same number of items as the listing's first page before the
+items a store's menus also show are left out (at least 3), and visible text within 2% of
+that page's, in each read: the page number past the end is ignored and page 1 is served.
+"A full page" (rows 16, 18 and 23) is a 2xx read with at least 1,000 visible characters and no
+captcha widget or bot-check script of its own: when only the browser meets a check, the
+scored read was not refused, so the page is not a captcha or a challenge for it.
 
 The truth never reads scrapewatch's label or features: only statuses, final URLs, visible
 text, titles and item counts that the battle measures itself (`battle/text.py`).

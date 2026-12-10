@@ -11,6 +11,8 @@ from battle.truth import ACCEPTED, FINE, PROBLEMS, TRUTH_LABELS, Read, accepted,
 PAGE = Read(200, "https://shop.test/", text_length=5000, items=24, title="Shop")
 NONE = Read(None)
 DEEP = Read(200, "https://shop.test/a/b", text_length=5000, items=24, title="Shop")
+LIST_H = Read(200, text_length=6394, items=37, items_raw=37, title="Products")
+LIST_B = Read(200, text_length=1675, items=37, items_raw=37, title="Products")
 
 
 @pytest.mark.parametrize(
@@ -86,9 +88,51 @@ DEEP = Read(200, "https://shop.test/a/b", text_length=5000, items=24, title="Sho
             {},
             "login",
         ),
+        # past the end, the page is the listing again: its items were left out as menus
+        # because the store's 404 page links them too, but text and raw count are page 1's
+        (
+            "past_end",
+            Read(200, text_length=6400, items=0, items_raw=37),
+            Read(200, text_length=1675, items=0, items_raw=37),
+            {"listing_items": 37, "listing": (LIST_H, LIST_B)},
+            "ok",
+        ),
+        # the same raw count but much less text: the grid is empty, the menus remain
+        (
+            "past_end",
+            Read(200, text_length=3400, items=0, items_raw=37),
+            Read(200, text_length=900, items=0, items_raw=37),
+            {"listing_items": 37, "listing": (LIST_H, LIST_B)},
+            "empty",
+        ),
+        # httpx got the site's full page; only the browser met a captcha
+        (
+            "listing",
+            Read(200, text_length=24000, items=0, title="Jobs"),
+            Read(403, text_length=266, captcha="turnstile", challenge="cloudflare"),
+            {},
+            "ok",
+        ),
+        # httpx shows the captcha itself: still a captcha
+        (
+            "listing",
+            Read(200, text_length=24000, captcha="turnstile"),
+            Read(403, text_length=266, captcha="turnstile"),
+            {},
+            "captcha",
+        ),
+        # a page that does not exist answers 422 to both reads, both say so; the site's
+        # bot-check script on every page does not make it a refusal
+        (
+            "past_end",
+            Read(422, text_length=1959, items=1, not_found_text=True, challenge="aws"),
+            Read(422, text_length=1342, items=1, not_found_text=True, challenge="aws"),
+            {"listing_items": 20},
+            "not_found",
+        ),
     ],
 )
-def test_decided(role: str, h: Read, b: Read, kw: dict[str, int], truth: str) -> None:
+def test_decided(role: str, h: Read, b: Read, kw: dict[str, Any], truth: str) -> None:
     label, rule = decide(role, h, b, **kw)
     assert label == truth, rule
 
@@ -106,7 +150,7 @@ def test_decided(role: str, h: Read, b: Read, kw: dict[str, int], truth: str) ->
         ("home", Read(200, text_length=300), Read(403), {}),
     ],
 )
-def test_undecided_pairs_go_to_review(role: str, h: Read, b: Read, kw: dict[str, int]) -> None:
+def test_undecided_pairs_go_to_review(role: str, h: Read, b: Read, kw: dict[str, Any]) -> None:
     label, rule = decide(role, h, b, **kw)
     assert label is None
     assert rule
