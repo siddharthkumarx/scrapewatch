@@ -252,6 +252,14 @@ are 95% Wilson intervals:
   empty pages 8 of 93 (4.4–16.1%), redirects 0 of 3 (0–56.1%). The problem pages differ from
   run to run, so the runs compare label by label: [docs/battle.md](docs/battle.md#runs) and
   [proof/](proof/).
+- **The same run re-scored with rules 2026.12.2:** its stored features labelled again and
+  its truths decided again with the newer rules and truth table, no page read again
+  ([`proof/rescored/battle-2026-12-09-r2.json`](proof/rescored/battle-2026-12-09-r2.json); a
+  re-scored stored run, not a new run): false alarms 0.04% (1 of 2,347; 95% upper bound
+  0.2%), problems caught 73.9% (264 of 357; 69.2–78.2%). With the listing's item count
+  given, as a user who knows the listing sets it (the configured mode): problems caught
+  96.4% (344 of 357; 93.9–97.9%), false alarms 0.04% (1 of 2,347). Label by label:
+  [docs/battle.md](docs/battle.md#re-scored-stored-runs).
 
 ## Benchmarks on public practice sites
 

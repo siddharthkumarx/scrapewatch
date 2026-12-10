@@ -145,3 +145,41 @@ def test_wilson_interval() -> None:
     low, high = wilson(88, 145)  # type: ignore[misc]
     assert low < 88 / 145 < high
     assert wilson(10, 10)[1] == 1.0  # type: ignore[index]
+
+
+def test_configured_mode_is_scored_beside_the_guard() -> None:
+    from battle.metrics import configured_label, selector_items
+
+    listing = page("listing", "ok", "ok", items=20)
+    listing["browser"]["items"] = 20
+    listing["httpx"] |= {"items_raw": 20, "text_length_battle": 5000}
+    first = listing["httpx"]
+    empty_past_end = page("past_end", "empty", "ok")
+    empty_past_end["httpx"] |= {"items_raw": 4, "text_length_battle": 1200}
+    # the listing's first page again: the store's menus filter left out the grid
+    repeat = page("past_end", "ok", "ok")
+    repeat["httpx"] |= {"items_raw": 20, "text_length_battle": 5050}
+    assert selector_items(repeat["httpx"], first) == 20
+    assert selector_items(empty_past_end["httpx"], first) == 0
+    assert configured_label("past_end", "ok", empty_past_end["httpx"], 20, first) == "empty"
+    assert configured_label("past_end", "ok", repeat["httpx"], 20, first) == "ok"
+    # no expectation without items in the browser's read of the first listing page
+    assert configured_label("past_end", "ok", empty_past_end["httpx"], 0, first) == "ok"
+    # the guard's own problem labels stand; home pages are never configured
+    assert configured_label("past_end", "block", empty_past_end["httpx"], 20, first) == "block"
+    assert configured_label("home", "ok", empty_past_end["httpx"], 20, first) == "ok"
+
+    sites = [{"host": "a.test", "category": "shopify", "pages": [listing, empty_past_end, repeat]}]
+    m = compute(sites, {}, listed=1, skipped_terms=0)
+    assert m["catch"]["count"] == 0  # the guard alone misses the empty page
+    conf = m["configured"]
+    assert conf["pages_with_expectation"] == 3
+    assert conf["catch"]["by_label"]["empty"] == {
+        "caught": 1,
+        "base": 1,
+        "rate": 1.0,
+        "ci95": wilson(1, 1),
+    }
+    assert conf["false_alarm"]["count"] == 0
+    assert conf["false_alarm"]["base"] == m["false_alarm"]["base"] == 2
+    assert "configured" in public_view(m)

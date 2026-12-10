@@ -18,6 +18,19 @@ its 95% upper bound. The same rows, with every count, are in
 | [2026-12-09](../proof/runs/battle-2026-12-09.json) (battle-2026-12-09) | 2026.12.0 | 990 of 1,000 | 2,668 | 0.4% (10 of 2,301; at most 0.8%) | 71.4% (262 of 367; 66.6–75.8%) | blocks 24 of 25 (80.5–99.3%); challenges 28 of 34 (66.5–91.6%); captchas 68 of 71 (88.3–98.6%); rate limits 126 of 126 (97–100%); empty pages 8 of 93 (4.4–16.1%); error pages 6 of 13 (23.2–70.9%); login walls 2 of 2 (34.2–100%); redirects 0 of 3 (0–56.1%) | 171.6 |
 | [2026-12-09](../proof/runs/battle-2026-12-09-r2.json) (battle-2026-12-09-r2) | 2026.12.1 | 989 of 1,000 | 2,695 | 0.04% (1 of 2,335; at most 0.2%) | 71.7% (258 of 360; 66.8–76.1%) | blocks 25 of 26 (81.1–99.3%); challenges 27 of 28 (82.3–99.4%); captchas 68 of 71 (88.3–98.6%); rate limits 122 of 122 (97–100%); empty pages 8 of 96 (4.3–15.6%); error pages 6 of 12 (25.4–74.6%); login walls 2 of 2 (34.2–100%); redirects 0 of 3 (0–56.1%) | 181.9 |
 
+## Re-scored stored runs
+
+A re-scored stored run is a committed run scored again from the features it stored,
+with newer rules and truth table (`python -m battle.metrics --rescore`). No page is
+read again, so it is not a new battle run; the run's own file above stays as it was
+published. The configured mode gives the guard the listing's item count, as a user
+who knows the listing sets it ([docs/battle.md](../docs/battle.md#scoring)).
+
+| Run | Rules: published, re-scored | Pages scored | False alarms (95% upper bound) | Problems caught (95% interval) | Configured mode: caught (95% interval) | Labels, truths changed |
+|---|---|---|---|---|---|---|
+| [2026-12-09](../proof/rescored/battle-2026-12-09.json) (battle-2026-12-09) | 2026.12.0, 2026.12.2 | 2,675 | 0.1% (3 of 2,312; at most 0.4%) | 75.2% (273 of 363; 70.5–79.4%) | 96.4% (350 of 363; 94–97.9%) | 22, 13 |
+| [2026-12-09](../proof/rescored/battle-2026-12-09-r2.json) (battle-2026-12-09-r2) | 2026.12.1, 2026.12.2 | 2,704 | 0.04% (1 of 2,347; at most 0.2%) | 73.9% (264 of 357; 69.2–78.2%) | 96.4% (344 of 357; 93.9–97.9%) | 6, 14 |
+
 ## Cases in the newest run (2026-12-09, battle-2026-12-09-r2)
 
 Each case is a page whose truth two independent reads decided, or a person labelled

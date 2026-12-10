@@ -229,6 +229,22 @@ A label is right when it is one the truth accepts:
   were truly fine and labelled `ok`.
 - Counts: sites listed, reached and skipped by Terms; pages planned, read, skipped by
   robots.txt, not read after a refusal, unreachable, in review, and scored.
+- **Configured mode, a second number beside the guard's.** A page past the end of a store
+  usually looks like any other page of the site: its title, menus, footer and text are all
+  there, and only the item grid is missing. Nothing in one plain response says "this should
+  have had items", so the guard alone, unconfigured, cannot know it. A real user does know:
+  they scrape the listing because it has items, and they tell their scraper what an item
+  is. The configured mode scores that user: on a site where the browser's read of the
+  first listing page counted items (the listing's expected item count), a listing page or
+  the page past its end that answers 2xx with none of the site's items is labelled `empty`;
+  every other label is the guard's own. A page that repeats the first listing page (the
+  same raw item count and text within 2%) keeps its items. It is published as
+  `configured` in `metrics.json`, with its own false-alarm and catch rates and intervals,
+  always beside the unconfigured numbers, which stay the headline. Two limits, said
+  plainly: the item count it uses is the battle's own (the same count the truth table
+  reads), so this number is an upper bound for a user whose item selector is as good as
+  the battle's; and scrapewatch's guard takes no item selector today, so the mode measures
+  what a user's record checks give together with the guard, not the guard alone.
 
 ## Review queue
 
@@ -277,6 +293,16 @@ To rebuild a run's metrics after labelling the queue, without reading the sites 
 vault checked out): `python -m battle.metrics --in vault/<repository>/results/<run> --id <run>
 --date <date>`.
 
+To score a stored run with newer rules and truth table, again without reading a site: add
+`--rescore`. Every page's stored features are labelled again with the bundled rules and its
+truth decided again; the result goes to the vault (`results/<run>/rescored-<rules>/`) and to
+`proof/rescored/<run>.json`, and the run's own files stay as they were published. Two
+things cannot be scored again this way: a rule that matches the page body (the run stores
+features, not bodies) keeps the label it gave when it ran if the same pattern is still in
+the same rule, and decoding (a page decoded differently now) keeps its stored text counts.
+A re-scored stored run is never called a battle run: the next weekly run is the fresh
+measurement.
+
 ## Improvement loop
 
 For every false alarm and every miss: add or fix a guard rule that names a vendor signal or
@@ -295,6 +321,59 @@ when this table and the committed runs differ.
 | [battle-2026-12-08-r2](../proof/runs/battle-2026-12-08-r2.json) | 2026.12.0 | 292 of 293 | 790 | 0% (0 of 645) | 60.7% (88 of 145) | 5 of 61 | 4 of 4 | 66 | 4 |
 | [battle-2026-12-09](../proof/runs/battle-2026-12-09.json) | 2026.12.0 | 990 of 1000 | 2,668 | 0.4% (10 of 2,301) | 71.4% (262 of 367) | 8 of 93 | 0 of 3 | 126 | 7 |
 | [battle-2026-12-09-r2](../proof/runs/battle-2026-12-09-r2.json) | 2026.12.1 | 989 of 1000 | 2,695 | 0.04% (1 of 2,335) | 71.7% (258 of 360) | 8 of 96 | 0 of 3 | 122 | 9 |
+
+### Re-scored stored runs
+
+Written by `scripts/visuals/battle_visual.py` from `proof/rescored/` and `proof/runs/`;
+a test fails when this section and the committed files differ. A re-scored stored run is
+a weekly run scored again from the features it stored, with newer rules and truth table
+(`python -m battle.metrics --rescore`): no page is read again, so it is not a new battle
+run, and the run's own file stays as it was published.
+
+#### battle-2026-12-09: rules 2026.12.0, re-scored with 2026.12.2
+
+As published: [`proof/runs/battle-2026-12-09.json`](../proof/runs/battle-2026-12-09.json).
+Re-scored:
+[`proof/rescored/battle-2026-12-09.json`](../proof/rescored/battle-2026-12-09.json), 22
+labels and 13 truths changed, 0 pages read. Intervals are 95% Wilson intervals.
+
+| | As published (2026.12.0) | Re-scored (2026.12.2) | Re-scored, configured mode |
+|---|---|---|---|
+| Pages scored | 2,668 | 2,675 | 2,675 |
+| False alarms | 10 of 2,301 (0.4%, upper bound 0.8%) | 3 of 2,312 (0.1%, upper bound 0.4%) | 3 of 2,312 (0.1%, upper bound 0.4%) |
+| Problems caught | 262 of 367 (71.4%, 66.6–75.8%) | 273 of 363 (75.2%, 70.5–79.4%) | 350 of 363 (96.4%, 94–97.9%) |
+| Empty pages caught | 8 of 93 (4.4–16.1%) | 10 of 93 (5.9–18.7%) | 87 of 93 (86.6–97%) |
+| Error pages caught | 6 of 13 (23.2–70.9%) | 10 of 13 (49.7–91.8%) | 10 of 13 (49.7–91.8%) |
+| Challenges caught | 28 of 34 (66.5–91.6%) | 33 of 33 (89.6–100%) | 33 of 33 (89.6–100%) |
+| Blocks caught | 24 of 25 (80.5–99.3%) | 24 of 25 (80.5–99.3%) | 24 of 25 (80.5–99.3%) |
+| Captchas caught | 68 of 71 (88.3–98.6%) | 68 of 68 (94.7–100%) | 68 of 68 (94.7–100%) |
+| Rate limits caught | 126 of 126 (97–100%) | 126 of 126 (97–100%) | 126 of 126 (97–100%) |
+| Login walls caught | 2 of 2 (34.2–100%) | 2 of 2 (34.2–100%) | 2 of 2 (34.2–100%) |
+| Redirects caught | 0 of 3 (0–56.1%) | 0 of 3 (0–56.1%) | 0 of 3 (0–56.1%) |
+| In review | 7 | 0 | 0 |
+
+#### battle-2026-12-09-r2: rules 2026.12.1, re-scored with 2026.12.2
+
+As published:
+[`proof/runs/battle-2026-12-09-r2.json`](../proof/runs/battle-2026-12-09-r2.json).
+Re-scored:
+[`proof/rescored/battle-2026-12-09-r2.json`](../proof/rescored/battle-2026-12-09-r2.json), 6
+labels and 14 truths changed, 0 pages read. Intervals are 95% Wilson intervals.
+
+| | As published (2026.12.1) | Re-scored (2026.12.2) | Re-scored, configured mode |
+|---|---|---|---|
+| Pages scored | 2,695 | 2,704 | 2,704 |
+| False alarms | 1 of 2,335 (0.04%, upper bound 0.2%) | 1 of 2,347 (0.04%, upper bound 0.2%) | 1 of 2,347 (0.04%, upper bound 0.2%) |
+| Problems caught | 258 of 360 (71.7%, 66.8–76.1%) | 264 of 357 (73.9%, 69.2–78.2%) | 344 of 357 (96.4%, 93.9–97.9%) |
+| Empty pages caught | 8 of 96 (4.3–15.6%) | 10 of 96 (5.8–18.1%) | 90 of 96 (87–97.1%) |
+| Error pages caught | 6 of 12 (25.4–74.6%) | 10 of 13 (49.7–91.8%) | 10 of 13 (49.7–91.8%) |
+| Challenges caught | 27 of 28 (82.3–99.4%) | 27 of 27 (87.5–100%) | 27 of 27 (87.5–100%) |
+| Blocks caught | 25 of 26 (81.1–99.3%) | 25 of 26 (81.1–99.3%) | 25 of 26 (81.1–99.3%) |
+| Captchas caught | 68 of 71 (88.3–98.6%) | 68 of 68 (94.7–100%) | 68 of 68 (94.7–100%) |
+| Rate limits caught | 122 of 122 (97–100%) | 122 of 122 (97–100%) | 122 of 122 (97–100%) |
+| Login walls caught | 2 of 2 (34.2–100%) | 2 of 2 (34.2–100%) | 2 of 2 (34.2–100%) |
+| Redirects caught | 0 of 3 (0–56.1%) | 0 of 3 (0–56.1%) | 0 of 3 (0–56.1%) |
+| In review | 9 | 0 | 0 |
 
 ### First loop: rules 2026.11.0 to 2026.12.0
 

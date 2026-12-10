@@ -167,6 +167,7 @@ def readme(rows: list[dict[str, Any]], latest: dict[str, Any]) -> str:
             f"{interval(r['catch_low95'], r['catch_high95'])}) "
             f"| {label_cell(r)} | {minutes} |"
         )
+    lines += rescored_lines()
     m = bv.load(ROOT / latest["results"])
     by_truth = (m.get("cases") or {}).get("by_truth") or {
         k: v["base"] for k, v in m["catch"]["by_label"].items()
@@ -190,6 +191,51 @@ def readme(rows: list[dict[str, Any]], latest: dict[str, Any]) -> str:
         note = "enough" if have >= want else f"under {want:,}: {want - have:,} short"
         lines.append(f"| {name} | {have:,} | {want:,} | {note} |")
     return "\n".join(lines) + "\n"
+
+
+def rescored_lines() -> list[str]:
+    """The re-scored stored runs: a run's stored features scored again, no page read again."""
+    found = [p for p in bv.rescored() if (bv.RESULTS / p.name).is_file()]
+    if not found:
+        return []
+    lines = [
+        "",
+        "## Re-scored stored runs",
+        "",
+        "A re-scored stored run is a committed run scored again from the features it stored,",
+        "with newer rules and truth table (`python -m battle.metrics --rescore`). No page is",
+        "read again, so it is not a new battle run; the run's own file above stays as it was",
+        "published. The configured mode gives the guard the listing's item count, as a user",
+        "who knows the listing sets it ([docs/battle.md](../docs/battle.md#scoring)).",
+        "",
+        "| Run | Rules: published, re-scored | Pages scored | False alarms (95% upper bound) "
+        "| Problems caught (95% interval) | Configured mode: caught (95% interval) "
+        "| Labels, truths changed |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for again in found:
+        a, b = bv.load(bv.RESULTS / again.name), bv.load(again)
+        fa, c, conf = b["false_alarm"], b["catch"], b.get("configured")
+        info = b["run"].get("rescored") or {}
+        upper = (bv.wilson(fa["count"], fa["base"]) or (0, 0))[1]
+        configured = (
+            f"{pct(conf['catch']['count'] / conf['catch']['base'])} ({conf['catch']['count']} of "
+            f"{conf['catch']['base']:,}; {bv.ci(conf['catch']['count'], conf['catch']['base'])})"
+            if conf
+            else "not scored"
+        )
+        rel = again.relative_to(ROOT).as_posix()
+        lines.append(
+            f"| [{b['run']['date']}](../{rel}) ({b['run']['id']}) "
+            f"| {a['run']['rules_version']}, {b['run']['rules_version']} "
+            f"| {b['pages']['scored']:,} "
+            f"| {pct(fa['rate'])} ({fa['count']} of {fa['base']:,}; at most {pct(upper)}) "
+            f"| {pct(c['count'] / c['base'])} ({c['count']} of {c['base']:,}; "
+            f"{bv.ci(c['count'], c['base'])}) "
+            f"| {configured} "
+            f"| {info.get('labels_changed', 0)}, {info.get('truth_changed', 0)} |"
+        )
+    return lines
 
 
 def trend_alt(rows: list[dict[str, Any]]) -> str:

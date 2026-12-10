@@ -43,7 +43,23 @@ def test_battle_svg_describes_the_newest_run() -> None:
 
 def test_docs_battle_table_lists_every_run() -> None:
     doc = bv.DOC.read_text("utf-8")
-    assert doc == bv.docs_text(doc, bv.history_table(bv.runs()))
+    assert doc == bv.docs_text(doc, bv.history_table(bv.runs()), bv.rescored_section(bv.rescored()))
+
+
+def test_rescored_runs_sit_beside_the_published_numbers() -> None:
+    doc = bv.DOC.read_text("utf-8")
+    proof_readme = (ROOT / "proof" / "README.md").read_text("utf-8")
+    for again in bv.rescored():
+        published = bv.load(bv.RESULTS / again.name)
+        b = bv.load(again)
+        assert b["run"]["rescored"]["pages_read"] == 0
+        assert published["run"]["rules_version"] != b["run"]["rules_version"]
+        heading = (
+            f"#### {published['run']['id']}: rules {published['run']['rules_version']}, "
+            f"re-scored with {b['run']['rules_version']}"
+        )
+        assert heading in doc
+        assert f"({b['run']['id']})" in proof_readme.split("## Re-scored stored runs", 1)[1]
 
 
 def test_proof_table_and_csv_are_what_the_runs_say() -> None:

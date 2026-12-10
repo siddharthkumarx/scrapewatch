@@ -28,14 +28,16 @@ import yaml
 
 import scrapewatch
 from battle import vault
+from battle.rescore import reclassify
 from battle.sites import CATEGORIES, load_sites
-from battle.truth import ACCEPTED, FINE, PROBLEMS, accepted, redecide
+from battle.truth import ACCEPTED, FINE, PROBLEMS, REPEAT_TEXT_SHARE, accepted, redecide
 from scrapewatch.checks.rules import DataRules
 from scrapewatch.config import Settings
 from scrapewatch.gate import PublishGate
 from scrapewatch.guard.rules import bundled_rules
 
 PUBLIC_RUNS = vault.ROOT / "proof" / "runs"
+PUBLIC_RESCORED = vault.ROOT / "proof" / "rescored"
 # Keys of the full metrics that name sites or quote pages: private, never in proof/runs/.
 PRIVATE_KEYS = ("review_queue", "disagreements")
 MIN_REACHED_SHARE = 0.7  # of the listed sites, or the run is held
@@ -80,6 +82,94 @@ def wilson(n: int, d: int, z: float = Z95) -> list[float] | None:
     return [round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4)]
 
 
+# The configured mode (docs/battle.md, "Scoring"): what a user who gives scrapewatch the
+# listing's item selector, and expects every listing page to show at least one item, is told.
+CONFIGURED_ROLES = ("listing", "past_end")
+CONFIGURED_WHAT = (
+    "a listing page or the page past its end that answers 2xx with no item of the site's "
+    "item pattern is labelled empty, on sites where the browser's read of the first listing "
+    "page counted items; every other label is the guard's"
+)
+
+
+def expected_items(site: dict[str, Any]) -> int:
+    """The items the browser counted on the site's first listing page in this run (0: none)."""
+    for p in site["pages"]:
+        if p["role"] == "listing" and p.get("browser"):
+            return int(p["browser"].get("items") or 0)
+    return 0
+
+
+def first_listing(site: dict[str, Any]) -> dict[str, Any] | None:
+    """The httpx read of the site's first listing page in this run."""
+    for p in site["pages"]:
+        if p["role"] == "listing" and p.get("httpx"):
+            return dict(p["httpx"])
+    return None
+
+
+def selector_items(h: dict[str, Any], first: dict[str, Any] | None) -> int:
+    """The items a selector for the listing's grid finds in an httpx read.
+
+    The battle's count past the end leaves out the items a store's 404 page also links (its
+    menus); when the page is the listing's first page again (the same raw count and text),
+    that leaves out the grid too, and a selector would count the first page's items.
+    """
+    n = int(h.get("items") or 0)
+    if n or first is None:
+        return n
+    raw, first_raw = h.get("items_raw"), first.get("items_raw")
+    text, first_text = h.get("text_length_battle") or 0, first.get("text_length_battle") or 0
+    if raw and raw == first_raw and abs(text - first_text) <= REPEAT_TEXT_SHARE * first_text:
+        return int(raw)
+    return 0
+
+
+def configured_label(
+    role: str, guard: str, h: dict[str, Any], expected: int, first: dict[str, Any] | None = None
+) -> str:
+    """The label of the configured mode: the guard's, or empty when no expected item shows."""
+    status = h.get("status")
+    if (
+        role in CONFIGURED_ROLES
+        and expected >= 1
+        and guard == "ok"
+        and status is not None
+        and 200 <= status < 300
+        and selector_items(h, first) == 0
+    ):
+        return "empty"
+    return guard
+
+
+def _mode(fa: int, fa_base: int, caught: Counter[str], base: Counter[str]) -> dict[str, Any]:
+    fa_ci = wilson(fa, fa_base)
+    return {
+        "false_alarm": {
+            "rate": rate(fa, fa_base),
+            "ci95": fa_ci,
+            "upper95": fa_ci[1] if fa_ci else None,
+            "count": fa,
+            "base": fa_base,
+        },
+        "catch": {
+            "rate": rate(sum(caught.values()), sum(base.values())),
+            "ci95": wilson(sum(caught.values()), sum(base.values())),
+            "count": sum(caught.values()),
+            "base": sum(base.values()),
+            "by_label": {
+                k: {
+                    "caught": caught[k],
+                    "base": n,
+                    "rate": rate(caught[k], n),
+                    "ci95": wilson(caught[k], n),
+                }
+                for k, n in sorted(base.items())
+            },
+        },
+    }
+
+
 def compute(
     sites: list[dict[str, Any]], labels: dict[str, dict[str, Any]], listed: int, skipped_terms: int
 ) -> dict[str, Any]:
@@ -114,7 +204,12 @@ def compute(
     disagreements = []
     review = []
     reached = 0
+    c_fa = 0
+    c_caught = Counter[str]()
+    c_pages = 0
     for s in sites:
+        expected = expected_items(s)
+        first = first_listing(s)
         cat = s["category"]
         tier = s.get("tier") or "public"
         planned = int(s.get("planned") or 3)
@@ -167,6 +262,13 @@ def compute(
             by_tier[tier]["scored"] += 1
             vendor = p.get("edge") or "none"
             good = accepted(truth, guard)
+            conf = configured_label(p["role"], guard, h, expected, first)
+            c_pages += p["role"] in CONFIGURED_ROLES and expected >= 1
+            c_good = accepted(truth, conf)
+            if truth in FINE and not c_good:
+                c_fa += 1
+            elif truth in PROBLEMS and c_good:
+                c_caught[truth] += 1
             if truth in FINE:
                 fa_base += 1
                 v_fa_base[vendor] += 1
@@ -285,6 +387,11 @@ def compute(
             },
         },
         "confusion": {t: dict(sorted(c.items())) for t, c in sorted(confusion.items())},
+        "configured": {
+            "what": CONFIGURED_WHAT,
+            "pages_with_expectation": c_pages,
+            **_mode(c_fa, fa_base, c_caught, base),
+        },
         "cost": {"prices_usd_per_gb_assumed": PRICES, "by_category": cost},
         "review_queue": review,
         "disagreements": disagreements,
@@ -363,7 +470,23 @@ def main() -> int:
         action="store_true",
         help="decide every truth again with the current truth table (a stored run)",
     )
+    ap.add_argument(
+        "--rescore",
+        action="store_true",
+        help=(
+            "score a stored run again with the current rules and truth table, reading no page: "
+            "written beside the run (results/<id>/rescored-<rules>/, proof/rescored/<id>.json), "
+            "never over it"
+        ),
+    )
+    ap.add_argument(
+        "--rescored-public",
+        default=str(PUBLIC_RESCORED),
+        help="folder of the public re-scored files",
+    )
     args = ap.parse_args()
+    if args.rescore:
+        args.redecide = True
     vault.require()
     inp = Path(args.inp)
     out = vault.results_dir() / args.id
@@ -372,7 +495,11 @@ def main() -> int:
     skipped_terms = sum(1 for s in sl.skipped if s.reason.startswith("Terms"))
     files = sorted(inp.rglob("sites/*.json"))
     sites = [json.loads(f.read_text("utf-8")) for f in files]
+    rules = bundled_rules()
+    relabelled = sum(reclassify(s, rules) for s in sites) if args.rescore else 0
     redecided = sum(redecide(s) for s in sites) if args.redecide else 0
+    if args.rescore:
+        print(f"labels given again on {relabelled} pages (rules {rules.rules_version})")
     if args.redecide:
         print(f"truth decided again on {redecided} pages")
     shards = [json.loads(f.read_text("utf-8")) for f in sorted(inp.rglob("shard-*.json"))]
@@ -391,8 +518,16 @@ def main() -> int:
             "id": args.id,
             "date": args.date,
             "computed": datetime.now(tz=UTC).isoformat(timespec="seconds"),
-            "scrapewatch_version": earlier.get("scrapewatch_version") or scrapewatch.__version__,
-            "rules_version": earlier.get("rules_version") or bundled_rules().rules_version,
+            "scrapewatch_version": (
+                scrapewatch.__version__
+                if args.rescore
+                else earlier.get("scrapewatch_version") or scrapewatch.__version__
+            ),
+            "rules_version": (
+                rules.rules_version
+                if args.rescore
+                else earlier.get("rules_version") or rules.rules_version
+            ),
             "sites_built": sl.built.isoformat(),
             "workflow_run": args.run_url or earlier.get("workflow_run"),
             "commit": args.commit or earlier.get("commit"),
@@ -413,6 +548,20 @@ def main() -> int:
                 if p.get("review_key") in labels and p.get("truth") is None
             ),
             **({"truth_redecided": redecided} if args.redecide else {}),
+            **(
+                {
+                    "rescored": {
+                        "of_run": args.id,
+                        "rules_version_read": earlier.get("rules_version"),
+                        "rules_version": rules.rules_version,
+                        "labels_changed": relabelled,
+                        "truth_changed": redecided,
+                        "pages_read": 0,
+                    }
+                }
+                if args.rescore
+                else {}
+            ),
         },
         **metrics,
         "_reached_hosts": reached_hosts,
@@ -423,6 +572,22 @@ def main() -> int:
     if not ok:
         print("held: the run is not published", file=sys.stderr)
         return 2
+    published = Path(args.gate_dir) / "published" / "metrics.json"
+    final = json.loads(published.read_text("utf-8")) | {"gate": metrics["gate"]}
+    if args.rescore:
+        # Beside the stored run, never over it: the run's own files stay what it measured.
+        where = out / f"rescored-{rules.rules_version}"
+        where.mkdir(parents=True, exist_ok=True)
+        (where / "metrics.json").write_text(json.dumps(final, indent=1) + "\n", "utf-8")
+        (where / "queue.json").write_text(
+            json.dumps(final.get("review_queue") or [], indent=1) + "\n", "utf-8"
+        )
+        public = Path(args.rescored_public)
+        public.mkdir(parents=True, exist_ok=True)
+        (public / f"{args.id}.json").write_text(
+            json.dumps(public_view(final), indent=1) + "\n", "utf-8"
+        )
+        return 0
     out.mkdir(parents=True, exist_ok=True)
     (out / "sites").mkdir(exist_ok=True)
     for f, site in zip(files, sites, strict=True):
@@ -431,8 +596,6 @@ def main() -> int:
             target.write_text(json.dumps(site, indent=1) + "\n", "utf-8")
         elif f.resolve() != target.resolve():
             shutil.copyfile(f, target)
-    published = Path(args.gate_dir) / "published" / "metrics.json"
-    final = json.loads(published.read_text("utf-8")) | {"gate": metrics["gate"]}
     (out / "metrics.json").write_text(json.dumps(final, indent=1) + "\n", "utf-8")
     review = vault.review_dir() / args.id
     review.mkdir(parents=True, exist_ok=True)

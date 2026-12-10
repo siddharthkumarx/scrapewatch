@@ -48,6 +48,14 @@ The battle test on 1,000 public sites and the guard rules it led to. Python 3.11
 - Guard rules `generic.empty.no_results` (stock empty-state sentences of WooCommerce, Magento
   and BigCommerce, and "No products found" or "0 items" on pages with little text) and
   `generic.redirect.meta_refresh` (a small page whose only job is an immediate meta refresh).
+- Battle configured mode: beside the guard's own numbers, `metrics.json` scores the mode a
+  user runs who gives the listing's expected item count (from the browser's read of the
+  first listing page), as `configured`, with its own rates and intervals. The unconfigured
+  numbers stay the headline.
+- `python -m battle.metrics --rescore` scores a stored run with the current rules and truth
+  table without reading a page again, and writes it beside the run (vault) and to
+  `proof/rescored/`; the README, docs/battle.md and proof/ show it as a re-scored stored
+  run beside the published one.
 
 ### Changed
 
@@ -70,6 +78,11 @@ The battle test on 1,000 public sites and the guard rules it led to. Python 3.11
   script then sends the browser on, and an empty 202 that the browser gets past is a
   `challenge`. `python -m battle.metrics --redecide` scores a stored run again with the
   current table, so a run before the change and one after it are compared on the same terms.
+- Battle truth table, from the same run: a page past the end that repeats the first listing
+  page (same items, same text, in both reads) is `ok`; a captcha or challenge that only the
+  browser met does not decide a home or listing page whose plain read got the full page
+  (that page is `ok`); and another 4xx that both reads show as a not-found page is
+  `not_found`, even with a bot defence's script on it.
 
 ### Fixed
 

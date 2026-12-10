@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "proof" / "runs"
+RESCORED = ROOT / "proof" / "rescored"
 README = ROOT / "README.md"
 SVG = ROOT / "docs" / "images" / "battle.svg"
 README_HEADING = "## Battle-tested on real sites"
@@ -35,6 +36,14 @@ HISTORY_HEADING = "### Runs"
 HISTORY_NOTE = (
     "Written by `scripts/visuals/battle_visual.py` from `proof/runs/`; a test fails\n"
     "when this table and the committed runs differ."
+)
+RESCORED_HEADING = "### Re-scored stored runs"
+RESCORED_NOTE = (
+    "Written by `scripts/visuals/battle_visual.py` from `proof/rescored/` and `proof/runs/`;\n"
+    "a test fails when this section and the committed files differ. A re-scored stored run is\n"
+    "a weekly run scored again from the features it stored, with newer rules and truth table\n"
+    "(`python -m battle.metrics --rescore`): no page is read again, so it is not a new battle\n"
+    "run, and the run's own file stays as it was published."
 )
 WIDTH = 92  # the README's prose width
 REPO = "https://github.com/siddharthkumarx/scrapewatch"
@@ -77,6 +86,20 @@ def runs() -> list[Path]:
     """Committed battle runs, oldest first."""
     found = [p for p in RESULTS.glob("battle-*.json") if p.is_file()]
     return sorted(found, key=_key)
+
+
+def rescored() -> list[Path]:
+    """Re-scored stored runs (``proof/rescored/<run>.json``), oldest run first."""
+    found = [p for p in RESCORED.glob("battle-*.json") if p.is_file()]
+    return sorted(found, key=_key)
+
+
+def rescored_of(run: Path) -> Path | None:
+    """The re-scored file of a run, when it was scored with newer rules than it ran with."""
+    path = RESCORED / run.name
+    if not path.is_file():
+        return None
+    return path if load(path)["run"]["rules_version"] != load(run)["run"]["rules_version"] else None
 
 
 def load(run: Path) -> dict[str, Any]:
@@ -269,6 +292,33 @@ def block(run: Path, first: Path | None) -> str:
             "compare label by label: [docs/battle.md](docs/battle.md#runs) and "
             "[proof/](proof/)."
         )
+    again = rescored_of(run)
+    if again is not None:
+        r = load(again)
+        rrel = again.relative_to(ROOT).as_posix()
+        rfa, rc, conf = r["false_alarm"], r["catch"], r.get("configured")
+        lines.append(
+            f"- **The same run re-scored with rules {r['run']['rules_version']}:** its stored "
+            "features labelled again and its truths decided again with the newer rules and "
+            f"truth table, no page read again ([`{rrel}`]({rrel}); a re-scored stored run, "
+            f"not a new run): false alarms {pct(rfa['rate'])} ({rfa['count']} of "
+            f"{_n(rfa['base'])}; 95% upper bound "
+            f"{pct((wilson(rfa['count'], rfa['base']) or (0, 0))[1])}), problems caught "
+            f"{pct(rc['count'] / rc['base'])} ({rc['count']} of {_n(rc['base'])}; "
+            f"{ci(rc['count'], rc['base'])})"
+            + (
+                f". With the listing's item count given, as a user who knows the listing sets "
+                "it (the configured mode): problems caught "
+                f"{pct(conf['catch']['count'] / conf['catch']['base'])} "
+                f"({conf['catch']['count']} of {_n(conf['catch']['base'])}; "
+                f"{ci(conf['catch']['count'], conf['catch']['base'])}), false alarms "
+                f"{pct(conf['false_alarm']['rate'])} ({conf['false_alarm']['count']} of "
+                f"{_n(conf['false_alarm']['base'])}). Label by label: "
+                "[docs/battle.md](docs/battle.md#re-scored-stored-runs)."
+                if conf
+                else ". Label by label: [docs/battle.md](docs/battle.md#re-scored-stored-runs)."
+            )
+        )
     return "\n".join(_wrap(line) for line in lines)
 
 
@@ -311,6 +361,99 @@ def history_table(found: list[Path]) -> str:
     return "\n".join(rows)
 
 
+def _fa_cell(fa: dict[str, Any]) -> str:
+    upper = (wilson(fa["count"], fa["base"]) or (0, 0))[1]
+    return f"{fa['count']} of {_n(fa['base'])} ({pct(fa['rate'])}, upper bound {pct(upper)})"
+
+
+def _catch_cell(v: dict[str, Any] | None, *, rate: bool = False) -> str:
+    if not v or not v.get("base"):
+        return "none met"
+    n, d = v.get("caught", v.get("count", 0)), v["base"]
+    head = f"{pct(n / d)}, " if rate else ""
+    return f"{n} of {_n(d)} ({head}{ci(n, d)})"
+
+
+def _row(name: str, before: str, after: str, configured: str | None) -> str:
+    tail = f" {configured} |" if configured is not None else ""
+    return f"| {name} | {before} | {after} |{tail}"
+
+
+def rescored_section(found: list[Path]) -> str:
+    """docs/battle.md's before and after of every re-scored stored run, label by label."""
+    out = [RESCORED_NOTE]
+    for again in found:
+        run = RESULTS / again.name
+        if not run.is_file():
+            continue
+        a, b = load(run), load(again)
+        conf = b.get("configured")
+        info = b["run"].get("rescored") or {}
+        rel, rrel = run.relative_to(ROOT).as_posix(), again.relative_to(ROOT).as_posix()
+        out += [
+            "",
+            f"#### {a['run']['id']}: rules {a['run']['rules_version']}, re-scored with "
+            f"{b['run']['rules_version']}",
+            "",
+            _wrap(
+                f"As published: [`{rel}`](../{rel}). Re-scored: [`{rrel}`](../{rrel}), "
+                f"{info.get('labels_changed', 0)} labels and {info.get('truth_changed', 0)} "
+                f"truths changed, {info.get('pages_read', 0)} pages read. Intervals are 95% "
+                "Wilson intervals."
+            ),
+            "",
+            f"| | As published ({a['run']['rules_version']}) | Re-scored "
+            f"({b['run']['rules_version']}) |" + (" Re-scored, configured mode |" if conf else ""),
+            "|---|---|---|" + ("---|" if conf else ""),
+        ]
+
+        out.append(
+            _row(
+                "Pages scored",
+                _n(a["pages"]["scored"]),
+                _n(b["pages"]["scored"]),
+                _n(b["pages"]["scored"]) if conf else None,
+            )
+        )
+        out.append(
+            _row(
+                "False alarms",
+                _fa_cell(a["false_alarm"]),
+                _fa_cell(b["false_alarm"]),
+                _fa_cell(conf["false_alarm"]) if conf else None,
+            )
+        )
+        out.append(
+            _row(
+                "Problems caught",
+                _catch_cell(a["catch"], rate=True),
+                _catch_cell(b["catch"], rate=True),
+                _catch_cell(conf["catch"], rate=True) if conf else None,
+            )
+        )
+        labels = [
+            k for k in LABEL_NAMES if k in a["catch"]["by_label"] or k in b["catch"]["by_label"]
+        ]
+        for k in labels:
+            out.append(
+                _row(
+                    LABEL_NAMES[k][0].upper() + LABEL_NAMES[k][1:] + " caught",
+                    _catch_cell(a["catch"]["by_label"].get(k)),
+                    _catch_cell(b["catch"]["by_label"].get(k)),
+                    _catch_cell(conf["catch"]["by_label"].get(k)) if conf else None,
+                )
+            )
+        out.append(
+            _row(
+                "In review",
+                str(a["pages"]["in_review"]),
+                str(b["pages"]["in_review"]),
+                str(b["pages"]["in_review"]) if conf else None,
+            )
+        )
+    return "\n".join(out)
+
+
 def replace_section(current: str, heading: str, new_body: str, name: str) -> str:
     """Replace the body under ``heading`` up to the next heading of the same or higher level.
 
@@ -334,8 +477,11 @@ def readme_text(current: str, new_block: str) -> str:
     return replace_section(current, README_HEADING, new_block, "README.md")
 
 
-def docs_text(current: str, table: str) -> str:
-    return replace_section(current, HISTORY_HEADING, table, "docs/battle.md")
+def docs_text(current: str, table: str, again: str | None = None) -> str:
+    text = replace_section(current, HISTORY_HEADING, table, "docs/battle.md")
+    if again is not None:
+        text = replace_section(text, RESCORED_HEADING, again, "docs/battle.md")
+    return text
 
 
 def svg(run: Path) -> str:
@@ -433,7 +579,7 @@ def main(argv: list[str]) -> int:
     current = README.read_text("utf-8")
     wanted = readme_text(current, block(latest, first))
     doc = DOC.read_text("utf-8")
-    doc_wanted = docs_text(doc, history_table(found))
+    doc_wanted = docs_text(doc, history_table(found), rescored_section(rescored()))
     if "--check" in argv:
         if wanted != current or doc_wanted != doc or proof.main(["--check"]):
             print("a battle block is not what metrics.json says", file=sys.stderr)
