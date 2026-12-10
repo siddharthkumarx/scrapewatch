@@ -508,3 +508,62 @@ showed, against the re-scored first run; intervals are 95% Wilson intervals:
   differently from one read to the next.
 - Review queue after the re-run: 13 pairs, 4 labelled by the maintainer (three where httpx
   got no answer, one where only the browser was refused), 9 left to the owner.
+
+### Third loop: rules 2026.12.1 to 2026.12.2
+
+Every miss of [`battle-2026-12-09-r2`](../proof/runs/battle-2026-12-09-r2.json) (rules
+2026.12.1) was read from its stored features and both reads of each pair, by group. Each
+group is one of three things: (a) the guard misses a generic signal it can see, so a rule
+is added or fixed; (b) the truth table is wrong for these pages, so the table is fixed;
+(c) the guard cannot know it without what a user configures, so the configured mode
+measures it (see [Scoring](#scoring)). The numbers before and after, label by label, are in
+[Re-scored stored runs](#re-scored-stored-runs) above: both runs of 9 December scored again
+from their stored features with rules 2026.12.2 and the fixed table, no page read again.
+The weekly run of 13 December is the fresh measurement.
+
+- **Empty pages labelled `ok` (86: 83 decided by the table, 3 by the review queue).** Mostly
+  store pages past the end (Shopify and BigCommerce above all) and open-data catalogues
+  past their last page. Their titles, menus and text are those of a normal page, and on
+  most stores the window ends in the head's scripts, so no generic signal is there.
+  - (b) Four were not empty: a Shopify store past its last page served the first listing
+    page again, with the same items and the same text in both reads. A scraper gets items
+    there, so the table now calls such a page `ok` (a repeat of page one, not an empty
+    page).
+  - (a) Two were home pages that are app shells: a 200 HTML page read whole with no
+    visible text at all. New rule `generic.empty.app_shell`: a 200 HTML page the guard
+    read whole with fewer than 20 characters of visible text and no captcha widget. A
+    page longer than the 64 KiB window is never matched, and a page whose window could not
+    be decoded never counts as short (fixed in the same round).
+  - (c) The rest need the listing's expected item count, which only the user knows.
+    Unconfigured, 10 of 96 empty pages are caught after the re-score; in the configured
+    mode 90 of 96, with no false alarm added.
+- **Error pages labelled `ok` (6).** (a) Three were small app shells that answer 200 for a
+  path that does not exist (7 to 23 KB, at most 13 characters of visible text): the new
+  app-shell rule labels them `empty`, which the truth `error_page` accepts. Three are left:
+  two app shells longer than the window, and one page whose not-found text only a body
+  pattern could find, which a re-score of stored features cannot measure.
+- **Redirects labelled `ok` (3).** Paths that do not exist, answered by a redirect to the
+  site's front page. A rule for "sent to the front page" would catch them but also fires
+  on four pages that were fine (three pages past the end that a store sends to its front
+  page, one missing path the review queue labelled not found), so it was not shipped
+  (false alarms must not rise). Left for the owner's decision:
+  whether a page past the end sent to the front page is a redirect.
+- **Captchas labelled `ok` (3).** (b) Listing pages where the plain read got the full page
+  (thousands of characters of text) and only the browser met a Cloudflare Turnstile check.
+  The table had let the browser's captcha decide; a captcha or challenge that only the
+  browser met now decides only a page whose plain read has no page of its own, and a home
+  or listing page whose plain read got the full page is `ok` when only the browser was
+  refused.
+- **Challenge labelled `ok` (1).** (b) A 422 "Page Not Found" in both reads, with AWS WAF's
+  script on the page; the maintainer had labelled five identical pairs `not_found`. The
+  table now calls another 4xx that both reads show as a not-found page `not_found`.
+- **Captchas labelled `block` (3) and challenges labelled `block` (5).** Already caught: the
+  plain read got a plain 403 block page, and only the browser saw the vendor's widget or
+  script, or got through. All four refusal labels mean "no data, stop", so no change.
+- **Review queue.** The nine pairs left to the owner were labelled by the maintainer with
+  a one-line reason each, for the owner's review (four `empty`, four `ok`, one
+  `error_page`); a page past the end that repeats the first listing page is `ok`, one with
+  fewer items or no items is `empty`.
+- **Left as it was.** The one false alarm (the "Client Challenge" home page, see the second
+  loop), one empty page labelled `challenge` and one labelled `consent`, one block labelled
+  `error_page` (a 503 in both reads).
