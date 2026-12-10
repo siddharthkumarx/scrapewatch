@@ -158,6 +158,7 @@ def test_errors_never_show_the_token(monkeypatch: pytest.MonkeyPatch) -> None:
     env = {"SCRAPEWATCH_TELEGRAM_BOT_TOKEN": "123:secret", "SCRAPEWATCH_TELEGRAM_CHAT_ID": "1"}
     results = base.deliver(build_payload(_run()), channels_wanted=None, env=env)
     assert results == {"telegram": "telegram sendMessage: HTTP 401"}
+    assert err.fp is None or err.fp.closed  # the error response is released, not left to GC
     monkeypatch.setattr("urllib.request.urlopen", _Capture(fail=OSError("refused")))
     out = base.deliver(build_payload(_run()), channels_wanted=None, env=env)
     assert "secret" not in out["telegram"]

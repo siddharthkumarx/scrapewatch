@@ -144,7 +144,9 @@ def post_json(
             data: bytes = response.read()
             return data
     except urllib.error.HTTPError as exc:
-        raise AlertError(f"{what}: HTTP {exc.code}") from None
+        code = exc.code
+        exc.close()  # an HTTP error still holds the response; release it now
+        raise AlertError(f"{what}: HTTP {code}") from None
     except (urllib.error.URLError, OSError, ValueError) as exc:
         reason = getattr(exc, "reason", exc)
         raise AlertError(f"{what}: {type(exc).__name__}: {reason}") from None

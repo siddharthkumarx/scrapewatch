@@ -69,6 +69,8 @@ The battle test on 1,000 public sites and the guard rules it led to. Python 3.11
 
 ### Fixed
 
+- Alerts: when a channel answers with an HTTP error, the error's response is closed at once
+  instead of being left for garbage collection (seen as a ResourceWarning on Python 3.14).
 - The guard decodes a page whose charset is declared only in a `<meta>` tag (looked for in
   the first 4 KiB, after the Content-Type header's): a Shift_JIS page was labelled `unknown`
   as undecodable.
