@@ -1,0 +1,14 @@
+# Features recorded by the battle run battle-2026-12-09-r2 on a sports site's path that does
+# not exist (JavaScript tier): an 8.6 KB page with 13 visible characters whose not-found
+# message only the browser renders. The title is replaced by a neutral one (sites appear by
+# category only).
+rule: generic.empty.app_shell
+expect: {label: empty, vendor: null, rule_id: generic.empty.app_shell}
+features:
+  status: 200
+  headers: {content-type: text/html, server: cloudflare}
+  content_type: text/html
+  title: Football club
+  body_bytes: 8593
+  text_length: 13
+  text_density: 0.0015

@@ -23,7 +23,7 @@ def test_watch_classifies_and_records_guard_findings(tmp_path: Path) -> None:
     assert limited.guard.rule_id == "generic.rate_limit.429"
     assert ok.guard.label == GuardLabel.OK
     assert failed.guard.label == GuardLabel.ERROR
-    assert w.run.rules_version == "2026.12.1"
+    assert w.run.rules_version == "2026.12.2"
     assert w.run.counts.by_label == {"rate_limit": 1, "ok": 1, "error": 1}
     assert w.run.counts.findings_by_severity == {"info": 2}
     with HistoryStore(tmp_path) as store:

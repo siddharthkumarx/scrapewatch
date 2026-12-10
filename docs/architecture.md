@@ -686,7 +686,9 @@ Redirect classification: a `redirect` label is produced only by rules with
 `final_url_regex` (login, geo, currency, consent paths) when the final URL differs from the
 request URL. Plain in-site redirects (http to https, trailing slash) stay `ok`.
 
-"Little text" is evidence only when the guard saw the whole body: every rule that uses
+"Little text" is evidence only when the guard saw the whole body as text (a window that
+could not be decoded has no measured text, so `text_length_below` and `text_density_below`
+never match it): every rule that uses
 `text_length_below` or `text_density_below` describes a small interstitial (challenge, captcha,
 rate limit, login, consent, empty, error page), and a page with more than 64 KiB of inline
 script and style in `<head>` shows almost no text in its window. The item 24 benchmark found
@@ -696,7 +698,8 @@ fix; fixture `tests/guard/fixtures/hcaptcha.large_page_ok.yml`).
 Empty shell: `generic.empty.small_vs_baseline` fires when body is below 30% of the domain's
 size baseline, text density is below 0.05 and no captcha widget was found. Without a
 baseline, `generic.empty.tiny` fires for HTML documents under 2,048 bytes with text length
-under 200.
+under 200, and `generic.empty.app_shell` for a 200 HTML page read whole with under 20
+characters of visible text (an app shell that only scripts fill in).
 
 ### 6.4 Per-rule tests and contributing a rule
 

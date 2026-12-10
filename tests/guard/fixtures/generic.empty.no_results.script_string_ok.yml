@@ -7,6 +7,7 @@ features:
   content_type: text/html
   title: Shop All Makeup Brushes | Example Store
   body_bytes: 914465
+  window_truncated: true
   text_length: 0
   text_density: 0.0
   cookie_names:

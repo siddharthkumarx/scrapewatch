@@ -62,6 +62,10 @@ The battle test on 1,000 public sites and the guard rules it led to. Python 3.11
   or the cookie banner (eight false alarms in that run). New rule
   `generic.challenge.client_challenge` labels the small 'Client Challenge' interstitial, and
   `generic.error_page.title` also labels a page whose title is nothing but 'Server Error'.
+- Guard `rules_version` 2026.12.2, from the misses of the battle run of 9 December 2026 (the
+  second run that day). New rule `generic.empty.app_shell` labels `empty` a 200 HTML page
+  the guard read whole that has fewer than 20 characters of visible text and no captcha
+  widget: an app shell that only scripts fill in, which a plain HTTP read cannot scrape.
 - Battle truth table: a path that does not exist and answers 404 is `not_found` even when a
   script then sends the browser on, and an empty 202 that the browser gets past is a
   `challenge`. `python -m battle.metrics --redecide` scores a stored run again with the
@@ -74,6 +78,9 @@ The battle test on 1,000 public sites and the guard rules it led to. Python 3.11
 - The guard decodes a page whose charset is declared only in a `<meta>` tag (looked for in
   the first 4 KiB, after the Content-Type header's): a Shift_JIS page was labelled `unknown`
   as undecodable.
+- The guard's `text_length_below` and `text_density_below` signals no longer match a page
+  whose window could not be decoded: its text was never measured, so a count of zero is no
+  evidence of a short page.
 
 ## 0.1.0 (2026-12-08)
 

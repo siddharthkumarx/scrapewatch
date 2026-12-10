@@ -1,0 +1,12 @@
+# A page whose window could not be decoded as text has no measured text: zero characters
+# there is no evidence of an app shell (the label is unknown, as without the rule).
+rule: generic.empty.app_shell
+expect: {label: unknown}
+features:
+  status: 200
+  headers: {content-type: text/html}
+  content_type: text/html
+  body_bytes: 30000
+  text_length: 0
+  text_density: 0.0
+  decode_error: true

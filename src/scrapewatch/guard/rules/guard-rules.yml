@@ -5,7 +5,7 @@
 # Signals are public product signatures: header names, cookie names, widget class names,
 # interstitial titles and script host names. docs/guard-rules.md lists every rule.
 schema_version: 1
-rules_version: "2026.12.1"
+rules_version: "2026.12.2"
 rules:
   # --- Cloudflare -------------------------------------------------------------------------
   - id: cloudflare.challenge
@@ -375,6 +375,18 @@ rules:
           - content_type: "text/html"
           - size_below: 2048
           - text_length_below: 200
+          - has_captcha_widget: false
+
+  - id: generic.empty.app_shell
+    label: empty
+    confidence: 0.5
+    since: "2026.12.2"
+    notes: "A 200 HTML page the guard read whole with fewer than 20 characters of visible text and no captcha widget: an app shell that only scripts fill in, so a plain HTTP read has nothing to scrape. A page longer than the 64 KiB window is never matched (its text was not all seen)."
+    any:
+      - all:
+          - status: [200]
+          - content_type: "text/html"
+          - text_length_below: 20
           - has_captcha_widget: false
 
   - id: generic.empty.no_results

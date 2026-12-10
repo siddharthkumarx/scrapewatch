@@ -1,6 +1,6 @@
 # Guard rules
 
-The bundled rule set (`src/scrapewatch/guard/rules/guard-rules.yml`, rules_version `2026.12.1`). Format and evaluation: docs/architecture.md section 6. Every rule has a
+The bundled rule set (`src/scrapewatch/guard/rules/guard-rules.yml`, rules_version `2026.12.2`). Format and evaluation: docs/architecture.md section 6. Every rule has a
 fixture under `tests/guard/fixtures/`; `pytest tests/guard` (or `scrapewatch rules test`
 once the CLI command exists) checks them all.
 
@@ -41,6 +41,7 @@ rate_limit > login > consent > redirect > error_page > empty), then confidence, 
 | `generic.consent.wall` | — | consent | 0.6 | status + body marker + text length below (three markers) | Consent banner text on a 200 page with little other text; a 404 that shows the site's banner is not a consent wall (changed in 2026.12.1). |
 | `generic.empty.small_vs_baseline` | — | empty | 0.7 | content type + size below baseline pct + text density below + has captcha widget | HTML under 30% of the usual size for this path, almost no text, no widget. |
 | `generic.empty.tiny` | — | empty | 0.6 | status + content type + size below + text length below + has captcha widget | An HTML document under 2,048 bytes with under 200 characters of visible text. |
+| `generic.empty.app_shell` | — | empty | 0.5 | status + content type + text length below + has captcha widget | A 200 HTML page the guard read whole with fewer than 20 characters of visible text and no captcha widget: an app shell that only scripts fill in. Never a page longer than the 64 KiB window, nor one whose window could not be decoded (added in 2026.12.2). |
 | `generic.empty.no_results` | — | empty | 0.6 | status + content type + body regex / status + content type + text length below + body regex / status + content type + text length below + body regex | A listing that says it has nothing: a stock empty-state sentence of WooCommerce, Magento or BigCommerce, or, on a page with little text, element text such as 'No products found' or '0 items' (added in 2026.12.0). |
 | `generic.error_page.title` | — | error_page | 0.65 | status + title regex + text length below / status + title regex | Status 200 but the title names a server error, on a short page; or the title is nothing but 'Server Error', 'Internal Server Error' or 'Error 5xx', on a page of any size (changed in 2026.12.1). |
 | `generic.error_page.soft_404` | — | error_page | 0.65 | status + title regex | Status 200 but the title says the page does not exist (soft 404). A 404 counts only as an error code, never as part of a name (changed in 2026.12.0). |
