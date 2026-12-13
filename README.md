@@ -4,7 +4,7 @@
 
 <h1 align="center">scrapewatch</h1>
 
-<p align="center"><b>scrapewatch is a free, open-source Python library and CLI that checks every scraper run: it catches block and captcha pages that look like success, holds bad data back, cleans messy values and tells you what each usable record cost.</b></p>
+<p align="center"><b>scrapewatch is a free, open-source Python library and CLI that checks every scraper run: it labels block, challenge, captcha and rate-limit responses and names the vendor, holds a run whose rows drop or break your rules, cleans messy values and tells you what each usable record cost.</b></p>
 
 <p align="center">
   <a href="https://pypi.org/project/scrapewatch/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/scrapewatch?style=flat&color=0B7468&label=PyPI"></a>
@@ -33,8 +33,12 @@ no server or account, and sends nothing anywhere except the alerts you set up.
 
 ## Why scrapers need monitoring
 
-1. **Block pages look like success.** Many block, challenge and captcha pages come back with
-   HTTP 200 and a normal-looking page. Without a check, they are saved as data.
+1. **Refusals and empty pages are saved as data.** A scraper that only stops on an exception
+   keeps a 403 block page, a 429, or a page past the end of a catalogue that answers HTTP 200
+   with nothing on it. In the battle run of 9 December 2026, 235 of 247 refusals came with an
+   error status, which the guard labels (naming the vendor where it can); 119 of the 360 problem pages answered 2xx,
+   96 of them empty pages, which the row count of the run catches better than any page label
+   ([the numbers](#battle-tested-on-real-sites)).
 2. **A bad run overwrites a good file.** A run that half worked (pages past the end of a
    catalogue, a changed layout, a rate limit) replaces yesterday's good output, and nobody
    notices until a customer does.
@@ -54,6 +58,14 @@ pip install "git+https://github.com/siddharthkumarx/scrapewatch"   # the latest 
 Python 3.11 to 3.14. The core needs four packages (pydantic, PyYAML, jsonschema, click).
 Integrations are extras: `[httpx]`, `[requests]`, `[playwright]`, `[scrapy]`, `[crawlee]`,
 `[parquet]`, or `[all]`.
+
+**Which version this page describes.** `pip install scrapewatch` gives 0.1.0 (8 December 2026,
+guard rules 2026.11.0, 33 rules). This page describes `main`, which will be released as 0.2.0
+(guard rules 2026.12.3, 38 rules; [CHANGELOG](CHANGELOG.md)); until then, install it from git
+as above. Every battle number below was measured with rules newer than 0.1.0's. The only
+battle run of the 0.1.0 rules is the first, smaller one (8 December 2026, 293 sites): false
+alarms 3 of 617, problems caught 97 of 148 (65.5%)
+([`proof/runs/battle-2026-12-08.json`](proof/runs/battle-2026-12-08.json)).
 
 ## Quick start in 60 seconds
 
@@ -83,7 +95,7 @@ with scrapewatch.watch("books", rules="rules.yml") as w:
             for item in parse(r.text):  # your parser
                 w.record_record(item)
 
-print(w.verdict.status, w.report_path())  # pass / warn / hold, and the HTML report
+print(w.verdict.status.value, w.report_path())  # pass / warn / hold, and the HTML report
 ```
 
 Or check a file written by a scraper in any language:
@@ -93,8 +105,8 @@ scrapewatch check books.jsonl --rules rules.yml --promote-to data/books.jsonl
 echo $?   # 0 pass, 1 warn, 2 hold, 3 error
 ```
 
-`--promote-to` publishes the file only when the run passes; a held run leaves the last good
-file where it is. The full runnable version is [recipes/httpx_books](recipes/httpx_books/).
+`--promote-to` publishes the file when the run passes or warns (add `--hold-on-warn` to
+publish on pass only); a held run leaves the last good file where it is. The full runnable version is [recipes/httpx_books](recipes/httpx_books/).
 
 ## What a real run looks like
 
@@ -119,10 +131,11 @@ run wrote it ([HTML](checks/results/2026-12-08-benchmark/benchmarks/output/held/
 
 - **Response guard.** Labels every response `ok`, `block`, `challenge`, `captcha`,
   `consent`, `login`, `rate_limit`, `empty`, `redirect`, `error_page` or `error`, and names the
-  vendor: 33 rules for Cloudflare, Akamai, DataDome, HUMAN, Imperva, Kasada, AWS WAF, the
-  reCAPTCHA, hCaptcha and Turnstile widgets, plus generic rules, each with a test fixture
-  ([docs/guard-rules.md](docs/guard-rules.md)). In the December run it labelled 54 of 54
-  practice-site pages `ok`.
+  vendor: 38 rules on `main` (33 in 0.1.0) for Cloudflare, Akamai, DataDome, HUMAN, Imperva,
+  Kasada, AWS WAF, F5, the reCAPTCHA, hCaptcha and Turnstile widgets, plus generic rules, each
+  with a test fixture ([docs/guard-rules.md](docs/guard-rules.md)). On real sites it is strong
+  where the refusal carries an error status and weak on pages that answer 2xx: see
+  [the battle numbers](#battle-tested-on-real-sites).
 - **Data checks and the publish gate.** Field rules or JSON Schema per record; row count,
   coverage, distribution drift, x100 unit errors, currency mismatch and duplicates per batch,
   against the median of earlier passing runs. A held run never replaces the live file: in the
@@ -130,8 +143,10 @@ run wrote it ([HTML](checks/results/2026-12-08-benchmark/benchmarks/output/held/
   were held and the live file kept 100.
 - **Fix-or-flag cleaning.** Price, number, date, whitespace, HTML entities, tags, mojibake
   and URL cleaners change a value only when there is one reading, and count every change; a
-  value with two readings (`1,299`) is flagged, never guessed. In the December recipe runs
-  they fixed 200 price values on 100 books and 500 numbers on 250 countries.
+  value with two readings (`1,299`) is flagged, never guessed. `watch()` keeps the cleaned
+  values; `scrapewatch check` reports the fixes and publishes the file as it was written. In the December recipe runs
+  they cleaned the price of each of 100 books (200 fixes: the value, and the currency each
+  price adds) and 500 numbers on 250 countries.
 - **Cost meter.** Measured compressed bytes per response, priced per GB, per request or per
   browser minute for each proxy label, and divided by usable records: $0.000229 per 1,000
   usable records on books.toscrape.com at an assumed $0.80/GB. Retries, failed and blocked
@@ -219,13 +234,14 @@ Run summaries and reports: [recipes/README.md](recipes/README.md).
   <img src="docs/images/battle.svg" width="760" alt="Battle run of 9 Dec 2026 on 989 public sites: false alarms 0.04% (1 of 2335 pages that were fine), problems caught 71.7% (258 of 360 pages that were empty, refused or broken); 2,695 pages scored, rules 2026.12.1.">
 </p>
 
-Every Sunday a GitHub Actions run reads up to four public pages (the home page, the listing,
-a path that does not exist, and the page past the last listing page on sites with pages) on
-each of 1,000 sites: 28 practice and demo sites, 200 stores on Shopify, WooCommerce,
-BigCommerce or Magento, 220 JavaScript-heavy sites, 250 public data sources and publishers,
-302 sites behind a bot defence. Each page is read twice, by scrapewatch over plain httpx and
-by a plain browser, and the pair decides what the page truly was; scrapewatch's label is
-then scored against it. robots.txt is checked for every URL, one request every 2 seconds per
+A GitHub Actions workflow scheduled for every Sunday reads up to four public pages (the home
+page, the listing, a path that does not exist, and the page past the last listing page on
+sites with pages) on each of 1,000 sites: 28 practice and demo sites, 200 stores on Shopify,
+WooCommerce, BigCommerce or Magento, 220 JavaScript-heavy sites, 250 public data sources and
+publishers, 302 sites behind a bot defence. The 4 runs so far were started by hand; none was
+a scheduled Sunday run. Each page is read twice, by scrapewatch over plain httpx and by a
+plain browser, and the pair decides what the page truly was; scrapewatch's label is then
+scored against it. robots.txt is checked for every URL, one request every 2 seconds per
 host, and a refused host is left alone for the rest of the run. Method, truth table and
 rules: [docs/battle.md](docs/battle.md). Every run, with 95% intervals: [proof/](proof/).
 
@@ -234,7 +250,7 @@ Run of 9 December 2026, rules 2026.12.1
 run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48312174083)); intervals
 are 95% Wilson intervals:
 
-- **False alarms: 0.04%** (95% upper bound 0.2%). 1 of 2,335 pages that were fine got a
+- **False alarms: 0.04%** (95% interval 0.01–0.24%). 1 of 2,335 pages that were fine got a
   problem label.
 - **Problems caught: 71.7%** (66.8–76.1%). 258 of 360 pages that were empty, refused or
   broken got the right label (rate limits 122 of 122 (97–100%), empty pages 8 of 96
@@ -242,21 +258,42 @@ are 95% Wilson intervals:
   27 of 28 (82.3–99.4%, under 200 cases), blocks 25 of 26 (81.1–99.3%, under 200 cases),
   error pages 6 of 12 (25.4–74.6%), redirects 0 of 3 (0–56.1%), login walls 2 of 2
   (34.2–100%)).
+- **Fine pages:** 803 of the 2,335 were probes of a path that does not exist, where ok,
+  error page and empty all count as right; on the 1,532 pages with content, false alarms 1
+  (0.01–0.37%). No product, article or detail page is read.
+- **Beside a status-only check:** five lines that read nothing but the status code (2xx ok;
+  404 and 410 error page; 401 login; 429 rate limit; 5xx error page; any other status block)
+  catch 240 of 360 (66.7%; 61.6–71.3%) with 5 false alarms of 2,335. The guard caught 19
+  problem pages the status code alone missed, and missed 1 it caught.
+- **By status code:** problem pages with an error status, 239 of 241 caught (99.2%;
+  97–99.8%); problem pages that answered 2xx, 19 of 119 (16%; 10.5–23.6%). 96 of those 119
+  were empty pages (most of them a listing past its last page that still answers 200): the
+  response label alone rarely catches those; a listing's expected item count (the configured
+  mode) or a run's row-count check is meant to.
+- **Rate limits:** 122 of the 360 problem pages (33.9%) were HTTP 429, which any scraper
+  sees; without them the guard caught 136 of 238 (57.1%; 50.8–63.3%).
+- **Exact label:** a refusal counts as caught when it gets any refusal label (block,
+  challenge, captcha or rate limit); the exact label matched for captchas 32 of 71,
+  challenges 22 of 28, blocks 23 of 26, rate limits 121 of 122.
+- **Not yet a fresh measure:** rules 2026.12.1 were made from the misses of the run of 9
+  December 2026 on the same sites, the same day, so these rates partly measure the pages the
+  rules were fixed on. The next weekly run, read after the rules were fixed, gives the first
+  rates the rules were not made from.
 - **Counted:** 2,695 pages scored on 989 of 1,000 sites reached; 9 pages wait for review, 30
   were skipped by robots.txt and 529 were not read after a refusal; Actions time 181.9
   minutes.
 - **Before the fixes it led to:** the first run on this site list, on 9 December 2026 with
   rules 2026.12.0
   ([`proof/runs/battle-2026-12-09.json`](proof/runs/battle-2026-12-09.json)): false alarms
-  0.4% (10 of 2,301; 95% upper bound 0.8%), problems caught 71.4% (262 of 367; 66.6–75.8%),
-  empty pages 8 of 93 (4.4–16.1%), redirects 0 of 3 (0–56.1%). The problem pages differ from
-  run to run, so the runs compare label by label: [docs/battle.md](docs/battle.md#runs) and
-  [proof/](proof/).
+  0.4% (10 of 2,301; 95% interval 0.24–0.8%), problems caught 71.4% (262 of 367;
+  66.6–75.8%), empty pages 8 of 93 (4.4–16.1%), redirects 0 of 3 (0–56.1%). The problem
+  pages differ from run to run, so the runs compare label by label:
+  [docs/battle.md](docs/battle.md#runs) and [proof/](proof/).
 - **The same run re-scored with rules 2026.12.2:** its stored features labelled again and
   its truths decided again with the newer rules and truth table, no page read again
   ([`proof/rescored/battle-2026-12-09-r2.json`](proof/rescored/battle-2026-12-09-r2.json); a
-  re-scored stored run, not a new run): false alarms 0.04% (1 of 2,347; 95% upper bound
-  0.2%), problems caught 73.9% (264 of 357; 69.2–78.2%). With the listing's item count
+  re-scored stored run, not a new run): false alarms 0.04% (1 of 2,347; 95% interval
+  0.01–0.24%), problems caught 73.9% (264 of 357; 69.2–78.2%). With the listing's item count
   given, as a user who knows the listing sets it (the configured mode): problems caught
   96.4% (344 of 357; 93.9–97.9%), false alarms 0.04% (1 of 2,347). Label by label:
   [docs/battle.md](docs/battle.md#re-scored-stored-runs).
@@ -278,8 +315,9 @@ caveats: [docs/benchmarks.md](docs/benchmarks.md); raw files:
 | Shopify store, broth and soup | 7 of 7 `ok` | 47.1% (5,501,608 → 2,912,257 bytes) | $0.000517 (88 records) |
 | Shopify store, snacks | 13 of 13 `ok` | 61.0% (7,665,533 → 2,992,629 bytes) | $0.000457 (15 records) |
 
-- **Response guard:** all 54 pages on the 7 sites were labelled `ok`, which is what they
-  were: no false alarms.
+- **Response guard:** all 54 responses on the 7 sites (18 distinct URLs; repeat loads count
+  again; 27 of them on the three stores) were labelled `ok`, which is what they were: no false
+  alarm. All were fine pages, so this shows nothing about catching problems.
 - **Waste cutter:** blocking images, fonts, media and trackers cut 36.9% to 68.7% of the
   bytes a page load moved.
 - **Compressed bytes:** the bytes on the wire were 4.0 to 17.0 times smaller than the
@@ -289,6 +327,10 @@ caveats: [docs/benchmarks.md](docs/benchmarks.md); raw files:
 - **Overhead:** `record_response` with a 64 KiB page and the guard on took 1.095 ms (p50);
   with the guard off, 0.040 ms; checking a 10-field record, 0.087 ms
   ([perf.json](checks/results/2026-12-08-benchmark/benchmarks/output/perf.json)).
+  That is a typical page. A 64 KiB page built to make the guard's patterns slow (the hostile
+  pages of the 11 Dec audit) costs at most 6.2 ms on `main` (measured in the build sandbox,
+  13 Dec 2026), and a test holds each under 0.25 s; the audit measured 2.2 to 4.6 s of CPU for
+  such pages in 0.1.0's guard.
 
 The first run of the same benchmark, on 7 November 2026, is kept in
 [docs/benchmarks.md](docs/benchmarks.md#history-run-of-7-november-2026).
@@ -329,7 +371,7 @@ No. It tells you what answered (a block, a challenge, a captcha, an empty page) 
 stop, slow down or ask for access; what to do is your decision.
 
 **Will it slow my scraper down?**
-Barely: on a GitHub Actions runner the guard added 1.1 ms per 64 KiB page (p50) and 0.04 ms with the guard off, and a 10-field record took 0.09 ms to check (8 Dec 2026, [perf.json](checks/results/2026-12-08-benchmark/benchmarks/output/perf.json)). Monitoring errors are counted, never raised, so a fault in scrapewatch does not stop your scraper.
+Barely: on a GitHub Actions runner the guard added 1.1 ms per 64 KiB page (p50) and 0.04 ms with the guard off, and a 10-field record took 0.09 ms to check (8 Dec 2026, [perf.json](checks/results/2026-12-08-benchmark/benchmarks/output/perf.json)). A page built to be slow costs at most a few milliseconds on `main`; in 0.1.0 it can cost seconds, so use `main` (0.2.0) if you scrape pages you do not trust. Monitoring errors are counted, never raised, so a fault in scrapewatch does not stop your scraper.
 
 **Do I need Python for my scraper?**
 No. Write CSV, JSONL or Parquet from any language and run `scrapewatch check`; the exit code
@@ -346,7 +388,7 @@ browser minute) for that proxy label, divided by the records that passed every c
 
 **How does it recognise a block or captcha page?**
 From the response's status, header names, cookie names, title and short text markers,
-matched against a versioned rules file with 33 rules and one test fixture per rule. It
+matched against a versioned rules file (38 rules on `main`, 33 in 0.1.0) and one test fixture per rule. It
 never sends requests of its own to find out.
 
 **Can I use it with Spidermon?**

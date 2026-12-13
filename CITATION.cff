@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use scrapewatch in your work, please cite it as below."
 title: "scrapewatch"
-abstract: "A free, open-source Python library and CLI that checks every scraper run: it catches block and captcha pages that look like success, holds bad data back, cleans messy values and tells you what each usable record cost."
+abstract: "A free, open-source Python library and CLI that checks every scraper run: it labels block, challenge, captcha and rate-limit responses and names the vendor, holds a run whose rows drop or break your rules, cleans messy values and tells you what each usable record cost."
 type: software
 authors:
   - given-names: Siddharth
