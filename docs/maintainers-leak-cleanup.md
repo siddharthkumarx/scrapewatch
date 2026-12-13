@@ -45,7 +45,7 @@ Checked and clean: commit and tag messages; the issue tracker except issue 2 (ro
 site, no host, but it is about the battle's disagreements); the logs of four sampled workflow
 runs; the 0.1.0 wheel and sdist on PyPI (no battle data: the sdist has one fixture title copied
 from a benchmark shop page, which names no shop, and a URL-cleaning test written before the
-battle whose placeholder host later turned up in the site list). PyPI files cannot be replaced,
+battle whose made-up host later turned up in the site list). PyPI files cannot be replaced,
 and nothing in them needs to be.
 
 ## Judgement
@@ -157,7 +157,7 @@ EOF
 ```
 
 ```bash
-cd "$WORK/premerge" && rsync -R $(cat "$WORK/private/keep-list.txt") "$WORK/private/keep/"
+cd "$WORK/premerge" && tar -cf - $(cat "$WORK/private/keep-list.txt") | tar -xf - -C "$WORK/private/keep"
 ```
 
 None of these files is in the `v0.1.0` tag, so the tag's tree keeps every file it had.
@@ -217,7 +217,7 @@ Two proof files point at old commits (`proof/runs/battle-2026-12-08.json` and
 `battle-2026-12-08-r2.json`, field `commit`). Map them to the new ids:
 
 ```bash
-for f in proof/runs/*.json proof/rescored/*.json; do old=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['commit'])" "$f"); new=$(awk -v o="$old" '$1==o {print $2}' .git/filter-repo/commit-map); if [ -n "$new" ]; then sed -i.bak "s/$old/$new/" "$f" && rm "$f.bak"; fi; done
+for f in proof/runs/*.json proof/rescored/*.json; do old=$(grep -o '"commit": "[0-9a-f]\{40\}"' "$f" | grep -o '[0-9a-f]\{40\}'); new=$(awk -v o="$old" '$1==o {print $2}' .git/filter-repo/commit-map); if [ -n "$old" ] && [ -n "$new" ]; then sed -i.bak "s/$old/$new/" "$f" && rm "$f.bak"; fi; done
 ```
 
 ```bash
