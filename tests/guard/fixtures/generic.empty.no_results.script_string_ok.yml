@@ -1,12 +1,14 @@
-# Features recorded by the battle run battle-2026-12-08 on a Shopify store's listing with items: the same words in a script string are not an empty page; the title is replaced by a neutral one (sites appear by category only).
+# A Shopify listing with items: the same words in a script string are not an empty page.
+# Title and size are made up; the cookie names are the platform's own (no fixture holds a
+# battle site's own values).
 rule: generic.empty.no_results
 expect:
   label: ok
 features:
   status: 200
   content_type: text/html
-  title: Shop All Makeup Brushes | Example Store
-  body_bytes: 914465
+  title: Shop All | Example Store
+  body_bytes: 900000
   window_truncated: true
   text_length: 0
   text_density: 0.0

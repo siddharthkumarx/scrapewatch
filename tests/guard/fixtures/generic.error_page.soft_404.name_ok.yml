@@ -1,4 +1,6 @@
-# Features recorded by the battle run battle-2026-12-08 on a publisher's home page: a site name that starts with 404 is not a soft 404 (false alarm in the first run); the title is replaced by a neutral one (sites appear by category only).
+# A title in which 404 is part of a name, not an error code: not a soft 404. The shape of a
+# false alarm of the first battle run; title, sizes and headers are made up (no fixture holds
+# a battle site's own values).
 rule: generic.error_page.soft_404
 expect:
   label: ok
@@ -6,9 +8,8 @@ features:
   status: 200
   content_type: text/html
   title: 404 Example Magazine
-  body_bytes: 66853
-  text_length: 4190
-  text_density: 0.0639
+  body_bytes: 60000
+  text_length: 4000
+  text_density: 0.0667
   headers:
-    server: openresty
     content-type: text/html; charset=utf-8

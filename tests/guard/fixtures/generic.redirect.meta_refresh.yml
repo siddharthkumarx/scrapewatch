@@ -1,4 +1,6 @@
-# Features recorded by the battle run battle-2026-12-08 on a documentation site's home page: a 49-byte stub (labelled empty before 2026.12.0).
+# A documentation home page that is only a tiny meta-refresh stub (labelled empty before
+# 2026.12.0; the shape of pages met in the first battle run). Size and URL are made up (no
+# fixture holds a battle site's own values).
 rule: generic.redirect.meta_refresh
 expect:
   label: redirect
@@ -6,10 +8,9 @@ expect:
 features:
   status: 200
   content_type: text/html
-  body_bytes: 49
+  body_bytes: 50
   text_length: 0
   text_density: 0.0
   headers:
-    server: GitHub.com
     content-type: text/html; charset=utf-8
   body_window: <meta http-equiv="refresh" content="0; url=en/">

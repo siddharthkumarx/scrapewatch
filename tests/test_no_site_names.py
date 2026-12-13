@@ -52,3 +52,58 @@ def test_the_check_finds_a_vault_host_and_a_foreign_url(tmp_path: Path) -> None:
     )
     got = [(n, k) for _, n, k in leaks.findings([doc], private)]
     assert got == [(2, "vault host"), (4, "vault host"), (5, "url")]
+
+
+def _git(cwd: Path, *args: str) -> None:
+    import subprocess
+
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t.invalid", *args],
+        cwd=cwd,
+        check=True,
+        capture_output=True,
+    )
+
+
+def test_the_history_check_finds_a_host_the_tree_no_longer_holds(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    (repo / "runs" / "pw-www.shop-one.com-0").mkdir(parents=True)
+    _git(repo, "init", "-q")
+    (repo / "runs" / "pw-www.shop-one.com-0" / "r.json").write_text('{"ok": 1}', "utf-8")
+    (repo / "notes.md").write_text("read shop-one.com today\n", "utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "first")
+    _git(repo, "rm", "-q", "-r", "runs")
+    (repo / "notes.md").write_text("read a store today\n", "utf-8")
+    _git(repo, "commit", "-q", "-am", "second")
+    private = {"www.shop-one.com", "shop-one.com"}
+    assert leaks.findings([repo / "notes.md"], private) == []  # the tree is clean
+    got = leaks.history_findings(repo, private)
+    assert ("notes.md", "host in a version", 1) in got
+    assert ("runs/<site>/r.json", "host in the path", 1) in got
+    assert all("shop-one" not in where for where, _, _ in got)  # never printed
+
+
+def test_replacements_map_stores_to_public_names_and_other_hosts_out(tmp_path: Path) -> None:
+    import re
+
+    vault = tmp_path / "vault"
+    (vault / "benchmarks").mkdir(parents=True)
+    (vault / "sites.yaml").write_text("sites:\n- host: news-two.org\n", "utf-8")
+    (vault / "private-hosts.txt").write_text("www.store-three.net\n", "utf-8")
+    (vault / "benchmarks" / "names.txt").write_text(
+        "shopify-store-a.invalid www.store-three.net\n", "utf-8"
+    )
+    lines = leaks.replacements(vault)
+    assert len(lines) == 2
+    scheme = "https" + "://"  # kept apart, so this file holds no such URL itself
+    text = (
+        f"see {scheme}www.store-three.net/x, pw-store-three.net-0, news-two.org; cdn.news-two.org"
+    )
+    for line in lines:
+        pattern, _, repl = line.removeprefix("regex:").partition("==>")
+        text = re.sub(pattern, repl, text)
+    assert text == (
+        f"see {scheme}shopify-store-a.invalid/x, pw-shopify-store-a.invalid-0, site.invalid; "
+        "cdn.news-two.org"
+    )

@@ -1,4 +1,4 @@
-# Features recorded by the battle run battle-2026-12-08 on a practice site's page past the end: an element whose text is a zero count.
+# Features of a practice site's page past the end (battle run battle-2026-12-08): an element whose text is a zero count.
 rule: generic.empty.no_results
 expect:
   label: empty

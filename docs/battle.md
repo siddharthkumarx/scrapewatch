@@ -60,9 +60,13 @@ file holds a URL that is not a practice site or a service the project uses, or, 
 vault is checked out, any host from the vault's lists; it reports file and line only.
 
 Earlier runs committed their site list, labels and per-site files to this repository; they
-were moved to the vault on 9 December 2026 and remain in the git history before that date.
-The three stores of the benchmark in docs/benchmarks.md are named `shopify-store-a.invalid`
-to `shopify-store-c.invalid` in public files since the same day.
+were moved to the vault on 9 December 2026. Their copies in the git history before that
+date, and the real names of the benchmark's three stores in older paths, are to be removed
+by a history rewrite that only the owner can run
+([maintainers-leak-cleanup.md](maintainers-leak-cleanup.md)); until it has run, they are
+still reachable in the history. The three stores of the benchmark in docs/benchmarks.md are
+named `shopify-store-a.invalid` to `shopify-store-c.invalid` in public files since the
+same day.
 
 The code finds the vault at `$BATTLE_VAULT_DIR`, else at `vault/<repository>` in the
 checkout (`vault/` is git-ignored); code that needs it stops when it is missing
@@ -379,9 +383,9 @@ labels and 14 truths changed, 0 pages read. Intervals are 95% Wilson intervals.
 
 What the first run (`battle-2026-12-08`) found, read from its `disagreements` and review queue:
 
-- **False alarms.** `generic.error_page.soft_404` matched a bare "404" in a title, so a
-  publisher whose name starts with 404 was labelled `error_page` on two fine pages; it now
-  counts 404 only as an error code (alone, before a separator or error words, or after
+- **False alarms.** `generic.error_page.soft_404` matched the number 404 anywhere in a
+  title, so two fine pages were labelled `error_page`; it now counts 404 only as an error
+  code (alone, before a separator or error words, or after
   "error"). `generic.rate_limit.text` labelled an honest 404 page that mentions "too many
   requests"; it now needs a status a rate limit answers with (200, 403, 429 or 503).
 - **Meta-refresh stubs.** Four documentation sites answer their home page with a small page
@@ -407,9 +411,9 @@ above:
 
 - No false alarm. The two rules that caused them no longer fire on the same pages.
 - All four meta-refresh stubs are labelled `redirect`.
-- `generic.empty.no_results` caught empty pages past the end on three practice sites, a
-  Magento store (its stock sentence fell inside the first 64 KiB there) and a statistics
-  portal ("0 results"); it caught none on Shopify stores, as expected (below).
+- `generic.empty.no_results` caught empty pages past the end on five sites (three practice
+  sites, one store platform, one public data source); it caught none on Shopify stores, as
+  expected (below).
 - Rate limits went down but did not go away. Every one left is a Shopify collection page
   that answered 429 to the plain httpx read and 200 to the browser a few seconds later, so
   pacing alone does not explain it: Shopify's edge treats the two clients differently. The
@@ -452,11 +456,11 @@ to the owner: stores far past the end where the two reads count items differentl
   The captcha widget rules, `imperva.challenge` and `generic.consent.wall` now need a status
   a captcha, challenge or consent wall answers with; a 404 or 410 is the server saying the
   page does not exist.
-- **Two false alarms were a page the guard could not decode.** An open-data portal sends
-  text/html without a charset and declares Shift_JIS in a `<meta>` tag. The guard now reads
+- **Two false alarms were pages the guard could not decode.** They came as text/html
+  without a charset and declared a legacy charset in a `<meta>` tag. The guard now reads
   a charset declared in the first 4 KiB of the page after the Content-Type header's.
-- **A bot check the guard did not know.** Five pages on two sites (retail, company) answered
-  a 3 KB page titled "Client Challenge" that only runs a script. New rule
+- **A bot check the guard did not know.** Five pages answered a small page titled "Client
+  Challenge" (a bot-check product's stock title) that only runs a script. New rule
   `generic.challenge.client_challenge`: that stock title on a page under 20 KB.
 - **A server error in a big page.** A path that does not exist answered 200 with a page
   titled "Server Error" that was larger than the guard's window, so the short-page condition
@@ -496,11 +500,11 @@ showed, against the re-scored first run; intervals are 95% Wilson intervals:
 | Empty pages caught | 8 of 93 (4.4–16.1%) | 8 of 96 (4.3–15.6%) |
 | Error pages caught | 6 of 13 (23.2–70.9%) | 6 of 12 (25.4–74.6%) |
 
-- None of the eight false alarms on honest 404 pages came back, and the Shift_JIS page is
-  decoded and labelled `ok`.
-- The one false alarm left is the "Client Challenge" page itself, on a company site's home
-  page: httpx got the 3 KB interstitial, the browser got the site, and the truth table
-  counts the interstitial's 286 characters as content on a home page. By eye it is a
+- None of the eight false alarms on honest 404 pages came back, and the pages that declare
+  their charset in a `<meta>` tag are decoded and labelled `ok`.
+- The one false alarm left is a "Client Challenge" page on a home page: httpx got the small
+  interstitial, the browser got the site, and the truth table counts the interstitial's few
+  hundred characters as content on a home page. By eye it is a
   challenge; the table is left as it is and the false alarm is counted.
 - The catch rate overall did not move: its largest part, empty pages past the end, is the
   limit described above. The two runs read the same sites on the same day, so the rows per
@@ -525,7 +529,7 @@ The weekly run of 13 December is the fresh measurement.
   store pages past the end (Shopify and BigCommerce above all) and open-data catalogues
   past their last page. Their titles, menus and text are those of a normal page, and on
   most stores the window ends in the head's scripts, so no generic signal is there.
-  - (b) Four were not empty: a Shopify store past its last page served the first listing
+  - (b) Four were not empty: store listings past their last page served the first listing
     page again, with the same items and the same text in both reads. A scraper gets items
     there, so the table now calls such a page `ok` (a repeat of page one, not an empty
     page).
@@ -538,7 +542,7 @@ The weekly run of 13 December is the fresh measurement.
     Unconfigured, 10 of 96 empty pages are caught after the re-score; in the configured
     mode 90 of 96, with no false alarm added.
 - **Error pages labelled `ok` (6).** (a) Three were small app shells that answer 200 for a
-  path that does not exist (7 to 23 KB, at most 13 characters of visible text): the new
+  path that does not exist (small pages with almost no visible text): the new
   app-shell rule labels them `empty`, which the truth `error_page` accepts. Three are left:
   two app shells longer than the window, and one page whose not-found text only a body
   pattern could find, which a re-score of stored features cannot measure.
@@ -554,8 +558,9 @@ The weekly run of 13 December is the fresh measurement.
   browser met now decides only a page whose plain read has no page of its own, and a home
   or listing page whose plain read got the full page is `ok` when only the browser was
   refused.
-- **Challenge labelled `ok` (1).** (b) A 422 "Page Not Found" in both reads, with AWS WAF's
-  script on the page; the maintainer had labelled five identical pairs `not_found`. The
+- **Challenge labelled `ok` (1).** (b) A not-found page with a 4xx status other than 404 in
+  both reads, with a bot defence's script on it; the maintainer had labelled five pairs of
+  the same shape `not_found`. The
   table now calls another 4xx that both reads show as a not-found page `not_found`.
 - **Captchas labelled `block` (3) and challenges labelled `block` (5).** Already caught: the
   plain read got a plain 403 block page, and only the browser saw the vendor's widget or

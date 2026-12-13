@@ -78,8 +78,8 @@ def test_unknown_charset_falls_back() -> None:
 
 
 def test_charset_declared_in_a_meta_tag() -> None:
-    # Battle run battle-2026-12-09: an open-data portal sends text/html without a charset and
-    # declares Shift_JIS in a <meta> tag; its bytes are neither UTF-8 nor cp1252.
+    # A page sent as text/html without a charset that declares a legacy charset (here
+    # Shift_JIS) in a <meta> tag; its bytes are neither UTF-8 nor cp1252.
     body = '<meta charset="Shift_JIS"><title>\u7d71\u8a08</title>'.encode("shift_jis")
     assert decode_window(body, None) == '<meta charset="Shift_JIS"><title>\u7d71\u8a08</title>'
     equiv = b'<meta http-equiv="Content-Type" content="text/html; charset=shift_jis">\x93\x9d'
