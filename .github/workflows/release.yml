@@ -36,6 +36,10 @@ jobs:
           print(f"prerelease={'true' if any(p in version for p in ('a', 'b', 'rc')) else 'false'}")
           PY
 
+      # A dated CHANGELOG heading and no pre-release note left in the README (the PyPI page).
+      - name: Tree is ready to tag
+        run: python3 scripts/release_check.py "${{ steps.version.outputs.version }}"
+
       - run: uv build
       - run: uv run --no-project --with twine twine check --strict dist/*
 

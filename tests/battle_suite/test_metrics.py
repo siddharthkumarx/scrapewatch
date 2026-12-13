@@ -7,7 +7,14 @@ from pathlib import Path
 from typing import Any
 
 from battle.issue import body, new_disagreements
-from battle.metrics import compute, gate_metrics, load_labels, public_view, wilson
+from battle.metrics import (
+    build_version,
+    compute,
+    gate_metrics,
+    load_labels,
+    public_view,
+    wilson,
+)
 
 
 def page(
@@ -183,3 +190,10 @@ def test_configured_mode_is_scored_beside_the_guard() -> None:
     assert conf["false_alarm"]["count"] == 0
     assert conf["false_alarm"]["base"] == m["false_alarm"]["base"] == 2
     assert "configured" in public_view(m)
+
+
+def test_run_files_name_the_commit_they_were_read_with() -> None:
+    """A run read at a commit on main records 0.2.0+g<sha>, not the bare version string."""
+    sha = "0123456789abcdef0123456789abcdef01234567"
+    assert build_version("0.2.0", sha) == "0.2.0+g0123456"
+    assert build_version("0.2.0", None) == "0.2.0"

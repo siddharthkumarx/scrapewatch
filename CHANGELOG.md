@@ -6,9 +6,11 @@ always with an entry here).
 
 ## Unreleased
 
-## 0.2.0 (2026-12-09)
+## 0.2.0 (unreleased)
 
-The battle test on 1,000 public sites and the guard rules it led to. Python 3.11 to 3.14.
+The battle test on 1,000 public sites, the guard rules it led to, and the fixes from the
+independent audit of 11 December 2026. Python 3.11 to 3.14. The date is set when the tag is
+pushed (`scripts/release_check.py`).
 
 ### Removed
 
@@ -38,8 +40,7 @@ The battle test on 1,000 public sites and the guard rules it led to. Python 3.11
   over SSH with a deploy key, and the run fails closed without it. This repository keeps
   aggregates only (`proof/runs/`, `proof/`, the README section); logs print counts, no job
   uploads an artifact, and `tests/test_no_site_names.py` fails when a public file names a
-  site that is not a practice site. The earlier per-site files left the tree (the git
-  history keeps them), and the benchmark's three stores are named
+  site that is not a practice site. The earlier per-site files left the tree, and the benchmark's three stores are named
   `shopify-store-a.invalid` to `shopify-store-c.invalid` in public files.
 - `proof/`: one row per battle run (README table, `history.csv`, an animated trend picture),
   written by `scripts/visuals/proof.py` from the committed runs, never by hand.
@@ -56,6 +57,22 @@ The battle test on 1,000 public sites and the guard rules it led to. Python 3.11
   table without reading a page again, and writes it beside the run (vault) and to
   `proof/rescored/`; the README, docs/battle.md and proof/ show it as a re-scored stored
   run beside the published one.
+- `battle.splits` and `proof/splits/`: for every run, the guard beside a five-line check that
+  reads the status code alone (2xx is fine, 401 login, 404 and 410 error page, 429 rate limit,
+  5xx error page, any other code a block), the problems split by 2xx and other statuses, the
+  share of 429 responses and the catch rate without them, how often the guard's label is the
+  exact family of the truth, and the false alarms on fine and on not-found pages apart.
+  `python -m battle.metrics` writes the file for each new run; the README and docs/battle.md
+  quote it.
+- Guard rule `f5.block`: the F5 BIG-IP page "The requested URL was rejected" with little
+  visible text, at 200, 202, 403, 406, 429 or 503.
+- `python -m battle.leaks --history` scans every blob, path and commit message the history
+  can reach for a battle site name (counts and masked names only), and `--replacements FILE`
+  writes the `git filter-repo --replace-text` lines for them outside the repository.
+  docs/maintainers-leak-cleanup.md is the owner's plan for the history.
+- `scripts/release_check.py VERSION`: the tree is ready to tag when the version, a dated
+  CHANGELOG heading and a README without pre-release notes agree; `--prepare DATE` makes it
+  so. release.yml runs the check on the tag.
 
 ### Changed
 
@@ -83,6 +100,22 @@ The battle test on 1,000 public sites and the guard rules it led to. Python 3.11
   browser met does not decide a home or listing page whose plain read got the full page
   (that page is `ok`); and another 4xx that both reads show as a not-found page is
   `not_found`, even with a bot defence's script on it.
+- Guard `rules_version` 2026.12.3, from the 11 December audit: the Cloudflare challenge and
+  Turnstile, Akamai, DataDome, HUMAN and Imperva groups also fire at HTTP 200 and 202 when the
+  vendor's own page signature meets little visible text, as on the audit's pages; a long page
+  that only mentions a vendor, or a 404 or 410, stays as it was. These groups were written
+  with the audit's pages in view, so their tests show only that the groups catch the pages
+  they were written for; re-scoring the four stored battle runs with them changes 0 of 6,940
+  stored reads.
+- README: the headline says what the battle shows (the guard labels refusals and names the
+  vendor, and is strong where the refusal carries an error status) instead of "catches block
+  and captcha pages that look like success": in the run of 9 December, 19 of 119 problem
+  pages that answered 2xx were caught. The battle section shows the status-only check beside
+  the guard, the 429 share, the exact-label agreement and the false alarms on fine pages
+  apart, and says that the newest rates partly measure the pages the rules were fixed on,
+  until the next weekly run. The install section says which version each claim is about.
+- Guard fixtures taken from battle pages carry made-up values and titles: no tracked file
+  names a battle site or holds a per-site value.
 
 ### Fixed
 
@@ -94,6 +127,15 @@ The battle test on 1,000 public sites and the guard rules it led to. Python 3.11
 - The guard's `text_length_below` and `text_density_below` signals no longer match a page
   whose window could not be decoded: its text was never measured, so a count of zero is no
   evidence of a short page.
+- The guard accepts only page encodings from a charset (an allow-list of about 45 codecs and the
+  WHATWG labels for them). A charset naming a codec that is not a text encoding (`rot13`,
+  `base64`, `zlib`, `uu`, `hex` and the like) made the guard raise and the response kept the
+  label `ok`; such a charset is now ignored and the body read as UTF-8 or cp1252.
+- A response the guard fails on for any reason is labelled `unknown` with the signal
+  `guard failed: <error>`, never left `ok`.
+- A 64 KiB page built to make the guard's title, comment and script, tag or password patterns
+  backtrack cost 2.2 to 4.6 s of CPU in 0.1.0. The patterns are bounded now: the slowest such
+  page measured 6.2 ms, and `tests/guard/test_hostile_input.py` holds each under 0.25 s.
 
 ## 0.1.0 (2026-12-08)
 

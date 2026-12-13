@@ -76,6 +76,14 @@ def test_sdist_builds_the_same_wheel_inputs(dist: Path) -> None:
         assert f in names, f
     for f in DATA_FILES:
         assert f"src/{f}" in names, f
+    # Root files only, no battle tests (the battle package is not shipped), no .gitkeep.
+    assert [n for n in names if n.endswith("README.md") and not n.startswith("tests/")] == [
+        "README.md"
+    ]
+    assert not any(n.startswith("tests/battle_suite") or "battle" in n for n in names)
+    assert not any(n.endswith(".gitkeep") for n in names)
+    with zipfile.ZipFile(_wheel(dist)) as zf:
+        assert not any(n.endswith(".gitkeep") for n in zf.namelist())
 
 
 def test_metadata_for_search(dist: Path) -> None:

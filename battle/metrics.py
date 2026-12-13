@@ -452,6 +452,15 @@ def counts_line(metrics: dict[str, Any]) -> str:
     )
 
 
+def build_version(version: str, commit: str | None) -> str:
+    """The version a run was read with, as PEP 440 says it: ``0.2.0+g1a2b3c4`` at a commit.
+
+    The version string alone is the next release's (or the last one's) and does not say that
+    the code was a commit on main; the local part names the commit (W-02 of the 11 Dec audit).
+    """
+    return f"{version}+g{commit[:7]}" if commit else version
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--in", dest="inp", required=True)
@@ -519,9 +528,10 @@ def main() -> int:
             "date": args.date,
             "computed": datetime.now(tz=UTC).isoformat(timespec="seconds"),
             "scrapewatch_version": (
-                scrapewatch.__version__
+                build_version(scrapewatch.__version__, args.commit)
                 if args.rescore
-                else earlier.get("scrapewatch_version") or scrapewatch.__version__
+                else earlier.get("scrapewatch_version")
+                or build_version(scrapewatch.__version__, args.commit)
             ),
             "rules_version": (
                 rules.rules_version
