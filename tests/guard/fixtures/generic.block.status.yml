@@ -1,0 +1,11 @@
+# 451 Unavailable For Legal Reasons: the site refuses the page to this client.
+rule: generic.block.status
+expect: {label: block, rule_id: generic.block.status}
+features:
+  status: 451
+  headers: {content-type: text/html}
+  content_type: text/html
+  title: Unavailable For Legal Reasons
+  body_bytes: 3300
+  text_length: 3200
+  text_density: 0.97

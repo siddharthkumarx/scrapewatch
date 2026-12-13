@@ -1,0 +1,11 @@
+# 404 and 410 stay ok: an honest answer that the page is gone.
+rule: generic.error_page.4xx
+expect: {label: ok}
+features:
+  status: 410
+  headers: {content-type: text/html}
+  content_type: text/html
+  title: Gone | Example Shop
+  body_bytes: 42000
+  text_length: 2600
+  text_density: 0.06

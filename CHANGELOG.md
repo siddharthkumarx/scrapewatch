@@ -107,6 +107,19 @@ pushed (`scripts/release_check.py`).
   with the audit's pages in view, so their tests show only that the groups catch the pages
   they were written for; re-scoring the four stored battle runs with them changes 0 of 6,940
   stored reads.
+- Guard `rules_version` 2026.12.4, from the same audit. New rules `generic.error_page.4xx`
+  (any client error status no other rule explains; 404 and 410 stay `ok`) and
+  `generic.block.status` (451 and 999); `generic.error_page.5xx` takes every 5xx, the CDN
+  origin errors 520 to 530 among them. Before, a run of nothing but 400, 451 and 520 answers
+  passed; it is held now, as their share counts as pages without data. Final-URL rules
+  (`generic.redirect.*`) need a change of host, port, path (a trailing slash aside) or query
+  and a keyword the requested URL did not have, so an https upgrade of a page whose path holds
+  `login` or `consent` is no redirect. `generic.error_page.soft_404` needs the error as a whole
+  part of the title on a page with 1,500 characters of text or more ("How to fix error 404 in
+  nginx" is an article), and the generic sentence of `generic.empty.no_results` must name what
+  a listing holds or be the whole element text ("No evidence found of wrongdoing" is prose).
+  Made with the audit's cases in view; re-scored on the stored runs, no scored page changes
+  its outcome, and three reads per run cannot be re-scored (docs/battle.md).
 - README: the headline says what the battle shows (the guard labels refusals and names the
   vendor, and is strong where the refusal carries an error status) instead of "catches block
   and captcha pages that look like success": in the run of 9 December, 19 of 119 problem
@@ -133,6 +146,12 @@ pushed (`scripts/release_check.py`).
   label `ok`; such a charset is now ignored and the body read as UTF-8 or cp1252.
 - A response the guard fails on for any reason is labelled `unknown` with the signal
   `guard failed: <error>`, never left `ok`.
+- `scrapewatch check --promote-to` checks a copy of the file and publishes that copy. Rows a
+  writer added after the check began were published unchecked.
+- A record without one of its required fields is not usable, whatever the field's severity:
+  a file in which no record has its title and price counted every record usable, was not held
+  on a first run and was published. Such a file now has no usable records and is held
+  (`min_usable_records`); the cost per usable record leaves those records out.
 - A 64 KiB page built to make the guard's title, comment and script, tag or password patterns
   backtrack cost 2.2 to 4.6 s of CPU in 0.1.0. The patterns are bounded now: the slowest such
   page measured 6.2 ms, and `tests/guard/test_hostile_input.py` holds each under 0.25 s.

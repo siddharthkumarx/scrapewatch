@@ -607,6 +607,26 @@ text, and a rule for F5's default blocking page ([docs/guard-rules.md](guard-rul
   headline, with the status-only baseline, the share of rate limits and the exact-label
   agreement (the splits above), and says the rates of a run on rules made from the same
   sites that day partly measure the pages the rules were fixed on.
+### Error statuses, redirects and text rules: rules 2026.12.4
+
+From the same audit (findings W-11 to W-13), with its cases as tests
+(`tests/guard/test_error_status_and_name_cases.py`): every other 4xx is `error_page` (404 and
+410 stay `ok`), 451 and 999 are `block`, every 5xx is `error_page`; final-URL rules need a real
+move and a new keyword; the soft-404 title rule needs the error as a whole part of the title on
+a long page; the generic empty-listing sentence must name what a listing holds or be the whole
+element text ([docs/guard-rules.md](guard-rules.md)).
+
+- **On the stored runs.** Labelled again from their stored features with 2026.12.3 and with
+  2026.12.4, no scored page changes its outcome: six reads with status 422 become
+  `error_page` (five not scored, and one challenge that stays a miss), and 74 reads of
+  `battle-2026-12-09-r2` whose final URL differs from the requested one only by scheme or a
+  trailing slash carried no redirect keyword anyway.
+- **What a stored run cannot show.** Three reads per run (past-end pages of practice sites and
+  an open-data portal, truth `empty`) were labelled by the old generic empty-listing sentence.
+  A stored run keeps no body, so a re-score cannot match the new expressions against them; if
+  the next run loses all three, the catch rate of a run like `battle-2026-12-09-r2` would be 3
+  pages lower.
+
 - **The scheduled run of 13 December did not start** (no run of `battle.yml` that day as of
   10:00 UTC), so no committed run is yet a scheduled one, nor a fresh measure of rules
   2026.12.1 and later (pages read after the rules were fixed).

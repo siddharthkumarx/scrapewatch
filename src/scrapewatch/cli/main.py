@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 import sys
+import tempfile
 from datetime import UTC
 from pathlib import Path
 from typing import Any, NoReturn
@@ -151,10 +152,17 @@ def check(
     from scrapewatch.checks.engine import check as run_check
 
     try:
-        run = run_check(path, rules=rules_path, history=history_path, name=name, fmt=fmt)
-        gate_line = None
-        if promote_to is not None:
-            gate_line = _gate(run, Path(path), Path(promote_to), promote_on_warn=not hold_on_warn)
+        with tempfile.TemporaryDirectory(prefix="scrapewatch-check-") as snap_dir:
+            checked = Path(path)
+            if promote_to is not None:
+                # Check a copy and publish that copy: rows a writer adds to the file after the
+                # check began are never published unchecked (W-18 of the 11 Dec audit).
+                checked = Path(snap_dir) / checked.name
+                shutil.copyfile(path, checked)
+            run = run_check(checked, rules=rules_path, history=history_path, name=name, fmt=fmt)
+            gate_line = None
+            if promote_to is not None:
+                gate_line = _gate(run, checked, Path(promote_to), promote_on_warn=not hold_on_warn)
         files = []
         if json_path is not None:
             _write_json(json_path, run)

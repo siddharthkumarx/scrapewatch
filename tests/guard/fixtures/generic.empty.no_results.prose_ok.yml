@@ -1,0 +1,14 @@
+# A short news article that starts "No evidence found of wrongdoing": prose, not a listing that
+# says it is empty (W-13 of the 11 Dec audit). Title and sizes made up.
+rule: generic.empty.no_results
+expect: {label: ok}
+features:
+  status: 200
+  content_type: text/html
+  title: Court news
+  body_bytes: 2600
+  text_length: 1180
+  text_density: 0.45
+  headers:
+    content-type: text/html; charset=utf-8
+  body_window: <p>No evidence found of wrongdoing, the court said on Monday.</p>
