@@ -1,4 +1,6 @@
-# Features recorded by the battle run battle-2026-12-08 on a documentation site's 2 KB home stub; the content attribute written before http-equiv; the title is replaced by a neutral one (sites appear by category only).
+# A small documentation home stub whose content attribute is written before http-equiv (the
+# shape of pages met in the first battle run). Title, size and URL are made up (no fixture
+# holds a battle site's own values).
 rule: generic.redirect.meta_refresh
 expect:
   label: redirect
@@ -6,11 +8,10 @@ expect:
 features:
   status: 200
   content_type: text/html
-  title: 'Machine learning in Python — project documentation 0.16.1'
-  body_bytes: 2058
+  title: Example project documentation
+  body_bytes: 2000
   text_length: 0
   text_density: 0.0
   headers:
-    server: GitHub.com
     content-type: text/html; charset=utf-8
-  body_window: <meta content="0; url=../stable/" http-equiv="refresh" />
+  body_window: <meta content="0; url=latest/" http-equiv="refresh" />

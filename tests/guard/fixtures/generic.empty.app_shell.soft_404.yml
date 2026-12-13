@@ -1,14 +1,13 @@
-# Features recorded by the battle run battle-2026-12-09-r2 on a sports site's path that does
-# not exist (JavaScript tier): an 8.6 KB page with 13 visible characters whose not-found
-# message only the browser renders. The title is replaced by a neutral one (sites appear by
-# category only).
+# The shape of a path that does not exist on JavaScript-tier sites in the battle: a page of
+# about 8 KB with a dozen visible characters, whose not-found message only the browser
+# renders. Title and sizes are made up (no fixture holds a battle site's own values).
 rule: generic.empty.app_shell
 expect: {label: empty, vendor: null, rule_id: generic.empty.app_shell}
 features:
   status: 200
-  headers: {content-type: text/html, server: cloudflare}
+  headers: {content-type: text/html}
   content_type: text/html
-  title: Football club
-  body_bytes: 8593
-  text_length: 13
+  title: Example Site
+  body_bytes: 8000
+  text_length: 12
   text_density: 0.0015

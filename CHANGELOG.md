@@ -60,7 +60,7 @@ The battle test on 1,000 public sites and the guard rules it led to. Python 3.11
 ### Changed
 
 - Guard `rules_version` 2026.12.0. `generic.error_page.soft_404` counts 404 in a title only
-  as an error code, never as part of a site name; `generic.rate_limit.text` no longer labels
+  as an error code, never as part of a name; `generic.rate_limit.text` no longer labels
   an honest 404 page that mentions rate limits. Both were false alarms in the first battle
   run.
 - Guard `rules_version` 2026.12.1, from the battle run of 9 December 2026. The captcha
@@ -89,8 +89,8 @@ The battle test on 1,000 public sites and the guard rules it led to. Python 3.11
 - Alerts: when a channel answers with an HTTP error, the error's response is closed at once
   instead of being left for garbage collection (seen as a ResourceWarning on Python 3.14).
 - The guard decodes a page whose charset is declared only in a `<meta>` tag (looked for in
-  the first 4 KiB, after the Content-Type header's): a Shift_JIS page was labelled `unknown`
-  as undecodable.
+  the first 4 KiB, after the Content-Type header's): such a page in a legacy charset was
+  labelled `unknown` as undecodable.
 - The guard's `text_length_below` and `text_density_below` signals no longer match a page
   whose window could not be decoded: its text was never measured, so a count of zero is no
   evidence of a short page.

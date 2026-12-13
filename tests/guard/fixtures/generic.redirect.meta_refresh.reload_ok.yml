@@ -1,17 +1,16 @@
-# Features recorded by the battle run battle-2026-12-08 on a publisher's home page, size lowered under 4 KB: a page that reloads itself every 300 s is not a redirect; the title is replaced by a neutral one (sites appear by category only).
+# A page that reloads itself every 300 s is not a redirect (the shape of a publisher's home
+# page in the first battle run). Title and sizes are made up (no fixture holds a battle
+# site's own values).
 rule: generic.redirect.meta_refresh
 expect:
   label: ok
 features:
   status: 200
   content_type: text/html
-  title: Example Library of Economics
+  title: Example Publisher
   body_bytes: 3900
   text_length: 270
-  text_density: 0.0041
-  cookie_names:
-  - __cf_bm
+  text_density: 0.0692
   headers:
     content-type: text/html; charset=UTF-8
-    server: cloudflare
   body_window: <meta http-equiv="refresh" content="300">

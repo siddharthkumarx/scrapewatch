@@ -1,14 +1,13 @@
-# Features recorded by the battle run battle-2026-12-09-r2 on a travel site's home page
-# (protected tier): the plain response is a 22 KB page with no visible text, which only its
-# scripts fill in; the browser showed the site. The title is replaced by a neutral one (sites
-# appear by category only).
+# The shape of home pages met in the battle (protected tier): the plain response is a page of
+# about 20 KB with no visible text, which only its scripts fill in; the browser showed the
+# site. Title and size are made up (no fixture holds a battle site's own values).
 rule: generic.empty.app_shell
 expect: {label: empty, vendor: null, rule_id: generic.empty.app_shell}
 features:
   status: 200
-  headers: {content-type: text/html; charset=utf-8, content-encoding: gzip}
+  headers: {content-type: text/html; charset=utf-8}
   content_type: text/html
-  title: Book flights
-  body_bytes: 21975
+  title: Example Site
+  body_bytes: 20000
   text_length: 0
   text_density: 0.0

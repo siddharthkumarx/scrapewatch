@@ -1,6 +1,6 @@
-# Features recorded by the battle run battle-2026-12-09 on a retail site's listing (missed
-# in that run): a 3 KB page titled 'Client Challenge' with a short notice and a script,
-# while the browser got the listing.
+# The shape of pages met in the battle run battle-2026-12-09 on listings (missed in that run):
+# a 3 KB page titled 'Client Challenge' with a short notice and a script, while the browser
+# got the listing. Sizes are made up (no fixture holds a battle site's own values).
 rule: generic.challenge.client_challenge
 expect: {label: challenge, rule_id: generic.challenge.client_challenge}
 features:
@@ -8,6 +8,6 @@ features:
   headers: {content-type: text/html}
   content_type: text/html
   title: Client Challenge
-  body_bytes: 3038
-  text_length: 286
-  text_density: 0.0941
+  body_bytes: 3000
+  text_length: 300
+  text_density: 0.1

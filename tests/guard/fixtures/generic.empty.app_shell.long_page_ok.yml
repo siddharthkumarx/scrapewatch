@@ -1,7 +1,7 @@
-# Features recorded by the battle run battle-2026-12-09-r2 on a Shopify store's listing with
-# items (platform tier): more than 64 KiB of inline script in <head>, so the guard's window
-# holds no visible text. A cut window is no evidence of an empty page. The title is replaced
-# by a neutral one (sites appear by category only).
+# The shape of Shopify listings with items met in the battle (platform tier): more than
+# 64 KiB of inline script in <head>, so the guard's window holds no visible text. A cut
+# window is no evidence of an empty page. Title and size are made up; the cookie names are
+# the platform's own (no fixture holds a battle site's own values).
 rule: generic.empty.app_shell
 expect: {label: ok}
 features:
@@ -9,7 +9,7 @@ features:
   headers: {content-type: text/html; charset=utf-8, server: cloudflare}
   content_type: text/html
   title: Products
-  body_bytes: 478895
+  body_bytes: 480000
   text_length: 0
   text_density: 0.0
   cookie_names: [localization, cart_currency, _shopify_cmp]
