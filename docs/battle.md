@@ -227,6 +227,17 @@ A label is right when it is one the truth accepts:
   at most one block, challenge or captcha: those counts are bounded by the protected sites
   that refuse the battle's reads.
 - **Confusion matrix**: truth label by scrapewatch label, every scored page.
+- **Splits** (`proof/splits/<run>.json`, `python -m battle.splits`, counts only; added after
+  the 11 Dec audit): the catch rate by the status class of the scored read (2xx and any
+  other status); a status-only baseline scored with the same families (2xx `ok`, 404 and 410
+  `error_page`, 401 `login`, 429 `rate_limit`, 5xx `error_page`, any other status `block`)
+  with the pages only the guard or only the baseline caught; the false alarms on pages with
+  content (truth `ok`) apart from the missing-path probes; the share of HTTP 429 among the
+  problem pages and the catch rate without them; and, for refusals, how often the guard gave
+  the exact label rather than one of its family. The weekly run writes them beside
+  `proof/runs/<run>.json`; for the four earlier runs they were computed from the per-site
+  files as each run recorded them, and give the published counts again (258 of 360 and
+  1 of 2,335 for `battle-2026-12-09-r2`).
 - **Cost per 1,000 usable records**, per category: the wire bytes of every httpx read
   (scrapewatch's measured bytes), priced at the assumed $0.8/GB (datacenter) and $8/GB
   (residential) of docs/benchmarks.md, over the items on listing and past-the-end pages that
@@ -572,3 +583,30 @@ The weekly run of 13 December is the fresh measurement.
 - **Left as it was.** The one false alarm (the "Client Challenge" home page, see the second
   loop), one empty page labelled `challenge` and one labelled `consent`, one block labelled
   `error_page` (a 503 in both reads).
+
+### Refusals with a success status: rules 2026.12.3
+
+The 11 Dec audit (finding W-01) showed that most vendor groups needed status 403 or 503, so
+the same refusal page sent with HTTP 200 was labelled `ok`. Rules 2026.12.3 add groups for
+200 and 202 (never 404 or 410) that need a vendor marker or stock title and little visible
+text, and a rule for F5's default blocking page ([docs/guard-rules.md](guard-rules.md)).
+
+- **How they were made.** From the vendors' public page signatures, with the audit's seven
+  repro pages in view; those pages are tests now
+  (`tests/guard/test_success_status_refusals.py`), so passing them shows only that the groups
+  catch the pages they were written for.
+- **What they change on real pages: nothing yet.** The four stored runs were labelled again
+  from their stored features with 2026.12.2 and with 2026.12.3: 0 of 6,940 stored reads
+  change. The battle's reads met no vendor refusal page with a success status: of the 360
+  problem pages of `battle-2026-12-09-r2`, the 2xx ones were 96 empty pages, 9 challenges
+  (7 empty HTTP 202 answers of AWS WAF and 2 small interstitials, all caught), 8 error
+  pages, 3 redirects, and the 3 captchas of the third loop, where the plain read got the full
+  page. The F5 marker is new, so a stored run cannot show it; the next weekly run reads it.
+- **What the README says about it.** It no longer promises that the guard catches refusal
+  pages that look like success: it shows the catch rate by status class beside the
+  headline, with the status-only baseline, the share of rate limits and the exact-label
+  agreement (the splits above), and says the rates of a run on rules made from the same
+  sites that day partly measure the pages the rules were fixed on.
+- **The scheduled run of 13 December did not start** (no run of `battle.yml` that day as of
+  10:00 UTC), so no committed run is yet a scheduled one, nor a fresh measure of rules
+  2026.12.1 and later (pages read after the rules were fixed).

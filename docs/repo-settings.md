@@ -5,12 +5,12 @@ Settings that live on GitHub, not in files. The owner applies them by hand
 
 ## About (description, under 350 characters)
 
-> Scraper monitoring for Python: catch block, captcha and empty pages that look like success,
-> hold bad data with a publish gate, clean messy values, and see the cost per 1,000 usable
-> records. Data quality checks for web scraping with httpx, requests, Playwright, Scrapy,
-> Crawlee or any language via the CLI.
+> Scraper monitoring for Python: label block, captcha and rate-limit responses by vendor,
+> hold a run whose rows drop with a publish gate, clean messy values, and see the cost per
+> 1,000 usable records. Data quality checks for web scraping with httpx, requests,
+> Playwright, Scrapy, Crawlee or any language via the CLI.
 
-(305 characters; search phrases: "scraper monitoring", "web scraping data quality", "captcha
+(314 characters; search phrases: "scraper monitoring", "web scraping data quality", "captcha
 detection", "cost per record".)
 
 ## Website

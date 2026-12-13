@@ -447,8 +447,8 @@ def social_svg() -> str:
     )
     for i, line in enumerate(
         (
-            "Checks every scraper run: catches pages that",
-            "look like success, holds bad data,",
+            "Checks every scraper run: labels refusals,",
+            "holds a run whose rows drop,",
             "and shows the cost per usable record.",
         )
     ):

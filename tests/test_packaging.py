@@ -85,7 +85,7 @@ def test_metadata_for_search(dist: Path) -> None:
     assert meta["Requires-Python"] == ">=3.11"
     assert meta["License-Expression"] == "MIT"
     assert meta["Author"] == "Siddharth Kumar"
-    assert "block, captcha and empty pages" in meta["Summary"]
+    assert "block, captcha and rate-limit responses" in meta["Summary"]
     urls = {u.split(",", 1)[0]: u.split(", ", 1)[1] for u in meta.get_all("Project-URL") or []}
     assert set(urls) >= {"Homepage", "Documentation", "Changelog", "Issues", "Source"}
     assert all(

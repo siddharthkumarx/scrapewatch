@@ -612,6 +612,13 @@ def main() -> int:
     (public / f"{args.id}.json").write_text(
         json.dumps(public_view(final), indent=1) + "\n", "utf-8"
     )
+    from battle.splits import splits  # here: battle.splits imports this module
+
+    split = {"run": {"id": args.id, "rules_version": rules.rules_version}, **splits(sites, labels)}
+    (public.parent / "splits").mkdir(parents=True, exist_ok=True)
+    (public.parent / "splits" / f"{args.id}.json").write_text(
+        json.dumps(split, indent=1) + "\n", "utf-8"
+    )
     return 0
 
 

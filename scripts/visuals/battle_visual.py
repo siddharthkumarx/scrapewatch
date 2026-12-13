@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "proof" / "runs"
 RESCORED = ROOT / "proof" / "rescored"
+SPLITS = ROOT / "proof" / "splits"
 README = ROOT / "README.md"
 SVG = ROOT / "docs" / "images" / "battle.svg"
 README_HEADING = "## Battle-tested on real sites"
@@ -177,6 +178,19 @@ def ci(n: int, d: int) -> str:
     return f"{pct(w[0]).rstrip('%')}\u2013{pct(w[1])}"
 
 
+def fine_ci(n: int, d: int) -> str:
+    """A false-alarm interval: two decimals under 1%, so 0.0024 reads 0.24%, not 0.2%."""
+    w = wilson(n, d)
+    if w is None:
+        return "n/a"
+
+    def end(r: float) -> str:
+        s = f"{r * 100:.2f}" if r < 0.01 else f"{r * 100:.1f}"
+        return s.rstrip("0").rstrip(".") if "." in s else s
+
+    return f"{end(w[0])}\u2013{end(w[1])}%"
+
+
 def tiers(m: dict[str, Any]) -> str:
     by = m["sites"].get("by_tier")
     if not by:
@@ -190,6 +204,85 @@ def first_on_list(found: list[Path], latest: Path) -> Path:
     built = load(latest)["run"].get("sites_built")
     same = [r for r in found if load(r)["run"].get("sites_built") == built]
     return same[0] if same else found[0]
+
+
+def hand_started(found: list[Path]) -> str:
+    """Say so while no committed run fell on a Sunday (none was a scheduled run)."""
+    sundays = [r for r in found if date.fromisoformat(load(r)["run"]["date"]).weekday() == 6]
+    if sundays:
+        return ""
+    return f" The {len(found)} runs so far were started by hand; none was a scheduled Sunday run."
+
+
+def previous_on_list(found: list[Path], run: Path) -> Path | None:
+    """The run just before ``run`` on the same site list, if any."""
+    built = load(run)["run"].get("sites_built")
+    same = [r for r in found if load(r)["run"].get("sites_built") == built]
+    i = same.index(run) if run in same else -1
+    return same[i - 1] if i > 0 else None
+
+
+def split_lines(run: Path, previous: Path | None) -> list[str]:
+    """What the headline rates leave out (proof/splits/<run>.json, written by battle.splits)."""
+    path = SPLITS / run.name
+    if not path.is_file():
+        return []
+    s = load(path)
+    base = s["status_only_baseline"]
+    bc, bfa = base["catch"], base["false_alarm"]
+    two, other = s["by_status"]["2xx"], s["by_status"]["other"]
+    empty_2xx = s["by_status"].get("2xx_by_truth", {}).get("empty", 0)
+    rl, without = s["rate_limit"]["share_of_problems"], s["rate_limit"]["catch_without"]
+    exact = s["exact_label"]
+    by_truth = s.get("false_alarm_by_truth") or {}
+    ok, nf = by_truth.get("ok"), by_truth.get("not_found")
+    lines = []
+    if ok and nf:
+        lines.append(
+            f"- **Fine pages:** {_n(nf['base'])} of the {_n(ok['base'] + nf['base'])} were "
+            "probes of a path that does not exist, where ok, error page and empty all count as "
+            f"right; on the {_n(ok['base'])} pages with content, false alarms {ok['count']} "
+            f"({fine_ci(ok['count'], ok['base'])}). No product, article or detail page is read."
+        )
+    lines += [
+        "- **Beside a status-only check:** five lines that read nothing but the status code "
+        "(2xx ok; 404 and 410 error page; 401 login; 429 rate limit; 5xx error page; any other "
+        f"status block) catch {bc['count']} of {_n(bc['base'])} ({pct(bc['rate'])}; "
+        f"{ci(bc['count'], bc['base'])}) with {bfa['count']} false alarms of "
+        f"{_n(bfa['base'])}. The guard caught {base['caught_by_guard_only']} problem pages "
+        f"the status code alone missed, and missed {base['caught_by_baseline_only']} it "
+        "caught.",
+        f"- **By status code:** problem pages with an error status, {other['count']} of "
+        f"{_n(other['base'])} caught ({pct(other['rate'])}; {ci(other['count'], other['base'])})"
+        f"; problem pages that answered 2xx, {two['count']} of {_n(two['base'])} "
+        f"({pct(two['rate'])}; {ci(two['count'], two['base'])}). {empty_2xx} of those "
+        f"{_n(two['base'])} were empty pages (most of them a listing past its last page that "
+        "still answers 200): the response label alone rarely catches those; a listing's expected "
+        "item count (the configured mode) or a run's row-count check is meant to.",
+        f"- **Rate limits:** {rl['count']} of the {_n(rl['base'])} problem pages "
+        f"({pct(rl['rate'])}) were HTTP 429, which any scraper sees; without them the guard "
+        f"caught {without['count']} of {_n(without['base'])} ({pct(without['rate'])}; "
+        f"{ci(without['count'], without['base'])}).",
+        "- **Exact label:** a refusal counts as caught when it gets any refusal label (block, "
+        "challenge, captcha or rate limit); the exact label matched for "
+        + ", ".join(
+            f"{LABEL_NAMES.get(k, k)} {v['count']} of {v['base']}" for k, v in exact.items()
+        )
+        + ".",
+    ]
+    m, rv = load(run), load(run)["run"]["rules_version"]
+    if previous is not None and load(previous)["run"]["rules_version"] != rv:
+        p = load(previous)
+        gap = (date.fromisoformat(m["run"]["date"]) - date.fromisoformat(p["run"]["date"])).days
+        if gap < 7:
+            when = "the same day" if gap == 0 else f"{gap} days earlier"
+            lines.append(
+                f"- **Not yet a fresh measure:** rules {rv} were made from the misses of the run "
+                f"of {day(p['run']['date'])} on the same sites, {when}, so these rates partly "
+                "measure the pages the rules were fixed on. The next weekly run, read after "
+                "the rules were fixed, gives the first rates the rules were not made from."
+            )
+    return lines
 
 
 def short_note(label: str, n: int) -> str:
@@ -213,9 +306,10 @@ def block(run: Path, first: Path | None) -> str:
         f'  <img src="docs/images/battle.svg" width="760" alt="{esc(alt_text(m))}">',
         "</p>",
         "",
-        f"Every Sunday a GitHub Actions run reads {plan} on each of {_n(sites['listed'])} "
-        f"sites: {tiers(m)}. Each page is read twice, by scrapewatch over plain httpx and by a "
-        "plain browser, and the pair decides what the page truly was; scrapewatch's label is "
+        f"A GitHub Actions workflow scheduled for every Sunday reads {plan} on each of "
+        f"{_n(sites['listed'])} sites: {tiers(m)}.{hand_started(runs())} Each page is read "
+        "twice, by scrapewatch over plain httpx and by a plain browser, and the pair "
+        "decides what the page truly was; scrapewatch's label is "
         "then scored against it. robots.txt is checked for every URL, one request every 2 "
         "seconds per host, and a refused host is left alone for the rest of the run. Method, "
         "truth table and rules: [docs/battle.md](docs/battle.md). Every run, with 95% "
@@ -225,8 +319,8 @@ def block(run: Path, first: Path | None) -> str:
         f"([`{rel}`]({rel}), [workflow run]({m['run']['workflow_run']})); intervals are "
         "95% Wilson intervals:",
         "",
-        f"- **False alarms: {pct(fa['rate'])}** (95% upper bound "
-        f"{pct((wilson(fa['count'], fa['base']) or (0, 0))[1])}). {fa['count']} of "
+        f"- **False alarms: {pct(fa['rate'])}** (95% interval "
+        f"{fine_ci(fa['count'], fa['base'])}). {fa['count']} of "
         f"{_n(fa['base'])} pages that were fine got a problem label"
         + (
             f" (under {_n(FINE_WANTED)} fine pages)."
@@ -250,6 +344,7 @@ def block(run: Path, first: Path | None) -> str:
             else "."
         ),
     ]
+    lines += split_lines(run, previous_on_list(runs(), run))
     if "cases" in m:
         missing = [k for k in WANTED if k not in catch["by_label"]]
         if missing:
@@ -284,8 +379,8 @@ def block(run: Path, first: Path | None) -> str:
             f"- **Before the fixes it led to:** the first run on this site list, on "
             f"{day(f['run']['date'])} with rules {f['run']['rules_version']} "
             f"([`{frel}`]({frel})): false alarms {pct(fa0['rate'])} ({fa0['count']} of "
-            f"{_n(fa0['base'])}; 95% upper bound "
-            f"{pct((wilson(fa0['count'], fa0['base']) or (0, 0))[1])}), problems caught "
+            f"{_n(fa0['base'])}; 95% interval {fine_ci(fa0['count'], fa0['base'])}), "
+            "problems caught "
             f"{pct(c0['rate'])} ({c0['count']} of {_n(c0['base'])}; "
             f"{ci(c0['count'], c0['base'])}), empty pages {lab(c0, 'empty')}, redirects "
             f"{lab(c0, 'redirect')}. The problem pages differ from run to run, so the runs "
@@ -302,8 +397,8 @@ def block(run: Path, first: Path | None) -> str:
             "features labelled again and its truths decided again with the newer rules and "
             f"truth table, no page read again ([`{rrel}`]({rrel}); a re-scored stored run, "
             f"not a new run): false alarms {pct(rfa['rate'])} ({rfa['count']} of "
-            f"{_n(rfa['base'])}; 95% upper bound "
-            f"{pct((wilson(rfa['count'], rfa['base']) or (0, 0))[1])}), problems caught "
+            f"{_n(rfa['base'])}; 95% interval {fine_ci(rfa['count'], rfa['base'])}), "
+            "problems caught "
             f"{pct(rc['count'] / rc['base'])} ({rc['count']} of {_n(rc['base'])}; "
             f"{ci(rc['count'], rc['base'])})"
             + (

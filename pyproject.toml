@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "scrapewatch"
 dynamic = ["version", "readme"]
-description = "Check every scraper run: catch block, captcha and empty pages that look like success, hold bad data back, clean messy values and see the cost per usable record."
+description = "Check every scraper run: label block, captcha and rate-limit responses by vendor, hold a run whose rows drop, clean messy values and see the cost per usable record."
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Siddharth Kumar" }]
