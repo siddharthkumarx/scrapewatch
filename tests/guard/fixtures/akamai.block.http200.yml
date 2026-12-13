@@ -1,0 +1,13 @@
+# The edge 'Access Denied' page passed on with HTTP 200 (the shape of the 11 Dec audit's
+# repro; values made up).
+rule: akamai.block
+expect: {label: block, vendor: akamai}
+features:
+  status: 200
+  headers: {content-type: text/html, server: AkamaiGHost}
+  content_type: text/html
+  title: Access Denied
+  body_bytes: 4500
+  text_length: 60
+  text_density: 0.01
+  markers: [errors.edgesuite.net]

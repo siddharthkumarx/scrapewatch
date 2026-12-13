@@ -1,0 +1,13 @@
+# The default blocking page of F5 BIG-IP ASM, sent with HTTP 200 (the shape of the 11 Dec
+# audit's repro; values made up).
+rule: f5.block
+expect: {label: block, vendor: f5}
+features:
+  status: 200
+  headers: {content-type: text/html}
+  content_type: text/html
+  title: Request Rejected
+  body_bytes: 300
+  text_length: 130
+  text_density: 0.43
+  markers: [the requested url was rejected]

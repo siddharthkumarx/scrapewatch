@@ -1,0 +1,11 @@
+# An article that quotes an edgesuite reference is ok: much visible text.
+expect: {label: ok}
+features:
+  status: 200
+  headers: {content-type: text/html}
+  content_type: text/html
+  title: What an Access Denied reference means
+  body_bytes: 60000
+  text_length: 9000
+  text_density: 0.15
+  markers: [errors.edgesuite.net]

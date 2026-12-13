@@ -1,0 +1,12 @@
+# The bot-protection block page titled 'Pardon Our Interruption', here with HTTP 200 (the
+# shape of the 11 Dec audit's repro; values made up).
+rule: imperva.block
+expect: {label: block, vendor: imperva}
+features:
+  status: 200
+  headers: {content-type: text/html}
+  content_type: text/html
+  title: Pardon Our Interruption
+  body_bytes: 4600
+  text_length: 140
+  text_density: 0.03
