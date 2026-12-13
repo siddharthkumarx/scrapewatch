@@ -386,6 +386,12 @@ class Watch:
             except Exception as exc:
                 self._monitor_error(f"response hook {name}", exc)
                 event.monitor_error = _describe(name, exc)
+                if name == "guard":
+                    # A response the guard could not read is not known to be fine: it is
+                    # never left with the default label ok (fail closed, W-14).
+                    event.guard = GuardResult(
+                        label=GuardLabel.UNKNOWN, signals=[f"guard failed: {type(exc).__name__}"]
+                    )
         with self._lock:
             self._count_response(event)
             storing = self.store is not None and self.settings.store_events

@@ -19,16 +19,21 @@ TITLE_MAX = 200
 CAPTCHA_WIDGET_MARKERS: tuple[str, ...] = ("g-recaptcha", "h-captcha", "cf-turnstile")
 TEXT_TYPES: frozenset[str] = frozenset({"text/html", "application/xhtml+xml", "text/plain"})
 
-_TITLE_RE = re.compile(r"<title\b[^>]*>(.*?)</title\s*>", re.IGNORECASE | re.DOTALL)
+# Every pattern below runs on a window of up to 64 KiB that a hostile server controls, so
+# none may backtrack over the whole window from each of many start points: tag patterns
+# stop at the next "<" or ">" ([^<>]), and the title is found with str.find, not a lazy
+# ".*?" that rescans the rest of the window from every "<title>" (W-15 of the audit of
+# 2026-12-11; tests/guard/test_features.py times the worst cases).
+_TITLE_OPEN_RE = re.compile(r"<title\b[^<>]*>", re.IGNORECASE)
 # Comments, scripts, styles, templates and the title; one the window cut before its closing
 # tag is invisible up to the end of the window.
 _INVISIBLE_RE = re.compile(
-    r"<!--.*?(?:-->|\Z)|<(script|style|template|title)\b[^>]*>.*?(?:</\1\s*>|\Z)",
+    r"<!--.*?(?:-->|\Z)|<(script|style|template|title)\b[^<>]*>.*?(?:</\1\s*>|\Z)",
     re.IGNORECASE | re.DOTALL,
 )
-_TAG_RE = re.compile(r"<[^>]*>")
+_TAG_RE = re.compile(r"<[^<>]*>")
 _SPACE_RE = re.compile(r"\s+")
-_PASSWORD_RE = re.compile(r"<input\b[^>]*\btype\s*=\s*[\"']?password\b", re.IGNORECASE)
+_PASSWORD_RE = re.compile(r"<input\b[^<>]*?\btype\s*=\s*[\"']?password\b", re.IGNORECASE)
 _CHARSET_RE = re.compile(r"charset\s*=\s*[\"']?([\w.:-]+)", re.IGNORECASE)
 # A charset declared in the page itself (<meta charset> or http-equiv), looked for in its
 # first bytes as browsers do.
@@ -36,6 +41,27 @@ _META_CHARSET_RE = re.compile(
     rb"<meta\b[^>]{0,200}?charset\s*=\s*[\"']?([\w.:-]{1,40})", re.IGNORECASE
 )
 META_CHARSET_BYTES = 4096
+# Encodings a page may declare: the WHATWG Encoding Standard's, by Python codec name. A
+# charset outside the list (a codec such as hex, base64, rot13, zlib, punycode or
+# unicode_escape) is ignored, and the window is decoded as UTF-8 or cp1252 instead (W-14).
+PAGE_ENCODINGS: frozenset[str] = frozenset(
+    {
+        "utf-8", "utf-16", "utf-16-le", "utf-16-be", "ascii", "cp1252", "cp1250", "cp1251",
+        "cp1253", "cp1254", "cp1255", "cp1256", "cp1257", "cp1258", "cp874", "cp866",
+        "iso8859-1", "iso8859-2", "iso8859-3", "iso8859-4", "iso8859-5", "iso8859-6",
+        "iso8859-7", "iso8859-8", "iso8859-10", "iso8859-13", "iso8859-14", "iso8859-15",
+        "iso8859-16", "koi8-r", "koi8-u", "mac-roman", "mac-cyrillic", "shift_jis", "cp932",
+        "euc_jp", "iso2022_jp", "euc_kr", "cp949", "gbk", "gb2312", "gb18030", "big5",
+        "big5hkscs", "cp950", "tis-620",
+    }
+)  # fmt: skip
+# WHATWG labels Python does not know by that name.
+_ENCODING_ALIASES = {
+    "windows-874": "cp874",
+    "x-mac-cyrillic": "mac-cyrillic",
+    "iso-8859-8-i": "iso8859-8",
+    "x-sjis": "shift_jis",
+}
 
 
 class Features(BaseModel):
@@ -94,21 +120,52 @@ def decode_window(raw: bytes, charset: str | None, *, truncated: bool = False) -
     """Decode the first bytes of a body; None when no candidate encoding fits.
 
     Tries the charset of the Content-Type header, then one a ``<meta>`` tag declares in the
-    first 4 KiB, then UTF-8, then cp1252, each strictly. When the window was cut from a longer
-    body (``truncated``), an incomplete multi-byte sequence at its end is not an error. Bytes
-    with NUL characters are treated as binary.
+    first 4 KiB (each only when it is a page encoding, ``PAGE_ENCODINGS``), then UTF-8, then
+    cp1252, each strictly; any decoder error moves on to the next. When the window was cut
+    from a longer body (``truncated``), an incomplete multi-byte sequence at its end is not
+    an error. Bytes with NUL characters are treated as binary.
     """
     if b"\x00" in raw:
         return None
     m = _META_CHARSET_RE.search(raw[:META_CHARSET_BYTES])
     meta = m.group(1).decode("ascii", "replace").lower() if m else None
-    candidates = [c for c in (charset, meta, "utf-8", "cp1252") if c]
-    for enc in dict.fromkeys(candidates):
+    candidates = [c for c in (page_encoding(charset), page_encoding(meta)) if c]
+    for enc in dict.fromkeys([*candidates, "utf-8", "cp1252"]):
         try:
             decoder = codecs.getincrementaldecoder(enc)(errors="strict")
             return decoder.decode(raw, final=not truncated)
-        except (LookupError, UnicodeDecodeError):
+        except Exception:  # noqa: S112 - any decoder failure means "not this encoding"
             continue
+    return None
+
+
+def page_encoding(label: str | None) -> str | None:
+    """The Python codec for a declared charset, or None when it is not a page encoding."""
+    if not label:
+        return None
+    name = label.strip().lower()
+    name = _ENCODING_ALIASES.get(name, name)
+    try:
+        codec = codecs.lookup(name).name
+    except LookupError:
+        return None
+    return codec if codec in PAGE_ENCODINGS else None
+
+
+def _title(window: str, lower: str) -> str | None:
+    """Text between the first ``<title ...>`` and the next ``</title``, or None.
+
+    Linear in the window: one search for the opening tag, one ``find`` for the closing one.
+    """
+    m = _TITLE_OPEN_RE.search(window)
+    if m is None:
+        return None
+    end = lower.find("</title", m.end())
+    while end >= 0:
+        rest = lower[end + 7 : end + 8]
+        if rest == "" or rest == ">" or rest.isspace():
+            return window[m.end() : end]
+        end = lower.find("</title", end + 7)
     return None
 
 
@@ -179,9 +236,9 @@ def extract_features(
         return feats
     feats.body_window = window
     lower = window.lower()
-    m = _TITLE_RE.search(window)
-    if m:
-        title = _SPACE_RE.sub(" ", html.unescape(_TAG_RE.sub(" ", m.group(1)))).strip()
+    raw_title = _title(window, lower)
+    if raw_title is not None:
+        title = _SPACE_RE.sub(" ", html.unescape(_TAG_RE.sub(" ", raw_title))).strip()
         feats.title = title[:TITLE_MAX]
     feats.text_length = len(visible_text(window))
     feats.text_density = min(1.0, feats.text_length / raw_len) if raw_len else 0.0
