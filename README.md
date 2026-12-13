@@ -253,11 +253,12 @@ are 95% Wilson intervals:
 - **False alarms: 0.04%** (95% interval 0.01–0.24%). 1 of 2,335 pages that were fine got a
   problem label.
 - **Problems caught: 71.7%** (66.8–76.1%). 258 of 360 pages that were empty, refused or
-  broken got the right label (rate limits 122 of 122 (97–100%), empty pages 8 of 96
-  (4.3–15.6%, under 200 cases), captchas 68 of 71 (88.3–98.6%, under 200 cases), challenges
-  27 of 28 (82.3–99.4%, under 200 cases), blocks 25 of 26 (81.1–99.3%, under 200 cases),
-  error pages 6 of 12 (25.4–74.6%), redirects 0 of 3 (0–56.1%), login walls 2 of 2
-  (34.2–100%)).
+  broken got a label of the right kind (rate limits 122 of 122 (97–100%), empty pages 8 of
+  96 (4.3–15.6%, under 200 cases), captchas 68 of 71 (88.3–98.6%, under 200 cases),
+  challenges 27 of 28 (82.3–99.4%, under 200 cases), blocks 25 of 26 (81.1–99.3%, under 200
+  cases), error pages 6 of 12 (25.4–74.6%), redirects 0 of 3 (0–56.1%), login walls 2 of 2
+  (34.2–100%)). Any refusal label counts for a refusal; how often it is the exact one is
+  below.
 - **Fine pages:** 803 of the 2,335 were probes of a path that does not exist, where ok,
   error page and empty all count as right; on the 1,532 pages with content, false alarms 1
   (0.01–0.37%). No product, article or detail page is read.
@@ -359,9 +360,10 @@ is in [docs/decisions.md](docs/decisions.md#2-survey-prior-art).
   docs never explain how.
 - **No CAPTCHA solving**, and no calls to CAPTCHA-solving services.
 - **No IP or proxy rotation around blocks.** The proxy label you give is used for cost only.
-- **No personal data.** Page bodies are never stored, cookies are kept as names only, and
-  secret-looking headers and URL values are redacted. `keep_values: 0` keeps no record
-  values at all.
+- **No page bodies.** Page bodies are never stored, cookies are kept as names only, and
+  secret-looking headers and URL parameters (tokens, keys, sessions, signatures) are
+  redacted. The rest of a URL is kept as it is, so an email address or phone number in a
+  URL is stored with it. `keep_values: 0` keeps no record values at all.
 - **No telemetry.** No phone-home, no update checks, no account.
 
 ## FAQ

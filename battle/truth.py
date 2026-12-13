@@ -1,4 +1,4 @@
-"""The truth label of a page, from two independent reads (docs/battle.md, "Truth table").
+"""The truth label of a page, from two reads (docs/battle.md, "Truth table").
 
 Read H is scrapewatch's own path (plain httpx); read B is a plain Playwright browser load. The
 truth never looks at scrapewatch's label: only statuses, final URLs, visible text and item

@@ -177,7 +177,8 @@ def readme(rows: list[dict[str, Any]], latest: dict[str, Any]) -> str:
         "",
         f"## Cases in the newest run ({latest['date']}, {latest['run']})",
         "",
-        "Each case is a page whose truth two independent reads decided, or a person labelled",
+        "Each case is a page whose truth the two reads (httpx and a browser) decided, "
+        "or a person labelled",
         "from the review queue. The battle wants at least "
         f"{CASES_WANTED['block']} cases of each hard label and {FINE_WANTED:,} pages that were",
         "fine in every run; a label below that is marked, not hidden.",
