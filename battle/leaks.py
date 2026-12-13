@@ -96,6 +96,7 @@ SERVICE_HOSTS = frozenset(
         "scripts.sil.org",
         "simpleicons.org",
         "steadydata.co",
+        "support.github.com",
         "www.contributor-covenant.org",
         "www.w3.org",
     }
