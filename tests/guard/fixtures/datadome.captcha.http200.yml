@@ -1,0 +1,13 @@
+# The captcha-delivery interstitial with HTTP 200 and no x-datadome header (the shape of the
+# 11 Dec audit's repro; values made up).
+rule: datadome.captcha
+expect: {label: captcha, vendor: datadome}
+features:
+  status: 200
+  headers: {content-type: text/html}
+  content_type: text/html
+  title: shop.test
+  body_bytes: 4400
+  text_length: 0
+  text_density: 0.0
+  markers: [captcha-delivery.com]

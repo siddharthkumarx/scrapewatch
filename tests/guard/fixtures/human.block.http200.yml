@@ -1,0 +1,13 @@
+# The block page's stock title on a short page with HTTP 200 (the shape of the 11 Dec audit's
+# repro; values made up).
+rule: human.block
+expect: {label: block, vendor: human}
+features:
+  status: 200
+  headers: {content-type: text/html}
+  content_type: text/html
+  title: Access to this page has been denied
+  body_bytes: 4400
+  text_length: 0
+  text_density: 0.0
+  markers: [_pxappid]

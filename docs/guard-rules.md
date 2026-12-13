@@ -1,6 +1,6 @@
 # Guard rules
 
-The bundled rule set (`src/scrapewatch/guard/rules/guard-rules.yml`, rules_version `2026.12.2`). Format and evaluation: docs/architecture.md section 6. Every rule has a
+The bundled rule set (`src/scrapewatch/guard/rules/guard-rules.yml`, rules_version `2026.12.3`). Format and evaluation: docs/architecture.md section 6. Every rule has a
 fixture under `tests/guard/fixtures/`; `pytest tests/guard` (or `scrapewatch rules test`
 once the CLI command exists) checks them all.
 
@@ -13,17 +13,18 @@ rate_limit > login > consent > redirect > error_page > empty), then confidence, 
 
 | Rule id | Vendor | Label | Confidence | Signal kinds | Notes |
 |---|---|---|---|---|---|
-| `cloudflare.challenge` | cloudflare | challenge | 0.95 | header `cf-mitigated` / status + header `server` + body marker / status + header `server` + title regex | Managed or JS challenge interstitial. |
-| `cloudflare.turnstile` | cloudflare | captcha | 0.9 | status + header `server` + body marker | Turnstile widget on a Cloudflare-served interstitial. |
+| `cloudflare.challenge` | cloudflare | challenge | 0.95 | header `cf-mitigated` / status + header `server` + body marker / status + header `server` + title regex / status + body marker + text length below / status + header `server` + title regex + text length below | Managed or JS challenge interstitial; also at 200 or 202 with under 1,500 characters of visible text (added in 2026.12.3). |
+| `cloudflare.turnstile` | cloudflare | captcha | 0.9 | status + header `server` + body marker / status + body marker + title regex | Turnstile widget on a Cloudflare-served interstitial, or on a 200 or 202 page whose title is an interstitial's stock title (added in 2026.12.3). |
 | `cloudflare.block` | cloudflare | block | 0.9 | status + header `server` + body marker / status + header `server` + title regex | Firewall block page (error 1020 and similar). |
-| `akamai.block` | akamai | block | 0.9 | status + header `server` + title regex / status + body marker | Edge 'Access Denied' page with an edgesuite reference. |
+| `akamai.block` | akamai | block | 0.9 | status + header `server` + title regex / status + body marker / status + body marker + text length below / status + header `server` + title regex + text length below | Edge 'Access Denied' page with an edgesuite reference; also at 200 or 202 with under 1,000 characters of visible text (added in 2026.12.3). |
 | `akamai.challenge` | akamai | challenge | 0.85 | body marker / cookie + text length below | Bot Manager interstitial (sec-cpt container or cookie on a short page). |
-| `datadome.captcha` | datadome | captcha | 0.95 | status + body marker / header `x-datadome` + body marker | Interstitial that loads the captcha-delivery widget. |
+| `datadome.captcha` | datadome | captcha | 0.95 | status + body marker / header `x-datadome` + body marker / status + body marker + text length below | Interstitial that loads the captcha-delivery widget; also at 200 or 202 with under 1,500 characters of visible text (added in 2026.12.3). |
 | `datadome.block` | datadome | block | 0.85 | status + header `x-datadome` / status + cookie + text length below | 403 from a DataDome-protected origin. |
 | `human.captcha` | human | captcha | 0.9 | body marker | Human Challenge element on the block page. |
-| `human.block` | human | block | 0.85 | status + body marker / status + title regex | 403 block page carrying the PerimeterX app id. |
-| `imperva.block` | imperva | block | 0.9 | body marker / status + header `x-cdn` | Incident page with an Incapsula incident id. |
+| `human.block` | human | block | 0.85 | status + body marker / status + title regex / status + title regex + text length below | 403 block page carrying the PerimeterX app id; at 200 or 202 the stock title on a short page, never the app id alone, which runs on every page of a protected site (added in 2026.12.3). |
+| `imperva.block` | imperva | block | 0.9 | body marker / status + header `x-cdn` / status + title regex + text length below | Incident page with an Incapsula incident id, or the bot-protection block page titled 'Pardon Our Interruption' (Distil Networks, now Imperva; added in 2026.12.3). |
 | `imperva.challenge` | imperva | challenge | 0.85 | status + body marker + text length below | Short page that only loads the _Incapsula_Resource script; never an honest 404 or 410, which may carry the same script (changed in 2026.12.1). |
+| `f5.block` | f5 | block | 0.85 | status + body marker + text length below | BIG-IP ASM / Advanced WAF default blocking page ('The requested URL was rejected', a support ID), often sent with HTTP 200; never an honest 404 or 410 (added in 2026.12.3). |
 | `kasada.challenge` | kasada | challenge | 0.85 | status + body marker / header `x-kasada-ac` + text length below | 429 interstitial that loads the KPSDK script. |
 | `generic.challenge.client_challenge` | — | challenge | 0.85 | status + title regex + size below | A small interstitial titled 'Client Challenge' that only runs a script before the page is served (added in 2026.12.1). |
 | `aws_waf.challenge` | aws_waf | challenge | 0.95 | header `x-amzn-waf-action` / status + body marker | Challenge action (x-amzn-waf-action: challenge, usually HTTP 202). |
@@ -50,6 +51,20 @@ rate_limit > login > consent > redirect > error_page > empty), then confidence, 
 | `generic.redirect.geo` | — | redirect | 0.7 | final url regex / final url regex | Final URL is a region selector or a not-available-in-your-country page. |
 | `generic.redirect.currency` | — | redirect | 0.6 | final url regex | Final URL switches the store currency. |
 | `generic.redirect.consent` | — | redirect | 0.6 | final url regex | Final URL is a consent host or path. |
+
+## Refusal pages with a success status (2026.12.3)
+
+Until 2026.12.2 most vendor groups required status 403 or 503, so the same refusal page sent
+with HTTP 200 was labelled `ok` (or `empty` under 2,048 bytes). The 11 Dec audit (finding W-01)
+showed seven such pages; rules 2026.12.3 add success-status groups (200 and 202 only, never 404
+or 410) that need the vendor's marker or stock title and little visible text.
+
+These groups were written with the audit's seven pages in view, and
+`tests/guard/test_success_status_refusals.py` holds those pages: passing them shows only that
+each group catches the pages it was written for, not how often such pages are caught. Normal
+pages that carry the same vendor words with much text are held `ok` by the same test file. A
+catch rate for these pages comes only from battle runs the rules were not written from
+(docs/battle.md).
 
 ## Adding a rule
 

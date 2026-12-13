@@ -1,0 +1,11 @@
+# A forum post that quotes the blocking page's sentence is ok: much visible text.
+expect: {label: ok}
+features:
+  status: 200
+  headers: {content-type: text/html}
+  content_type: text/html
+  title: Why do I see this message?
+  body_bytes: 70000
+  text_length: 8000
+  text_density: 0.11
+  markers: [the requested url was rejected]

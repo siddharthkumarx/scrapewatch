@@ -1,0 +1,12 @@
+# The PerimeterX app id runs on every page of a protected site: alone it is not a block.
+expect: {label: ok}
+features:
+  status: 200
+  headers: {content-type: text/html}
+  content_type: text/html
+  cookie_names: [_pxhd]
+  title: Example Shop - Shoes
+  body_bytes: 150000
+  text_length: 3000
+  text_density: 0.02
+  markers: [_pxappid]

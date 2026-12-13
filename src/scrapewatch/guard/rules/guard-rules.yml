@@ -5,7 +5,7 @@
 # Signals are public product signatures: header names, cookie names, widget class names,
 # interstitial titles and script host names. docs/guard-rules.md lists every rule.
 schema_version: 1
-rules_version: "2026.12.2"
+rules_version: "2026.12.3"
 rules:
   # --- Cloudflare -------------------------------------------------------------------------
   - id: cloudflare.challenge
@@ -25,18 +25,33 @@ rules:
           - status: [403, 503]
           - header: {name: server, regex: "^cloudflare$"}
           - title_regex: "^just a moment"
+      # The same interstitial passed on with a success status (2026.12.3): little visible text
+      # is what separates it from a normal page that carries Cloudflare's scripts.
+      - all:
+          - status: [200, 202]
+          - body_marker: "cf-chl"
+          - text_length_below: 1500
+      - all:
+          - status: [200, 202]
+          - header: {name: server, regex: "^cloudflare$"}
+          - title_regex: "^just a moment"
+          - text_length_below: 1500
 
   - id: cloudflare.turnstile
     vendor: cloudflare
     label: captcha
     confidence: 0.9
     since: "2026.11.0"
-    notes: "Turnstile widget on a Cloudflare-served interstitial."
+    notes: "Turnstile widget on a Cloudflare-served interstitial, or on a success-status page whose title is an interstitial's stock title."
     any:
       - all:
           - status: [403, 503]
           - header: {name: server, regex: "^cloudflare$"}
           - body_marker: "cf-turnstile"
+      - all:
+          - status: [200, 202]
+          - body_marker: "cf-turnstile"
+          - title_regex: "^\\s*(?:just a moment|verify you are (?:a )?human|attention required)"
 
   - id: cloudflare.block
     vendor: cloudflare
@@ -69,6 +84,15 @@ rules:
       - all:
           - status: [403]
           - body_marker: "errors.edgesuite.net"
+      - all:
+          - status: [200, 202]
+          - body_marker: "errors.edgesuite.net"
+          - text_length_below: 1000
+      - all:
+          - status: [200, 202]
+          - header: {name: server, regex: "^akamaighost"}
+          - title_regex: "^access denied$"
+          - text_length_below: 1000
 
   - id: akamai.challenge
     vendor: akamai
@@ -97,6 +121,10 @@ rules:
       - all:
           - header: {name: x-datadome, exists: "true"}
           - body_marker: "captcha-delivery.com"
+      - all:
+          - status: [200, 202]
+          - body_marker: "captcha-delivery.com"
+          - text_length_below: 1500
 
   - id: datadome.block
     vendor: datadome
@@ -137,6 +165,12 @@ rules:
       - all:
           - status: [403]
           - title_regex: "^access to this page has been denied"
+      # Not the app id alone at a success status: the same script runs on every page of a
+      # protected site, block page or not.
+      - all:
+          - status: [200, 202]
+          - title_regex: "^access to this page has been denied"
+          - text_length_below: 1500
 
   # --- Imperva (Incapsula) ----------------------------------------------------------------
   - id: imperva.block
@@ -144,13 +178,17 @@ rules:
     label: block
     confidence: 0.9
     since: "2026.11.0"
-    notes: "Incident page with an Incapsula incident id."
+    notes: "Incident page with an Incapsula incident id, or the bot-protection block page titled 'Pardon Our Interruption' (from Distil Networks, now part of Imperva)."
     any:
       - all:
           - body_marker: "incapsula incident id"
       - all:
           - status: [403]
           - header: {name: x-cdn, regex: "imperva|incapsula"}
+      - all:
+          - status: [200, 202, 403, 405, 429, 503]
+          - title_regex: "^\\s*pardon our interruption"
+          - text_length_below: 3000
 
   - id: imperva.challenge
     vendor: imperva
@@ -163,6 +201,19 @@ rules:
           - status: [200, 202, 403, 429, 503]
           - body_marker: "_incapsula_resource"
           - text_length_below: 1000
+
+  # --- F5 (BIG-IP ASM / Advanced WAF) ----------------------------------------------------
+  - id: f5.block
+    vendor: f5
+    label: block
+    confidence: 0.85
+    since: "2026.12.3"
+    notes: "The default blocking page ('The requested URL was rejected', with a support ID), which F5 often sends with HTTP 200. Never an honest 404 or 410."
+    any:
+      - all:
+          - status: [200, 202, 403, 406, 429, 503]
+          - body_marker: "the requested url was rejected"
+          - text_length_below: 1500
 
   # --- Kasada -----------------------------------------------------------------------------
   - id: kasada.challenge

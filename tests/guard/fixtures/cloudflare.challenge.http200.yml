@@ -1,0 +1,13 @@
+# The challenge interstitial passed on with HTTP 200 and no cf-mitigated header (the shape of
+# the 11 Dec audit's repro; values made up): marker and little visible text.
+rule: cloudflare.challenge
+expect: {label: challenge, vendor: cloudflare}
+features:
+  status: 200
+  headers: {content-type: text/html, server: cloudflare}
+  content_type: text/html
+  title: Just a moment...
+  body_bytes: 7400
+  text_length: 0
+  text_density: 0.0
+  markers: [cf-chl]
