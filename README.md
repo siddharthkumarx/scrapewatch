@@ -61,7 +61,7 @@ Integrations are extras: `[httpx]`, `[requests]`, `[playwright]`, `[scrapy]`, `[
 
 **Until 0.2.0 is on PyPI.** `pip install scrapewatch` gives 0.1.0 (8 December 2026, guard
 rules 2026.11.0, 33 rules). This page describes `main`, which will be released as 0.2.0 (guard
-rules 2026.12.3, 38 rules; [CHANGELOG](CHANGELOG.md)); until then, install it from git as
+rules 2026.12.4, 40 rules; [CHANGELOG](CHANGELOG.md)); until then, install it from git as
 above. Every battle number below was measured with rules newer than 0.1.0's. The only
 battle run of the 0.1.0 rules is the first, smaller one (8 December 2026, 293 sites): false
 alarms 3 of 617, problems caught 97 of 148 (65.5%)
@@ -131,7 +131,7 @@ run wrote it ([HTML](checks/results/2026-12-08-benchmark/benchmarks/output/held/
 
 - **Response guard.** Labels every response `ok`, `block`, `challenge`, `captcha`,
   `consent`, `login`, `rate_limit`, `empty`, `redirect`, `error_page` or `error`, and names the
-  vendor: 38 rules in 0.2.0 (33 in 0.1.0) for Cloudflare, Akamai, DataDome, HUMAN, Imperva,
+  vendor: 40 rules in 0.2.0 (33 in 0.1.0) for Cloudflare, Akamai, DataDome, HUMAN, Imperva,
   Kasada, AWS WAF, F5, the reCAPTCHA, hCaptcha and Turnstile widgets, plus generic rules, each
   with a test fixture ([docs/guard-rules.md](docs/guard-rules.md)). On real sites it is strong
   where the refusal carries an error status and weak on pages that answer 2xx: see
@@ -388,7 +388,7 @@ browser minute) for that proxy label, divided by the records that passed every c
 
 **How does it recognise a block or captcha page?**
 From the response's status, header names, cookie names, title and short text markers,
-matched against a versioned rules file (38 rules in 0.2.0, 33 in 0.1.0) and one test fixture per rule. It
+matched against a versioned rules file (40 rules in 0.2.0, 33 in 0.1.0) and one test fixture per rule. It
 never sends requests of its own to find out.
 
 **Can I use it with Spidermon?**

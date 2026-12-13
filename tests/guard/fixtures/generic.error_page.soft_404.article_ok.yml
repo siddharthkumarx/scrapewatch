@@ -1,0 +1,12 @@
+# An article about 404 errors: the words are in its title, but not as a whole part of it, and the
+# page has plenty of text. Not a soft 404 (W-13 of the 11 Dec audit). Title and sizes made up.
+rule: generic.error_page.soft_404
+expect: {label: ok}
+features:
+  status: 200
+  headers: {content-type: text/html}
+  content_type: text/html
+  title: How to fix error 404 in nginx
+  body_bytes: 9000
+  text_length: 8200
+  text_density: 0.91

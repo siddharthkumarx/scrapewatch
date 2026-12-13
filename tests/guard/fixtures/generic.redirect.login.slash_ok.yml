@@ -1,0 +1,14 @@
+# An https upgrade plus a trailing slash on a path that has 'signin' in it: the same page, not a
+# redirect to a login (W-12 of the 11 Dec audit).
+rule: generic.redirect.login
+expect: {label: ok}
+features:
+  status: 200
+  headers: {content-type: text/html}
+  content_type: text/html
+  request_url: http://blog.example/signin-sheet-templates
+  final_url: https://blog.example/signin-sheet-templates/
+  title: Guide
+  body_bytes: 9000
+  text_length: 8200
+  text_density: 0.91

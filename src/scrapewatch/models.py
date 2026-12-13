@@ -228,7 +228,7 @@ class Record(_Model):
     data: dict[str, Any] = Field(default_factory=dict)
     findings: list[Finding] = Field(default_factory=list)
     fixes: list[Fix] = Field(default_factory=list)
-    usable: bool = True  # False when any finding has severity hold, or schema failed
+    usable: bool = True  # False on a hold finding, a missing required field, a failed schema
     dedupe_key: str | None = None
     # From a page the conditional cache found unchanged (item 22): still counted in the row
     # count, left out of the changed-share check (it cannot have changed).

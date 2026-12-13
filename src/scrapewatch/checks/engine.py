@@ -194,8 +194,12 @@ class RecordChecker:
                     self.seen_keys.add(dkey)
         record.findings = findings
         record.fixes = fixes
+        # A record without a required field is not usable, whatever the field's severity:
+        # it counts in neither the usable records nor the cost per usable record (W-17).
         record.usable = not (
-            schema_failed or duplicate or any(f.severity == Severity.HOLD for f in findings)
+            schema_failed
+            or duplicate
+            or any(f.severity == Severity.HOLD or f.check == "field.required" for f in findings)
         )
         return record
 

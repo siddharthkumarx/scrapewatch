@@ -1,0 +1,10 @@
+# 999: a non-standard status some sites send to refuse automated clients.
+rule: generic.block.status
+expect: {label: block, rule_id: generic.block.status}
+features:
+  status: 999
+  headers: {content-type: text/html}
+  content_type: text/html
+  body_bytes: 1500
+  text_length: 0
+  text_density: 0.0

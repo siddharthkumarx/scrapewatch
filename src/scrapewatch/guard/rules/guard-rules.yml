@@ -5,7 +5,7 @@
 # Signals are public product signatures: header names, cookie names, widget class names,
 # interstitial titles and script host names. docs/guard-rules.md lists every rule.
 schema_version: 1
-rules_version: "2026.12.3"
+rules_version: "2026.12.4"
 rules:
   # --- Cloudflare -------------------------------------------------------------------------
   - id: cloudflare.challenge
@@ -364,10 +364,28 @@ rules:
     label: error_page
     confidence: 0.6
     since: "2026.11.0"
-    notes: "Server error status no vendor rule explains."
+    notes: "Server error status no vendor rule explains: any 5xx, the CDN origin errors 520 to 530 among them (every 5xx since 2026.12.4; 500, 502, 503 and 504 before)."
     any:
       - all:
-          - status: [500, 502, 503, 504]
+          - status: [500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 598, 599]
+
+  - id: generic.error_page.4xx
+    label: error_page
+    confidence: 0.5
+    since: "2026.12.4"
+    notes: "A client error status no other rule explains (400, 405, 407, 408 and the like). 401, 403 and 429 have their own rules; 404 and 410 stay ok, an honest answer that the page is gone."
+    any:
+      - all:
+          - status: [400, 402, 405, 406, 407, 408, 409, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423, 424, 425, 426, 428, 431]
+
+  - id: generic.block.status
+    label: block
+    confidence: 0.5
+    since: "2026.12.4"
+    notes: "451 Unavailable For Legal Reasons, and 999, a non-standard status some sites send to refuse automated clients."
+    any:
+      - all:
+          - status: [451, 999]
 
   # --- Generic: page content --------------------------------------------------------------
   - id: generic.login.wall
@@ -444,7 +462,7 @@ rules:
     label: empty
     confidence: 0.6
     since: "2026.12.0"
-    notes: "A listing that says it has nothing: a stock empty-state sentence of a shop platform (WooCommerce, Magento, BigCommerce), or, on a page with little text, element text such as 'No products found', 'There are no products in the list' or '0 items'. Only text that starts an element counts, never a string in a script."
+    notes: "A listing that says it has nothing: a stock empty-state sentence of a shop platform (WooCommerce, Magento, BigCommerce), or, on a page with little text, element text such as 'No products found', 'There are no products in the list' or '0 items'. Only text that starts an element counts, never a string in a script, and the sentence must name what a listing holds (products, items, results, quotes, jobs and the like) or be the whole element text ('No teams found.'), so prose such as 'No evidence found of wrongdoing' is not an empty listing (since 2026.12.4)."
     any:
       - all:
           - status: [200]
@@ -454,7 +472,12 @@ rules:
           - status: [200]
           - content_type: "text/html"
           - text_length_below: 3000
-          - body_regex: ">\\s*(?:sorry[,!.]?\\s*)?(?:there (?:are|were) no|no) (?:[a-z]{1,20} )?(?:[a-z]{1,20} )?(?:were |was )?(?:found|matching|in the list)\\b"
+          - body_regex: ">\\s*(?:sorry[,!.]?\\s*)?(?:there (?:are|were) no|no) (?:[a-z]{1,20} )?(?:products?|items?|results?|quotes?|matches|entries|records|listings?|jobs?|posts?|articles?|datasets?|documents?|events?|courses?|properties|vehicles?|books?|reviews?) (?:were |was )?(?:found|matching|in the list)\\b"
+      - all:
+          - status: [200]
+          - content_type: "text/html"
+          - text_length_below: 3000
+          - body_regex: ">\\s*(?:sorry[,!.]?\\s*)?(?:there (?:are|were) no|no) (?:[a-z]{1,20} )?(?:[a-z]{1,20} )?(?:were |was )?(?:found|in the list)\\s*[.!]?\\s*<"
       - all:
           - status: [200]
           - content_type: "text/html"
@@ -479,11 +502,15 @@ rules:
     label: error_page
     confidence: 0.65
     since: "2026.11.0"
-    notes: "Status 200 but the title says the page does not exist (soft 404). A 404 counts only as an error code (alone, before a separator or error words, or after 'error'), never as part of a name."
+    notes: "Status 200 but the title says the page does not exist (soft 404). On a page of any size the error must be a whole part of the title, between its start or end and a separator ('404', 'Error 404', '404 Not Found', 'Page not found | Shop', 'Shop - Not Found'); a title that only contains the words ('How to fix error 404 in nginx', '404 Page Design Inspiration', 'File not found - a game review') counts only on a page with under 1,500 characters of text (since 2026.12.4). A 404 counts only as an error code, never as part of a name."
     any:
       - all:
           - status: [200]
+          - title_regex: "(?:^|[-:|\u2013\u2014\u00b7\u00bb]\\s)\\s*(?:oops[!.,]?\\s*|sorry[!.,]?\\s*)?(?:(?:error\\s*)?404(?:\\s*error)?(?:\\s*[-:]?\\s*(?:page\\s+)?not\\s+found)?|(?:page\\s+)?not\\s+found|(?:this\\s+)?page\\s+(?:does\\s+not|doesn't|doesn\u2019t)\\s+exist|(?:this\\s+)?page\\s+(?:is\\s+)?no\\s+longer\\s+available)\\s*[!.]?\\s*(?:$|\\s[-:|\u2013\u2014\u00b7\u00bb]|[|\u00b7\u00bb])"
+      - all:
+          - status: [200]
           - title_regex: "^\\s*404\\s*$|\\b404\\s*(?:[-:|\u2013\u2014\u00b7]|error\\b|not found\\b|page\\b)|\\berror\\s*404\\b|\\b(page not found|not found|no longer available|does not exist)\\b"
+          - text_length_below: 1500
 
   # --- Generic: redirects away from the requested page ------------------------------------
   - id: generic.redirect.meta_refresh

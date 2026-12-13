@@ -829,7 +829,9 @@ Cross-rule expressions (D16): comparisons (`< <= == != >= >`), `and`, `or`, `not
    The run-level schema-invalid share (8.3) decides warn or hold, so one bad record does not
    hold a run by itself.
 3. Field rules: `field.required`, `field.type`, `field.range`, `field.length`, `field.regex`,
-   `field.allowed`, each with the field's severity.
+   `field.allowed`, each with the field's severity. A record without a required field is
+   unusable whatever that severity (since 0.2.0), so a file in which no record has its
+   required fields has no usable records and is held by `min_usable_records`.
 4. Cross rules: `cross.<id>` with the rule's severity. A rule that cannot be evaluated on a
    record (comparing None with a number, dividing by zero) gives `cross.<id>` with severity
    info and the error in the message; use `when:` to skip records the rule does not apply to.

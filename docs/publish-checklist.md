@@ -46,7 +46,7 @@ Prepared on branch `last-pass-1213` (13 December 2026): `_version.py` says 0.2.0
 CHANGELOG heading reads `## 0.2.0 (unreleased)`, and the README's install section has a
 paragraph that starts "**Until 0.2.0 is on PyPI.**". The wheel and the sdist built,
 passed `twine check --strict` and installed in clean venvs (`scrapewatch, version 0.2.0`, guard
-rules 2026.12.3, 38 rules).
+rules 2026.12.4, 40 rules).
 
 - [ ] The history is clean first (docs/maintainers-leak-cleanup.md), and `main` holds this
   branch.

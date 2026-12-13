@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from urllib.parse import urlsplit
 
 from scrapewatch.guard.features import Features, extract_features
 from scrapewatch.guard.rules import GuardRule, GuardRuleSet, Signal, bundled_rules
@@ -25,6 +26,34 @@ _BODY_SIGNALS = (
 
 def _fmt(value: float) -> str:
     return f"{value:g}"
+
+
+def _place(url: str) -> tuple[str, int | None, str, str] | None:
+    """Host, port, path without a trailing slash, and query: what a redirect can change.
+
+    The scheme is left out (an http to https upgrade is no move), and so is a trailing slash.
+    """
+    try:
+        u = urlsplit(url.strip())
+        port = u.port
+    except ValueError:
+        return None
+    if port in (80, 443):
+        port = None
+    return ((u.hostname or "").lower(), port, u.path.rstrip("/"), u.query)
+
+
+def moved_away(request_url: str | None, final_url: str | None) -> bool:
+    """True when the final URL is another place than the requested one (W-12, 11 Dec audit).
+
+    Only a change of host, port, path (ignoring a trailing slash) or query counts.
+    """
+    if not final_url:
+        return False
+    if not request_url:
+        return True
+    a, b = _place(request_url), _place(final_url)
+    return a is None or b is None or a != b
 
 
 def _signal(sig: Signal, f: Features, rules: GuardRuleSet, lower_window: str | None) -> str | None:
@@ -59,9 +88,14 @@ def _signal(sig: Signal, f: Features, rules: GuardRuleSet, lower_window: str | N
         hit = f.title is not None and rules.pattern(sig.title_regex).search(f.title)
         return f"title ~ {sig.title_regex}" if hit else None
     if sig.final_url_regex is not None:
-        moved = f.final_url is not None and f.final_url != f.request_url
-        hit = moved and rules.pattern(sig.final_url_regex).search(f.final_url or "")
-        return f"final url ~ {sig.final_url_regex}" if hit else None
+        # The keyword must be new: a page asked for at a login path is not sent away to one.
+        pat = rules.pattern(sig.final_url_regex)
+        sent_away = (
+            moved_away(f.request_url, f.final_url)
+            and pat.search(f.final_url or "") is not None
+            and not (f.request_url and pat.search(f.request_url))
+        )
+        return f"final url ~ {sig.final_url_regex}" if sent_away else None
     if sig.content_type is not None:
         ok = f.content_type is not None and f.content_type.startswith(sig.content_type.lower())
         return f"content-type {sig.content_type}*" if ok else None
