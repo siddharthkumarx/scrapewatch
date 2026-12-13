@@ -59,10 +59,10 @@ Python 3.11 to 3.14. The core needs four packages (pydantic, PyYAML, jsonschema,
 Integrations are extras: `[httpx]`, `[requests]`, `[playwright]`, `[scrapy]`, `[crawlee]`,
 `[parquet]`, or `[all]`.
 
-**Which version this page describes.** `pip install scrapewatch` gives 0.1.0 (8 December 2026,
-guard rules 2026.11.0, 33 rules). This page describes `main`, which will be released as 0.2.0
-(guard rules 2026.12.3, 38 rules; [CHANGELOG](CHANGELOG.md)); until then, install it from git
-as above. Every battle number below was measured with rules newer than 0.1.0's. The only
+**Until 0.2.0 is on PyPI.** `pip install scrapewatch` gives 0.1.0 (8 December 2026, guard
+rules 2026.11.0, 33 rules). This page describes `main`, which will be released as 0.2.0 (guard
+rules 2026.12.3, 38 rules; [CHANGELOG](CHANGELOG.md)); until then, install it from git as
+above. Every battle number below was measured with rules newer than 0.1.0's. The only
 battle run of the 0.1.0 rules is the first, smaller one (8 December 2026, 293 sites): false
 alarms 3 of 617, problems caught 97 of 148 (65.5%)
 ([`proof/runs/battle-2026-12-08.json`](proof/runs/battle-2026-12-08.json)).
@@ -131,7 +131,7 @@ run wrote it ([HTML](checks/results/2026-12-08-benchmark/benchmarks/output/held/
 
 - **Response guard.** Labels every response `ok`, `block`, `challenge`, `captcha`,
   `consent`, `login`, `rate_limit`, `empty`, `redirect`, `error_page` or `error`, and names the
-  vendor: 38 rules on `main` (33 in 0.1.0) for Cloudflare, Akamai, DataDome, HUMAN, Imperva,
+  vendor: 38 rules in 0.2.0 (33 in 0.1.0) for Cloudflare, Akamai, DataDome, HUMAN, Imperva,
   Kasada, AWS WAF, F5, the reCAPTCHA, hCaptcha and Turnstile widgets, plus generic rules, each
   with a test fixture ([docs/guard-rules.md](docs/guard-rules.md)). On real sites it is strong
   where the refusal carries an error status and weak on pages that answer 2xx: see
@@ -168,7 +168,7 @@ run wrote it ([HTML](checks/results/2026-12-08-benchmark/benchmarks/output/held/
 ## Works with httpx, requests, Playwright, Scrapy and Crawlee
 
 One line wires scrapewatch into each client; nothing else in your scraper changes. Every
-integration measures the compressed bytes on the wire and never slows or breaks a request: if
+integration measures the compressed bytes on the wire and never breaks a request: if
 monitoring fails, it counts the error and the scraper carries on.
 
 **httpx** (sync or async):
@@ -328,7 +328,7 @@ caveats: [docs/benchmarks.md](docs/benchmarks.md); raw files:
   with the guard off, 0.040 ms; checking a 10-field record, 0.087 ms
   ([perf.json](checks/results/2026-12-08-benchmark/benchmarks/output/perf.json)).
   That is a typical page. A 64 KiB page built to make the guard's patterns slow (the hostile
-  pages of the 11 Dec audit) costs at most 6.2 ms on `main` (measured in the build sandbox,
+  pages of the 11 Dec audit) costs at most 6.2 ms in 0.2.0 (measured in the build sandbox,
   13 Dec 2026), and a test holds each under 0.25 s; the audit measured 2.2 to 4.6 s of CPU for
   such pages in 0.1.0's guard.
 
@@ -371,7 +371,7 @@ No. It tells you what answered (a block, a challenge, a captcha, an empty page) 
 stop, slow down or ask for access; what to do is your decision.
 
 **Will it slow my scraper down?**
-Barely: on a GitHub Actions runner the guard added 1.1 ms per 64 KiB page (p50) and 0.04 ms with the guard off, and a 10-field record took 0.09 ms to check (8 Dec 2026, [perf.json](checks/results/2026-12-08-benchmark/benchmarks/output/perf.json)). A page built to be slow costs at most a few milliseconds on `main`; in 0.1.0 it can cost seconds, so use `main` (0.2.0) if you scrape pages you do not trust. Monitoring errors are counted, never raised, so a fault in scrapewatch does not stop your scraper.
+Barely: on a GitHub Actions runner the guard added 1.1 ms per 64 KiB page (p50) and 0.04 ms with the guard off, and a 10-field record took 0.09 ms to check (8 Dec 2026, [perf.json](checks/results/2026-12-08-benchmark/benchmarks/output/perf.json)). A page built to be slow costs at most a few milliseconds in 0.2.0; in 0.1.0 it can cost seconds, so use 0.2.0 if you scrape pages you do not trust. Monitoring errors are counted, never raised, so a fault in scrapewatch does not stop your scraper.
 
 **Do I need Python for my scraper?**
 No. Write CSV, JSONL or Parquet from any language and run `scrapewatch check`; the exit code
@@ -388,7 +388,7 @@ browser minute) for that proxy label, divided by the records that passed every c
 
 **How does it recognise a block or captcha page?**
 From the response's status, header names, cookie names, title and short text markers,
-matched against a versioned rules file (38 rules on `main`, 33 in 0.1.0) and one test fixture per rule. It
+matched against a versioned rules file (38 rules in 0.2.0, 33 in 0.1.0) and one test fixture per rule. It
 never sends requests of its own to find out.
 
 **Can I use it with Spidermon?**

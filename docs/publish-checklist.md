@@ -1,7 +1,7 @@
 # Publish checklist
 
 Sections 1 and 2 were done on 2026-11-06, when development moved to this public repository.
-Sections 3 and 4 run when the owner says "publish".
+Sections 3 and 4 run when the owner says "publish". Section 5 is the 0.2.0 release.
 
 ## 1. Public repository with a clean history
 
@@ -39,3 +39,35 @@ Sections 3 and 4 run when the owner says "publish".
 
 - [x] README badges (PyPI version, CI) added; docs/benchmarks.md links verified.
 - [ ] Open the first contributor issues from docs/readme-plan.md.
+
+## 5. Release 0.2.0 (owner, from the laptop)
+
+Prepared on branch `last-pass-1213` (13 December 2026): `_version.py` says 0.2.0, the
+CHANGELOG heading reads `## 0.2.0 (unreleased)`, and the README's install section has a
+paragraph that starts "**Until 0.2.0 is on PyPI.**". The wheel and the sdist built,
+passed `twine check --strict` and installed in clean venvs (`scrapewatch, version 0.2.0`, guard
+rules 2026.12.3, 38 rules).
+
+- [ ] The history is clean first (docs/maintainers-leak-cleanup.md), and `main` holds this
+  branch.
+- [ ] Date the release and drop the pre-release note; review the diff; commit; push; wait for
+  CI on `main`:
+
+  ```bash
+  uv run python scripts/release_check.py 0.2.0 --prepare "$(date -u +%F)"
+  git diff
+  git commit -s -am "release: 0.2.0" && git push origin main
+  ```
+
+- [ ] Tag and push the tag (release.yml checks the tag, the dated heading and the README,
+  builds, runs `twine check --strict`, installs the wheel in a clean venv and drafts the
+  release):
+
+  ```bash
+  git tag -a v0.2.0 -m "scrapewatch 0.2.0" && git push origin v0.2.0
+  ```
+
+- [ ] Approve the `publish` job (environment `pypi`), then in a clean venv:
+  `pip install scrapewatch==0.2.0` and `scrapewatch --version` gives
+  `scrapewatch, version 0.2.0`.
+- [ ] Publish the draft GitHub release.

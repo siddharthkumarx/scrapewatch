@@ -106,19 +106,28 @@ path = "hatch_build.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/scrapewatch"]
+exclude = ["**/.gitkeep"]
 
 [tool.hatch.build.targets.sdist]
+# Anchored to the root: an unanchored "README.md" also took every README.md below it.
 include = [
-  "src/scrapewatch",
-  "tests",
-  "LICENSE",
-  "README.md",
-  "CHANGELOG.md",
-  "CITATION.cff",
-  "pyproject.toml",
-  "hatch_build.py",
+  "/src/scrapewatch",
+  "/tests",
+  "/LICENSE",
+  "/README.md",
+  "/CHANGELOG.md",
+  "/CITATION.cff",
+  "/pyproject.toml",
+  "/hatch_build.py",
 ]
-exclude = ["**/__pycache__"]
+# The battle's tests import the battle package, which is not shipped.
+exclude = [
+  "**/__pycache__",
+  "**/.gitkeep",
+  "/tests/battle_suite",
+  "/tests/test_battle_readme.py",
+  "/tests/test_no_site_names.py",
+]
 
 [tool.uv]
 # Lock for Python 3.11.5 and later: older 3.11 patch releases can only take soupsieve 2.x,

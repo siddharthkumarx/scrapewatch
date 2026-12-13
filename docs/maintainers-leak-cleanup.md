@@ -324,6 +324,8 @@ removing sensitive data). Paste the "First Changed Commit(s)" lines from step 3 
   the vault, not here.
 - Delete `$WORK/premerge` and `$WORK/rewrite` when done. Keep `$WORK/private` (bundle, replace
   list) out of every public place, or delete it once the vault holds what it needs.
+- Then release 0.2.0 on the new history: docs/publish-checklist.md section 5. Tag only after
+  the history is clean, so that `v0.2.0` never points at a commit that holds the files.
 
 ## Rehearsal
 
