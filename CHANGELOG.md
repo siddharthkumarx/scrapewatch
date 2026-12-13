@@ -28,7 +28,7 @@ pushed (`scripts/release_check.py`).
   per host, sites whose Terms name automated access are skipped, and no page body is stored.
   Results go through scrapewatch's own publish gate; the aggregates are committed under
   `proof/runs/` and the README quotes the newest run.
-- Battle, second round: about 1,000 sites in five difficulty tiers (practice and demo sites,
+- Battle, second round: about 1,000 sites in five tiers (practice and demo sites,
   store platforms, JavaScript-heavy sites, public data sources and publishers, sites behind
   a bot defence), recognised by the survey from each home page. Every site also reads a
   path that does not exist (the soft-404 page); the cap rises from six to eight reads per
@@ -127,6 +127,13 @@ pushed (`scripts/release_check.py`).
   the guard, the 429 share, the exact-label agreement and the false alarms on fine pages
   apart, and says that the newest rates partly measure the pages the rules were fixed on,
   until the next weekly run. The install section says which version each claim is about.
+- docs/battle.md calls the browser read another engine from the same runner, not an
+  independent one, and the five tiers strata (kinds of site, not levels of difficulty). The
+  README says that a refusal counts with any refusal label, and which URL parts are redacted
+  (an email address or phone number in a URL is stored).
+- `release.yml` sets permissions per job: only the publish job can ask for a PyPI token.
+- docs/audit-followup.md lists every finding of the 11 December audit with what was done and
+  what is left.
 - Guard fixtures taken from battle pages carry made-up values and titles: no tracked file
   names a battle site or holds a per-site value.
 

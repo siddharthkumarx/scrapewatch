@@ -81,3 +81,20 @@ def test_docs_list_every_rule() -> None:
 
 def test_rules_version() -> None:
     assert bundled_rules().rules_version == "2026.12.4"
+
+
+def test_public_files_quote_the_rule_count_and_version() -> None:
+    """README.md says how many rules the version has (W-23 of the 11 Dec audit: a typed 33
+    stayed after the file grew)."""
+    import re
+
+    from scrapewatch import __version__
+
+    rules = bundled_rules()
+    readme = (Path(__file__).resolve().parents[2] / "README.md").read_text("utf-8")
+    counts = re.findall(r"(\d+) rules in " + re.escape(__version__), readme)
+    assert counts, "README names no rule count for this version"
+    assert set(counts) == {str(len(rules.rules))}
+    assert f"rules {rules.rules_version}, {len(rules.rules)} rules" in readme or not re.search(
+        r"Until " + re.escape(__version__) + r" is on PyPI", readme
+    )

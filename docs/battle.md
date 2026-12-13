@@ -1,7 +1,7 @@
 # Battle test: scrapewatch on real public sites
 
 Every week a GitHub Actions workflow reads the public sites of the battle's site list (293
-when it was first built on 2026-12-08; rebuilt in five difficulty tiers for the second
+when it was first built on 2026-12-08; rebuilt in five tiers for the second
 battle, see "The site list") twice per page, once with scrapewatch on plain httpx and once
 with a plain browser, decides from the pair what each page really was, and scores
 scrapewatch's label against it. Each run's aggregate numbers are committed as
@@ -77,8 +77,11 @@ checkout (`vault/` is git-ignored); code that needs it stops when it is missing
 The vault's `sites.yaml`, built by `python -m battle.build_sites` from its `candidates.yaml`
 (the survey prints counts; `--verbose` adds a line per host, for a maintainer's own
 terminal only).
-Every site is in one of five difficulty tiers, set by what the survey's read of its home page
-showed (first match):
+Every site is in one of five tiers, set by what the survey's read of its home page showed
+(first match). The tiers are strata, kinds of site, not levels of difficulty: in the run of 9
+December the guard did best on `protected` sites, whose refusals carry error statuses, and
+worst on `js` and `public` ones; how hard a page was to label followed its status class
+(2xx or not, see the splits), not its tier.
 
 | Tier | Sites | Recognised by |
 |---|---|---|
@@ -134,7 +137,8 @@ round) a paginated site skipped its home page. Each page is read
 1. **httpx** (the label that is scored): scrapewatch's `watch()` with the httpx hooks, a
    plain `httpx.AsyncClient` with the battle's user agent, redirects followed, no history
    (so no size baseline). The run records the features and the label.
-2. **browser** (the independent read): a fresh Chromium context, `goto` until load, then up
+2. **browser** (the second read: another engine from the same runner, seconds after the
+   first, so not an independent view of the site): a fresh Chromium context, `goto` until load, then up
    to 8 seconds for the network to settle (an interstitial that moves on by itself gets that
    time). Images, media and fonts are not loaded, to keep the load light. The read records
    the final status, final URL, title, visible text length and item count.
@@ -145,7 +149,8 @@ shape for other sites, or `<article>` elements. Past the end of a store's listin
 soft-404 page also links (menus, featured products; it is read just before) are left out.
 
 Each read also records the battle's own reading of the page (`battle_marks`, in
-`battle/text.py`, independent of the guard's rules): whether the title or the first lines
+`battle/text.py`, separate code from the guard's rules, though its lists name the same
+widgets and scripts as the rules do): whether the title or the first lines
 say the page does not exist, which captcha widget it shows (reCAPTCHA, hCaptcha, Turnstile,
 DataDome, HUMAN, Arkose, GeeTest, AWS WAF) and which bot-check script it runs (Cloudflare,
 Akamai, Imperva, Kasada, AWS WAF). Only the names are kept.

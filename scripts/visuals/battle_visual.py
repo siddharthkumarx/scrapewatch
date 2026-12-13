@@ -329,7 +329,7 @@ def block(run: Path, first: Path | None) -> str:
         ),
         f"- **Problems caught: {pct(catch['rate'])}** ({ci(catch['count'], catch['base'])}). "
         f"{catch['count']} of {_n(catch['base'])} pages that were empty, refused or broken got "
-        "the right label"
+        "a label of the right kind"
         + (
             " ("
             + ", ".join(
@@ -342,7 +342,8 @@ def block(run: Path, first: Path | None) -> str:
             + ")."
             if by_label
             else "."
-        ),
+        )
+        + " Any refusal label counts for a refusal; how often it is the exact one is below.",
     ]
     lines += split_lines(run, previous_on_list(runs(), run))
     if "cases" in m:

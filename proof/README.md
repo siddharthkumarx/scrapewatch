@@ -33,7 +33,7 @@ who knows the listing sets it ([docs/battle.md](../docs/battle.md#scoring)).
 
 ## Cases in the newest run (2026-12-09, battle-2026-12-09-r2)
 
-Each case is a page whose truth two independent reads decided, or a person labelled
+Each case is a page whose truth the two reads (httpx and a browser) decided, or a person labelled
 from the review queue. The battle wants at least 200 cases of each hard label and 2,000 pages that were
 fine in every run; a label below that is marked, not hidden.
 
