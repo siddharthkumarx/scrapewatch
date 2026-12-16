@@ -8,7 +8,7 @@ its 95% upper bound. The same rows, with every count, are in
 [history.csv](history.csv).
 
 <p align="center">
-  <img src="trend.svg" width="760" alt="Battle runs from 8 Dec 2026 to 9 Dec 2026: false alarms 0.04% in the newest run (95% upper bound 0.2%), problems caught 71.7% (95% interval 66.8–76.1%), 4 runs.">
+  <img src="trend.svg" width="760" alt="Battle runs from 8 Dec 2026 to 13 Dec 2026: false alarms 0.04% in the newest run (95% upper bound 0.2%), problems caught 74.5% (95% interval 69.7–78.8%), 5 runs.">
 </p>
 
 | Run | Rules | Sites reached | Pages scored | False alarms (95% upper bound) | Problems caught (95% interval) | Caught per label (95% interval) | Actions minutes |
@@ -17,6 +17,7 @@ its 95% upper bound. The same rows, with every count, are in
 | [2026-12-08](../proof/runs/battle-2026-12-08-r2.json) (battle-2026-12-08-r2) | 2026.12.0 | 292 of 293 | 790 | 0% (0 of 645; at most 0.6%) | 60.7% (88 of 145; 52.6–68.3%) | blocks 8 of 8 (67.6–100%); challenges 2 of 2 (34.2–100%); rate limits 66 of 66 (94.5–100%); empty pages 5 of 61 (3.5–17.8%); error pages 3 of 4 (30.1–95.4%); redirects 4 of 4 (51–100%) | not recorded |
 | [2026-12-09](../proof/runs/battle-2026-12-09.json) (battle-2026-12-09) | 2026.12.0 | 990 of 1,000 | 2,668 | 0.4% (10 of 2,301; at most 0.8%) | 71.4% (262 of 367; 66.6–75.8%) | blocks 24 of 25 (80.5–99.3%); challenges 28 of 34 (66.5–91.6%); captchas 68 of 71 (88.3–98.6%); rate limits 126 of 126 (97–100%); empty pages 8 of 93 (4.4–16.1%); error pages 6 of 13 (23.2–70.9%); login walls 2 of 2 (34.2–100%); redirects 0 of 3 (0–56.1%) | 171.6 |
 | [2026-12-09](../proof/runs/battle-2026-12-09-r2.json) (battle-2026-12-09-r2) | 2026.12.1 | 989 of 1,000 | 2,695 | 0.04% (1 of 2,335; at most 0.2%) | 71.7% (258 of 360; 66.8–76.1%) | blocks 25 of 26 (81.1–99.3%); challenges 27 of 28 (82.3–99.4%); captchas 68 of 71 (88.3–98.6%); rate limits 122 of 122 (97–100%); empty pages 8 of 96 (4.3–15.6%); error pages 6 of 12 (25.4–74.6%); login walls 2 of 2 (34.2–100%); redirects 0 of 3 (0–56.1%) | 181.9 |
+| [2026-12-13](../proof/runs/battle-2026-12-13.json) (battle-2026-12-13) | 2026.12.1 | 989 of 1,000 | 2,649 | 0.04% (1 of 2,296; at most 0.2%) | 74.5% (263 of 353; 69.7–78.8%) | blocks 24 of 24 (86.2–100%); challenges 26 of 29 (73.6–96.4%); captchas 68 of 72 (86.6–97.8%); rate limits 127 of 127 (97.1–100%); empty pages 8 of 83 (5–17.9%); error pages 8 of 13 (35.5–82.3%); login walls 2 of 2 (34.2–100%); redirects 0 of 3 (0–56.1%) | 170.2 |
 
 ## Re-scored stored runs
 
@@ -31,7 +32,7 @@ who knows the listing sets it ([docs/battle.md](../docs/battle.md#scoring)).
 | [2026-12-09](../proof/rescored/battle-2026-12-09.json) (battle-2026-12-09) | 2026.12.0, 2026.12.2 | 2,675 | 0.1% (3 of 2,312; at most 0.4%) | 75.2% (273 of 363; 70.5–79.4%) | 96.4% (350 of 363; 94–97.9%) | 22, 13 |
 | [2026-12-09](../proof/rescored/battle-2026-12-09-r2.json) (battle-2026-12-09-r2) | 2026.12.1, 2026.12.2 | 2,704 | 0.04% (1 of 2,347; at most 0.2%) | 73.9% (264 of 357; 69.2–78.2%) | 96.4% (344 of 357; 93.9–97.9%) | 6, 14 |
 
-## Cases in the newest run (2026-12-09, battle-2026-12-09-r2)
+## Cases in the newest run (2026-12-13, battle-2026-12-13)
 
 Each case is a page whose truth the two reads (httpx and a browser) decided, or a person labelled
 from the review queue. The battle wants at least 200 cases of each hard label and 2,000 pages that were
@@ -39,8 +40,8 @@ fine in every run; a label below that is marked, not hidden.
 
 | Truth | Cases | Wanted | |
 |---|---|---|---|
-| blocks | 26 | 200 | under 200: 174 short |
-| challenges | 28 | 200 | under 200: 172 short |
-| captchas | 71 | 200 | under 200: 129 short |
-| empty pages | 96 | 200 | under 200: 104 short |
-| fine pages | 2,335 | 2,000 | enough |
+| blocks | 24 | 200 | under 200: 176 short |
+| challenges | 29 | 200 | under 200: 171 short |
+| captchas | 72 | 200 | under 200: 128 short |
+| empty pages | 83 | 200 | under 200: 117 short |
+| fine pages | 2,296 | 2,000 | enough |

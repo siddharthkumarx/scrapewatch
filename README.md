@@ -231,57 +231,36 @@ Run summaries and reports: [recipes/README.md](recipes/README.md).
 ## Battle-tested on real sites
 
 <p align="center">
-  <img src="docs/images/battle.svg" width="760" alt="Battle run of 9 Dec 2026 on 989 public sites: false alarms 0.04% (1 of 2335 pages that were fine), problems caught 71.7% (258 of 360 pages that were empty, refused or broken); 2,695 pages scored, rules 2026.12.1.">
+  <img src="docs/images/battle.svg" width="760" alt="Battle run of 13 Dec 2026 on 989 public sites: false alarms 0.04% (1 of 2296 pages that were fine), problems caught 74.5% (263 of 353 pages that were empty, refused or broken); 2,649 pages scored, rules 2026.12.1.">
 </p>
 
 A GitHub Actions workflow scheduled for every Sunday reads up to four public pages (the home
 page, the listing, a path that does not exist, and the page past the last listing page on
 sites with pages) on each of 1,000 sites: 28 practice and demo sites, 200 stores on Shopify,
 WooCommerce, BigCommerce or Magento, 220 JavaScript-heavy sites, 250 public data sources and
-publishers, 302 sites behind a bot defence. The 4 runs so far were started by hand; none was
-a scheduled Sunday run. Each page is read twice, by scrapewatch over plain httpx and by a
-plain browser, and the pair decides what the page truly was; scrapewatch's label is then
-scored against it. robots.txt is checked for every URL, one request every 2 seconds per
-host, and a refused host is left alone for the rest of the run. Method, truth table and
-rules: [docs/battle.md](docs/battle.md). Every run, with 95% intervals: [proof/](proof/).
+publishers, 302 sites behind a bot defence. Each page is read twice, by scrapewatch over
+plain httpx and by a plain browser, and the pair decides what the page truly was;
+scrapewatch's label is then scored against it. robots.txt is checked for every URL, one
+request every 2 seconds per host, and a refused host is left alone for the rest of the run.
+Method, truth table and rules: [docs/battle.md](docs/battle.md). Every run, with 95%
+intervals: [proof/](proof/).
 
-Run of 9 December 2026, rules 2026.12.1
-([`proof/runs/battle-2026-12-09-r2.json`](proof/runs/battle-2026-12-09-r2.json), [workflow
-run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/48312174083)); intervals
+Run of 13 December 2026, rules 2026.12.1
+([`proof/runs/battle-2026-12-13.json`](proof/runs/battle-2026-12-13.json), [workflow
+run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/49153648963)); intervals
 are 95% Wilson intervals:
 
-- **False alarms: 0.04%** (95% interval 0.01–0.24%). 1 of 2,335 pages that were fine got a
+- **False alarms: 0.04%** (95% interval 0.01–0.25%). 1 of 2,296 pages that were fine got a
   problem label.
-- **Problems caught: 71.7%** (66.8–76.1%). 258 of 360 pages that were empty, refused or
-  broken got a label of the right kind (rate limits 122 of 122 (97–100%), empty pages 8 of
-  96 (4.3–15.6%, under 200 cases), captchas 68 of 71 (88.3–98.6%, under 200 cases),
-  challenges 27 of 28 (82.3–99.4%, under 200 cases), blocks 25 of 26 (81.1–99.3%, under 200
-  cases), error pages 6 of 12 (25.4–74.6%), redirects 0 of 3 (0–56.1%), login walls 2 of 2
+- **Problems caught: 74.5%** (69.7–78.8%). 263 of 353 pages that were empty, refused or
+  broken got a label of the right kind (rate limits 127 of 127 (97.1–100%), empty pages 8 of
+  83 (5–17.9%, under 200 cases), captchas 68 of 72 (86.6–97.8%, under 200 cases), challenges
+  26 of 29 (73.6–96.4%, under 200 cases), blocks 24 of 24 (86.2–100%, under 200 cases),
+  error pages 8 of 13 (35.5–82.3%), redirects 0 of 3 (0–56.1%), login walls 2 of 2
   (34.2–100%)). Any refusal label counts for a refusal; how often it is the exact one is
   below.
-- **Fine pages:** 803 of the 2,335 were probes of a path that does not exist, where ok,
-  error page and empty all count as right; on the 1,532 pages with content, false alarms 1
-  (0.01–0.37%). No product, article or detail page is read.
-- **Beside a status-only check:** five lines that read nothing but the status code (2xx ok;
-  404 and 410 error page; 401 login; 429 rate limit; 5xx error page; any other status block)
-  catch 240 of 360 (66.7%; 61.6–71.3%) with 5 false alarms of 2,335. The guard caught 19
-  problem pages the status code alone missed, and missed 1 it caught.
-- **By status code:** problem pages with an error status, 239 of 241 caught (99.2%;
-  97–99.8%); problem pages that answered 2xx, 19 of 119 (16%; 10.5–23.6%). 96 of those 119
-  were empty pages (most of them a listing past its last page that still answers 200): the
-  response label alone rarely catches those; a listing's expected item count (the configured
-  mode) or a run's row-count check is meant to.
-- **Rate limits:** 122 of the 360 problem pages (33.9%) were HTTP 429, which any scraper
-  sees; without them the guard caught 136 of 238 (57.1%; 50.8–63.3%).
-- **Exact label:** a refusal counts as caught when it gets any refusal label (block,
-  challenge, captcha or rate limit); the exact label matched for captchas 32 of 71,
-  challenges 22 of 28, blocks 23 of 26, rate limits 121 of 122.
-- **Not yet a fresh measure:** rules 2026.12.1 were made from the misses of the run of 9
-  December 2026 on the same sites, the same day, so these rates partly measure the pages the
-  rules were fixed on. The next weekly run, read after the rules were fixed, gives the first
-  rates the rules were not made from.
-- **Counted:** 2,695 pages scored on 989 of 1,000 sites reached; 9 pages wait for review, 30
-  were skipped by robots.txt and 529 were not read after a refusal; Actions time 181.9
+- **Counted:** 2,649 pages scored on 989 of 1,000 sites reached; 32 pages wait for review,
+  30 were skipped by robots.txt and 554 were not read after a refusal; Actions time 170.2
   minutes.
 - **Before the fixes it led to:** the first run on this site list, on 9 December 2026 with
   rules 2026.12.0
@@ -290,14 +269,6 @@ are 95% Wilson intervals:
   66.6–75.8%), empty pages 8 of 93 (4.4–16.1%), redirects 0 of 3 (0–56.1%). The problem
   pages differ from run to run, so the runs compare label by label:
   [docs/battle.md](docs/battle.md#runs) and [proof/](proof/).
-- **The same run re-scored with rules 2026.12.2:** its stored features labelled again and
-  its truths decided again with the newer rules and truth table, no page read again
-  ([`proof/rescored/battle-2026-12-09-r2.json`](proof/rescored/battle-2026-12-09-r2.json); a
-  re-scored stored run, not a new run): false alarms 0.04% (1 of 2,347; 95% interval
-  0.01–0.24%), problems caught 73.9% (264 of 357; 69.2–78.2%). With the listing's item count
-  given, as a user who knows the listing sets it (the configured mode): problems caught
-  96.4% (344 of 357; 93.9–97.9%), false alarms 0.04% (1 of 2,347). Label by label:
-  [docs/battle.md](docs/battle.md#re-scored-stored-runs).
 
 ## Benchmarks on public practice sites
 
