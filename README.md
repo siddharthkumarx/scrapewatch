@@ -236,14 +236,14 @@ Run summaries and reports: [recipes/README.md](recipes/README.md).
 
 A GitHub Actions workflow scheduled for every Sunday reads up to four public pages (the home
 page, the listing, a path that does not exist, and the page past the last listing page on
-sites with pages) on each of 1,000 sites: 28 practice and demo sites, 200 stores on Shopify,
-WooCommerce, BigCommerce or Magento, 220 JavaScript-heavy sites, 250 public data sources and
-publishers, 302 sites behind a bot defence. Each page is read twice, by scrapewatch over
-plain httpx and by a plain browser, and the pair decides what the page truly was;
-scrapewatch's label is then scored against it. robots.txt is checked for every URL, one
-request every 2 seconds per host, and a refused host is left alone for the rest of the run.
-Method, truth table and rules: [docs/battle.md](docs/battle.md). Every run, with 95%
-intervals: [proof/](proof/).
+sites with pages) on each of 1,000 sites: 28 practice sites made for testing scrapers, 200
+stores on Shopify, WooCommerce, BigCommerce or Magento, 220 JavaScript-heavy sites, 250
+public data sources and publishers, 302 sites behind a bot defence. Each page is read twice,
+by scrapewatch over plain httpx and by a plain browser, and the pair decides what the page
+truly was; scrapewatch's label is then scored against it. robots.txt is checked for every
+URL, one request every 2 seconds per host, and a refused host is left alone for the rest of
+the run. Method, truth table and rules: [docs/battle.md](docs/battle.md). Every run, with
+95% intervals: [proof/](proof/).
 
 Run of 13 December 2026, rules 2026.12.1
 ([`proof/runs/battle-2026-12-13.json`](proof/runs/battle-2026-12-13.json), [workflow

@@ -85,7 +85,7 @@ worst on `js` and `public` ones; how hard a page was to label followed its statu
 
 | Tier | Sites | Recognised by |
 |---|---|---|
-| `practice` | practice sites and public demo stores made for testing | the candidate list |
+| `practice` | practice sites and public theme stores made for testing | the candidate list |
 | `platform` | stores on Shopify, WooCommerce, BigCommerce or Magento | the platform's public signatures (`battle/platforms.py`) |
 | `protected` | sites behind a bot defence: Cloudflare, Akamai, DataDome, HUMAN, Imperva, Kasada, AWS WAF, F5 | the bot product's cookie names or headers (`battle.edge.bot_defence`), or a refused home page |
 | `js` | JavaScript-heavy sites: Next.js, Nuxt, Gatsby, Docusaurus, SvelteKit, Remix, Astro, Angular, single-page app shells | the framework's signatures (`battle.platforms.framework`) |

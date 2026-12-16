@@ -28,7 +28,7 @@ pushed (`scripts/release_check.py`).
   per host, sites whose Terms name automated access are skipped, and no page body is stored.
   Results go through scrapewatch's own publish gate; the aggregates are committed under
   `proof/runs/` and the README quotes the newest run.
-- Battle, second round: about 1,000 sites in five tiers (practice and demo sites,
+- Battle, second round: about 1,000 sites in five tiers (practice sites made for testing scrapers,
   store platforms, JavaScript-heavy sites, public data sources and publishers, sites behind
   a bot defence), recognised by the survey from each home page. Every site also reads a
   path that does not exist (the soft-404 page); the cap rises from six to eight reads per

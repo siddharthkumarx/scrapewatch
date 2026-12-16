@@ -150,7 +150,7 @@ def alt_text(m: dict[str, Any]) -> str:
 
 
 TIER_NAMES = {
-    "practice": "practice and demo sites",
+    "practice": "practice sites made for testing scrapers",
     "platform": "stores on Shopify, WooCommerce, BigCommerce or Magento",
     "js": "JavaScript-heavy sites",
     "public": "public data sources and publishers",
