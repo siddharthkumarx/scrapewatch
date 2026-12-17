@@ -6,7 +6,7 @@ always with an entry here).
 
 ## Unreleased
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-17)
 
 The battle test on 1,000 public sites, the guard rules it led to, and the fixes from the
 independent audit of 11 December 2026. Python 3.11 to 3.14. The date is set when the tag is

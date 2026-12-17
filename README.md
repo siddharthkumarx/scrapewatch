@@ -59,14 +59,6 @@ Python 3.11 to 3.14. The core needs four packages (pydantic, PyYAML, jsonschema,
 Integrations are extras: `[httpx]`, `[requests]`, `[playwright]`, `[scrapy]`, `[crawlee]`,
 `[parquet]`, or `[all]`.
 
-**Until 0.2.0 is on PyPI.** `pip install scrapewatch` gives 0.1.0 (8 December 2026, guard
-rules 2026.11.0, 33 rules). This page describes `main`, which will be released as 0.2.0 (guard
-rules 2026.12.4, 40 rules; [CHANGELOG](CHANGELOG.md)); until then, install it from git as
-above. Every battle number below was measured with rules newer than 0.1.0's. The only
-battle run of the 0.1.0 rules is the first, smaller one (8 December 2026, 293 sites): false
-alarms 3 of 617, problems caught 97 of 148 (65.5%)
-([`proof/runs/battle-2026-12-08.json`](proof/runs/battle-2026-12-08.json)).
-
 ## Quick start in 60 seconds
 
 Describe a good record in `rules.yml`:
