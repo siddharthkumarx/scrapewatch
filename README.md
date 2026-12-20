@@ -223,7 +223,7 @@ Run summaries and reports: [recipes/README.md](recipes/README.md).
 ## Battle-tested on real sites
 
 <p align="center">
-  <img src="docs/images/battle.svg" width="760" alt="Battle run of 13 Dec 2026 on 989 public sites: false alarms 0.04% (1 of 2296 pages that were fine), problems caught 74.5% (263 of 353 pages that were empty, refused or broken); 2,649 pages scored, rules 2026.12.1.">
+  <img src="docs/images/battle.svg" width="760" alt="Battle run of 20 Dec 2026 on 987 public sites: false alarms 0.04% (1 of 2329 pages that were fine), problems caught 71.2% (245 of 344 pages that were empty, refused or broken); 2,673 pages scored, rules 2026.12.4.">
 </p>
 
 A GitHub Actions workflow scheduled for every Sunday reads up to four public pages (the home
@@ -237,22 +237,39 @@ URL, one request every 2 seconds per host, and a refused host is left alone for 
 the run. Method, truth table and rules: [docs/battle.md](docs/battle.md). Every run, with
 95% intervals: [proof/](proof/).
 
-Run of 13 December 2026, rules 2026.12.1
-([`proof/runs/battle-2026-12-13.json`](proof/runs/battle-2026-12-13.json), [workflow
-run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/49153648963)); intervals
+Run of 20 December 2026, rules 2026.12.4
+([`proof/runs/battle-2026-12-20.json`](proof/runs/battle-2026-12-20.json), [workflow
+run](https://github.com/siddharthkumarx/scrapewatch/actions/runs/50613128267)); intervals
 are 95% Wilson intervals:
 
-- **False alarms: 0.04%** (95% interval 0.01–0.25%). 1 of 2,296 pages that were fine got a
+- **False alarms: 0.04%** (95% interval 0.01–0.24%). 1 of 2,329 pages that were fine got a
   problem label.
-- **Problems caught: 74.5%** (69.7–78.8%). 263 of 353 pages that were empty, refused or
-  broken got a label of the right kind (rate limits 127 of 127 (97.1–100%), empty pages 8 of
-  83 (5–17.9%, under 200 cases), captchas 68 of 72 (86.6–97.8%, under 200 cases), challenges
-  26 of 29 (73.6–96.4%, under 200 cases), blocks 24 of 24 (86.2–100%, under 200 cases),
-  error pages 8 of 13 (35.5–82.3%), redirects 0 of 3 (0–56.1%), login walls 2 of 2
-  (34.2–100%)). Any refusal label counts for a refusal; how often it is the exact one is
+- **Problems caught: 71.2%** (66.2–75.8%). 245 of 344 pages that were empty, refused or
+  broken got a label of the right kind (rate limits 102 of 102 (96.4–100%), empty pages 10
+  of 101 (5.5–17.3%, under 200 cases), captchas 69 of 70 (92.3–99.8%, under 200 cases),
+  blocks 27 of 27 (87.5–100%, under 200 cases), challenges 26 of 27 (81.7–99.3%, under 200
+  cases), error pages 9 of 13 (42.4–87.3%), login walls 2 of 2 (34.2–100%), redirects 0 of 2
+  (0–65.8%)). Any refusal label counts for a refusal; how often it is the exact one is
   below.
-- **Counted:** 2,649 pages scored on 989 of 1,000 sites reached; 32 pages wait for review,
-  30 were skipped by robots.txt and 554 were not read after a refusal; Actions time 170.2
+- **Fine pages:** 813 of the 2,329 were probes of a path that does not exist, where ok,
+  error page and empty all count as right; on the 1,516 pages with content, false alarms 1
+  (0.01–0.37%). No product, article or detail page is read.
+- **Beside a status-only check:** five lines that read nothing but the status code (2xx ok;
+  404 and 410 error page; 401 login; 429 rate limit; 5xx error page; any other status block)
+  catch 223 of 344 (64.8%; 59.6–69.7%) with 6 false alarms of 2,329. The guard caught 22
+  problem pages the status code alone missed, and missed 0 it caught.
+- **By status code:** problem pages with an error status, 223 of 224 caught (99.6%;
+  97.5–99.9%); problem pages that answered 2xx, 22 of 120 (18.3%; 12.4–26.2%). 101 of those
+  120 were empty pages (most of them a listing past its last page that still answers 200):
+  the response label alone rarely catches those; a listing's expected item count (the
+  configured mode) or a run's row-count check is meant to.
+- **Rate limits:** 102 of the 344 problem pages (29.6%) were HTTP 429, which any scraper
+  sees; without them the guard caught 143 of 242 (59.1%; 52.8–65.1%).
+- **Exact label:** a refusal counts as caught when it gets any refusal label (block,
+  challenge, captcha or rate limit); the exact label matched for captchas 32 of 70,
+  challenges 22 of 27, blocks 25 of 27, rate limits 101 of 102.
+- **Counted:** 2,673 pages scored on 987 of 1,000 sites reached; 28 pages wait for review,
+  34 were skipped by robots.txt and 529 were not read after a refusal; Actions time 169.3
   minutes.
 - **Before the fixes it led to:** the first run on this site list, on 9 December 2026 with
   rules 2026.12.0

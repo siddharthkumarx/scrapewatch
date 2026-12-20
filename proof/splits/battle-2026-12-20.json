@@ -1,0 +1,154 @@
+{
+ "run": {
+  "id": "battle-2026-12-20",
+  "rules_version": "2026.12.4"
+ },
+ "guard": {
+  "false_alarm": {
+   "count": 1,
+   "base": 2329,
+   "rate": 0.0004,
+   "ci95": [
+    0.0001,
+    0.0024
+   ]
+  },
+  "catch": {
+   "count": 245,
+   "base": 344,
+   "rate": 0.7122,
+   "ci95": [
+    0.6622,
+    0.7575
+   ]
+  }
+ },
+ "false_alarm_by_truth": {
+  "not_found": {
+   "count": 0,
+   "base": 813,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0047
+   ]
+  },
+  "ok": {
+   "count": 1,
+   "base": 1516,
+   "rate": 0.0007,
+   "ci95": [
+    0.0001,
+    0.0037
+   ]
+  }
+ },
+ "by_status": {
+  "2xx": {
+   "count": 22,
+   "base": 120,
+   "rate": 0.1833,
+   "ci95": [
+    0.1243,
+    0.262
+   ]
+  },
+  "other": {
+   "count": 223,
+   "base": 224,
+   "rate": 0.9955,
+   "ci95": [
+    0.9752,
+    0.9992
+   ]
+  },
+  "2xx_by_truth": {
+   "empty": 101,
+   "error_page": 8,
+   "challenge": 8,
+   "redirect": 2,
+   "captcha": 1
+  }
+ },
+ "status_only_baseline": {
+  "rule": "2xx ok; 404, 410 error_page; 401 login; 429 rate_limit; 5xx error_page; any other status block",
+  "false_alarm": {
+   "count": 6,
+   "base": 2329,
+   "rate": 0.0026,
+   "ci95": [
+    0.0012,
+    0.0056
+   ]
+  },
+  "catch": {
+   "count": 223,
+   "base": 344,
+   "rate": 0.6483,
+   "ci95": [
+    0.5964,
+    0.6968
+   ]
+  },
+  "caught_by_guard_only": 22,
+  "caught_by_baseline_only": 0
+ },
+ "rate_limit": {
+  "share_of_problems": {
+   "count": 102,
+   "base": 344,
+   "rate": 0.2965,
+   "ci95": [
+    0.2507,
+    0.3468
+   ]
+  },
+  "catch_without": {
+   "count": 143,
+   "base": 242,
+   "rate": 0.5909,
+   "ci95": [
+    0.528,
+    0.651
+   ]
+  }
+ },
+ "exact_label": {
+  "captcha": {
+   "count": 32,
+   "base": 70,
+   "rate": 0.4571,
+   "ci95": [
+    0.3457,
+    0.573
+   ]
+  },
+  "challenge": {
+   "count": 22,
+   "base": 27,
+   "rate": 0.8148,
+   "ci95": [
+    0.633,
+    0.9182
+   ]
+  },
+  "block": {
+   "count": 25,
+   "base": 27,
+   "rate": 0.9259,
+   "ci95": [
+    0.7663,
+    0.9794
+   ]
+  },
+  "rate_limit": {
+   "count": 101,
+   "base": 102,
+   "rate": 0.9902,
+   "ci95": [
+    0.9465,
+    0.9983
+   ]
+  }
+ }
+}

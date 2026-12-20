@@ -342,6 +342,7 @@ when this table and the committed runs differ.
 | [battle-2026-12-09](../proof/runs/battle-2026-12-09.json) | 2026.12.0 | 990 of 1000 | 2,668 | 0.4% (10 of 2,301) | 71.4% (262 of 367) | 8 of 93 | 0 of 3 | 126 | 7 |
 | [battle-2026-12-09-r2](../proof/runs/battle-2026-12-09-r2.json) | 2026.12.1 | 989 of 1000 | 2,695 | 0.04% (1 of 2,335) | 71.7% (258 of 360) | 8 of 96 | 0 of 3 | 122 | 9 |
 | [battle-2026-12-13](../proof/runs/battle-2026-12-13.json) | 2026.12.1 | 989 of 1000 | 2,649 | 0.04% (1 of 2,296) | 74.5% (263 of 353) | 8 of 83 | 0 of 3 | 127 | 32 |
+| [battle-2026-12-20](../proof/runs/battle-2026-12-20.json) | 2026.12.4 | 987 of 1000 | 2,673 | 0.04% (1 of 2,329) | 71.2% (245 of 344) | 10 of 101 | 0 of 2 | 102 | 28 |
 
 ### Re-scored stored runs
 

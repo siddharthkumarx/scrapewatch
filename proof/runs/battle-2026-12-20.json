@@ -1,0 +1,782 @@
+{
+ "run": {
+  "id": "battle-2026-12-20",
+  "date": "2026-12-20",
+  "computed": "2026-12-20T10:38:57+00:00",
+  "scrapewatch_version": "0.2.0+ga783e1c",
+  "rules_version": "2026.12.4",
+  "sites_built": "2026-12-09",
+  "workflow_run": "https://github.com/siddharthkumarx/scrapewatch/actions/runs/50613128267",
+  "commit": "a783e1c4f01b67a7970bba904f80943fcd44e88c",
+  "shards": 20,
+  "started": "2026-12-20T10:25:35+00:00",
+  "finished": "2026-12-20T10:38:34+00:00",
+  "robots_requests": 1000,
+  "actions": {
+   "jobs": 21,
+   "minutes": 169.3,
+   "billable_minutes": 180,
+   "read_jobs": 20,
+   "longest_read_minutes": 13.2,
+   "job_limit_minutes": 30,
+   "within_limit": true,
+   "shards_pushed": 20,
+   "push_failed": 0,
+   "shards_lost": 0,
+   "source": "GitHub Actions jobs API (started_at, completed_at)"
+  },
+  "labels_applied": 53
+ },
+ "sites": {
+  "listed": 1000,
+  "reached": 987,
+  "skipped_by_terms": 417,
+  "by_category": {
+   "bigcommerce": {
+    "listed": 9,
+    "reached": 9
+   },
+   "blog": {
+    "listed": 173,
+    "reached": 172
+   },
+   "company": {
+    "listed": 61,
+    "reached": 61
+   },
+   "docs": {
+    "listed": 96,
+    "reached": 96
+   },
+   "jobs": {
+    "listed": 56,
+    "reached": 56
+   },
+   "magento": {
+    "listed": 5,
+    "reached": 5
+   },
+   "news": {
+    "listed": 125,
+    "reached": 125
+   },
+   "open_data": {
+    "listed": 77,
+    "reached": 76
+   },
+   "practice": {
+    "listed": 28,
+    "reached": 27
+   },
+   "retail": {
+    "listed": 97,
+    "reached": 92
+   },
+   "shopify": {
+    "listed": 156,
+    "reached": 156
+   },
+   "sports": {
+    "listed": 44,
+    "reached": 41
+   },
+   "travel": {
+    "listed": 43,
+    "reached": 42
+   },
+   "woocommerce": {
+    "listed": 30,
+    "reached": 29
+   }
+  },
+  "by_tier": {
+   "js": {
+    "listed": 220,
+    "reached": 217,
+    "scored": 660,
+    "false_alarms": 0,
+    "fine": 640,
+    "false_alarm_ci95": [
+     0.0,
+     0.006
+    ],
+    "caught": 10,
+    "problems": 20,
+    "catch_ci95": [
+     0.2993,
+     0.7007
+    ]
+   },
+   "platform": {
+    "listed": 200,
+    "reached": 199,
+    "scored": 619,
+    "false_alarms": 0,
+    "fine": 483,
+    "false_alarm_ci95": [
+     0.0,
+     0.0079
+    ],
+    "caught": 83,
+    "problems": 136,
+    "catch_ci95": [
+     0.5264,
+     0.6882
+    ]
+   },
+   "practice": {
+    "listed": 28,
+    "reached": 27,
+    "scored": 83,
+    "false_alarms": 0,
+    "fine": 64,
+    "false_alarm_ci95": [
+     0.0,
+     0.0566
+    ],
+    "caught": 12,
+    "problems": 19,
+    "catch_ci95": [
+     0.4104,
+     0.8085
+    ]
+   },
+   "protected": {
+    "listed": 302,
+    "reached": 298,
+    "scored": 571,
+    "false_alarms": 0,
+    "fine": 441,
+    "false_alarm_ci95": [
+     0.0,
+     0.0086
+    ],
+    "caught": 124,
+    "problems": 130,
+    "catch_ci95": [
+     0.903,
+     0.9787
+    ]
+   },
+   "public": {
+    "listed": 250,
+    "reached": 246,
+    "scored": 740,
+    "false_alarms": 1,
+    "fine": 701,
+    "false_alarm_ci95": [
+     0.0003,
+     0.008
+    ],
+    "caught": 16,
+    "problems": 39,
+    "catch_ci95": [
+     0.2708,
+     0.5658
+    ]
+   }
+  }
+ },
+ "pages": {
+  "in_review": 28,
+  "not_read_after_stop": 529,
+  "planned": 3268,
+  "read": 2705,
+  "scored": 2673,
+  "skipped_robots": 34,
+  "truth_from_pair": 2621,
+  "truth_from_review": 52,
+  "unreachable": 4,
+  "skipped_terms": 1251
+ },
+ "cases": {
+  "by_truth": {
+   "block": 27,
+   "captcha": 70,
+   "challenge": 27,
+   "empty": 101,
+   "error_page": 13,
+   "login": 2,
+   "not_found": 813,
+   "ok": 1516,
+   "rate_limit": 102,
+   "redirect": 2
+  },
+  "by_truth_and_page": {
+   "block": {
+    "home": 19,
+    "listing": 6,
+    "soft_404": 2
+   },
+   "captcha": {
+    "home": 50,
+    "listing": 17,
+    "past_end": 3
+   },
+   "challenge": {
+    "home": 20,
+    "listing": 3,
+    "past_end": 1,
+    "soft_404": 3
+   },
+   "empty": {
+    "home": 3,
+    "past_end": 98
+   },
+   "error_page": {
+    "past_end": 3,
+    "soft_404": 10
+   },
+   "login": {
+    "home": 1,
+    "soft_404": 1
+   },
+   "not_found": {
+    "listing": 1,
+    "past_end": 125,
+    "soft_404": 687
+   },
+   "ok": {
+    "home": 707,
+    "listing": 725,
+    "past_end": 82,
+    "soft_404": 2
+   },
+   "rate_limit": {
+    "home": 9,
+    "listing": 90,
+    "past_end": 1,
+    "soft_404": 2
+   },
+   "redirect": {
+    "soft_404": 2
+   }
+  },
+  "wanted": {
+   "block": 200,
+   "challenge": 200,
+   "captcha": 200,
+   "empty": 200,
+   "fine": 2000
+  },
+  "fine": 2329,
+  "short": {
+   "block": {
+    "have": 27,
+    "wanted": 200
+   },
+   "challenge": {
+    "have": 27,
+    "wanted": 200
+   },
+   "captcha": {
+    "have": 70,
+    "wanted": 200
+   },
+   "empty": {
+    "have": 101,
+    "wanted": 200
+   }
+  }
+ },
+ "false_alarm": {
+  "rate": 0.0004,
+  "ci95": [
+   0.0001,
+   0.0024
+  ],
+  "upper95": 0.0024,
+  "count": 1,
+  "base": 2329,
+  "by_vendor": {
+   "akamai": {
+    "count": 0,
+    "base": 78,
+    "rate": 0.0
+   },
+   "cloudflare": {
+    "count": 0,
+    "base": 1000,
+    "rate": 0.0
+   },
+   "cloudfront": {
+    "count": 0,
+    "base": 239,
+    "rate": 0.0
+   },
+   "datadome": {
+    "count": 0,
+    "base": 46,
+    "rate": 0.0
+   },
+   "fastly": {
+    "count": 1,
+    "base": 171,
+    "rate": 0.0058
+   },
+   "human": {
+    "count": 0,
+    "base": 5,
+    "rate": 0.0
+   },
+   "imperva": {
+    "count": 0,
+    "base": 13,
+    "rate": 0.0
+   },
+   "netlify": {
+    "count": 0,
+    "base": 77,
+    "rate": 0.0
+   },
+   "none": {
+    "count": 0,
+    "base": 544,
+    "rate": 0.0
+   },
+   "vercel": {
+    "count": 0,
+    "base": 156,
+    "rate": 0.0
+   }
+  }
+ },
+ "catch": {
+  "rate": 0.7122,
+  "ci95": [
+   0.6622,
+   0.7575
+  ],
+  "count": 245,
+  "base": 344,
+  "by_label": {
+   "block": {
+    "caught": 27,
+    "base": 27,
+    "rate": 1.0,
+    "ci95": [
+     0.8754,
+     1.0
+    ]
+   },
+   "captcha": {
+    "caught": 69,
+    "base": 70,
+    "rate": 0.9857,
+    "ci95": [
+     0.9234,
+     0.9975
+    ]
+   },
+   "challenge": {
+    "caught": 26,
+    "base": 27,
+    "rate": 0.963,
+    "ci95": [
+     0.8172,
+     0.9934
+    ]
+   },
+   "empty": {
+    "caught": 10,
+    "base": 101,
+    "rate": 0.099,
+    "ci95": [
+     0.0547,
+     0.1727
+    ]
+   },
+   "error_page": {
+    "caught": 9,
+    "base": 13,
+    "rate": 0.6923,
+    "ci95": [
+     0.4237,
+     0.8732
+    ]
+   },
+   "login": {
+    "caught": 2,
+    "base": 2,
+    "rate": 1.0,
+    "ci95": [
+     0.3424,
+     1.0
+    ]
+   },
+   "rate_limit": {
+    "caught": 102,
+    "base": 102,
+    "rate": 1.0,
+    "ci95": [
+     0.9637,
+     1.0
+    ]
+   },
+   "redirect": {
+    "caught": 0,
+    "base": 2,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.6576
+    ]
+   }
+  },
+  "by_vendor": {
+   "akamai": {
+    "caught": 16,
+    "base": 16,
+    "rate": 1.0
+   },
+   "cloudflare": {
+    "caught": 154,
+    "base": 220,
+    "rate": 0.7
+   },
+   "cloudfront": {
+    "caught": 19,
+    "base": 27,
+    "rate": 0.7037
+   },
+   "datadome": {
+    "caught": 28,
+    "base": 29,
+    "rate": 0.9655
+   },
+   "fastly": {
+    "caught": 0,
+    "base": 4,
+    "rate": 0.0
+   },
+   "human": {
+    "caught": 4,
+    "base": 4,
+    "rate": 1.0
+   },
+   "imperva": {
+    "caught": 2,
+    "base": 2,
+    "rate": 1.0
+   },
+   "kasada": {
+    "caught": 1,
+    "base": 1,
+    "rate": 1.0
+   },
+   "none": {
+    "caught": 13,
+    "base": 33,
+    "rate": 0.3939
+   },
+   "vercel": {
+    "caught": 8,
+    "base": 8,
+    "rate": 1.0
+   }
+  }
+ },
+ "confusion": {
+  "block": {
+   "block": 25,
+   "challenge": 2
+  },
+  "captcha": {
+   "block": 3,
+   "captcha": 32,
+   "challenge": 34,
+   "ok": 1
+  },
+  "challenge": {
+   "block": 3,
+   "captcha": 1,
+   "challenge": 22,
+   "ok": 1
+  },
+  "empty": {
+   "challenge": 1,
+   "consent": 1,
+   "empty": 9,
+   "error_page": 1,
+   "ok": 89
+  },
+  "error_page": {
+   "empty": 2,
+   "error_page": 7,
+   "ok": 4
+  },
+  "login": {
+   "login": 2
+  },
+  "not_found": {
+   "empty": 2,
+   "error_page": 6,
+   "ok": 805
+  },
+  "ok": {
+   "challenge": 1,
+   "ok": 1515
+  },
+  "rate_limit": {
+   "challenge": 1,
+   "rate_limit": 101
+  },
+  "redirect": {
+   "ok": 2
+  }
+ },
+ "configured": {
+  "what": "a listing page or the page past its end that answers 2xx with no item of the site's item pattern is labelled empty, on sites where the browser's read of the first listing page counted items; every other label is the guard's",
+  "pages_with_expectation": 1076,
+  "false_alarm": {
+   "rate": 0.0004,
+   "ci95": [
+    0.0001,
+    0.0024
+   ],
+   "upper95": 0.0024,
+   "count": 1,
+   "base": 2329
+  },
+  "catch": {
+   "rate": 0.9535,
+   "ci95": [
+    0.9258,
+    0.9712
+   ],
+   "count": 328,
+   "base": 344,
+   "by_label": {
+    "block": {
+     "caught": 27,
+     "base": 27,
+     "rate": 1.0,
+     "ci95": [
+      0.8754,
+      1.0
+     ]
+    },
+    "captcha": {
+     "caught": 69,
+     "base": 70,
+     "rate": 0.9857,
+     "ci95": [
+      0.9234,
+      0.9975
+     ]
+    },
+    "challenge": {
+     "caught": 26,
+     "base": 27,
+     "rate": 0.963,
+     "ci95": [
+      0.8172,
+      0.9934
+     ]
+    },
+    "empty": {
+     "caught": 93,
+     "base": 101,
+     "rate": 0.9208,
+     "ci95": [
+      0.8514,
+      0.9593
+     ]
+    },
+    "error_page": {
+     "caught": 9,
+     "base": 13,
+     "rate": 0.6923,
+     "ci95": [
+      0.4237,
+      0.8732
+     ]
+    },
+    "login": {
+     "caught": 2,
+     "base": 2,
+     "rate": 1.0,
+     "ci95": [
+      0.3424,
+      1.0
+     ]
+    },
+    "rate_limit": {
+     "caught": 102,
+     "base": 102,
+     "rate": 1.0,
+     "ci95": [
+      0.9637,
+      1.0
+     ]
+    },
+    "redirect": {
+     "caught": 0,
+     "base": 2,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.6576
+     ]
+    }
+   }
+  }
+ },
+ "cost": {
+  "prices_usd_per_gb_assumed": {
+   "datacenter": 0.8,
+   "residential": 8.0
+  },
+  "by_category": {
+   "practice": {
+    "sites": 28,
+    "reached": 27,
+    "wire_bytes": 1826373,
+    "usable_records": 380,
+    "usd_per_1000_usable": {
+     "datacenter": 0.003845,
+     "residential": 0.03845
+    }
+   },
+   "shopify": {
+    "sites": 156,
+    "reached": 156,
+    "wire_bytes": 48454821,
+    "usable_records": 4063,
+    "usd_per_1000_usable": {
+     "datacenter": 0.009541,
+     "residential": 0.095407
+    }
+   },
+   "woocommerce": {
+    "sites": 30,
+    "reached": 29,
+    "wire_bytes": 6959646,
+    "usable_records": 995,
+    "usd_per_1000_usable": {
+     "datacenter": 0.005596,
+     "residential": 0.055957
+    }
+   },
+   "bigcommerce": {
+    "sites": 9,
+    "reached": 9,
+    "wire_bytes": 1335652,
+    "usable_records": 181,
+    "usd_per_1000_usable": {
+     "datacenter": 0.005903,
+     "residential": 0.059034
+    }
+   },
+   "magento": {
+    "sites": 5,
+    "reached": 5,
+    "wire_bytes": 2187873,
+    "usable_records": 67,
+    "usd_per_1000_usable": {
+     "datacenter": 0.026124,
+     "residential": 0.261239
+    }
+   },
+   "retail": {
+    "sites": 97,
+    "reached": 92,
+    "wire_bytes": 19993246,
+    "usable_records": 3036,
+    "usd_per_1000_usable": {
+     "datacenter": 0.005268,
+     "residential": 0.052683
+    }
+   },
+   "company": {
+    "sites": 61,
+    "reached": 61,
+    "wire_bytes": 15017001,
+    "usable_records": 2433,
+    "usd_per_1000_usable": {
+     "datacenter": 0.004938,
+     "residential": 0.049378
+    }
+   },
+   "travel": {
+    "sites": 43,
+    "reached": 42,
+    "wire_bytes": 5902981,
+    "usable_records": 902,
+    "usd_per_1000_usable": {
+     "datacenter": 0.005235,
+     "residential": 0.052355
+    }
+   },
+   "sports": {
+    "sites": 44,
+    "reached": 41,
+    "wire_bytes": 9364997,
+    "usable_records": 1480,
+    "usd_per_1000_usable": {
+     "datacenter": 0.005062,
+     "residential": 0.050622
+    }
+   },
+   "jobs": {
+    "sites": 56,
+    "reached": 56,
+    "wire_bytes": 5631686,
+    "usable_records": 1672,
+    "usd_per_1000_usable": {
+     "datacenter": 0.002695,
+     "residential": 0.026946
+    }
+   },
+   "open_data": {
+    "sites": 77,
+    "reached": 76,
+    "wire_bytes": 12328957,
+    "usable_records": 1772,
+    "usd_per_1000_usable": {
+     "datacenter": 0.005566,
+     "residential": 0.055661
+    }
+   },
+   "docs": {
+    "sites": 96,
+    "reached": 96,
+    "wire_bytes": 4810944,
+    "usable_records": 4116,
+    "usd_per_1000_usable": {
+     "datacenter": 0.000935,
+     "residential": 0.009351
+    }
+   },
+   "news": {
+    "sites": 125,
+    "reached": 125,
+    "wire_bytes": 42885183,
+    "usable_records": 3677,
+    "usd_per_1000_usable": {
+     "datacenter": 0.00933,
+     "residential": 0.093305
+    }
+   },
+   "blog": {
+    "sites": 173,
+    "reached": 172,
+    "wire_bytes": 27299591,
+    "usable_records": 5048,
+    "usd_per_1000_usable": {
+     "datacenter": 0.004326,
+     "residential": 0.043264
+    }
+   }
+  }
+ },
+ "gate": {
+  "verdict": "pass",
+  "reasons": [],
+  "min_reached": 700
+ },
+ "review": {
+  "queue": 28,
+  "disagreements": 100
+ }
+}
