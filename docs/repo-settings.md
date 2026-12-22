@@ -17,11 +17,10 @@ detection", "cost per record".)
 
 https://pypi.org/project/scrapewatch/ (set on 2026-12-09 with 0.1.0 published).
 
-## Topics (18)
+## Topics (8)
 
-`web-scraping`, `scraping`, `scraper`, `monitoring`, `data-quality`, `data-validation`,
-`captcha-detection`, `bot-detection`, `python`, `cli`, `httpx`, `requests`, `playwright`,
-`scrapy`, `crawlee`, `proxy`, `etl`, `observability`
+`web-scraping`, `scraper`, `scraper-monitoring`, `data-quality`, `captcha-detection`,
+`scrapy`, `playwright`, `python`
 
 ## Social preview
 

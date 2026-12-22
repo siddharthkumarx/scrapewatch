@@ -25,31 +25,22 @@ speak.
 
 ## Order
 
-1. Animated hero SVG from the December run: a scraper run, a page that looks fine but holds
-   no data is caught, the run is held and the last good output stays live, cost per 1,000
-   usable records.
-2. Name, then one quotable first sentence: "scrapewatch is a free, open-source Python library
-   and CLI that checks every scraper run: it catches block and captcha pages that look like
-   success, holds bad data back, cleans messy values and tells you what each usable record
-   cost." Badges: Python versions, CI, coverage, MIT. The PyPI badge only after publishing.
-3. Why it exists: the four problems in plain words.
-4. Install and a 60-second quick start (`watch()` with httpx, then `scrapewatch check`).
-5. What a real run looks like: an animated terminal SVG of `scrapewatch check` (pass, then
-   hold) from a committed run, and the framed report screenshot.
-6. Features, each with its real number.
-7. Integrations: httpx, requests, Playwright, Scrapy, Crawlee; one snippet each, linking to
-   recipes/.
-8. Benchmarks table, dated and linked to the committed runs.
-9. How it compares (an honest table).
-10. What it never does.
-11. FAQ (5 to 7 questions, a one-sentence answer first).
-12. Contributing (how to add a rule), security, licence.
-13. See also: scrapeplanner and the live price monitor.
-14. One line on SteadyData.
-15. A sponsoring line only if the author's GitHub Sponsors page exists (it did not on
-    2026-12-08, so there is none).
-16. Footer: "Built and maintained by Siddharth Kumar, Founder of SteadyData ·
-    https://steadydata.co". The same author line is in pyproject.toml and CITATION.cff.
+1. Name, one quotable first sentence, badges (the battle badge reads its numbers and date from
+   proof/README.md, so it follows every battle run).
+2. The hero SVG from the December run: a page that looks fine but holds no data is caught,
+   the run is held and the last good output stays live.
+3. Install and a 60-second quick start (`watch()` with httpx, then `scrapewatch check`). Then
+   one small line on who builds it.
+4. What a real run looks like: the terminal SVG of `scrapewatch check` (pass, then hold) from
+   a committed run, and the framed report screenshot.
+5. What it does, one line per feature; the problems and the detail are in docs/features.md,
+   the code per framework in docs/integrations.md.
+6. The battle section, written by `scripts/visuals/battle_visual.py`.
+7. Benchmarks in one paragraph (tables in docs/benchmarks.md); the honest comparison table is
+   in docs/comparison.md.
+8. What it never does, FAQ, contributing, security, licence, see also.
+9. A sponsoring line only if the author's GitHub Sponsors page exists (it did not on
+   2026-12-08, so there is none).
 
 ## Visuals
 

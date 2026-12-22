@@ -65,7 +65,9 @@ event (`network_idle: false`); with the blocker all three did.
 | shopify-store-c.invalid | 13 | ok 13 |
 | quotes.toscrape.com | 6 | ok 6 |
 
-Every document labelled `ok`, as expected (`guard_non_ok` is empty).
+Every document labelled `ok`, as expected (`guard_non_ok` is empty): 54 responses on 18
+distinct URLs, repeat loads counted again, 27 of them on the three stores. All were fine
+pages, so this shows no false alarm and says nothing about catching problems.
 
 ### (c) Cost per usable record (httpx)
 
