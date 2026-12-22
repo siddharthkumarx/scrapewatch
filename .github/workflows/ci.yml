@@ -24,21 +24,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
+      # Dependabot writes its own message format; its proposals are merged under our own commit.
       - name: Commit-message policy
+        if: github.event.pull_request.user.login != 'dependabot[bot]' && !startsWith(github.ref_name, 'dependabot/')
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${{ github.event.before }}" 2>/dev/null; then
-            python3 scripts/commit_policy.py --range "${{ github.event.before }}..${{ github.sha }}"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+            python3 scripts/commit_policy.py --range "$BEFORE..$GITHUB_SHA"
           else
             # A new branch: check the commits that main does not have yet.
-            base=$(git merge-base origin/main "${{ github.sha }}")
-            python3 scripts/commit_policy.py --range "${base}..${{ github.sha }}"
+            base=$(git merge-base origin/main "$GITHUB_SHA")
+            python3 scripts/commit_policy.py --range "$base..$GITHUB_SHA"
           fi
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: "pyproject.toml"

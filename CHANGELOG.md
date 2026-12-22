@@ -6,6 +6,13 @@ always with an entry here).
 
 ## Unreleased
 
+### Security
+
+- Every GitHub Action is pinned to a commit instead of a movable tag, and the release job no
+  longer runs a third-party action or a cache while it may write to the repository.
+- The battle test's vault key is not on the machine while outside pages are loaded.
+- Monthly Dependabot proposals, each at least 7 days old.
+
 ## 0.2.0 (2026-12-17)
 
 The battle test on 1,000 public sites, the guard rules it led to, and the fixes from the

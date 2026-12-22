@@ -19,8 +19,13 @@ jobs:
       contents: write
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No cache here: a package that is published is built from the lock file alone.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
 
       # The tag must be the one the version is released under (hatch_build.tag_for):
       # 0.1.0 -> v0.1.0, 0.1.0rc1 -> v0.1.0-rc1. The PyPI README links are pinned to it.
@@ -41,37 +46,44 @@ jobs:
 
       # A dated CHANGELOG heading and no pre-release note left in the README (the PyPI page).
       - name: Tree is ready to tag
-        run: python3 scripts/release_check.py "${{ steps.version.outputs.version }}"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python3 scripts/release_check.py "$VERSION"
 
       - run: uv build
       - run: uv run --no-project --with twine twine check --strict dist/*
 
       - name: Install the wheel in a clean venv
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           uv venv --python 3.12 "$RUNNER_TEMP/clean"
           VIRTUAL_ENV="$RUNNER_TEMP/clean" uv pip install dist/*.whl
           "$RUNNER_TEMP/clean/bin/scrapewatch" --version | tee "$RUNNER_TEMP/version.txt"
-          grep -qx "scrapewatch, version ${{ steps.version.outputs.version }}" "$RUNNER_TEMP/version.txt"
+          grep -qx "scrapewatch, version $VERSION" "$RUNNER_TEMP/version.txt"
 
       - name: Release notes from CHANGELOG.md
-        run: python3 scripts/release_notes.py "${{ steps.version.outputs.version }}" > "$RUNNER_TEMP/notes.md"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: python3 scripts/release_notes.py "$VERSION" > "$RUNNER_TEMP/notes.md"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/
 
+      # GitHub's own CLI, so the job that may write to the repository runs no third-party
+      # action. uv build also writes dist/.gitignore; only the wheel and the sdist are attached.
       - name: Draft GitHub release
-        uses: softprops/action-gh-release@v2
-        with:
-          draft: true
-          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
-          name: scrapewatch ${{ steps.version.outputs.version }}
-          body_path: ${{ runner.temp }}/notes.md
-          # uv build also writes dist/.gitignore; attach only the wheel and the sdist.
-          files: |
-            dist/*.whl
-            dist/*.tar.gz
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          args=(--draft --verify-tag --title "scrapewatch $VERSION" --notes-file "$RUNNER_TEMP/notes.md")
+          if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "${args[@]}" dist/*.whl dist/*.tar.gz
 
   publish:
     needs: build
@@ -82,8 +94,8 @@ jobs:
       id-token: write
     timeout-minutes: 10
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
