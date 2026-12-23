@@ -4,7 +4,60 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 the policy in docs/architecture.md section 17 (until 1.0, a minor version may change the API,
 always with an entry here).
 
-## Unreleased
+## 0.3.0 (unreleased)
+
+The pages and files that got "ok" though they were not. A factory of made-up answers with a
+known truth (`tests/factory/`) was built to find them; the fixes are below. No battle run has
+been made with these rules yet. The date is set when the tag is pushed
+(`scripts/release_check.py`).
+
+### Changed
+
+- Guard `rules_version` 2026.12.5, 53 rules (40 before). A refusal is now a refusal whatever
+  status carries it: the content rules apply to every status but an honest 404 or 410, and
+  status rules name classes, so any 5xx, any 4xx but 404 and 410, and a status outside 100 to
+  599 are `error_page`. Pages that 0.2.0 called `ok` and 0.3.0 does not:
+  - a block, challenge, captcha, rate-limit, sign-in, maintenance or not-found notice with
+    status 200 or 202 inside the site's own frame, when its title or first heading says what
+    it is (in ten languages) and the page holds under 500 characters of text of its own;
+  - a JSON answer with status 200 that reports an error (`block`, `rate_limit`, `login` or
+    `error_page` by its words), or whose row list is empty beside a count of zero (`empty`);
+  - a body that stops before its end (`error`);
+  - the site's front page in answer to a deeper URL, and a final URL that names another
+    country, language or currency than the request did (`redirect`);
+  - a copy that a cache marks as stale (`error_page`);
+  - a consent wall in any language, an empty listing in ten, a captcha gate inside a frame.
+- Fewer false alarms from the guard: a captcha widget in a form that has a field to fill in
+  no longer makes a short page a `captcha`; a short page with a cookie bar is no `consent`
+  wall (the banner text counts on pages under 300 characters, 1,500 before); Imperva's script
+  on a short page with text is no `challenge` (the page must hold under 40 characters, 1,000
+  before); the F5 sentence and the rate-limit words count only on a page with under 500
+  characters of text of its own; `0 items` in a table cell is no empty listing; the DataDome
+  host name alone counts only on a page with under 200 characters of text (1,500 before);
+  on a Cloudflare server only the stock title "Just a moment..." in full counts, not a
+  title that starts with the words.
+- The guard reads on, once, up to four windows (256 KiB), when the first 64 KiB of a longer
+  body hold under 200 characters of visible text.
+- A body in an encoding nobody declares, neither UTF-8 nor cp1252, is no longer left unread:
+  its markup, markers and amount of text are judged, and a refusal among them gets its
+  label. A page that matches no rule keeps the label `unknown`.
+- A cut-off body gets the label `error`, which until now only a failed request had.
+
+### Added
+
+- Rule signals `status_between`, `status_not`, `headline`, `main_text_below`, `main_regex`,
+  `captcha_guards_form`, `consent_only`, `json_error_regex`, `json_empty`, `cut_off`
+  and `locale_changed` (docs/architecture.md section 6.2). Rule files written for 0.2.0 load
+  unchanged.
+- `scrapewatch guard features` prints seven more keys: `heading`, `main_text_length`,
+  `captcha_guards_form`, `consent_only`, `json_error`, `json_empty` and `cut_off`.
+  Fixtures without them still load.
+- Stored response events keep three more headers when a response has them: `age`, `warning`
+  and `x-cache-status`.
+- `extract_features()` takes `read_on=` and `own_text=`; `scrapewatch.guard.features` has
+  `measure_own_text()`.
+- `tests/factory/`: made-up web answers and files with a known truth, every pair of their
+  properties at least once, a fixed seed, no network (`python -m tests.factory`).
 
 ### Security
 

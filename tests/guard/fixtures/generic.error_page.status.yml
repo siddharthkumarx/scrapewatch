@@ -1,0 +1,9 @@
+# A status no HTTP server should send as a final answer.
+rule: generic.error_page.status
+expect:
+  label: error_page
+  rule_id: generic.error_page.status
+features:
+  status: 700
+  headers: {}
+  body_bytes: 0

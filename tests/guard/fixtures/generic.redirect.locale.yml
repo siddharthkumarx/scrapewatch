@@ -1,0 +1,16 @@
+# The request named the US pages and the German ones came back.
+rule: generic.redirect.locale
+expect:
+  label: redirect
+  rule_id: generic.redirect.locale
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  request_url: https://shop.example/en-us/c/women
+  final_url: https://shop.example/de-de/c/women
+  title: Damen | Shop
+  body_bytes: 40000
+  text_length: 5200
+  text_density: 0.13

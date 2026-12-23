@@ -1,0 +1,16 @@
+# A browser check that calls itself one.
+rule: generic.challenge.notice
+expect:
+  label: challenge
+  rule_id: generic.challenge.notice
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Checking your browser
+  heading: Checking your browser
+  main_text_length: 180
+  body_bytes: 600
+  text_length: 120
+  text_density: 0.2

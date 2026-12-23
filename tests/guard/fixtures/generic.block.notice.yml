@@ -1,0 +1,16 @@
+# A block notice inside a shop's own frame, with status 200: the title names it, the page's own text is one line.
+rule: generic.block.notice
+expect:
+  label: block
+  rule_id: generic.block.notice
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Access Denied | Shop
+  heading: Access Denied
+  main_text_length: 120
+  body_bytes: 90000
+  text_length: 3400
+  text_density: 0.04

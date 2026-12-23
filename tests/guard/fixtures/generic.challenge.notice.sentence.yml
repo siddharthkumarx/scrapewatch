@@ -1,0 +1,17 @@
+# 'One more step' says nothing alone; the sentence below it does.
+rule: generic.challenge.notice
+expect:
+  label: challenge
+  rule_id: generic.challenge.notice
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: One more step
+  heading: One more step
+  main_text_length: 68
+  body_window: <p>Please complete the security check to access the site.</p>
+  body_bytes: 600
+  text_length: 120
+  text_density: 0.2

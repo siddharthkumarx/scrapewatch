@@ -1,0 +1,17 @@
+# A playful title; the sentence below it says the client is rate limited.
+rule: generic.rate_limit.text
+expect:
+  label: rate_limit
+  rule_id: generic.rate_limit.text
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Slow down
+  heading: Whoa there, slow down!
+  main_text_length: 82
+  body_window: <h1>Whoa there, slow down!</h1><p>You are being rate limited. Try again in a few minutes.</p>
+  body_bytes: 600
+  text_length: 120
+  text_density: 0.2

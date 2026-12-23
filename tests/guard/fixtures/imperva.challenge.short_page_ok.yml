@@ -1,0 +1,17 @@
+# Imperva puts its script on every page it serves: a short page with text of its own is no challenge.
+rule: imperva.challenge
+expect:
+  label: ok
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Canvas bag | Shop
+  heading: Canvas bag
+  body_bytes: 5000
+  text_length: 620
+  main_text_length: 300
+  text_density: 0.12
+  markers:
+  - _incapsula_resource

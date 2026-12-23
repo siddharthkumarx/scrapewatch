@@ -1,0 +1,16 @@
+# A product page was asked for and the site's front page came back.
+rule: generic.redirect.home
+expect:
+  label: redirect
+  rule_id: generic.redirect.home
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  request_url: https://shop.example/p/4711
+  final_url: https://shop.example/
+  title: Shop
+  body_bytes: 40000
+  text_length: 5200
+  text_density: 0.13

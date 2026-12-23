@@ -1,0 +1,12 @@
+# Status 200 and a JSON body that reports a refusal.
+rule: generic.block.json
+expect:
+  label: block
+  rule_id: generic.block.json
+features:
+  status: 200
+  headers:
+    content-type: application/json
+  content_type: application/json
+  body_bytes: 52
+  json_error: forbidden access denied

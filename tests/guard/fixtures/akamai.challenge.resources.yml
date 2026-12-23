@@ -1,0 +1,15 @@
+# A page with no text that loads the interstitial's script, with no cookie and status 202.
+rule: akamai.challenge
+expect:
+  label: challenge
+  vendor: akamai
+features:
+  status: 202
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Challenge Validation
+  body_bytes: 900
+  text_length: 0
+  text_density: 0.0
+  body_window: <script async src="/_sec/cp_challenge/sec-cpt-4-4.js"></script>

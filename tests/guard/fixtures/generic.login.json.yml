@@ -1,0 +1,12 @@
+# Status 200 and a JSON body that asks for credentials.
+rule: generic.login.json
+expect:
+  label: login
+  rule_id: generic.login.json
+features:
+  status: 200
+  headers:
+    content-type: application/json
+  content_type: application/json
+  body_bytes: 60
+  json_error: unauthorized token expired

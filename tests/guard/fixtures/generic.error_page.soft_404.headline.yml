@@ -1,0 +1,16 @@
+# Only the first heading says the page is gone, in German, inside the shop's frame.
+rule: generic.error_page.soft_404
+expect:
+  label: error_page
+  rule_id: generic.error_page.soft_404
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Shop
+  heading: Seite nicht gefunden
+  main_text_length: 90
+  body_bytes: 90000
+  text_length: 3400
+  text_density: 0.04

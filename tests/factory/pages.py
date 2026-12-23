@@ -120,7 +120,12 @@ def _site(
     meta_charset: str = "",
 ) -> str:
     css = "<style>" + "".join(f".c{i}{{margin:{i}px;padding:0}}" for i in range(40)) + "</style>"
+    plain_divs = rng.random() < 0.35  # a frame of <div>s named by class, as older themes build it
     body = f"{_nav(lang, rng, mega)}<main>{main}</main>{_footer(lang, rng, mega, widget)}{banner}"
+    if plain_divs:
+        for tag, name in (("header", "site-header"), ("nav", "main-nav"), ("footer", "footer")):
+            body = body.replace(f"<{tag}>", f'<div class="{name}">').replace(f"</{tag}>", "</div>")
+        body = body.replace("<main>", '<div id="content">').replace("</main>", "</div>")
     return _doc(lang, title, body, head=css + head, meta_charset=meta_charset)
 
 
@@ -465,13 +470,19 @@ def build_good(case: Mapping[str, Any], index: int) -> PageCase:
         declared = {"utf8_meta": "utf-8", "legacy_meta": lang.legacy_encoding}.get(
             case["encoding"], ""
         )
+        guarded = (
+            f'<form action="/guestbook" method="post"><textarea name="note"></textarea>'
+            f"{form_widget}<button>OK</button></form>"
+            if form_widget
+            else ""
+        )
         if case["kind"] == "plain_html":
             # A page written by hand: no site frame, and the end tags HTML lets one leave out
             # (</p>, </body>, </html>) are left out.
             meta = f'<meta charset="{declared}">' if declared else ""
             text_body = (
                 f"<!DOCTYPE html><html lang={lang.html_lang}><head>{meta}<title>{_esc(title)}"
-                f"</title>{head}<body>{main}{cdn_body}{form_widget}"
+                f"</title>{head}<body>{main}{cdn_body}{guarded}"
                 f"{_banner(lang, rng, case['banner'])}<hr><address>{_esc(lang.contact)}</address>\n"
             )
         else:
@@ -539,8 +550,17 @@ BAD_FACTORS: dict[str, tuple[Any, ...]] = {
 _JSON_KINDS = frozenset({"json_error", "json_empty"})
 
 
+_SCRIPT_ONLY = frozenset({"cf_challenge", "akamai_challenge", "datadome", "kasada"})
+_SCRIPT_ONLY_VARIANTS = frozenset({("imperva", 2), ("aws_waf", 0), ("aws_waf", 1), ("aws_waf", 3)})
+
+
 def _bad_valid(case: Mapping[str, Any]) -> bool:
     kind = case.get("kind")
+    script_only = kind in _SCRIPT_ONLY or (kind, case.get("variant")) in _SCRIPT_ONLY_VARIANTS
+    if script_only and case.get("skin") in ("site", "megasite"):
+        # An interstitial that is a script and nothing to read is sent by the edge alone,
+        # never inside the site's own frame.
+        return False
     if kind in OTHER_BAD_KINDS:
         # These are problems of pages that answer 200 in the site's own look.
         if case.get("status", 200) != 200 or case.get("ctype", "html") != "html":
@@ -1176,6 +1196,42 @@ def _other_bad(
     )
 
 
+def _country_move(v: int, lang: Lang, rng: random.Random) -> tuple[str, str, str]:
+    """(request URL, final URL, note) of an answer that came from another country's pages."""
+    here, there = ("en", lang.code) if lang.code != "en" else ("en", "fr")
+    way = rng.choice(["named", "named", "unnamed"])
+    if v == 0:
+        if way == "unnamed":
+            return (
+                f"{S}{HOST}/c/women?page=2",
+                f"{S}{HOST}/{there}-xx/c/women?page=2",
+                "a locale path added to a URL that named none",
+            )
+        if rng.random() < 0.5:
+            other = lang.currency if lang.currency != "USD" else "CAD"
+            return (
+                f"{S}{HOST}/c/women?page=2&currency=USD",
+                f"{S}{HOST}/c/women?page=2&currency={other}",
+                "final URL with another currency",
+            )
+        return (
+            f"{S}{HOST}/{here}-us/c/women?page=2",
+            f"{S}{HOST}/{there}-xx/c/women?page=2",
+            "final URL in another locale path",
+        )
+    if way == "unnamed":
+        return (
+            f"{S}{HOST}/c/women?page=2",
+            f"{S}{there}.shop-global.test/c/women?page=2",
+            "final URL on another site",
+        )
+    return (
+        f"{S}{here}.{HOST}/c/women?page=2",
+        f"{S}{there}.{HOST}/c/women?page=2",
+        "final URL on another country's host",
+    )
+
+
 def build_bad(case: Mapping[str, Any], index: int) -> PageCase:
     """A page with a known problem, from one combination of the bad factors."""
     rng = _rng("bad", index)
@@ -1189,6 +1245,8 @@ def build_bad(case: Mapping[str, Any], index: int) -> PageCase:
         label, accept, ctype, text, extra, final_url, note = _other_bad(kind, v, lang, rng, mega)
         if kind in _JSON_KINDS:
             url = f"{S}{HOST}/api/v2/products?page=2"
+        if kind == "other_country" and v in (0, 3):
+            url, final_url, note = _country_move(v, lang, rng)
     else:
         label, title, inner, extra, head = _refusal(kind, v, lang, rng)
         accept = REFUSED | {label}

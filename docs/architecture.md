@@ -597,16 +597,27 @@ the only view of a response the rules get, and it is also the fixture format.
 | `markers` | lower-case marker strings from the rules file found in the window | only markers that matched |
 | `has_form_password` | `<input type="password"` in window | login walls |
 | `has_captcha_widget` | known widget markers (`g-recaptcha`, `h-captcha`, `cf-turnstile`) | |
+| `captcha_guards_form` | every widget sits in a `<form>` that has a field to fill in (text, e-mail, password, textarea, select) | the captcha guards a contact, newsletter or sign-in form; the page is no gate |
+| `heading` | text of the first `<h1>` in the window, max 200 chars | with `title`, what the page calls itself (`headline` signal) |
+| `main_text_length` | visible text of the page's own: `text_length` without links, `nav`, `header`, `footer`, `aside`, `select` and `button` elements, and without `div`, `section`, `aside`, `dialog` and `form` elements whose id or class names cookies, consent, a header, footer, menu or sidebar | null in a fixture that does not give it: rules then use `text_length`. Measured when a rule asks (`measure_own_text`) |
+| `consent_only` | an element whose id or class names cookies or consent holds 40 characters or more, and the rest of the page, outside header, menus and footer, holds under 20 (links counted) | a consent wall in any language |
+| `json_error` | the body is a JSON document that reports an error: the words of its top-level `error`, `errors`, `fault`, `exception`, `message`, `code` and `status`, lower-case, max 200 chars | null when it reports none. `errors` beside `data` that holds something is not an error (a partial GraphQL answer) |
+| `json_empty` | the body is a JSON object whose row list (`data`, `items`, `results`, `products` and the like) is empty and whose count (`total`, `count` and the like) is 0 | a bare `[]` or `{}` and an empty list without a count are not judged |
+| `cut_off` | the body stops before its end: over 1,024 bytes short of its `Content-Length` (not compressed), HTML that ends inside a tag or script, or with a `div`, list, table, `main`, `section` or `article` open and neither `</body>` nor `</html>`, or JSON without its closing bracket | 204, 304, empty and partial (206) answers are not judged |
 | `baseline_p50_bytes` | history size baseline for domain + path pattern | empty shell |
 | `body_window` | first `body_window_bytes` decoded, in memory only | never stored |
-| `decode_error` | the window could not be decoded (declared charset, UTF-8 and cp1252 all failed, or NUL bytes) | label `unknown` when no rule matches |
+| `decode_error` | the window could not be decoded (declared charset, UTF-8 and cp1252 all failed, or NUL bytes) | label `unknown` when no rule matches. Since 2026.12.5 such a window is read as Latin-1 unless it holds NUL bytes or its content type is not text, so markup, markers and text length are still judged |
 | `transport_error` | no response (timeout, DNS, TLS, reset) | label `error` when no rule matches |
 | `body_seen` | false when the integration never read the body (`meta={"body_seen": False}`, a streamed response closed unread) | body signals (`body_marker`, `body_regex`, `title_regex`, `size_below*`, `text_*`, `has_*`) then never match; default true |
 | `window_truncated` | true when the body is longer than the window (in memory only, like `body_seen`) | `text_length_below` and `text_density_below` then never match: the text counted is only part of the page (item 24) |
 
-The window is the first 64 KiB by default. Visible text excludes comments, scripts, styles,
-templates and the title, including one the window cut before its closing tag. Non-HTML content
-types (JSON, images) skip text analysis; the guard still applies status and header rules. `extract_features(..., markers=...)` takes the rule set's
+The window is the first 64 KiB by default. When that window was cut from a longer body and
+holds under 200 characters of visible text (a page that opens with more script and style than
+the window holds), the guard reads a window four times as long instead, once. Visible text
+excludes comments, scripts, styles, templates and the title, including one the window cut
+before its closing tag. Non-HTML content types (JSON, images) skip text analysis; the guard
+still applies status and header rules, and a body that starts with `{` or `[` is parsed as
+JSON (up to 4 MiB) for `json_error` and `json_empty`, whatever its content type says. `extract_features(..., markers=...)` takes the rule set's
 `body_marker` strings (default: the bundled rules). A fixture may carry a `body_window` of at
 most 200 hand-written characters so `body_regex` rules can be tested; it never holds a page.
 
@@ -648,11 +659,19 @@ Signals (exactly one key per signal):
 | Signal | Matches when |
 |---|---|
 | `status: [..]` | status in list |
+| `status_between: [low, high]` | low <= status <= high (a status class: `[200, 299]`, `[500, 599]`) |
+| `status_not: [..]` | there is a status and it is not in the list (`[404, 410]`: any answer but an honest not-found) |
 | `header: {name, regex}` | header present and regex (search, case-insensitive) matches value |
 | `header: {name, exists: "true"}` | header present |
 | `cookie: regex` | any cookie name matches |
 | `body_marker: str` | lower-cased substring found in the window |
 | `body_regex: str` | regex (search) on the window; compiled once at load, must be bounded |
+| `main_regex: str` | the same on the page's own markup (what `main_text_length` counts); on the window in a fixture |
+| `headline: [phrases]` | (a leading "please" is ignored, and a title that looks mis-decoded is also read in thirteen legacy encodings) the title or the first `<h1>`, or a part of either set off by ` - `, ` \| `, `: `, ` · `, ` » ` and the like, is one of the phrases (case, spaces and edge punctuation ignored; a phrase that ends in `*` matches as a prefix; at most 80 characters each) |
+| `main_text_below: n` | `main_text_length` < n; never on a window that was cut or could not be decoded |
+| `captcha_guards_form: bool`, `consent_only: bool`, `json_empty: bool`, `cut_off: bool` | feature equals |
+| `json_error_regex: str` | the body reports a JSON error and the regex matches its words |
+| `locale_changed: true` | the request named a country, language or currency (first path segment such as `/en-us/`, first host label such as `de.`, or a query value of `country`, `region`, `locale`, `lang`, `language`, `currency`, `curr`, `market`, `store`) and the final URL names another in the same place |
 | `title_regex: str` | regex on the title |
 | `final_url_regex: str` | regex on the final URL (and `final_url != request_url`) |
 | `content_type: str` | prefix match |
@@ -683,12 +702,23 @@ a challenge, and the project does not accept rules that do.
    explain the label.
 
 Redirect classification: a `redirect` label is produced only by rules with
-`final_url_regex` (login, geo, currency, consent paths) when the final URL differs from the
-request URL. Plain in-site redirects (http to https, trailing slash) stay `ok`.
+`final_url_regex` (login, geo, currency, consent paths, and since 2026.12.5 the site's front
+page in answer to a deeper URL) or `locale_changed`, when the final URL differs from the
+request URL. Plain in-site redirects (http to https, trailing slash) stay `ok`, and so does a
+site that adds a country to a URL that named none.
+
+A refusal is a refusal whatever status carries it (since 2026.12.5): rules that read the
+page's content apply to every status except an honest 404 or 410 (`status_not: [404, 410]`),
+and status rules name classes (`status_between`), not lists. "Little text of its own"
+(`main_text_below`) is what lets a rule see a notice inside a site's own frame: a shop's menu
+and footer can be thousands of characters long around one line that says "Access denied".
+The rules that judge by it need a second piece of evidence, mostly the page's own word for
+itself (`headline`), and the label `ok` for a page that only talks about a refusal rests on
+the text it holds beside the words.
 
 "Little text" is evidence only when the guard saw the whole body as text (a window that
-could not be decoded has no measured text, so `text_length_below` and `text_density_below`
-never match it): every rule that uses
+could not be read at all, one with NUL bytes, has no measured text, so `text_length_below`
+and `text_density_below` never match it): every rule that uses
 `text_length_below` or `text_density_below` describes a small interstitial (challenge, captcha,
 rate limit, login, consent, empty, error page), and a page with more than 64 KiB of inline
 script and style in `<head>` shows almost no text in its window. The item 24 benchmark found

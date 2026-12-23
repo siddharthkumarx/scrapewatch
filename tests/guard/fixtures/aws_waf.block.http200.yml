@@ -1,0 +1,15 @@
+# The edge's error page under status 200: its title, whole.
+rule: aws_waf.block
+expect:
+  label: block
+  vendor: aws_waf
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: 'ERROR: The request could not be satisfied'
+  heading: 403 ERROR
+  body_bytes: 1100
+  text_length: 310
+  text_density: 0.28

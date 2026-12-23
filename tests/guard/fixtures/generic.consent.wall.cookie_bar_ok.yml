@@ -1,0 +1,18 @@
+# A short page that shows a cookie bar is no wall.
+rule: generic.consent.wall
+expect:
+  label: ok
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Women | Shop
+  heading: Women
+  body_bytes: 6000
+  text_length: 600
+  main_text_length: 180
+  text_density: 0.1
+  markers:
+  - accept all cookies
+  - cookie preferences

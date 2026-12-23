@@ -1,0 +1,12 @@
+# Status 200 and a JSON listing whose rows are empty and whose count is zero.
+rule: generic.empty.json
+expect:
+  label: empty
+  rule_id: generic.empty.json
+features:
+  status: 200
+  headers:
+    content-type: application/json
+  content_type: application/json
+  body_bytes: 40
+  json_empty: true

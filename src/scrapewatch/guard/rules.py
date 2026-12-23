@@ -21,21 +21,37 @@ class Signal(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     status: list[int] | None = None
+    status_between: list[int] | None = None  # [low, high], both included
+    status_not: list[int] | None = None  # any status but these (never a missing status)
     header: dict[str, str] | None = (
         None  # {"name": ..., "regex": ...} or {"name": ..., "exists": "true"}
     )
     cookie: str | None = None  # regex on cookie names
     body_marker: str | None = None  # case-insensitive substring in the body window
     body_regex: str | None = None
+    # The same on the page's own markup: scripts, links, menus, header, footer, side notes,
+    # drop-downs and buttons taken out.
+    main_regex: str | None = None
     title_regex: str | None = None
+    # Phrases the page calls itself by: the title or the first <h1>, whole or one of their
+    # parts between separators ("Access Denied | Shop"). Case and closing punctuation are
+    # ignored; a phrase that ends in * matches as a start.
+    headline: list[str] | None = None
     final_url_regex: str | None = None
     content_type: str | None = None  # prefix match
     size_below: int | None = None  # body_bytes < n
     size_below_baseline_pct: int | None = None  # body_bytes < pct% of baseline p50
     text_density_below: float | None = None
     text_length_below: int | None = None
+    main_text_below: int | None = None  # visible text outside links, menus, header and footer
     has_form_password: bool | None = None
     has_captcha_widget: bool | None = None
+    captcha_guards_form: bool | None = None  # every widget sits in a form with a field
+    consent_only: bool | None = None  # a cookie or consent box is nearly all the page holds
+    json_error_regex: str | None = None  # regex on what a JSON answer says went wrong
+    json_empty: bool | None = None  # a JSON answer with an empty row list and a count of zero
+    cut_off: bool | None = None  # the body stops before its end
+    locale_changed: bool | None = None  # the final URL names another country than the request
 
 
 class Group(BaseModel):
@@ -67,6 +83,9 @@ class GuardRuleSet(BaseModel):
     rules: list[GuardRule]
 
     _patterns: dict[str, re.Pattern[str]] = PrivateAttr(default_factory=dict)
+    _phrases: dict[tuple[str, ...], tuple[frozenset[str], tuple[str, ...]]] = PrivateAttr(
+        default_factory=dict
+    )
     _markers: list[str] | None = PrivateAttr(default=None)
 
     def by_id(self) -> dict[str, GuardRule]:
@@ -81,8 +100,21 @@ class GuardRuleSet(BaseModel):
             self._patterns[regex] = compiled
         return compiled
 
+    def phrases(self, headline: list[str]) -> tuple[frozenset[str], tuple[str, ...]]:
+        """The phrases of a ``headline`` signal: those to equal and those to start with."""
+        key = tuple(headline)
+        split = self._phrases.get(key)
+        if split is None:
+            exact = frozenset(norm_phrase(p) for p in headline if not p.rstrip().endswith("*"))
+            starts = tuple(
+                norm_phrase(p.rstrip()[:-1]) for p in headline if p.rstrip().endswith("*")
+            )
+            split = (exact, starts)
+            self._phrases[key] = split
+        return split
+
     def markers(self) -> list[str]:
-        """Every ``body_marker`` string in the rules, lower-cased and sorted (cached)."""
+        """Every ``body_marker`` string, lower-cased and sorted (cached)."""
         if self._markers is not None:
             return self._markers
         found = {
@@ -92,12 +124,34 @@ class GuardRuleSet(BaseModel):
         return self._markers
 
 
+_PHRASE_EDGE = (
+    " \t!.\u2026\u3002\uff01?\uff1f\u00bf\u00a1:\uff1a;,\u00b7|-\u2013\u2014\u00bb\u00ab"
+    "\"'\u201c\u201d\u2018\u2019()[]*"
+)
+
+
+def norm_phrase(text: str) -> str:
+    """A title, a heading or a rule phrase as it is compared.
+
+    Case folded, spaces collapsed, punctuation at both ends dropped.
+    """
+    return " ".join(text.casefold().split()).strip(_PHRASE_EDGE)
+
+
 # A group that contains a quantifier and is itself quantified, e.g. (.*)+ or (a+)*: the
 # classic catastrophic-backtracking shape. Rules must not use it.
 _NESTED_QUANTIFIER_RE = re.compile(r"\((?:[^()\\]|\\.)*[*+}](?:[^()\\]|\\.)*\)[*+{]")
 _ADJACENT_WILDCARDS_RE = re.compile(r"\.[*+]\??\.[*+]")
 MAX_REGEX_LENGTH = 300
-REGEX_FIELDS = ("cookie", "body_regex", "title_regex", "final_url_regex")
+REGEX_FIELDS = (
+    "cookie",
+    "body_regex",
+    "main_regex",
+    "title_regex",
+    "final_url_regex",
+    "json_error_regex",
+)
+PHRASE_MAX = 80
 
 
 def check_regex(regex: str) -> str | None:
@@ -130,10 +184,19 @@ def _signal_problems(rule_id: str, signal: Signal) -> list[str]:
         value = getattr(signal, field)
         if value is not None and (msg := check_regex(value)):
             problems.append(f"{rule_id}: {msg}")
-    if signal.body_marker is not None and (
-        not signal.body_marker.strip() or len(signal.body_marker) > 200
-    ):
+    marker = signal.body_marker
+    if marker is not None and (not marker.strip() or len(marker) > 200):
         problems.append(f"{rule_id}: body_marker must be 1 to 200 characters")
+    between = signal.status_between
+    if between is not None and (len(between) != 2 or between[0] > between[1]):
+        problems.append(f"{rule_id}: status_between needs [low, high] with low <= high")
+    if signal.headline is not None and (
+        not signal.headline
+        or any(not norm_phrase(p) or len(p) > PHRASE_MAX for p in signal.headline)
+    ):
+        problems.append(
+            f"{rule_id}: headline needs phrases of 1 to {PHRASE_MAX} characters, none empty"
+        )
     return problems
 
 

@@ -1,0 +1,17 @@
+# The sentence in German.
+rule: generic.empty.no_results
+expect:
+  label: empty
+  rule_id: generic.empty.no_results
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Damen | Shop
+  heading: Damen
+  main_text_length: 45
+  body_window: <main><h1>Damen</h1><p>Keine Produkte gefunden.</p></main>
+  body_bytes: 90000
+  text_length: 3400
+  text_density: 0.04

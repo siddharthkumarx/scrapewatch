@@ -1,0 +1,18 @@
+# The page loads the captcha script, with status 200 on a page too long to measure by its text.
+rule: datadome.captcha
+expect:
+  label: captcha
+  vendor: datadome
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: shop.example
+  body_bytes: 120000
+  text_length: 40
+  text_density: 0.0003
+  window_truncated: true
+  markers:
+  - captcha-delivery.com
+  body_window: <script data-cfasync="false" src="//ct.captcha-delivery.com/c.js"></script>

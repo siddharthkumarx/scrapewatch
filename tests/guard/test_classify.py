@@ -384,12 +384,25 @@ def test_little_text_in_a_cut_window_is_not_an_interstitial() -> None:
     )
     headers = {"content-type": "text/html; charset=utf-8"}
     feats = extract_features(
-        status=200, headers=headers, body=large, request_url="https://s.test/", final_url=None
+        status=200,
+        headers=headers,
+        body=large,
+        request_url="https://s.test/",
+        final_url=None,
+        read_on=False,
     )
     assert feats.window_truncated
     assert feats.text_length < 1500
     assert "h-captcha" in feats.markers
     assert classify_features(feats, bundled_rules()).label == GuardLabel.OK
+    # Since rules 2026.12.5 the guard reads on when the first window holds next to no text:
+    # it then sees the page's text, and the answer stays the same.
+    read_on = extract_features(
+        status=200, headers=headers, body=large, request_url="https://s.test/", final_url=None
+    )
+    assert not read_on.window_truncated
+    assert read_on.text_length > 1500
+    assert classify_features(read_on, bundled_rules()).label == GuardLabel.OK
     whole = extract_features(
         status=200, headers=headers, body=small, request_url="https://s.test/", final_url=None
     )

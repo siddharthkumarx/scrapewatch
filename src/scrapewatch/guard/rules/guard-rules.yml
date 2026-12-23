@@ -4,8 +4,10 @@
 # Detection only: these rules say WHAT answered, never how to get past it.
 # Signals are public product signatures: header names, cookie names, widget class names,
 # interstitial titles and script host names. docs/guard-rules.md lists every rule.
+# A refusal is a refusal whatever status it carries: content rules apply to any status but
+# an honest 404 or 410 (status_not), or to any success status (status_between: [200, 299]).
 schema_version: 1
-rules_version: "2026.12.4"
+rules_version: "2026.12.5"
 rules:
   # --- Cloudflare -------------------------------------------------------------------------
   - id: cloudflare.challenge
@@ -13,7 +15,7 @@ rules:
     label: challenge
     confidence: 0.95
     since: "2026.11.0"
-    notes: "Managed or JS challenge interstitial."
+    notes: "Managed or JS challenge interstitial. Since 2026.12.5 also the script that runs the challenge (`_cf_chl_opt`) on a page with under 1,500 characters of text, at any status but 404 or 410 and under any title; and at 2xx only the stock title in full ('Just a moment...') counts, not a title that starts with the words."
     any:
       - all:
           - header: {name: cf-mitigated, regex: "^challenge$"}
@@ -28,37 +30,46 @@ rules:
       # The same interstitial passed on with a success status (2026.12.3): little visible text
       # is what separates it from a normal page that carries Cloudflare's scripts.
       - all:
-          - status: [200, 202]
+          - status_between: [200, 299]
           - body_marker: "cf-chl"
           - text_length_below: 1500
+      # The script that runs the challenge, on a page that holds little text (2026.12.5):
+      # whatever status it carries and whatever its title says.
       - all:
-          - status: [200, 202]
-          - header: {name: server, regex: "^cloudflare$"}
-          - title_regex: "^just a moment"
+          - status_not: [404, 410]
           - text_length_below: 1500
+          - body_regex: "_cf_chl_opt\\s*="
+      # The stock title in full from a Cloudflare server, whatever the length of the page
+      # (2026.12.5: a title that only starts with the words, on a page with under 1,500
+      # characters, no longer counts; a page about the interstitial is titled like that).
+      - all:
+          - status_between: [200, 299]
+          - header: {name: server, regex: "^cloudflare$"}
+          - title_regex: "^\\s*just a moment\\s*(?:\\.{3}|\u2026)\\s*$"
 
   - id: cloudflare.turnstile
     vendor: cloudflare
     label: captcha
     confidence: 0.9
     since: "2026.11.0"
-    notes: "Turnstile widget on a Cloudflare-served interstitial, or on a success-status page whose title is an interstitial's stock title."
+    notes: "Turnstile widget on a Cloudflare-served interstitial, or on a success-status page whose title is an interstitial's stock title. Since 2026.12.5 not when the widget sits in a form with a field to fill in."
     any:
       - all:
           - status: [403, 503]
           - header: {name: server, regex: "^cloudflare$"}
           - body_marker: "cf-turnstile"
       - all:
-          - status: [200, 202]
+          - status_between: [200, 299]
           - body_marker: "cf-turnstile"
           - title_regex: "^\\s*(?:just a moment|verify you are (?:a )?human|attention required)"
+          - captcha_guards_form: false
 
   - id: cloudflare.block
     vendor: cloudflare
     label: block
     confidence: 0.9
     since: "2026.11.0"
-    notes: "Firewall block page (error 1020 and similar)."
+    notes: "Firewall block page (error 1020 and similar). Since 2026.12.5 also with another status than 403, when the title refuses access and the page holds Cloudflare's error box."
     any:
       - all:
           - status: [403]
@@ -68,6 +79,12 @@ rules:
           - status: [403]
           - header: {name: server, regex: "^cloudflare$"}
           - title_regex: "attention required! \\| cloudflare"
+      # The error box of Cloudflare's own pages, under a title that refuses (2026.12.5):
+      # any status, any size.
+      - all:
+          - status_not: [404, 410]
+          - title_regex: "attention required!|access denied|restrict access"
+          - body_regex: "class=[\"'][^\"'<>]{0,80}\\bcf-error-details\\b"
 
   # --- Akamai -----------------------------------------------------------------------------
   - id: akamai.block
@@ -85,11 +102,11 @@ rules:
           - status: [403]
           - body_marker: "errors.edgesuite.net"
       - all:
-          - status: [200, 202]
+          - status_between: [200, 299]
           - body_marker: "errors.edgesuite.net"
           - text_length_below: 1000
       - all:
-          - status: [200, 202]
+          - status_between: [200, 299]
           - header: {name: server, regex: "^akamaighost"}
           - title_regex: "^access denied$"
           - text_length_below: 1000
@@ -99,13 +116,18 @@ rules:
     label: challenge
     confidence: 0.85
     since: "2026.11.0"
-    notes: "Bot Manager interstitial (sec-cpt container or cookie on a short page)."
+    notes: "Bot Manager interstitial (sec-cpt container or cookie on a short page). Since 2026.12.5 also a page with under 600 characters of text that loads the interstitial's script, with no cookie."
     any:
       - all:
           - body_marker: "sec-if-cpt-container"
       - all:
           - cookie: "^sec_cpt$"
           - text_length_below: 2000
+      # A page with little text that loads the interstitial's script or frame (2026.12.5).
+      - all:
+          - status_not: [404, 410]
+          - text_length_below: 600
+          - body_regex: "(?:src|href)=[\"']?[^\"'<> ]{0,200}/_sec/cp_challenge/"
 
   # --- DataDome ---------------------------------------------------------------------------
   - id: datadome.captcha
@@ -113,18 +135,24 @@ rules:
     label: captcha
     confidence: 0.95
     since: "2026.11.0"
-    notes: "Interstitial that loads the captcha-delivery widget."
+    notes: "Interstitial that loads a script or a frame from the captcha-delivery host, at any status but an honest 404 or 410; or the host name on a 2xx page with under 200 characters of visible text (1,500 before 2026.12.5: a protected site also names the host in its content security policy)."
     any:
       - all:
           - status: [403, 405]
           - body_marker: "captcha-delivery.com"
+      # The page loads a script or a frame from the captcha host (2026.12.5; the host name
+      # alone also stands in a protected site's content security policy).
       - all:
-          - header: {name: x-datadome, exists: "true"}
+          - status_not: [404, 410]
           - body_marker: "captcha-delivery.com"
+          - body_regex: "<(?:script|iframe)\\b[^>]{0,300}src=[\"']?(?:https?:)?//(?:ct|geo)\\.captcha-delivery\\.com/"
+      # The host name on a page that holds next to no text (1,500 characters before
+      # 2026.12.5: a protected site names the host in its content security policy, on a
+      # short page too).
       - all:
-          - status: [200, 202]
+          - status_between: [200, 299]
           - body_marker: "captcha-delivery.com"
-          - text_length_below: 1500
+          - text_length_below: 200
 
   - id: datadome.block
     vendor: datadome
@@ -168,7 +196,7 @@ rules:
       # Not the app id alone at a success status: the same script runs on every page of a
       # protected site, block page or not.
       - all:
-          - status: [200, 202]
+          - status_between: [200, 299]
           - title_regex: "^access to this page has been denied"
           - text_length_below: 1500
 
@@ -178,29 +206,40 @@ rules:
     label: block
     confidence: 0.9
     since: "2026.11.0"
-    notes: "Incident page with an Incapsula incident id, or the bot-protection block page titled 'Pardon Our Interruption' (from Distil Networks, now part of Imperva)."
+    notes: "Incident page with an Incapsula incident id, or the bot-protection block page titled 'Pardon Our Interruption' (from Distil Networks, now part of Imperva). Since 2026.12.5 the incident id counts together with the frame that loads it, or on a page with under 600 characters of text (a forum post that quotes it has neither); the title must be 'Pardon Our Interruption' in full, on a page with under 3,000 characters of text or under 500 of its own."
     any:
+      # The incident text in the frame that the block page loads (2026.12.5: both, or the
+      # text on a page that holds little else; a forum post that quotes it has neither).
       - all:
           - body_marker: "incapsula incident id"
+          - body_regex: "_incapsula_resource\\?[^\"'<> ]{0,300}\\bincident_id="
+      - all:
+          - body_marker: "incapsula incident id"
+          - text_length_below: 600
       - all:
           - status: [403]
           - header: {name: x-cdn, regex: "imperva|incapsula"}
       - all:
-          - status: [200, 202, 403, 405, 429, 503]
-          - title_regex: "^\\s*pardon our interruption"
+          - status_not: [404, 410]
+          - title_regex: "^\\s*pardon our interruption[\\s.!\u2026]*$"
           - text_length_below: 3000
+      # The same page inside the site's own frame.
+      - all:
+          - status_not: [404, 410]
+          - title_regex: "^\\s*pardon our interruption[\\s.!\u2026]*$"
+          - main_text_below: 500
 
   - id: imperva.challenge
     vendor: imperva
     label: challenge
     confidence: 0.85
     since: "2026.11.0"
-    notes: "Short page that only loads the _Incapsula_Resource script. Never an honest 404 or 410: Imperva puts the same script on a site's own not-found page."
+    notes: "A page that only loads the _Incapsula_Resource script: under 40 characters of visible text (1,000 before 2026.12.5: Imperva puts the same script on every page it serves, a short one too, and the incident page that names an incident id is a block). Never an honest 404 or 410."
     any:
       - all:
-          - status: [200, 202, 403, 429, 503]
+          - status_not: [404, 410]
           - body_marker: "_incapsula_resource"
-          - text_length_below: 1000
+          - text_length_below: 40
 
   # --- F5 (BIG-IP ASM / Advanced WAF) ----------------------------------------------------
   - id: f5.block
@@ -208,12 +247,12 @@ rules:
     label: block
     confidence: 0.85
     since: "2026.12.3"
-    notes: "The default blocking page ('The requested URL was rejected', with a support ID), which F5 often sends with HTTP 200. Never an honest 404 or 410."
+    notes: "The default blocking page ('The requested URL was rejected', with a support ID), which F5 often sends with HTTP 200, on a page with under 500 characters of text of its own (a forum post that quotes the sentence has more). Never an honest 404 or 410."
     any:
       - all:
-          - status: [200, 202, 403, 406, 429, 503]
+          - status_not: [404, 410]
           - body_marker: "the requested url was rejected"
-          - text_length_below: 1500
+          - main_text_below: 500
 
   # --- Kasada -----------------------------------------------------------------------------
   - id: kasada.challenge
@@ -221,7 +260,7 @@ rules:
     label: challenge
     confidence: 0.85
     since: "2026.11.0"
-    notes: "429 interstitial that loads the KPSDK script."
+    notes: "429 interstitial that loads the KPSDK script. Since 2026.12.5 also with another status, on a page with under 200 characters of text that runs the KPSDK script."
     any:
       - all:
           - status: [429]
@@ -229,6 +268,11 @@ rules:
       - all:
           - header: {name: x-kasada-ac, exists: "true"}
           - text_length_below: 1000
+      # A page that holds the KPSDK script and next to no text, at any status (2026.12.5).
+      - all:
+          - status_not: [404, 410]
+          - text_length_below: 200
+          - body_regex: "\\bkpsdk\\s*[.=]"
 
   # --- Generic: bot-check interstitials ---------------------------------------------------
   - id: generic.challenge.client_challenge
@@ -238,7 +282,7 @@ rules:
     notes: "A small interstitial titled 'Client Challenge' that only runs a script before the page is served (a bot-check product's stock title)."
     any:
       - all:
-          - status: [200, 202, 403, 429, 503]
+          - status_not: [404, 410]
           - title_regex: "^\\s*client challenge\\s*$"
           - size_below: 20000
 
@@ -248,13 +292,18 @@ rules:
     label: challenge
     confidence: 0.95
     since: "2026.11.0"
-    notes: "Challenge action (x-amzn-waf-action: challenge, usually HTTP 202)."
+    notes: "Challenge action (x-amzn-waf-action: challenge, usually HTTP 202). Since 2026.12.5 also the interstitial's own script on a page with under 600 characters of text, without the header."
     any:
       - all:
           - header: {name: x-amzn-waf-action, regex: "^challenge$"}
       - all:
           - status: [202]
           - body_marker: "awswaf.com"
+      # The interstitial's own script on a page with little text, at any status (2026.12.5).
+      - all:
+          - status_not: [404, 410]
+          - text_length_below: 600
+          - body_regex: "\\bgokuprops\\s*=|\\bawswafintegration\\.checkforcerefresh\\b"
 
   - id: aws_waf.captcha
     vendor: aws_waf
@@ -271,7 +320,7 @@ rules:
     label: block
     confidence: 0.8
     since: "2026.11.0"
-    notes: "CloudFront 403 'request could not be satisfied' (WAF or geo block)."
+    notes: "CloudFront 403 'request could not be satisfied' (WAF or geo block). Since 2026.12.5 also with another status, when the title is the stock sentence in full."
     any:
       - all:
           - status: [403]
@@ -279,6 +328,10 @@ rules:
       - all:
           - status: [403]
           - title_regex: "the request could not be satisfied"
+      # The same page under another status (2026.12.5): its title, whole.
+      - all:
+          - status_not: [404, 410]
+          - title_regex: "^\\s*error: the request could not be satisfied\\s*$"
 
   # --- CAPTCHA widgets on short pages -----------------------------------------------------
   - id: hcaptcha.captcha
@@ -286,36 +339,57 @@ rules:
     label: captcha
     confidence: 0.8
     since: "2026.11.0"
-    notes: "h-captcha widget on a page with little other text. Never an honest 404 or 410 (a not-found page may carry a contact form with the widget)."
+    notes: "h-captcha widget on a page with little other text. Not when every widget sits in a form with a field to fill in (a contact, newsletter or sign-in form): the captcha then guards the form and the page is no gate (since 2026.12.5). Never an honest 404 or 410."
     any:
       - all:
-          - status: [200, 202, 403, 405, 429, 503]
+          - status_not: [404, 410]
           - body_marker: "h-captcha"
           - text_length_below: 1500
+          - captcha_guards_form: false
+      # The same inside a site's frame (2026.12.5): the page's own text is a line or two.
+      - all:
+          - status_not: [404, 410]
+          - body_marker: "h-captcha"
+          - main_text_below: 300
+          - captcha_guards_form: false
 
   - id: recaptcha.captcha
     vendor: recaptcha
     label: captcha
     confidence: 0.8
     since: "2026.11.0"
-    notes: "g-recaptcha widget on a page with little other text. Never an honest 404 or 410 (a not-found page may carry a contact form with the widget)."
+    notes: "g-recaptcha widget on a page with little other text. Not when every widget sits in a form with a field to fill in (a contact, newsletter or sign-in form): the captcha then guards the form and the page is no gate (since 2026.12.5). Never an honest 404 or 410."
     any:
       - all:
-          - status: [200, 202, 403, 405, 429, 503]
+          - status_not: [404, 410]
           - body_marker: "g-recaptcha"
           - text_length_below: 1500
+          - captcha_guards_form: false
+      # The same inside a site's frame (2026.12.5): the page's own text is a line or two.
+      - all:
+          - status_not: [404, 410]
+          - body_marker: "g-recaptcha"
+          - main_text_below: 300
+          - captcha_guards_form: false
 
   - id: turnstile.captcha
     vendor: turnstile
     label: captcha
     confidence: 0.8
     since: "2026.11.0"
-    notes: "cf-turnstile widget on a page with little other text. Never an honest 404 or 410 (a not-found page may carry a contact form with the widget)."
+    notes: "cf-turnstile widget on a page with little other text. Not when every widget sits in a form with a field to fill in (a contact, newsletter or sign-in form): the captcha then guards the form and the page is no gate (since 2026.12.5). Never an honest 404 or 410."
     any:
       - all:
-          - status: [200, 202, 403, 405, 429, 503]
+          - status_not: [404, 410]
           - body_marker: "cf-turnstile"
           - text_length_below: 1500
+          - captcha_guards_form: false
+      # The same inside a site's frame (2026.12.5): the page's own text is a line or two.
+      - all:
+          - status_not: [404, 410]
+          - body_marker: "cf-turnstile"
+          - main_text_below: 300
+          - captcha_guards_form: false
 
   # --- Generic: status codes --------------------------------------------------------------
   - id: generic.rate_limit.429
@@ -331,16 +405,41 @@ rules:
     label: rate_limit
     confidence: 0.7
     since: "2026.11.0"
-    notes: "A short page that says the client is rate limited (never a 404 page that mentions it)."
+    notes: "A short page that says the client is rate limited, or a page that calls itself that in its title or first heading, in ten languages, and holds under 500 characters of text outside links, menus, header and footer (never a 404 page that mentions it)."
     any:
       - all:
-          - status: [200, 403, 429, 503]
+          - status_not: [404, 410]
           - body_marker: "too many requests"
           - text_length_below: 1000
+          - main_text_below: 500
       - all:
-          - status: [200, 403, 429, 503]
+          - status_not: [404, 410]
           - body_marker: "rate limit exceeded"
           - text_length_below: 1000
+          - main_text_below: 500
+      # The page calls itself a rate limit, in its title or first heading, and holds little
+      # text of its own outside menus and footer (2026.12.5): the notice inside a site's frame.
+      - all:
+          - status_not: [404, 410]
+          - headline: [
+              "too many requests", "429 too many requests", "error 429", "http 429",
+              "rate limit exceeded", "rate limited", "you are being rate limited",
+              "request limit exceeded", "quota exceeded", "zu viele anfragen",
+              "zu viele zugriffe", "anfragelimit überschritten", "trop de requêtes",
+              "trop de demandes", "limite de requêtes dépassée", "demasiadas solicitudes",
+              "demasiadas peticiones", "límite de solicitudes excedido", "muitas solicitações",
+              "muitas requisições", "muitos pedidos", "demasiados pedidos", "demasiadas solicitações", "excesso de solicitações",
+              "слишком много запросов", "превышен лимит запросов", "リクエストが多すぎます", "アクセスが集中しています",
+              "アクセス過多", "请求过多", "请求过于频繁", "访问过于频繁", "操作过于频繁", "請求過多", "طلبات كثيرة جدًا",
+              "طلبات كثيرة جدا", "عدد كبير جدًا من الطلبات", "تم تجاوز حد الطلبات",
+              "बहुत अधिक अनुरोध", "बहुत सारे अनुरोध", "अनुरोध सीमा पार"
+            ]
+          - main_text_below: 500
+      - all:
+          - status_not: [404, 410]
+          - text_length_below: 8000
+          - main_text_below: 500
+          - main_regex: ">\\s*(?:sorry[,!.]?\\s*)?you are being rate[- ]limited\\b"
 
   - id: generic.block.403
     label: block
@@ -364,19 +463,20 @@ rules:
     label: error_page
     confidence: 0.6
     since: "2026.11.0"
-    notes: "Server error status no vendor rule explains: any 5xx, the CDN origin errors 520 to 530 among them (every 5xx since 2026.12.4; 500, 502, 503 and 504 before)."
+    notes: "Server error status no vendor rule explains: any status from 500 to 599, the CDN origin errors 520 to 530 among them (the whole range since 2026.12.5; a list of known codes before)."
     any:
       - all:
-          - status: [500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 598, 599]
+          - status_between: [500, 599]
 
   - id: generic.error_page.4xx
     label: error_page
     confidence: 0.5
     since: "2026.12.4"
-    notes: "A client error status no other rule explains (400, 405, 407, 408 and the like). 401, 403 and 429 have their own rules; 404 and 410 stay ok, an honest answer that the page is gone."
+    notes: "A client error status no other rule explains: any status from 400 to 499 (the whole range since 2026.12.5, so 419, 420, 444, 460, 498 and other codes outside the standard too). 401, 403, 429 and 451 have their own rules; 404 and 410 stay ok, an honest answer that the page is gone."
     any:
       - all:
-          - status: [400, 402, 405, 406, 407, 408, 409, 411, 412, 413, 414, 415, 416, 417, 418, 421, 422, 423, 424, 425, 426, 428, 431]
+          - status_between: [400, 499]
+          - status_not: [404, 410]
 
   - id: generic.block.status
     label: block
@@ -387,12 +487,231 @@ rules:
       - all:
           - status: [451, 999]
 
+  - id: generic.error_page.status
+    label: error_page
+    confidence: 0.4
+    since: "2026.12.5"
+    notes: "A status that is no HTTP answer to a request: below 200, or 600 and above (999 has its own rule)."
+    any:
+      - all:
+          - status_between: [0, 199]
+      - all:
+          - status_between: [600, 998]
+      - all:
+          - status_between: [1000, 99999]
+
+  # --- Generic: a page that calls itself a refusal ----------------------------------------
+  - id: generic.block.notice
+    label: block
+    confidence: 0.6
+    since: "2026.12.5"
+    notes: "The page calls itself a refusal in its title or first heading ('Access Denied', '403 Forbidden', 'Access Denied | Shop', 'Sorry, this store is not available in your country'), in ten languages, and holds under 500 characters of text outside links, menus, header and footer: a block notice, bare or inside the site's own frame, whatever status it carries. Never an honest 404 or 410."
+    any:
+      - all:
+          - status_not: [404, 410]
+          - headline: [
+              "not available in your country*", "not available in your region*",
+              "this site is not available in your*", "this website is not available in your*",
+              "this content is not available in your*", "this page is not available in your*",
+              "this store is not available in your*", "this service is not available in your*",
+              "sorry, this site is not available in your*", "sorry, this store is not available in your*",
+              "sorry, this content is not available in your*", "sorry, this page is not available in your*",
+              "sorry, this service is not available in your*", "sorry, this website is not available in your*",
+              "unavailable in your country*", "unavailable in your region*",
+              "unavailable for legal reasons", "451 unavailable for legal reasons",
+              "in ihrem land nicht verfügbar*", "nicht in ihrem land verfügbar*",
+              "non disponible dans votre pays*", "indisponible dans votre pays*",
+              "no disponible en tu país*", "no disponible en su país*",
+              "não disponível no seu país*", "indisponível no seu país*",
+              "недоступно в вашей стране*", "недоступен в вашей стране*",
+              "お住まいの国ではご利用いただけません*", "お住まいの地域ではご利用いただけません*",
+              "您所在的国家或地区无法访问*", "您所在的地区无法访问*", "غير متاح في بلدك*",
+              "आपके देश में उपलब्ध नहीं*",
+              "access denied", "403 forbidden", "error 403", "http 403", "403 - forbidden",
+              "403 - forbidden: access is denied", "access forbidden", "access blocked",
+              "request blocked", "request rejected", "you have been blocked",
+              "sorry, you have been blocked", "your ip has been blocked", "ip address blocked",
+              "access to this page has been denied", "your access to this site has been limited",
+              "permission denied", "not acceptable", "406 not acceptable", "unusual traffic*",
+              "we have detected unusual*", "automated access*", "website firewall*",
+              "you don't have permission*", "you have been banned", "zugriff verweigert",
+              "zugriff abgelehnt", "zugang verweigert", "zugriff gesperrt", "zugriff blockiert",
+              "kein zugriff", "sie wurden blockiert", "403 verboten", "accès refusé",
+              "accès interdit", "accès bloqué", "accès non autorisé", "403 interdit",
+              "vous avez été bloqué", "acceso denegado", "acceso prohibido", "acceso bloqueado",
+              "ha sido bloqueado", "has sido bloqueado", "acesso negado", "acesso proibido",
+              "acesso bloqueado", "você foi bloqueado", "accesso negato", "accesso vietato",
+              "toegang geweigerd", "odmowa dostępu", "dostęp zabroniony", "erişim engellendi",
+              "erişim reddedildi", "доступ запрещен", "доступ запрещён", "доступ ограничен",
+              "доступ заблокирован", "доступ закрыт", "ошибка 403", "вы заблокированы",
+              "アクセスが拒否されました", "アクセスは拒否されました", "アクセス拒否", "アクセスできません", "アクセスが制限されています",
+              "アクセスが禁止されています", "访问被拒绝", "拒绝访问", "禁止访问", "访问受限", "访问被阻止", "您的访问被阻断", "訪問被拒絕",
+              "拒絕存取", "禁止存取", "تم رفض الوصول", "الوصول مرفوض", "ممنوع الوصول", "تم حظر الوصول",
+              "الوصول محظور", "غير مسموح بالوصول", "पहुँच अस्वीकृत", "पहुंच अस्वीकृत",
+              "प्रवेश निषेध", "पहुँच निषेध", "प्रवेश वर्जित", "एक्सेस अस्वीकृत", "एक्सेस डिनाइड",
+              "액세스가 거부되었습니다", "접근이 거부되었습니다", "접근 거부"
+            ]
+          - main_text_below: 500
+      # The sentence a block notice opens with, on a page that holds little else.
+      - all:
+          - status_not: [404, 410]
+          - text_length_below: 8000
+          - main_text_below: 500
+          - main_regex: ">\\s*(?:sorry[,!.]?\\s*)?(?:you(?:'ve| have) been (?:temporarily )?(?:blocked|banned)|your (?:ip(?: address)?|access|request) (?:has been|was|is) (?:temporarily )?(?:blocked|denied|banned)|automated access to this (?:page|site|website) (?:was|is|has been) denied)\\b"
+
+  - id: generic.challenge.notice
+    label: challenge
+    confidence: 0.6
+    since: "2026.12.5"
+    notes: "The page calls itself a browser check in its title or first heading ('Checking your browser', 'Security check'), in ten languages, and holds under 500 characters of text of its own. Never an honest 404 or 410."
+    any:
+      - all:
+          - status_not: [404, 410]
+          - headline: [
+              "checking your browser*", "verifying your browser*",
+              "we're verifying your browser*", "we are verifying your browser*", "browser check",
+              "security check", "security checkpoint", "making sure you're not a bot",
+              "making sure you are not a bot", "ddos protection*",
+              "checking if the site connection is secure", "verifying you are human*",
+              "ihr browser wird überprüft*", "überprüfung ihres browsers*",
+              "sicherheitsüberprüfung", "sicherheitsprüfung", "einen moment bitte",
+              "vérification de votre navigateur*", "vérification de sécurité",
+              "contrôle de sécurité", "comprobando su navegador*", "comprobando tu navegador*",
+              "verificando su navegador*", "comprobación de seguridad",
+              "verificación de seguridad", "verificando seu navegador*",
+              "verificando o seu navegador*", "verificação de segurança", "проверка браузера*",
+              "проверяем ваш браузер*", "проверка безопасности", "ブラウザを確認しています*", "セキュリティチェック",
+              "しばらくお待ちください", "正在检查您的浏览器*", "安全检查", "安全验证", "正在檢查您的瀏覽器*",
+              "جارٍ التحقق من متصفحك*", "جاري التحقق من متصفحك*", "فحص الأمان", "التحقق الأمني",
+              "आपके ब्राउज़र की जाँच*", "आपके ब्राउज़र की जांच*", "सुरक्षा जाँच", "सुरक्षा जांच"
+            ]
+          - main_text_below: 500
+      # The sentence a check page opens with, on a page that holds little else.
+      - all:
+          - status_not: [404, 410]
+          - text_length_below: 8000
+          - main_text_below: 500
+          - main_regex: ">\\s*(?:please )?complete the security check to (?:access|continue|proceed)\\b"
+
+  - id: generic.captcha.notice
+    label: captcha
+    confidence: 0.6
+    since: "2026.12.5"
+    notes: "The page asks in its title or first heading whether the visitor is human ('Are you a robot?', 'Verify you are human'), in ten languages, and holds under 500 characters of text of its own. Never an honest 404 or 410."
+    any:
+      - all:
+          - status_not: [404, 410]
+          - headline: [
+              "are you a robot", "are you human", "robot or human", "robot check",
+              "bot verification", "human verification", "verify you are human",
+              "verify you are a human", "please verify you are a human",
+              "please verify you are human", "verify that you are not a robot*",
+              "confirm you are human", "confirm you're not a robot",
+              "confirm you are not a robot", "prove you are human",
+              "let's confirm you are human", "i'm not a robot", "sind sie ein roboter",
+              "ich bin kein roboter", "bestätigen sie, dass sie ein mensch sind", "bitte bestätigen sie, dass sie ein mensch sind",
+              "bitte bestätigen sie, dass sie kein roboter sind", "sicherheitsabfrage",
+              "êtes-vous un robot", "je ne suis pas un robot", "vérifiez que vous êtes humain", "veuillez vérifier que vous êtes humain", "veuillez confirmer que vous êtes humain",
+              "confirmez que vous êtes un humain", "vérification humaine", "eres un robot",
+              "es usted un robot", "no soy un robot", "verifica que eres humano",
+              "verifique que es humano", "por favor, verifica que eres humano", "por favor, verifique que es humano", "confirma que eres humano", "verificación humana",
+              "você é um robô", "não sou um robô", "verifique se você é humano", "verifique que é humano", "verifique que você é humano", "confirme que é humano", "por favor, verifique se você é humano",
+              "confirme que você é humano", "verificação humana", "вы робот", "вы не робот",
+              "я не робот", "подтвердите, что вы человек", "пожалуйста, подтвердите, что вы человек", "подтвердите, что вы не робот",
+              "проверка на робота", "私はロボットではありません", "あなたはロボットですか", "人間であることを確認*", "あなたが人間であることを確認*",
+              "ロボットによる操作ではないことを確認*", "人机验证", "请完成安全验证", "验证您是真人", "请验证您是真人", "请验证您是人类", "请确认您是真人", "请确认您不是机器人", "请证明您不是机器人", "我不是机器人", "人機驗證",
+              "هل أنت روبوت", "أنا لست روبوت", "أنا لست برنامج روبوت", "تحقق من أنك إنسان", "يرجى التحقق من أنك إنسان", "الرجاء التحقق من أنك إنسان",
+              "التحقق البشري", "क्या आप रोबोट हैं", "मैं रोबोट नहीं हूँ", "मैं रोबोट नहीं हूं",
+              "सत्यापित करें कि आप इंसान हैं", "कृपया सत्यापित करें कि आप इंसान हैं", "कृपया पुष्टि करें कि आप इंसान हैं", "पुष्टि करें कि आप इंसान हैं", "पुष्टि करें कि आप रोबोट नहीं हैं", "मानव सत्यापन"
+            ]
+          - main_text_below: 500
+
+  # --- Generic: JSON answers ----------------------------------------------------------------
+  - id: generic.block.json
+    label: block
+    confidence: 0.6
+    since: "2026.12.5"
+    notes: "A JSON answer that reports an error and names a refusal (forbidden, access denied, blocked, captcha, 403). Any status but an honest 404 or 410."
+    any:
+      - all:
+          - status_not: [404, 410]
+          - json_error_regex: "forbidden|access denied|denied|blocked|captcha|\\bbot\\b|\\b403\\b"
+
+  - id: generic.rate_limit.json
+    label: rate_limit
+    confidence: 0.6
+    since: "2026.12.5"
+    notes: "A JSON answer that reports an error and names a rate limit (rate limit, too many requests, throttled, quota, 429)."
+    any:
+      - all:
+          - status_not: [404, 410]
+          - json_error_regex: "rate.?limit|too many requests|throttl|quota|\\b429\\b"
+
+  - id: generic.login.json
+    label: login
+    confidence: 0.6
+    since: "2026.12.5"
+    notes: "A JSON answer that reports an error and asks for credentials (unauthorized, unauthenticated, authentication or login required, an invalid or expired token or session, 401)."
+    any:
+      - all:
+          - status_not: [404, 410]
+          - json_error_regex: "unauthori[sz]ed|unauthenticated|not authenticated|authenti[cz]ation (?:is )?(?:required|needed|failed)|(?:log ?in|sign ?in) (?:is )?required|not (?:logged|signed) in|(?:invalid|expired|missing) (?:api |access |auth )?(?:token|key|credentials|session)|session (?:has )?expired|\\b401\\b"
+
+  - id: generic.error_page.json
+    label: error_page
+    confidence: 0.55
+    since: "2026.12.5"
+    notes: "Status 200 but the body is a JSON document that reports an error: a top-level error, errors, fault or exception with a value, success or ok set to false, a status that is an error word or an HTTP error code, or a code from 400 to 599 beside a message. A GraphQL answer with errors beside data that holds something is not judged."
+    any:
+      - all:
+          - status_between: [200, 299]
+          - json_error_regex: "."
+
+  - id: generic.empty.json
+    label: empty
+    confidence: 0.55
+    since: "2026.12.5"
+    notes: "Status 200 and a JSON object whose list of rows (data, items, results, products and the like) is empty and whose count (total, count and the like) says zero. A bare empty array, or an empty list without a count, is not judged: it can be the honest end of a paged list."
+    any:
+      - all:
+          - status_between: [200, 299]
+          - json_empty: true
+
+  # --- Generic: answers that did not arrive whole or fresh -----------------------------------
+  - id: generic.error.incomplete
+    label: error
+    confidence: 0.6
+    since: "2026.12.5"
+    notes: "The body stops before its end: over 1,024 bytes shorter than its Content-Length (and not compressed), an HTML document that ends inside a tag or a script or with a div, list, table or section still open and neither body nor html closed, or a JSON document without its closing bracket. A page written without the optional closing tags is not matched."
+    any:
+      - all:
+          - status_not: [204, 304]
+          - cut_off: true
+
+  - id: generic.error_page.stale
+    label: error_page
+    confidence: 0.5
+    since: "2026.12.5"
+    notes: "A cache says that it served an old copy because the origin did not answer: a Warning header 110 (response is stale) or 111 (revalidation failed), or a cache status header that says STALE, or a banner in the page that says the site is offline and this is a kept copy. An old copy that a cache serves as fresh is not judged: how old is too old depends on the data."
+    any:
+      - all:
+          - header: {name: warning, regex: "^\\s*11[01]\\b"}
+      - all:
+          - header: {name: cf-cache-status, regex: "^stale$"}
+      - all:
+          - header: {name: x-cache-status, regex: "^stale$"}
+      # The banner a cache puts on a kept copy while the site itself does not answer.
+      - all:
+          - status_between: [200, 299]
+          - body_marker: "is currently offline"
+          - body_regex: ">[^<]{0,200}\\bis currently offline\\b[^<]{0,400}\\b(?:snapshot|cached (?:copy|version|page|snapshot))\\b"
+
   # --- Generic: page content --------------------------------------------------------------
   - id: generic.login.wall
     label: login
     confidence: 0.75
     since: "2026.11.0"
-    notes: "A password form after a redirect to a login path, or on a short sign-in page."
+    notes: "A password form after a redirect to a login path, or on a short sign-in page; or a page that calls itself a sign-in page in its title or first heading, in ten languages, and holds little text of its own."
     any:
       - all:
           - has_form_password: true
@@ -401,25 +720,101 @@ rules:
           - has_form_password: true
           - title_regex: "\\b(sign|log) ?in\\b"
           - text_length_below: 3000
+      # The page calls itself a sign-in page, in ten languages (2026.12.5): with a password
+      # form on a short page, or with little text of its own inside a site's frame (a form
+      # that asks for an e-mail address only is a sign-in page too).
+      - all:
+          - status_not: [404, 410]
+          - has_form_password: true
+          - headline: &login [
+              "sign in", "log in", "login", "signin", "sign in to continue",
+              "log in to continue", "please sign in", "please log in", "login required",
+              "sign in required", "sign in to your account", "log in to your account",
+              "member login", "customer login", "account login", "sign in or register",
+              "log in or sign up", "sign in or create an account", "anmelden", "einloggen",
+              "bitte anmelden", "bitte melden sie sich an", "kundenlogin", "kunden-login",
+              "connexion", "se connecter", "identifiez-vous", "connectez-vous", "s'identifier",
+              "veuillez vous connecter", "connexion à votre compte", "iniciar sesión",
+              "inicia sesión", "inicie sesión", "inicio de sesión", "acceder", "ingresar",
+              "identifícate", "entrar", "iniciar sessão", "fazer login", "faça login",
+              "faça o login", "acessar", "entre na sua conta", "войти", "вход", "авторизация",
+              "вход в аккаунт", "вход в личный кабинет", "войдите в аккаунт", "вход на сайт",
+              "ログイン", "サインイン", "ログインしてください", "会員ログイン", "ログイン画面", "登录", "登入", "用户登录", "请登录",
+              "会员登录", "账号登录", "登錄", "會員登入", "請登入", "تسجيل الدخول", "سجّل الدخول", "سجل الدخول",
+              "الرجاء تسجيل الدخول", "लॉग इन", "लॉगिन", "साइन इन", "साइन इन करें", "लॉग इन करें",
+              "लॉगिन करें", "कृपया लॉग इन करें"
+            ]
+          - text_length_below: 3000
+      - all:
+          - status_not: [404, 410]
+          - headline: *login
+          - main_text_below: 500
 
   - id: generic.consent.wall
     label: consent
     confidence: 0.6
     since: "2026.11.0"
-    notes: "Consent banner text on a 200 page with little other text. A 404 or other error page that shows the site's banner is not a consent wall."
+    notes: "A consent prompt in place of the page: consent banner text on a 200 page with under 300 characters of text (1,500 before 2026.12.5: a short page that shows a cookie bar is no wall); or, in any language, a box whose id or class names cookies or consent while the rest of the page, outside header, menus and footer, holds under 20 characters; or a title or first heading that is a consent prompt, in ten languages, on a page with under 1,500 characters of text of its own. A 404 or other error page that shows the site's banner is not a consent wall."
     any:
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - body_marker: "we value your privacy"
-          - text_length_below: 1500
+          - text_length_below: 300
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - body_marker: "accept all cookies"
-          - text_length_below: 1500
+          - text_length_below: 300
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - body_marker: "cookie preferences"
-          - text_length_below: 1500
+          - text_length_below: 300
+      # A box named for cookies or consent is all the page holds, in any language
+      # (2026.12.5): outside it and outside header, menus and footer there are under 20
+      # characters, links counted.
+      - all:
+          - status_between: [200, 299]
+          - text_length_below: 8000
+          - consent_only: true
+      # The page calls itself a consent prompt in its title or first heading, in ten
+      # languages (2026.12.5): a banner on a page has a heading of a lower rank and comes
+      # after the page's own. Not on a long page of prose (a cookie policy).
+      - all:
+          - status_between: [200, 299]
+          - headline: [
+              "we value your privacy", "we care about your privacy", "before you continue*",
+              "your privacy choices", "privacy settings", "privacy preference center",
+              "cookie consent", "cookie settings", "your cookie preferences", "we use cookies*",
+              "this site uses cookies*", "this website uses cookies*", "manage your privacy*",
+              "your privacy matters*", "accept cookies to continue",
+              "wir respektieren ihre privatsphäre", "wir schätzen ihre privatsphäre",
+              "ihre privatsphäre ist uns wichtig", "bevor sie fortfahren*",
+              "datenschutzeinstellungen", "datenschutz-einstellungen", "cookie-einstellungen",
+              "wir verwenden cookies*", "diese website verwendet cookies*",
+              "diese webseite verwendet cookies*", "nous respectons votre vie privée",
+              "avant de continuer*", "paramètres de confidentialité", "paramètres des cookies",
+              "gestion des cookies", "nous utilisons des cookies*", "ce site utilise des cookies*",
+              "le respect de votre vie privée est notre priorité", "valoramos tu privacidad",
+              "valoramos su privacidad", "antes de continuar*", "configuración de privacidad",
+              "configuración de cookies", "usamos cookies*", "utilizamos cookies*",
+              "este sitio utiliza cookies*", "este sitio usa cookies*",
+              "tu privacidad es importante para nosotros", "valorizamos a sua privacidade",
+              "valorizamos sua privacidade", "configurações de privacidade",
+              "configurações de cookies", "este site usa cookies*", "este site utiliza cookies*",
+              "мы ценим вашу конфиденциальность", "прежде чем продолжить*",
+              "настройки конфиденциальности", "настройки файлов cookie",
+              "мы используем файлы cookie*", "мы используем cookie*", "мы используем куки*",
+              "этот сайт использует файлы cookie*", "этот сайт использует cookie*", "プライバシーを尊重します",
+              "続行する前に*", "プライバシー設定", "クッキーの設定", "cookieの設定", "cookieの使用について", "クッキーの使用について",
+              "当サイトではcookieを使用*", "当サイトではクッキーを使用*", "我们重视您的隐私", "继续之前*", "隐私设置",
+              "cookie 设置", "cookie设置", "我们使用 cookie*", "我们使用cookie*", "本网站使用 cookie*",
+              "本网站使用cookie*", "隐私偏好设置", "我們重視您的隱私", "نحن نقدر خصوصيتك", "نحن نحترم خصوصيتك",
+              "خصوصيتك تهمنا", "قبل المتابعة*", "إعدادات الخصوصية",
+              "إعدادات ملفات تعريف الارتباط", "نحن نستخدم ملفات تعريف الارتباط*",
+              "يستخدم هذا الموقع ملفات تعريف الارتباط*", "हम आपकी गोपनीयता को महत्व देते हैं",
+              "जारी रखने से पहले*", "गोपनीयता सेटिंग्स", "कुकी सेटिंग्स",
+              "हम कुकीज़ का उपयोग करते हैं*", "यह साइट कुकीज़ का उपयोग करती है*"
+            ]
+          - main_text_below: 1500
 
   - id: generic.empty.small_vs_baseline
     label: empty
@@ -440,7 +835,7 @@ rules:
     notes: "An HTML document under 2,048 bytes with under 200 characters of visible text."
     any:
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - content_type: "text/html"
           - size_below: 2048
           - text_length_below: 200
@@ -453,7 +848,7 @@ rules:
     notes: "A 200 HTML page the guard read whole with fewer than 20 characters of visible text and no captcha widget: an app shell that only scripts fill in, so a plain HTTP read has nothing to scrape. A page longer than the 64 KiB window is never matched (its text was not all seen)."
     any:
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - content_type: "text/html"
           - text_length_below: 20
           - has_captcha_widget: false
@@ -462,55 +857,217 @@ rules:
     label: empty
     confidence: 0.6
     since: "2026.12.0"
-    notes: "A listing that says it has nothing: a stock empty-state sentence of a shop platform (WooCommerce, Magento, BigCommerce), or, on a page with little text, element text such as 'No products found', 'There are no products in the list' or '0 items'. Only text that starts an element counts, never a string in a script, and the sentence must name what a listing holds (products, items, results, quotes, jobs and the like) or be the whole element text ('No teams found.'), so prose such as 'No evidence found of wrongdoing' is not an empty listing (since 2026.12.4)."
+    notes: "A listing that says it has nothing: a stock empty-state sentence of a shop platform (WooCommerce, Magento, BigCommerce), or, on a page with little text, element text such as 'No products found', 'There are no products in the list' or '0 items'. Only text that starts an element counts, never a string in a script, and the sentence must name what a listing holds (products, items, results, quotes, jobs and the like) or be the whole element text ('No teams found.'), so prose such as 'No evidence found of wrongdoing' is not an empty listing (since 2026.12.4). Since 2026.12.5 the sentences are also known in German, French, Spanish, Portuguese, Russian, Japanese, Chinese, Arabic and Hindi; they are read in the page's own markup (not in links, menus, header or footer, so a cart badge that says '0 items' is no empty listing) and 'little text' means under 1,500 characters of the page's own text, so a listing inside a shop's long frame counts (a page with 8,000 characters of visible text or more is not looked at); a count of zero in a table cell is data and not a count of the listing; a stock sentence must be the whole text of its element; a title or first heading that says there are no results, and a list element named for products or results that holds nothing, count as well."
     any:
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - content_type: "text/html"
-          - body_regex: ">\\s*(?:no products were found matching your selection|we can(?:'|\u2019|&#0?39;|&rsquo;)t find products matching the selection|there are no products (?:listed under this category|matching the selection))"
+          - body_regex: ">\\s*(?:no products were found matching your selection|we can(?:'|\u2019|&#0?39;|&rsquo;)t find products matching the selection|there are no products (?:listed under this category|matching the selection))\\s*[.!]?\\s*(?:<|$)"
+          - main_text_below: 2000
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - content_type: "text/html"
-          - text_length_below: 3000
-          - body_regex: ">\\s*(?:sorry[,!.]?\\s*)?(?:there (?:are|were) no|no) (?:[a-z]{1,20} )?(?:products?|items?|results?|quotes?|matches|entries|records|listings?|jobs?|posts?|articles?|datasets?|documents?|events?|courses?|properties|vehicles?|books?|reviews?) (?:were |was )?(?:found|matching|in the list)\\b"
+          - text_length_below: 8000
+          - main_text_below: 1500
+          - main_regex: ">\\s*(?:sorry[,!.]?\\s*)?(?:there (?:are|were) no|no) (?:[a-z]{1,20} )?(?:products?|items?|results?|quotes?|matches|entries|records|listings?|jobs?|posts?|articles?|datasets?|documents?|events?|courses?|properties|vehicles?|books?|reviews?) (?:were |was )?(?:found|matching|in the list)\\b"
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - content_type: "text/html"
-          - text_length_below: 3000
-          - body_regex: ">\\s*(?:sorry[,!.]?\\s*)?(?:there (?:are|were) no|no) (?:[a-z]{1,20} )?(?:[a-z]{1,20} )?(?:were |was )?(?:found|in the list)\\s*[.!]?\\s*<"
+          - text_length_below: 8000
+          - main_text_below: 1500
+          - main_regex: ">\\s*(?:sorry[,!.]?\\s*)?(?:there (?:are|were) no|no) (?:[a-z]{1,20} )?(?:[a-z]{1,20} )?(?:were |was )?(?:found|in the list)\\s*[.!]?\\s*<"
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - content_type: "text/html"
-          - text_length_below: 3000
-          - body_regex: ">\\s*0 (?:items|results|products|datasets|jobs|posts|entries|matches)\\s*<"
+          - text_length_below: 8000
+          - main_text_below: 1500
+          - main_regex: "(?:^|<(?!t[dh]\\b)[a-z][^<>]{0,200})>\\s*0 (?:items|results|products|datasets|jobs|posts|entries|matches)\\s*<"
+      # The same in other languages (2026.12.5): a count of zero, or the sentence a shop or
+      # a search shows when it has nothing.
+      - all:
+          - status_between: [200, 299]
+          - content_type: "text/html"
+          - text_length_below: 8000
+          - main_text_below: 1500
+          - main_regex: "(?:^|<(?!t[dh]\\b)[a-z][^<>]{0,200})>\\s*0\\s*(?:ergebnisse|treffer|produkte|résultats?|produits?|resultados|productos|produtos|результатов|товаров|件|个结果|条结果|個結果|نتائج|نتيجة|परिणाम|उत्पाद)\\s*<"
+      - all:
+          - status_between: [200, 299]
+          - content_type: "text/html"
+          - text_length_below: 8000
+          - main_text_below: 1500
+          - main_regex: ">\\s*(?:leider\\s+)?(?:es\\s+wurden\\s+)?keine\\s+(?:passenden\\s+)?(?:produkte|artikel|ergebnisse|treffer|einträge|angebote)(?:\\s+gefunden|\\s+vorhanden|\\s*[.!]?\\s*<)"
+      - all:
+          - status_between: [200, 299]
+          - content_type: "text/html"
+          - text_length_below: 8000
+          - main_text_below: 1500
+          - main_regex: ">\\s*(?:désolé[,!.]?\\s*)?aucune?\\s+(?:produit|résultat|article|élément|offre|annonce|correspondance)(?:\\s+(?:n'a\\s+été\\s+|ne\\s+)?(?:trouvée?|correspond|disponible)|\\s*[.!]?\\s*<)"
+      - all:
+          - status_between: [200, 299]
+          - content_type: "text/html"
+          - text_length_below: 8000
+          - main_text_below: 1500
+          - main_regex: ">\\s*(?:lo sentimos[,.]?\\s*)?(?:no se (?:han |ha )?encontr(?:aron|ado|ó) (?:productos|resultados|artículos|elementos|coincidencias|ningún (?:producto|resultado))|(?:sin|no hay) (?:resultados|productos)\\s*[.!]?\\s*<)"
+      - all:
+          - status_between: [200, 299]
+          - content_type: "text/html"
+          - text_length_below: 8000
+          - main_text_below: 1500
+          - main_regex: ">\\s*(?:nenhum (?:produto|resultado|item|registro|artigo)(?:\\s+(?:foi\\s+)?(?:encontrado|corresponde|disponível)|\\s*[.!]?\\s*<)|não (?:foram |foi )?encontrad[oa]s? (?:produtos|resultados|nenhum (?:produto|resultado))|sem resultados\\s*[.!]?\\s*<)"
+      - all:
+          - status_between: [200, 299]
+          - content_type: "text/html"
+          - text_length_below: 8000
+          - main_text_below: 1500
+          - main_regex: ">\\s*(?:(?:по вашему запросу )?ничего не найдено|товар(?:ов|ы)?[^<]{0,60}не (?:найден[оы]?|обнаружено)|нет (?:результатов|товаров)\\s*[.!]?\\s*<|результатов не найдено)"
+      - all:
+          - status_between: [200, 299]
+          - content_type: "text/html"
+          - text_length_below: 8000
+          - main_text_below: 1500
+          - main_regex: ">\\s*(?:(?:該当する|一致する)?(?:商品|検索結果|結果|データ|記事)(?:は|が)(?:ありません|見つかりません)|(?:没有|沒有|未)找到(?:相关|相關|符合条件的|符合條件的|任何)?(?:商品|结果|結果|产品|内容|数据)|暂无(?:商品|数据|结果|内容))"
+      - all:
+          - status_between: [200, 299]
+          - content_type: "text/html"
+          - text_length_below: 8000
+          - main_text_below: 1500
+          - main_regex: ">\\s*(?:لم يتم العثور على (?:أي |أية )?(?:منتجات|نتائج|عناصر)|لا (?:توجد|يوجد) (?:منتجات|نتائج|عناصر)|कोई (?:उत्पाद|परिणाम|आइटम|नतीजा|नतीजे) (?:नहीं (?:मिला|मिले|मिली)|उपलब्ध नहीं))"
+      # The page calls itself empty in its title or first heading and holds little text of
+      # its own (2026.12.5).
+      - all:
+          - status_between: [200, 299]
+          - content_type: "text/html"
+          - headline: [
+              "nothing found", "no results found", "no results", "no products found",
+              "no items found", "no matches found", "no search results", "0 results",
+              "keine ergebnisse", "keine ergebnisse gefunden", "keine treffer",
+              "keine produkte gefunden", "aucun résultat", "aucun résultat trouvé",
+              "aucun produit trouvé", "sin resultados", "no se encontraron resultados",
+              "no hay resultados", "nenhum resultado", "nenhum resultado encontrado",
+              "sem resultados", "ничего не найдено", "нет результатов", "результатов не найдено",
+              "検索結果がありません", "該当する商品がありません", "見つかりませんでした", "没有找到结果", "未找到结果", "暂无数据", "没有结果",
+              "沒有找到結果", "لا توجد نتائج", "لم يتم العثور على نتائج", "कोई परिणाम नहीं मिला",
+              "कोई परिणाम नहीं"
+            ]
+          - main_text_below: 500
+      # A list element named for products or results that holds nothing (2026.12.5).
+      - all:
+          - status_between: [200, 299]
+          - content_type: "text/html"
+          - text_length_below: 8000
+          - main_text_below: 1500
+          - main_regex: "<(ul|ol|tbody)\\b[^<>]{0,200}class=[\"'](?:products|product-list|product-grid|search-results|results)\\b[^<>]{0,200}>\\s*</\\1\\s*>"
 
   - id: generic.error_page.title
     label: error_page
     confidence: 0.65
     since: "2026.11.0"
-    notes: "Status 200 but the title names a server error, on a short page; or a title that is nothing but 'Server Error', 'Internal Server Error' or 'Error 5xx', on a page of any size."
+    notes: "Status 200 but the title names a server error, on a short page; or a title that is nothing but 'Server Error', 'Internal Server Error' or 'Error 5xx', on a page of any size. Since 2026.12.5 also a title or first heading that names a server error or maintenance, in ten languages, on a page with under 500 characters of text of its own."
     any:
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - title_regex: "\\b(internal server error|service unavailable|bad gateway|something went wrong|an error occurred|error 5\\d\\d)\\b"
           - text_length_below: 2000
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - title_regex: "^\\s*(?:server error|internal server error|error 5\\d\\d)\\s*$"
+      # The page calls itself a server error or a maintenance notice in its title or first
+      # heading, in ten languages, and holds little text of its own (2026.12.5).
+      - all:
+          - status_between: [200, 299]
+          - headline: [
+              "service unavailable", "503 service unavailable",
+              "503 service temporarily unavailable", "service temporarily unavailable",
+              "site temporarily unavailable", "internal server error",
+              "500 internal server error", "bad gateway", "502 bad gateway", "gateway timeout",
+              "gateway time-out", "504 gateway timeout", "504 gateway time-out", "error 500",
+              "error 502", "error 503", "error 504", "503 backend fetch failed",
+              "backend fetch failed", "error 503 backend fetch failed", "server error",
+              "application error", "an error occurred", "something went wrong",
+              "oops! something went wrong", "maintenance mode", "site maintenance",
+              "under maintenance", "site under maintenance", "this site is under maintenance", "the site is under maintenance", "we are currently down for maintenance", "we are currently undergoing maintenance", "the site is temporarily unavailable", "this site is temporarily unavailable", "temporarily down for maintenance", "sorry, we're down for maintenance", "website under maintenance",
+              "down for maintenance", "scheduled maintenance", "we are down for maintenance",
+              "we'll be back soon", "we will be back soon", "we'll be right back",
+              "be right back", "wartungsarbeiten", "wartungsmodus", "wir sind bald zurück",
+              "wir sind gleich wieder da", "dienst nicht verfügbar",
+              "vorübergehend nicht verfügbar", "interner serverfehler",
+              "ein fehler ist aufgetreten", "etwas ist schiefgelaufen", "maintenance en cours",
+              "site en maintenance", "le site est en maintenance", "le site est actuellement en maintenance", "site temporairement indisponible", "en maintenance", "service indisponible",
+              "temporairement indisponible", "service temporairement indisponible",
+              "erreur interne du serveur", "nous revenons bientôt",
+              "nous serons bientôt de retour", "une erreur est survenue",
+              "une erreur s'est produite", "en mantenimiento", "sitio en mantenimiento",
+              "estamos en mantenimiento", "servicio no disponible",
+              "temporalmente no disponible", "error interno del servidor", "volvemos pronto",
+              "volveremos pronto", "ha ocurrido un error", "algo salió mal", "em manutenção",
+              "site em manutenção", "estamos em manutenção", "serviço indisponível",
+              "temporariamente indisponível", "erro interno do servidor", "voltamos em breve",
+              "voltaremos em breve", "ocorreu um erro", "algo deu errado", "технические работы",
+              "ведутся технические работы", "на сайте ведутся технические работы", "проводятся технические работы", "на сайте проводятся технические работы", "сайт временно недоступен", "сайт находится на техническом обслуживании", "техническое обслуживание",
+              "сайт на техническом обслуживании", "сервис недоступен",
+              "сервис временно недоступен", "временно недоступен", "внутренняя ошибка сервера",
+              "мы скоро вернемся", "мы скоро вернёмся", "произошла ошибка",
+              "что-то пошло не так", "メンテナンス中", "メンテナンス中です", "ただいまメンテナンス中です", "システムメンテナンス",
+              "メンテナンスのお知らせ", "サービスは利用できません", "一時的にご利用いただけません", "サーバーエラー", "エラーが発生しました", "系统维护",
+              "系统维护中", "网站维护中", "网站正在维护中", "系统正在维护中", "网站维护", "维护中", "正在维护", "服务不可用", "暂时无法访问", "服务器错误", "出错了", "系統維護中",
+              "網站維護中", "الموقع تحت الصيانة", "تحت الصيانة", "الخدمة غير متوفرة",
+              "الخدمة غير متاحة", "غير متاح مؤقتًا", "غير متاح مؤقتا", "خطأ داخلي في الخادم",
+              "سنعود قريبًا", "سنعود قريبا", "حدث خطأ", "रखरखाव जारी है", "साइट रखरखाव में है",
+              "सेवा उपलब्ध नहीं है", "सेवा अनुपलब्ध", "अस्थायी रूप से अनुपलब्ध",
+              "आंतरिक सर्वर त्रुटि", "हम जल्द ही वापस आएंगे", "कोई त्रुटि हुई"
+            ]
+          - main_text_below: 500
 
   - id: generic.error_page.soft_404
     label: error_page
     confidence: 0.65
     since: "2026.11.0"
-    notes: "Status 200 but the title says the page does not exist (soft 404). On a page of any size the error must be a whole part of the title, between its start or end and a separator ('404', 'Error 404', '404 Not Found', 'Page not found | Shop', 'Shop - Not Found'); a title that only contains the words ('How to fix error 404 in nginx', '404 Page Design Inspiration', 'File not found - a game review') counts only on a page with under 1,500 characters of text (since 2026.12.4). A 404 counts only as an error code, never as part of a name."
+    notes: "Status 200 but the title says the page does not exist (soft 404). On a page of any size the error must be a whole part of the title, between its start or end and a separator ('404', 'Error 404', '404 Not Found', 'Page not found | Shop', 'Shop - Not Found'); a title that only contains the words ('How to fix error 404 in nginx', '404 Page Design Inspiration', 'File not found - a game review') counts only on a page with under 1,500 characters of text (since 2026.12.4). A 404 counts only as an error code, never as part of a name. Since 2026.12.5 a title or first heading that says so in one of ten languages counts too, on a page with under 500 characters of text of its own (outside links, menus, header and footer)."
     any:
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - title_regex: "(?:^|[-:|\u2013\u2014\u00b7\u00bb]\\s)\\s*(?:oops[!.,]?\\s*|sorry[!.,]?\\s*)?(?:(?:error\\s*)?404(?:\\s*error)?(?:\\s*[-:]?\\s*(?:page\\s+)?not\\s+found)?|(?:page\\s+)?not\\s+found|(?:this\\s+)?page\\s+(?:does\\s+not|doesn't|doesn\u2019t)\\s+exist|(?:this\\s+)?page\\s+(?:is\\s+)?no\\s+longer\\s+available)\\s*[!.]?\\s*(?:$|\\s[-:|\u2013\u2014\u00b7\u00bb]|[|\u00b7\u00bb])"
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - title_regex: "^\\s*404\\s*$|\\b404\\s*(?:[-:|\u2013\u2014\u00b7]|error\\b|not found\\b|page\\b)|\\berror\\s*404\\b|\\b(page not found|not found|no longer available|does not exist)\\b"
           - text_length_below: 1500
+      # The title or the first heading says the page does not exist, in ten languages, and
+      # the page holds little text of its own (2026.12.5): the notice inside a site's frame.
+      - all:
+          - status_between: [200, 299]
+          - headline: [
+              "page not found", "404 not found", "404 page not found", "error 404", "404 error",
+              "not found", "page doesn't exist", "page does not exist",
+              "this page doesn't exist", "this page does not exist", "page no longer available",
+              "this page is no longer available", "page cannot be found",
+              "the page cannot be found", "sorry, we couldn't find that page",
+              "we couldn't find that page", "we can't find that page",
+              "we can't find the page you're looking for", "the page you are looking for*",
+              "the page you're looking for*", "the page you requested*", "oops! page not found",
+              "product not found", "item not found", "listing not found", "content not found",
+              "sorry, this page isn't available", "this page isn't available",
+              "seite nicht gefunden", "404 - seite nicht gefunden",
+              "die seite wurde nicht gefunden", "diese seite existiert nicht",
+              "seite existiert nicht", "nicht gefunden", "fehler 404", "seite nicht verfügbar",
+              "die gewünschte seite*", "die angeforderte seite*", "page non trouvée",
+              "page introuvable", "erreur 404", "cette page n'existe pas", "page inexistante",
+              "la page demandée*", "la page que vous recherchez*", "página no encontrada",
+              "pagina no encontrada", "no se encontró la página", "esta página no existe",
+              "la página no existe", "la página que buscas*", "la página solicitada*",
+              "no encontrado", "página não encontrada", "pagina nao encontrada", "erro 404",
+              "esta página não existe", "a página não existe", "a página que você procura*",
+              "a página solicitada*", "não encontrado", "страница не найдена", "ошибка 404",
+              "страница не существует", "такой страницы не существует",
+              "запрашиваемая страница*", "ページが見つかりません", "ページが見つかりませんでした", "お探しのページは見つかりませんでした",
+              "お探しのページが見つかりません", "指定されたページは存在しません", "ページは存在しません", "404 エラー", "404エラー",
+              "お探しのページは*", "页面未找到", "找不到页面", "页面不存在", "未找到页面", "找不到该页面", "您访问的页面不存在",
+              "抱歉，您访问的页面不存在", "404 错误", "404错误", "找不到网页", "頁面不存在", "找不到頁面", "الصفحة غير موجودة",
+              "لم يتم العثور على الصفحة", "الصفحة المطلوبة غير موجودة", "خطأ 404",
+              "عذراً، الصفحة غير موجودة", "عذرا، الصفحة غير موجودة", "पृष्ठ नहीं मिला",
+              "पेज नहीं मिला", "पृष्ठ उपलब्ध नहीं है", "पेज उपलब्ध नहीं है",
+              "यह पृष्ठ मौजूद नहीं है", "त्रुटि 404"
+            ]
+          - main_text_below: 500
 
   # --- Generic: redirects away from the requested page ------------------------------------
   - id: generic.redirect.meta_refresh
@@ -520,12 +1077,12 @@ rules:
     notes: "A small HTML page whose job is an immediate meta refresh to another URL (delay 0): the data is elsewhere. A page that reloads itself after a delay is not matched."
     any:
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - content_type: "text/html"
           - size_below: 4096
           - body_regex: "<meta[^>]{0,80}http-equiv=[\"']?refresh[\"']?[^>]{0,40}content=[\"']?\\s*0\\s*;\\s*url="
       - all:
-          - status: [200]
+          - status_between: [200, 299]
           - content_type: "text/html"
           - size_below: 4096
           - body_regex: "<meta[^>]{0,40}content=[\"']?\\s*0\\s*;\\s*url=[^>]{0,200}http-equiv=[\"']?refresh"
@@ -567,3 +1124,21 @@ rules:
     any:
       - all:
           - final_url_regex: "^https?://consent\\.|/consent(/|\\?|$)"
+
+  - id: generic.redirect.home
+    label: redirect
+    confidence: 0.6
+    since: "2026.12.5"
+    notes: "A page deeper in the site was asked for and the answer came from the site's front page: the usual way a shop answers for a page that is gone."
+    any:
+      - all:
+          - final_url_regex: "^https?://[^/?#]+/?(?:[?#].*)?$"
+
+  - id: generic.redirect.locale
+    label: redirect
+    confidence: 0.6
+    since: "2026.12.5"
+    notes: "The request named a country, language or currency (as the first part of its path, the first label of its host, or in its query) and the final URL names another in the same place: the page of another country. A site that adds a country to a URL that had none is not judged."
+    any:
+      - all:
+          - locale_changed: true

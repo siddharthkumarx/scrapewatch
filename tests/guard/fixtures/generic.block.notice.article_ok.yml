@@ -1,0 +1,15 @@
+# An article about the message, under the same words: it holds text of its own.
+rule: generic.block.notice
+expect:
+  label: ok
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: 'Access Denied: what the message means'
+  heading: 'Access Denied: what the message means'
+  main_text_length: 4200
+  body_bytes: 30000
+  text_length: 5200
+  text_density: 0.17

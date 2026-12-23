@@ -1,0 +1,16 @@
+# The interstitial's own script on a page with little text and no action header.
+rule: aws_waf.challenge
+expect:
+  label: challenge
+  vendor: aws_waf
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  body_bytes: 1800
+  text_length: 170
+  text_density: 0.09
+  markers:
+  - awswaf.com
+  body_window: <script>AwsWafIntegration.saveReferrer();AwsWafIntegration.checkForceRefresh().then(()=>{});</script>

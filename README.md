@@ -26,6 +26,12 @@ Python 3.11 to 3.14. The core needs four packages (pydantic, PyYAML, jsonschema,
 Integrations are extras: `[httpx]`, `[requests]`, `[playwright]`, `[scrapy]`, `[crawlee]`,
 `[parquet]`, or `[all]`.
 
+**Until 0.3.0 is on PyPI.** `pip install scrapewatch` gives 0.2.0 (17 December 2026, guard
+rules 2026.12.4, 40 rules). This page describes `main`, which will be released as 0.3.0 (guard
+rules 2026.12.5, 53 rules; [CHANGELOG](CHANGELOG.md)); until then, install it from git as
+above. Every battle number below was measured with the rules of 0.2.0; the rules of 0.3.0
+have not been through a battle run yet.
+
 ## Quick start in 60 seconds
 
 Describe a good record in `rules.yml`:
@@ -91,8 +97,8 @@ run wrote it ([HTML](checks/results/2026-12-08-benchmark/benchmarks/output/held/
 ## What it does
 
 - **Response guard.** Labels every response (ok, block, challenge, captcha, consent, login,
-  rate limit, empty, redirect, error page, error) and names the vendor: 40 rules in 0.2.0,
-  each with a test fixture ([docs/guard-rules.md](docs/guard-rules.md)).
+  rate limit, empty, redirect, error page, error) and names the vendor: 53 rules in 0.3.0
+  (40 in 0.2.0), each with a test fixture ([docs/guard-rules.md](docs/guard-rules.md)).
 - **Data checks and the publish gate.** Your field rules per record, and row count, coverage,
   drift, x100 unit errors, currency mismatch and duplicates per run, against the median of
   earlier passing runs. A held run never replaces the last good file.

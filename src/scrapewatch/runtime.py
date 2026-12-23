@@ -793,6 +793,7 @@ def _guard_hook(w: Watch, event: ResponseEvent, ctx: ResponseContext) -> None:
         transport_error=event.error is not None,
         body_seen=ctx.meta.get("body_seen") is not False,
         total_bytes=event.body_bytes,
+        own_text=False,  # measured when a rule asks for it
     )
     event.guard = classify_features(features, rules)
 

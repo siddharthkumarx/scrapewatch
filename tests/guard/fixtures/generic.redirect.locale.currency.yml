@@ -1,0 +1,16 @@
+# The request named a currency and the answer is in another.
+rule: generic.redirect.locale
+expect:
+  label: redirect
+  rule_id: generic.redirect.locale
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  request_url: https://shop.example/c/women?currency=USD
+  final_url: https://shop.example/c/women?currency=EUR
+  title: Women | Shop
+  body_bytes: 40000
+  text_length: 5200
+  text_density: 0.13

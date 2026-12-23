@@ -1,0 +1,12 @@
+# Status 200 and a JSON body that reports a server error.
+rule: generic.error_page.json
+expect:
+  label: error_page
+  rule_id: generic.error_page.json
+features:
+  status: 200
+  headers:
+    content-type: application/json
+  content_type: application/json
+  body_bytes: 64
+  json_error: error internal server

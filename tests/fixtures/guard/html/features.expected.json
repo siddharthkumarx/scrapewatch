@@ -38,7 +38,14 @@
     "has_captcha_widget": false,
     "baseline_p50_bytes": null,
     "decode_error": false,
-    "transport_error": false
+    "transport_error": false,
+    "heading": "A Quiet Garden & Other Stories",
+    "main_text_length": 311,
+    "captcha_guards_form": false,
+    "consent_only": false,
+    "json_error": null,
+    "json_empty": false,
+    "cut_off": false
    }
   },
   "interstitial.html": {
@@ -69,7 +76,14 @@
     "has_captcha_widget": true,
     "baseline_p50_bytes": null,
     "decode_error": false,
-    "transport_error": false
+    "transport_error": false,
+    "heading": null,
+    "main_text_length": 44,
+    "captcha_guards_form": false,
+    "consent_only": false,
+    "json_error": null,
+    "json_empty": false,
+    "cut_off": false
    }
   },
   "login.html": {
@@ -101,7 +115,14 @@
     "has_captcha_widget": false,
     "baseline_p50_bytes": null,
     "decode_error": false,
-    "transport_error": false
+    "transport_error": false,
+    "heading": "Sign in to continue",
+    "main_text_length": 34,
+    "captcha_guards_form": false,
+    "consent_only": false,
+    "json_error": null,
+    "json_empty": false,
+    "cut_off": false
    }
   },
   "consent.html": {
@@ -133,7 +154,14 @@
     "has_captcha_widget": false,
     "baseline_p50_bytes": null,
     "decode_error": false,
-    "transport_error": false
+    "transport_error": false,
+    "heading": null,
+    "main_text_length": 0,
+    "captcha_guards_form": false,
+    "consent_only": true,
+    "json_error": null,
+    "json_empty": false,
+    "cut_off": false
    }
   },
   "tiny.html": {
@@ -163,7 +191,14 @@
     "has_captcha_widget": false,
     "baseline_p50_bytes": 48000,
     "decode_error": false,
-    "transport_error": false
+    "transport_error": false,
+    "heading": null,
+    "main_text_length": 0,
+    "captcha_guards_form": false,
+    "consent_only": false,
+    "json_error": null,
+    "json_empty": false,
+    "cut_off": false
    }
   },
   "latin1.html": {
@@ -183,7 +218,7 @@
     "final_url": null,
     "request_url": "https://cafe.example/menu",
     "content_type": "text/html",
-    "title": "Caf\u00e9 cr\u00e8me \u2013 menu",
+    "title": "Café crème – menu",
     "body_bytes": 98,
     "text_length": 19,
     "text_density": 0.193878,
@@ -192,7 +227,14 @@
     "has_captcha_widget": false,
     "baseline_p50_bytes": null,
     "decode_error": false,
-    "transport_error": false
+    "transport_error": false,
+    "heading": null,
+    "main_text_length": 19,
+    "captcha_guards_form": false,
+    "consent_only": false,
+    "json_error": null,
+    "json_empty": false,
+    "cut_off": false
    }
   }
  }

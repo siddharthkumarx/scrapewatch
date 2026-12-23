@@ -1,0 +1,16 @@
+# A maintenance notice with status 200, in Portuguese, inside the site's frame.
+rule: generic.error_page.title
+expect:
+  label: error_page
+  rule_id: generic.error_page.title
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Shop
+  heading: Estamos em manutenção
+  main_text_length: 70
+  body_bytes: 90000
+  text_length: 3400
+  text_density: 0.04

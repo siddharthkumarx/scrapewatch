@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import functools
+import re
 from collections.abc import Mapping
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
-from scrapewatch.guard.features import Features, extract_features
-from scrapewatch.guard.rules import GuardRule, GuardRuleSet, Signal, bundled_rules
+from scrapewatch.guard.features import Features, extract_features, measure_own_text
+from scrapewatch.guard.rules import GuardRule, GuardRuleSet, Signal, bundled_rules, norm_phrase
 from scrapewatch.models import GUARD_LABEL_PRECEDENCE, GuardLabel, GuardResult
 
 _RANK = {label: i for i, label in enumerate(GUARD_LABEL_PRECEDENCE)}
@@ -14,7 +16,15 @@ _RANK = {label: i for i, label in enumerate(GUARD_LABEL_PRECEDENCE)}
 _BODY_SIGNALS = (
     "body_marker",
     "body_regex",
+    "main_regex",
     "title_regex",
+    "headline",
+    "main_text_below",
+    "captcha_guards_form",
+    "consent_only",
+    "json_error_regex",
+    "json_empty",
+    "cut_off",
     "size_below",
     "size_below_baseline_pct",
     "text_density_below",
@@ -56,10 +66,98 @@ def moved_away(request_url: str | None, final_url: str | None) -> bool:
     return a is None or b is None or a != b
 
 
+# What parts a title is made of: "Access Denied | Shop", "Shop - Page not found", "Error: 404".
+_HEADLINE_SPLIT_RE = re.compile(
+    r"\s+[-\u2013\u2014]+\s+|\s*[|\uff5c\u00bb\u00ab\u00b7\u2022]+\s*|[:\uff1a]\s+|\s*::\s*|_"
+)
+
+
+# "Please" at the start of a notice changes nothing: "Please verify you are human".
+_POLITE = (
+    "please ", "bitte ", "veuillez ", "merci de ", "por favor, ", "por favor ",
+    "пожалуйста, ", "пожалуйста ", "कृपया ", "请", "請", "يرجى ", "الرجاء ",
+)  # fmt: skip
+
+
+@functools.lru_cache(maxsize=256)
+def headline_parts(title: str | None, heading: str | None) -> frozenset[str]:
+    """What a page calls itself: its title and first heading, whole and in their parts.
+
+    A part that opens with "please" (in the languages of the bundled rules) is also given
+    without it.
+    """
+    parts: set[str] = set()
+    for text in (title, heading):
+        if not text:
+            continue
+        for piece in (text, *_HEADLINE_SPLIT_RE.split(text)):
+            norm = norm_phrase(piece)
+            if norm:
+                parts.add(norm)
+                for polite in _POLITE:
+                    if norm.startswith(polite) and len(norm) > len(polite):
+                        parts.add(norm[len(polite) :].strip())
+                        break
+    return frozenset(parts)
+
+
+_LOCALE_RE = re.compile(r"^[a-z]{2}(?:[-_][a-z]{2})?$", re.IGNORECASE)
+_LOCALE_PARAMS = (
+    "country", "region", "locale", "lang", "language", "currency", "curr", "market", "store",
+)  # fmt: skip
+
+
+def locale_changed(request_url: str | None, final_url: str | None) -> str | None:
+    """How the final URL names another country, language or currency than the request did.
+
+    Only a change counts: the request must name one itself, as the first part of its path
+    (``/en-us/``), as the first label of its host (``us.``) or in its query (``currency=``),
+    and the final URL another in the same place. A site that adds a country to a URL that
+    had none is not judged: which country was wanted is not known.
+    """
+    if not request_url or not final_url:
+        return None
+    try:
+        a, b = urlsplit(request_url.strip()), urlsplit(final_url.strip())
+    except ValueError:
+        return None
+    seg_a, _, rest_a = a.path.lstrip("/").partition("/")
+    seg_b, _, rest_b = b.path.lstrip("/").partition("/")
+    if _LOCALE_RE.match(seg_a) and _LOCALE_RE.match(seg_b):
+        one, two = seg_a.lower().replace("_", "-"), seg_b.lower().replace("_", "-")
+        if one != two and (rest_a.rstrip("/") == rest_b.rstrip("/") or len(one) == len(two) == 5):
+            return f"path /{one}/ became /{two}/"
+    host_a, host_b = (a.hostname or "").lower(), (b.hostname or "").lower()
+    first_a, _, tail_a = host_a.partition(".")
+    first_b, _, tail_b = host_b.partition(".")
+    same_site = first_a != first_b and tail_a == tail_b and tail_a.count(".") >= 1
+    if same_site and _LOCALE_RE.match(first_a) and _LOCALE_RE.match(first_b):
+        return f"host {first_a}. became {first_b}."
+    query_a, query_b = parse_qs(a.query), parse_qs(b.query)
+    for name in _LOCALE_PARAMS:
+        if name in query_a and name in query_b:
+            one, two = query_a[name][0].casefold(), query_b[name][0].casefold()
+            if one != two:
+                return f"{name}={one} became {name}={two}"
+    return None
+
+
 def _signal(sig: Signal, f: Features, rules: GuardRuleSet, lower_window: str | None) -> str | None:
     """Description of the signal when it matches, else None."""
     if sig.status is not None:
         return f"status in {sig.status}" if f.status in sig.status else None
+    if sig.status_between is not None:
+        low, high = sig.status_between
+        inside = f.status is not None and low <= f.status <= high
+        return f"status {f.status} in {low}-{high}" if inside else None
+    if sig.status_not is not None:
+        other = f.status is not None and f.status not in sig.status_not
+        return f"status {f.status} not in {sig.status_not}" if other else None
+    if sig.locale_changed is not None:
+        how = locale_changed(f.request_url, f.final_url)
+        if sig.locale_changed:
+            return how
+        return None if how else "same country and currency as requested"
     if sig.header is not None:
         name = sig.header.get("name", "").lower()
         value = f.headers.get(name)
@@ -81,6 +179,50 @@ def _signal(sig: Signal, f: Features, rules: GuardRuleSet, lower_window: str | N
             not searched and lower_window is not None and marker in lower_window
         )
         return f"marker {marker}" if found else None
+    if sig.headline is not None:
+        exact, starts = rules.phrases(sig.headline)
+        parts = headline_parts(f.title, f.heading)
+        for reading in f.headline_alt:  # the title of a page in an encoding nobody declared
+            parts = parts | headline_parts(reading, None)
+        for part in sorted(parts):
+            if part in exact or (starts and part.startswith(starts)):
+                return f"page calls itself {part[:60]!r}"
+        return None
+    if sig.main_text_below is not None:
+        if (f.decode_error and f.body_window is None) or f.window_truncated:
+            return None
+        measure_own_text(f)
+        length = f.text_length if f.main_text_length is None else f.main_text_length
+        if length < sig.main_text_below:
+            return f"main text {length} < {sig.main_text_below}"
+        return None
+    if sig.consent_only is not None:
+        measure_own_text(f)
+        if f.consent_only == sig.consent_only:
+            return "a consent box is all the page holds" if sig.consent_only else "not only consent"
+        return None
+    if sig.captcha_guards_form is not None:
+        if f.captcha_guards_form == sig.captcha_guards_form:
+            return "captcha guards a form" if sig.captcha_guards_form else "captcha guards no form"
+        return None
+    if sig.json_error_regex is not None:
+        said = f.json_error
+        if said is not None and rules.pattern(sig.json_error_regex).search(said):
+            return f"JSON says {said[:60]!r}"
+        return None
+    if sig.json_empty is not None:
+        if f.json_empty == sig.json_empty:
+            return "JSON row list is empty" if sig.json_empty else "JSON holds rows"
+        return None
+    if sig.cut_off is not None:
+        if f.cut_off == sig.cut_off:
+            return "body stops before its end" if sig.cut_off else "body is complete"
+        return None
+    if sig.main_regex is not None:
+        measure_own_text(f)
+        own = f.body_window if f.main_window is None else f.main_window
+        hit = own is not None and rules.pattern(sig.main_regex).search(own)
+        return f"page text ~ {sig.main_regex}" if hit else None
     if sig.body_regex is not None:
         hit = f.body_window is not None and rules.pattern(sig.body_regex).search(f.body_window)
         return f"body ~ {sig.body_regex}" if hit else None
@@ -110,14 +252,15 @@ def _signal(sig: Signal, f: Features, rules: GuardRuleSet, lower_window: str | N
             return f"size {f.body_bytes} < {sig.size_below_baseline_pct}% of baseline {base}"
         return None
     if sig.text_density_below is not None:
-        # A window that could not be decoded was never read as text: no evidence of little.
-        if f.decode_error:
+        # A window that could not be read was never measured: no evidence of little. (One
+        # in an encoding nobody declared is read as Latin-1 and has a window.)
+        if f.decode_error and f.body_window is None:
             return None
         if f.text_density < sig.text_density_below and not f.window_truncated:
             return f"text density {_fmt(f.text_density)} < {_fmt(sig.text_density_below)}"
         return None
     if sig.text_length_below is not None:
-        if f.decode_error:
+        if f.decode_error and f.body_window is None:
             return None
         if f.text_length < sig.text_length_below and not f.window_truncated:
             return f"text length {f.text_length} < {sig.text_length_below}"
@@ -197,5 +340,6 @@ def classify(
         final_url=final_url,
         baseline_p50_bytes=baseline_p50_bytes,
         markers=ruleset.markers(),
+        own_text=False,
     )
     return classify_features(features, ruleset)

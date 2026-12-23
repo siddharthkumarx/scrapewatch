@@ -1,0 +1,15 @@
+# The cache status header says STALE.
+rule: generic.error_page.stale
+expect:
+  label: error_page
+  rule_id: generic.error_page.stale
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+    cf-cache-status: STALE
+  content_type: text/html
+  title: Women | Shop
+  body_bytes: 40000
+  text_length: 5200
+  text_density: 0.13

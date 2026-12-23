@@ -1,0 +1,17 @@
+# The empty-state sentence inside a shop's long frame: the page's own text is one line.
+rule: generic.empty.no_results
+expect:
+  label: empty
+  rule_id: generic.empty.no_results
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Women | Shop
+  heading: Women
+  main_text_length: 40
+  body_window: <main><h1>Women</h1><p>No products found.</p></main>
+  body_bytes: 90000
+  text_length: 3400
+  text_density: 0.04

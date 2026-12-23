@@ -1,0 +1,16 @@
+# Cloudflare's error box under a refusing title, with status 200 and no server header.
+rule: cloudflare.block
+expect:
+  label: block
+  vendor: cloudflare
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Access denied | shop.example used Cloudflare to restrict access
+  heading: Error 1020
+  body_bytes: 5000
+  text_length: 420
+  text_density: 0.08
+  body_window: <div class="cf-error-details cf-error-overview"><h1>Error 1020</h1>

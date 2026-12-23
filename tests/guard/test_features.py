@@ -38,7 +38,13 @@ def test_features_golden(name: str) -> None:
 def test_str_body_and_window_cut() -> None:
     body = "<html><title>T</title><body>" + "é" * 100 + "</body></html>"
     f = extract_features(
-        status=200, headers={}, body=body, request_url=None, final_url=None, window_bytes=50
+        status=200,
+        headers={},
+        body=body,
+        request_url=None,
+        final_url=None,
+        window_bytes=50,
+        read_on=False,
     )
     assert f.body_bytes == len(body.encode())
     assert f.body_window is not None
@@ -54,6 +60,7 @@ def test_window_cuts_a_multibyte_character() -> None:
         request_url=None,
         final_url=None,
         window_bytes=10,
+        read_on=False,
     )
     assert not f.decode_error
     assert f.body_window == "<p>€€"

@@ -1,0 +1,16 @@
+# '0 items' in a table cell is a value of the table, not a count of the listing.
+rule: generic.empty.no_results
+expect:
+  label: ok
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Stock
+  heading: Stock
+  body_bytes: 5000
+  text_length: 900
+  main_text_length: 700
+  text_density: 0.18
+  body_window: <tr><td>Canvas bag</td><td>88.4</td><td>0 items</td></tr>

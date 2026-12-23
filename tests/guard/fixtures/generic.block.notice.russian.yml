@@ -1,0 +1,16 @@
+# The same in Russian, status 202.
+rule: generic.block.notice
+expect:
+  label: block
+  rule_id: generic.block.notice
+features:
+  status: 202
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Доступ запрещён
+  heading: Доступ запрещён
+  main_text_length: 60
+  body_bytes: 600
+  text_length: 120
+  text_density: 0.2

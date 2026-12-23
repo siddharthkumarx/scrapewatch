@@ -25,7 +25,7 @@ needs no server or account, and sends nothing anywhere except the alerts you set
 
 - **Response guard.** Labels every response `ok`, `block`, `challenge`, `captcha`,
   `consent`, `login`, `rate_limit`, `empty`, `redirect`, `error_page` or `error`, and names the
-  vendor: 40 rules in 0.2.0 (33 in 0.1.0) for Cloudflare, Akamai, DataDome, HUMAN, Imperva,
+  vendor: 53 rules in 0.3.0 (40 in 0.2.0, 33 in 0.1.0) for Cloudflare, Akamai, DataDome, HUMAN, Imperva,
   Kasada, AWS WAF, F5, the reCAPTCHA, hCaptcha and Turnstile widgets, plus generic rules, each
   with a test fixture ([guard-rules.md](guard-rules.md)). On real sites it is strong
   where the refusal carries an error status and weak on pages that answer 2xx: see
@@ -58,7 +58,7 @@ needs no server or account, and sends nothing anywhere except the alerts you set
 ## How the guard recognises a block or captcha page
 
 From the response's status, header names, cookie names, title and short text markers,
-matched against a versioned rules file (40 rules in 0.2.0, 33 in 0.1.0) and one test fixture per rule. It
+matched against a versioned rules file (53 rules in 0.3.0, 40 in 0.2.0, 33 in 0.1.0) and one test fixture per rule. It
 never sends requests of its own to find out.
 
 ## How the cost per 1,000 usable records is worked out

@@ -1,0 +1,16 @@
+# The same in Spanish inside a site's frame.
+rule: generic.captcha.notice
+expect:
+  label: captcha
+  rule_id: generic.captcha.notice
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Tienda
+  heading: ¿Eres un robot?
+  main_text_length: 70
+  body_bytes: 90000
+  text_length: 3400
+  text_density: 0.04

@@ -62,6 +62,9 @@ KEPT_HEADERS: frozenset[str] = frozenset(
         "x-akamai-transformed",
         "x-kasada-ac",
         "x-frame-options",
+        "age",
+        "warning",
+        "x-cache-status",
     }
 )
 

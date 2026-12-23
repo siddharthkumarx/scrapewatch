@@ -1,0 +1,16 @@
+# The first heading says the store is closed to the visitor's country.
+rule: generic.block.notice
+expect:
+  label: block
+  rule_id: generic.block.notice
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Shop
+  heading: Sorry, this store is not available in your country
+  main_text_length: 150
+  body_bytes: 90000
+  text_length: 3400
+  text_density: 0.04

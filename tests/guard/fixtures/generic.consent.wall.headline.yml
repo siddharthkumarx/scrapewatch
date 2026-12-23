@@ -1,0 +1,16 @@
+# The first heading is the consent prompt, in German.
+rule: generic.consent.wall
+expect:
+  label: consent
+  rule_id: generic.consent.wall
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Shop
+  heading: Wir verwenden Cookies, um Ihnen das beste Erlebnis zu bieten
+  body_bytes: 9000
+  text_length: 2700
+  main_text_length: 900
+  text_density: 0.3

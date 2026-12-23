@@ -1,0 +1,17 @@
+# A box named for consent is all the page holds; no English words needed.
+rule: generic.consent.wall
+expect:
+  label: consent
+  rule_id: generic.consent.wall
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Shop
+  heading: Używamy plików cookie
+  body_bytes: 9000
+  text_length: 2700
+  main_text_length: 0
+  text_density: 0.3
+  consent_only: true

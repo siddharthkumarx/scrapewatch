@@ -1,0 +1,15 @@
+# The challenge script under a title in German and with status 200, from a server that does not name itself.
+rule: cloudflare.challenge
+expect:
+  label: challenge
+  vendor: cloudflare
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Einen Moment...
+  body_bytes: 6000
+  text_length: 41
+  text_density: 0.007
+  body_window: <script>(function(){window._cf_chl_opt={cvId:'3'};}());</script>

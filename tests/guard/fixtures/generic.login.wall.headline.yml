@@ -1,0 +1,17 @@
+# A German sign-in page with a password form.
+rule: generic.login.wall
+expect:
+  label: login
+  rule_id: generic.login.wall
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Anmelden | Shop
+  heading: Anmelden
+  has_form_password: true
+  body_bytes: 14000
+  text_length: 1900
+  main_text_length: 60
+  text_density: 0.13

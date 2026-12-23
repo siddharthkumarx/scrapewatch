@@ -1,0 +1,12 @@
+# Status 200 and a JSON body that reports a rate limit.
+rule: generic.rate_limit.json
+expect:
+  label: rate_limit
+  rule_id: generic.rate_limit.json
+features:
+  status: 200
+  headers:
+    content-type: application/json
+  content_type: application/json
+  body_bytes: 70
+  json_error: 429 too many requests

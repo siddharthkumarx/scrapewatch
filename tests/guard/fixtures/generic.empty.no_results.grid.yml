@@ -1,0 +1,17 @@
+# A product grid that holds no item and no sentence.
+rule: generic.empty.no_results
+expect:
+  label: empty
+  rule_id: generic.empty.no_results
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Women | Shop
+  heading: Women
+  main_text_length: 5
+  body_window: <main><h1>Women</h1><ul class="products"></ul></main>
+  body_bytes: 90000
+  text_length: 3400
+  text_density: 0.04

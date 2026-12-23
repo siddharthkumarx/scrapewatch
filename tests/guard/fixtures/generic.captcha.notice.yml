@@ -1,0 +1,16 @@
+# The title asks whether the visitor is human; no widget markup is needed.
+rule: generic.captcha.notice
+expect:
+  label: captcha
+  rule_id: generic.captcha.notice
+features:
+  status: 200
+  headers:
+    content-type: text/html; charset=utf-8
+  content_type: text/html
+  title: Robot or human?
+  heading: Robot or human?
+  main_text_length: 90
+  body_bytes: 600
+  text_length: 120
+  text_density: 0.2
