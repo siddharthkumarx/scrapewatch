@@ -577,6 +577,10 @@ def test_five_minute_example(tmp_path: Path) -> None:
     assert summary["counts"]["wire_bytes"] == run.counts.wire_bytes > 0
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / "recipes").is_dir(),
+    reason="needs recipes/ of the repository, which the sdist does not hold",
+)
 def test_httpx_books_recipe_runs_offline(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """recipes/httpx_books/scrape.py against a local stand-in books site (live: recipes/)."""
     import importlib.util

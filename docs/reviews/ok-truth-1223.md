@@ -1,8 +1,7 @@
 # ok-truth-1223: when does scrapewatch say "ok" to something that is not ok?
 
-**Continue here:** Stages B and C done (pages: guard rules 2026.12.5; files: section "Stage
-C: files, after the fixes"). Next: Stage A (the new user's findings, each with a test), then
-Stage D, EXTRA 1 to 3, the gate.
+**Continue here:** Stages A, B and C done. Next: Stage D (the audit points in
+`docs/audit-followup.md`), then EXTRA 1 to 3, the gate, the finish.
 
 Night run of 23 Dec 2026 on branch `ok-truth-1223`, from `main` at e2b34ac (0.2.0, guard
 rules 2026.12.4). No request went to any site: every page and file below is made up by the
@@ -532,7 +531,57 @@ EXTRA 2): 6.0 s (file-bad-0052, 40,000 rows read).
 
 ## Stage A: the new user
 
-(to be filled in as the fixes land)
+The wheel and the sdist were built and installed into empty environments on Python 3.11,
+3.12, 3.13 and 3.14. Every command and code block of the README, `docs/integrations.md` and
+`recipes/` was run as written; where a block reads a public site, it read a stand-in on
+127.0.0.1 with the same pages, because this run makes no request to any site. Not run: the
+install from git over the network, `playwright install chromium`, and anything on a real
+Windows machine (Windows is "on paper": the code was read for it, and the fixes are tested
+by making Linux behave the same way).
+
+What worked as written: both installs on all four versions, `twine check --strict`, the
+README's check and promote flow with its exit codes, all four recipes, every `--help`.
+
+What failed or surprised, and what was done. Each fix has a test in
+`tests/cli/test_new_user.py` unless another file is named.
+
+| # | What a new user met | Done |
+|---|---|---|
+| 1 | **A held run ended with exit code 1 ("warn") on a console that is not UTF-8.** The summary holds `·` and `…` and quotes values; on cp437, cp1252 or `LANG=C` printing it raised after the verdict was reached, and Python's exit code 1 went to the pipeline. A hold that reads as a warn publishes with `--promote-to` already done, but a cron job that tests `$? -ge 2` goes on. | Fixed: the console prints what it cannot encode as escapes; the exit code is the verdict's. |
+| 2 | Any other fault inside scrapewatch ended with exit 1 too. | Fixed: exit 3 and one `error:` line. |
+| 3 | The quick-start rules published a file in which every price was "N/A" (a warning). | Fixed in Stage C (a required field of the wrong type makes the record unusable: hold). |
+| 4 | `guard classify` on a saved response: a byte order mark before `HTTP/` turned a saved 403 into "status 200, ok"; with `curl -i -L` the first header block was read, not the last; the status it judged was never printed. | Fixed; the last line is now `status: 403 (from the file)`, `(from --status)` or `(assumed: ...)`. |
+| 5 | Runs 1 to 3 printed "All checks passed" though nothing was compared with history. | Fixed: "Not compared with earlier runs. No baseline yet: 0 of 3 passing runs." stands under it. README says it too. |
+| 6 | `findings: hold 0 · warn 0 · info 0` stood above a batch finding that held the run. | Fixed: the line counts what the verdict counts. |
+| 7 | **`keep_values: 0` "keeps no record values at all" (README) was not true**: history kept each text field's twenty most common values, and batch findings quoted values. | Fixed in code, not in the sentence: hashes are stored, the comparison works on them, findings name no value. |
+| 8 | "fixes: price 60" beside a published file that still held `£10.99`. | The line says "(cleaned for the check; the file is not changed)"; README says the file is published as written. |
+| 9 | The Scrapy recipe said a short page "is held rather than shipped"; Scrapy had written the file and exited 0. | README of the recipe corrected, with the way to gate the file. Code unchanged. |
+| 10 | `check` sends no alert, the README read as if it did. | README and docs say so. Not built: see Decisions. |
+| 11 | An honest 404 is `ok`; only `docs/guard-rules.md` said so. | README FAQ "What does `ok` not tell me?". |
+| 12 | With Playwright, an app shell that scripts fill in is `empty`, so a run on such a site is held ("Blocked share 100%"). The same on `main` and in 0.2.0. | Written into the README and `docs/integrations.md` with what to set. Not changed: see Decisions. |
+| 13 | `docs/integrations.md` blocks had no imports and no `w`; the async names were missing. | One paragraph and three sentences added. |
+| 14 | Quick start: `parse` undefined, the block needs the `[httpx]` extra, cost is 0 until prices are set, `init` was not mentioned. | Sentences added. |
+| 15 | `init --dir sub` told the user to validate `rules.yml` (the wrong path); `check` ignored `rules:` in `scrapewatch.yml`. | Fixed both. |
+| 16 | `python -m scrapewatch` did not exist; bare `scrapewatch` exited 3; nine options had no help text. | Fixed. |
+| 17 | A semicolon CSV, a `.tsv`, UTF-16 text. | Fixed in Stage C. One JSON object over several lines now gets a message that says what is read. |
+| 18 | The sdist shipped tests of `docs/`, `recipes/` and `scripts/`, which it does not hold: 2 files failed to import and 17 tests failed. | Those seven files are left out of the sdist and three single tests skip themselves; the shipped tests pass from an unpacked sdist (run by hand; `tests/test_packaging.py` checks the file list). |
+| 19 | `--report` and `--json` together write two summaries. | By design; the option's help says so now. |
+
+Windows, on paper:
+
+| What | Done |
+|---|---|
+| A console in cp437 or cp1252 | Row 1. `history show` writes ASCII-only JSON when the output is not UTF-8, so `> run.json` gives valid JSON. |
+| Rules, settings or JSON Schema saved as "ANSI" or UTF-16 | Was a traceback; now "is not UTF-8 text (save it as UTF-8)", exit 3. |
+| No time zone data (`assume_tz: Europe/Berlin` without the `tzdata` package) | Every date was flagged one by one with no reason. Now the rules file is refused with a sentence that names `pip install tzdata`. tzdata was not made a dependency (decision D7 keeps the core at four packages). |
+| The live file is open in another program when the gate replaces it | The replace is tried again for about two seconds on Windows. If the file stays in use the command ends with exit 3, the old file stays live, and the next run finishes the promotion (tested with a stand-in for the error). |
+| A Parquet file kept open after reading | Closed now. |
+| A run named `con`, `nul`, `com1` | The report directory gets `_` before the name. |
+| A run id used as a directory name | A run id with `/`, `\`, `:` or `..` is refused by the gate. |
+| Line endings, the commit hook | `.gitattributes` keeps LF in every checkout; the hook falls back to `python` when there is no `python3`. |
+| `echo $?`, `./run.sh` | README names `%ERRORLEVEL%` and `$LASTEXITCODE`, and Git Bash or WSL for the recipes. |
+| Colours | The command line prints none. |
+| Not done | Windows is not in CI; the README now says "tested on Linux only so far". `pyproject.toml` still says "OS Independent". cp437 mojibake in data is not recognised by `batch.encoding` (cp1252 and Latin-1 are). |
 
 ## Stage D: the audit of 11 December
 

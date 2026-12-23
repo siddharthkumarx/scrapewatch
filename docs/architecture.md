@@ -1292,7 +1292,8 @@ batches of 200 entries or every 2 seconds, and on `close()`.
 segments, so `/catalogue/page-2.html` and `/catalogue/page-3.html` share a size baseline.
 
 `hist_json` holds 10 quantile-bin edges and counts for numeric fields; `top_values_json` the
-20 most common values with counts for strings. These are what batch checks read, so the
+20 most common values with counts for strings (hashes of them under `keep_values: 0`,
+section 16). These are what batch checks read, so the
 store never needs the raw records.
 
 ### 12.3 Baselines
@@ -1389,8 +1390,8 @@ and returned by `scrapewatch history show`.
 
 | Command | Purpose | Exit |
 |---|---|---|
-| `scrapewatch check PATH --rules rules.yml [--history DIR] [--name N] [--report F] [--json F] [--promote-to LIVE [--hold-on-warn]] [--format csv|jsonl|parquet]` | check a file; optional publish gate (stage a copy of PATH, promote on the verdict) | 0 pass, 1 warn, 2 hold, 3 error |
-| `scrapewatch guard classify FILE [--status N] [--url U] [--final-url U]` | classify a saved response (a body, or a raw HTTP response such as `curl -i` output) | 0; prints label, vendor, rule, signals |
+| `scrapewatch check PATH [--rules rules.yml] [--history DIR] [--name N] [--report F] [--json F] [--promote-to LIVE [--hold-on-warn]] [--format csv|jsonl|parquet]` | check a file; optional publish gate (stage a copy of PATH, promote on the verdict) | 0 pass, 1 warn, 2 hold, 3 error |
+| `scrapewatch guard classify FILE [--status N] [--url U] [--final-url U]` | classify a saved response (a body, or a raw HTTP response such as `curl -i` output; of several header blocks the last one counts, a byte order mark before `HTTP/` is skipped) | 0; prints label, vendor, rule, signals, and the status it judged with where that came from (the file, `--status`, or assumed 200) |
 | `scrapewatch guard features FILE [--status N] [--url U] [--final-url U]` | print a fixture skeleton with fixture-safe features (YAML) | 0 |
 | `scrapewatch rules test [FIXTURES] [--rules FILE]` | run every guard fixture (default `tests/guard/fixtures`) against the bundled rules or FILE; a rule without a fixture fails | 0 ok, 1 failures |
 | `scrapewatch rules validate FILE` | validate a guard or data rules file | 0 ok, 1 invalid |
@@ -1400,6 +1401,7 @@ and returned by `scrapewatch history show`.
 | `scrapewatch alert test [--channel C]` | send a test alert | 0 ok, 1 delivery failed |
 | `scrapewatch init [--dir D] [--force]` | write starter rules.yml and scrapewatch.yml (never overwrites without `--force`) | 0 |
 | `scrapewatch --version` | | 0 |
+| `scrapewatch` (no command), `python -m scrapewatch ...` | print the help; the same command line through `python -m` | 0 |
 
 Exit 3 means the tool itself failed (bad arguments, unreadable file, rules error, no
 history, unknown run id); CI should treat it like hold. Commands that take a RUN_ID accept a
@@ -1408,6 +1410,16 @@ unique prefix of at least 4 characters. `rules validate` tells guard rules (a to
 `--promote-to`, actions of a gate recovery are added to the Run as `gate.recovered` (info)
 findings, and a live file that no longer matches the last-good pointer prints a warning. `check` prints a one-screen text summary (verdict, reasons, counts, cost)
 and the report path.
+
+Added in 0.3.0: without `--rules`, `check` takes the file named under `rules:` in
+`scrapewatch.yml` (exit 3 when neither names one). A run that had no baseline prints "Not
+compared with earlier runs" and the reason under its verdict. The `findings:` line counts
+record findings and the run's own (`verdict.counts`); the `fixes:` line says that the file is
+not changed. The console streams are set to print what they cannot encode as escapes
+(`errors="backslashreplace"`), so a summary never fails on a cp437, cp1252 or ASCII console,
+and `history show` writes ASCII-only JSON when the output is not UTF-8. An exception that no
+command handles prints its traceback and one `error:` line and exits 3: Python's own exit
+code 1 would read as "warn". `check` sends no alert; alerts belong to `watch()` runs.
 
 ### 13.4 Alerts
 
@@ -1516,10 +1528,16 @@ records `overhead_ms_p50` so a user can see the monitor's cost in their own repo
   URL in memory only.
 - Bodies: never stored; the guard keeps the body window in memory for the duration of one
   `record_response` call. `store_events: false` keeps only summaries and field stats.
-- Records: `data` is stored only as field statistics and value hashes, not as values,
-  except for the three values per finding shown in the report (configurable `keep_values: 0`).
-  Users scraping personal data should set `keep_values: 0`; the project's own recipes and
-  fixtures contain none.
+- Records: `data` is stored only as field statistics and value hashes, not as values, with
+  two exceptions: the three values per finding shown in the report, and the twenty most
+  common text values of each field among the field statistics (`top_values_json`), which the
+  categorical check compares. `keep_values: 0` removes both: findings carry counts only,
+  batch findings name no value, and a hash (`sha256:` and 16 hex digits) stands in place of
+  each common value, which is all the comparison needs. A baseline that holds runs from
+  before and after the switch is compared both ways. Numbers stay as quantiles and bin
+  edges, so the smallest and largest value of a numeric field are kept. Users scraping
+  personal data should set `keep_values: 0`; the project's own recipes and fixtures
+  contain none.
 - Fixtures: features only, markers ≤ 200 characters, enforced by test.
 - Dependencies: pip-audit in the full workflow; no `eval`, no `pickle`, YAML via
   `yaml.safe_load` only; JSON Schema `$ref` resolution is local-only (no remote refs).

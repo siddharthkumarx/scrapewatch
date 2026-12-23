@@ -163,6 +163,8 @@ def _read_file(path: Path) -> dict[str, Any]:
         text = path.read_text(encoding="utf-8")
     except OSError as exc:
         raise ConfigError(f"cannot read config file {path}: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise ConfigError(f"config file {path} is not UTF-8 text (save it as UTF-8)") from exc
     try:
         raw = _yaml.safe_load(text)
     except yaml.YAMLError as exc:

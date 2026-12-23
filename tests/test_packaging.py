@@ -81,6 +81,12 @@ def test_sdist_builds_the_same_wheel_inputs(dist: Path) -> None:
         "README.md"
     ]
     assert not any(n.startswith("tests/battle_suite") or "battle" in n for n in names)
+    # Tests of docs/, recipes/, scripts/ and the build cannot pass without the repository.
+    for f in ("commit_policy", "packaging", "public_words", "recipes", "release_check"):
+        assert f"tests/test_{f}.py" not in names, f
+    assert not any(n.startswith(("docs/", "recipes/", "scripts/")) for n in names)
+    assert "tests/factory/pages.py" in names
+    assert "tests/cli/test_new_user.py" in names
     assert not any(n.endswith(".gitkeep") for n in names)
     with zipfile.ZipFile(_wheel(dist)) as zf:
         assert not any(n.endswith(".gitkeep") for n in zf.namelist())

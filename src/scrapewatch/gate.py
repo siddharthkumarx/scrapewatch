@@ -103,6 +103,35 @@ def _pid_alive(pid: int) -> bool:
     return True
 
 
+# Windows refuses to replace a file while another program has it open (a viewer, a virus
+# scanner, an indexer); such a hold often lasts a moment. Elsewhere the first answer stands.
+_REPLACE_TRIES = 5 if os.name == "nt" else 1
+_REPLACE_WAIT = 0.2
+
+
+def _replace(source: Path, target: Path) -> None:
+    """``os.replace``, tried again for a moment where an open file can be in the way.
+
+    When the target stays in use the error is raised: the journal and the staged file stay,
+    the live file is the old one, and the next run recovers.
+    """
+    for attempt in range(1, _REPLACE_TRIES + 1):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError:
+            if attempt == _REPLACE_TRIES:
+                raise
+            time.sleep(_REPLACE_WAIT * attempt)
+
+
+def _run_dir_name(run_id: str) -> str:
+    """A run id as the name of one directory: never a path out of the state directory."""
+    if not run_id or run_id in (".", "..") or any(ch in run_id for ch in "/\\:\0"):
+        raise GateError(f"run id {run_id!r} cannot name a directory (no /, \\, : or ..)")
+    return run_id
+
+
 def _same_filesystem(a: Path, b: Path) -> bool:
     return os.stat(a).st_dev == os.stat(b).st_dev
 
@@ -146,10 +175,10 @@ class PublishGate:
 
     def staging_path(self, run_id: str) -> Path:
         """Where a run writes its output."""
-        return self.state_dir / "staging" / run_id / self.output.name
+        return self.state_dir / "staging" / _run_dir_name(run_id) / self.output.name
 
     def _run_path(self, kind: str, run_id: str) -> Path:
-        return self.state_dir / kind / run_id / self.output.name
+        return self.state_dir / kind / _run_dir_name(run_id) / self.output.name
 
     # --- lock -----------------------------------------------------------------------------
     def acquire(self) -> None:
@@ -278,7 +307,7 @@ class PublishGate:
             shutil.copy2(staging, good)
             _fsync_file(good)
             _write_durable(self.journal_path, json.dumps({**journal, "step": "replace"}).encode())
-            os.replace(staging, self.output)
+            _replace(staging, self.output)
             _fsync_dir(self.output.parent)
             self._write_pointer(run_id, digest, size, verdict.status)
             self.journal_path.unlink()
@@ -306,7 +335,7 @@ class PublishGate:
         """Move the staging file to ``held/<run_id>/`` and leave the live output untouched."""
         try:
             staging_dir = self.staging_path(run_id).parent
-            held_dir = self.state_dir / "held" / run_id
+            held_dir = self.state_dir / "held" / _run_dir_name(run_id)
             held_dir.parent.mkdir(parents=True, exist_ok=True)
             if staging_dir.is_dir():
                 if held_dir.exists():
@@ -424,7 +453,7 @@ class DirectoryPublishGate(PublishGate):
 
     def staging_path(self, run_id: str) -> Path:
         """The staging directory a run writes its files into."""
-        return self.state_dir / "staging" / run_id / self.output.name
+        return self.state_dir / "staging" / _run_dir_name(run_id) / self.output.name
 
     @contextmanager
     def stage(self, run_id: str) -> Iterator[Path]:
@@ -474,9 +503,9 @@ class DirectoryPublishGate(PublishGate):
                 shutil.rmtree(self.prev_path)
             self.prev_path.parent.mkdir(parents=True, exist_ok=True)
             if self.output.exists():
-                os.replace(self.output, self.prev_path)
+                _replace(self.output, self.prev_path)
             step("move_staging_to_live")
-            os.replace(staging, self.output)
+            _replace(staging, self.output)
             _fsync_dir(self.output.parent)
             step("pointer")
             self._write_pointer(run_id, digest, size, verdict.status)

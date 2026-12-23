@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 from typing import Any, Literal
+from zoneinfo import ZoneInfo
 
 import yaml
 from jsonschema import Draft202012Validator
@@ -203,6 +204,8 @@ def load_data_rules(path: Path | str) -> DataRules:
         raw = _yaml.safe_load(path.read_text(encoding="utf-8"))
     except OSError as exc:
         raise RulesError(f"cannot read rules file {path}: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise RulesError(f"rules file {path} is not UTF-8 text (save it as UTF-8)") from exc
     except yaml.YAMLError as exc:
         raise RulesError(f"rules file {path} is not valid YAML: {exc}") from exc
     if raw is None:
@@ -229,6 +232,8 @@ def _read_schema(path: Path) -> dict[str, Any]:
         text = path.read_text(encoding="utf-8")
     except OSError as exc:
         raise RulesError(f"cannot read JSON Schema {path}: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise RulesError(f"JSON Schema {path} is not UTF-8 text (save it as UTF-8)") from exc
     try:
         data = json.loads(text) if path.suffix == ".json" else _yaml.safe_load(text)
     except (ValueError, yaml.YAMLError) as exc:
@@ -265,6 +270,17 @@ def validate_data_rules(rules: DataRules, *, where: str = "rules") -> None:
                 f"{where}: field {name}: max_days_ahead and max_age_days need "
                 "type: date or type: datetime"
             )
+        zone = field.clean_options.get("assume_tz")
+        if zone is not None and str(zone).upper() not in ("Z", "UTC", "GMT", "UT"):
+            try:
+                ZoneInfo(str(zone))
+            except (KeyError, ValueError, OSError) as exc:
+                # Windows has no time zone data of its own: without the tzdata package
+                # every date would be flagged, and nothing would say why.
+                raise RulesError(
+                    f"{where}: field {name}: assume_tz {zone!r} is not a time zone this "
+                    "Python knows (check the name; on Windows: pip install tzdata)"
+                ) from exc
     seen: set[str] = set()
     for rule in rules.cross:
         if rule.id in seen:

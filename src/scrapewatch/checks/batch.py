@@ -15,7 +15,13 @@ from typing import Any
 from scrapewatch.checks.rules import DataRules
 from scrapewatch.clean.text import looks_mis_decoded
 from scrapewatch.history.baselines import Baseline
-from scrapewatch.history.stats import TOP_VALUES, StatsAccumulator, value_hash
+from scrapewatch.history.stats import (
+    TOP_VALUES,
+    VALUE_MARK,
+    StatsAccumulator,
+    value_hash,
+    value_mark,
+)
 from scrapewatch.models import (
     Finding,
     FindingEvidence,
@@ -205,6 +211,7 @@ def batch_findings(
     b = rules.batch
     n = batch.records
     results = batch.stats.result()
+    hide = rules.keep_values == 0  # no record value in a message or among the findings
 
     # Checks that need no history.
     if b.row_count.min_rows is not None and n < b.row_count.min_rows:
@@ -266,13 +273,14 @@ def batch_findings(
             share = sum(bad.values()) / sum(strings.values()) * 100 if bad else 0.0
             if share > b.encoding_warn_pct:
                 worst = sorted(bad, key=lambda v: (-bad[v], v))[:3]
+                such = "" if hide else f" (e.g. {', '.join(repr(shown_value(v)) for v in worst)})"
                 add(
                     "batch.encoding",
                     Severity.WARN,
                     f"{_pct(share)} of {name} values look like text read in the wrong "
-                    f"encoding (e.g. {', '.join(repr(shown_value(v)) for v in worst)}).",
+                    f"encoding{such}.",
                     field=name,
-                    observed=[shown_value(v) for v in worst],
+                    observed=len(bad) if hide else [shown_value(v) for v in worst],
                     expected={"encoding_warn_pct": b.encoding_warn_pct},
                 )
 
@@ -380,13 +388,13 @@ def batch_findings(
             if only is None:
                 numbers_now = batch.stats.numbers(name)
                 only = numbers_now[0] if numbers_now else None
+            same = "the same" if hide else f"the same ({shown_value(only)!r})"
             add(
                 "batch.constant",
                 b.constant.severity,
-                f"Every {name} value is the same ({shown_value(only)!r}); earlier runs had "
-                f"{had:g} different values.",
+                f"Every {name} value is {same}; earlier runs had {had:g} different values.",
                 field=name,
-                observed=shown_value(only),
+                observed=1 if hide else shown_value(only),
                 expected={"baseline_distinct": had, "min_distinct": b.constant.min_distinct},
             )
         numbers = batch.stats.numbers(name)
@@ -419,17 +427,22 @@ def batch_findings(
             and not base.get("new_every_run")  # a scrape date is new on every run
         ):
             total = sum(strings.values())
-            new = sum(c for v, c in strings.items() if v not in set(known))
+            seen = set(known)
+            # Runs under ``keep_values: 0`` stored a hash in place of each value.
+            hashed = any(isinstance(v, str) and v.startswith(VALUE_MARK) for v in known)
+            unseen = sorted(
+                v for v in strings if v not in seen and not (hashed and value_mark(v) in seen)
+            )
+            new = sum(strings[v] for v in unseen)
             share = new / total * 100
             if share > b.distribution.new_values_warn_pct:
-                unseen = sorted(v for v in strings if v not in set(known))[:5]
+                such = "" if hide else f" (e.g. {', '.join(map(repr, unseen[:5]))})"
                 add(
                     "batch.distribution.categorical",
                     Severity.WARN,
-                    f"{_pct(share)} of {name} values were never seen before "
-                    f"(e.g. {', '.join(map(repr, unseen))}).",
+                    f"{_pct(share)} of {name} values were never seen before{such}.",
                     field=name,
-                    observed=unseen,
+                    observed=len(unseen) if hide else unseen[:5],
                     expected={"new_values_warn_pct": b.distribution.new_values_warn_pct},
                 )
 

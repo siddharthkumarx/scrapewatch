@@ -1,4 +1,6 @@
 #!/bin/sh
 # scrapewatch commit-msg hook. Enable once per clone:  git config core.hooksPath .githooks
 # Policy lives in scripts/commit_policy.py (also run by CI on every pushed commit).
-exec python3 "$(git rev-parse --show-toplevel)/scripts/commit_policy.py" "$1"
+# Windows installs Python as "python" or "py", not "python3".
+if command -v python3 >/dev/null 2>&1; then py=python3; else py=python; fi
+exec "$py" "$(git rev-parse --show-toplevel)/scripts/commit_policy.py" "$1"

@@ -601,7 +601,11 @@ class Watch:
     def _finish_store(self) -> None:
         if self.store is None:
             return
-        self._store_call("write_field_stats", self.run.run_id, self._batch.stats.result())
+        self._store_call(
+            "write_field_stats",
+            self.run.run_id,
+            self._batch.stats.result(hide_values=self._batch.evidence.keep_values == 0),
+        )
         self._store_call("write_value_hashes", self.run.run_id, self._batch.value_hashes)
         self._store_call("write_findings", self.run.findings)
         self._store_call("finish_run", self.run)

@@ -13,6 +13,10 @@ pip install "scrapewatch[scrapy]"
 
 The countries go to `output/countries.jsonl`, the report and JSON summary to
 `output/countries/`, history to `.scrapewatch/`. `rules.yml` sets `min_rows: 200`, so a
-page that suddenly lists far fewer countries is held rather than shipped.
+page that suddenly lists far fewer countries gets the verdict `hold`. Scrapy has written
+`output/countries.jsonl` by then and exits 0 all the same: the verdict is in the report, in
+the JSON summary and in Scrapy's stats (`scrapewatch/verdict`). To keep a held file away
+from whatever reads it, run `scrapewatch check output/countries.jsonl --rules rules.yml
+--promote-to live/countries.jsonl` after the crawl and read the live file.
 
 Files: `spider.py` (settings in `custom_settings`), `rules.yml`, `scrapewatch.yml`, `run.sh`.

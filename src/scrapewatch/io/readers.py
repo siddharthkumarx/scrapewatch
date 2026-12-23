@@ -109,6 +109,11 @@ def _read_jsonl(path: Path) -> Iterator[dict[str, Any]]:
             try:
                 item = json.loads(line)
             except json.JSONDecodeError as exc:
+                if n == 1 and line.strip() == "{":
+                    raise ReadError(
+                        f"{path}: one JSON object written over several lines. scrapewatch "
+                        "reads JSON Lines (one object per line) or one JSON array of objects."
+                    ) from exc
                 raise ReadError(f"{path}:{n}: not valid JSON: {exc.msg}") from exc
             if not isinstance(item, dict):
                 raise ReadError(f"{path}:{n}: a line must hold one JSON object")
@@ -131,8 +136,13 @@ def _read_parquet(path: Path) -> Iterator[dict[str, Any]]:
         ) from exc
     try:
         parquet = pq.ParquetFile(path)
-        for batch in parquet.iter_batches(batch_size=_PARQUET_BATCH):
-            yield from batch.to_pylist()
+        try:
+            for batch in parquet.iter_batches(batch_size=_PARQUET_BATCH):
+                yield from batch.to_pylist()
+        finally:
+            close = getattr(parquet, "close", None)  # pyarrow 10 and later
+            if close is not None:
+                close()  # an open handle keeps Windows from replacing the file
     except (OSError, ValueError) as exc:  # pyarrow raises ArrowInvalid (a ValueError) and OSError
         raise ReadError(f"{path}: cannot read Parquet: {exc}") from exc
 

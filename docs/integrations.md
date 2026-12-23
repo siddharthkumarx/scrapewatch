@@ -4,6 +4,12 @@ One line wires scrapewatch into each client; nothing else in your scraper change
 integration measures the compressed bytes on the wire and never breaks a request: if
 monitoring fails, it counts the error and the scraper carries on.
 
+The blocks below show that one line and leave out the rest: each needs the client's own
+import (`import httpx` and so on), the matching extra (`pip install "scrapewatch[httpx]"`),
+and `w`, the run from `with scrapewatch.watch("books", rules="rules.yml") as w:`. A
+complete script for each client is in the [recipes](../recipes/). The `proxy` label is a
+name from the `cost.proxies` table of `scrapewatch.yml` and is used for the cost only.
+
 ## httpx (sync or async)
 
 ```python
@@ -11,6 +17,8 @@ from scrapewatch.integrations import httpx as sw_httpx
 
 client = httpx.Client(event_hooks=sw_httpx.hooks(w, proxy="datacenter"))
 ```
+
+For `httpx.AsyncClient` the hooks are `sw_httpx.async_hooks(w, proxy="datacenter")`.
 
 ## requests
 
@@ -31,6 +39,16 @@ context = browser.new_context()
 sw_pw.attach(context, w)
 install_route_blocker(context, w)  # skips images, fonts, media and trackers; counts the bytes saved
 ```
+
+With Playwright's async API, await `sw_pw.attach_async(context, w)` and
+`install_route_blocker_async(context, w)` (from `scrapewatch.waste`) in their place.
+
+The guard reads each document as the server sent it, before any script runs. A page that
+only scripts fill in (an app shell with next to no text) is therefore labelled `empty`,
+though the browser goes on to draw it. If your pages are of that kind, judge the run by its
+records (`min_rows`, the row-count check) and raise `verdict.blocked_share_hold_pct` in
+`rules.yml`, or turn the guard off for that scraper (`guard: {enabled: false}` in
+`scrapewatch.yml`).
 
 ## Scrapy (`settings.py`)
 
@@ -55,7 +73,10 @@ sw_crawlee.attach(crawler, w)
 
 ## Any language
 
-Write CSV, JSONL or Parquet and run `scrapewatch check`.
+Write CSV, JSONL or Parquet and run `scrapewatch check`. CSV may be separated by commas,
+semicolons, tabs (`.tsv` too) or `|`; JSON is one object per line, or one array of objects;
+every file is read as UTF-8. Parquet needs `pip install "scrapewatch[parquet]"`. `check`
+sends no alert: it answers with its exit code (0 pass, 1 warn, 2 hold, 3 error).
 
 ## Recipes
 

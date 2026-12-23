@@ -221,6 +221,10 @@ def test_notice_banner() -> None:
     assert "notice" not in render_html(run).split("<main>")[1]
 
 
+@pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[2] / "scripts").is_dir(),
+    reason="needs scripts/ of the repository, which the sdist does not hold",
+)
 def test_fixture_report_helper_renders_with_its_banner(tmp_path: Path) -> None:
     """scripts/report_sample.py is a test helper: its page says it holds fixture numbers."""
     import importlib.util

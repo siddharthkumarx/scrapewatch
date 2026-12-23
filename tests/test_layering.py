@@ -31,6 +31,7 @@ LAYERS: dict[str, int] = {
     "integrations": 4,
     "waste": 4,
     "cli": 4,
+    "__main__": 4,  # python -m scrapewatch: nothing but a call of the CLI
 }
 # L0 may import only these third-party packages (PyYAML for config loading).
 L0_THIRD_PARTY = {"pydantic", "yaml"}

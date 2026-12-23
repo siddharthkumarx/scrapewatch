@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import shutil
 import sys
 import tempfile
+import traceback
 from datetime import UTC
 from pathlib import Path
 from typing import Any, NoReturn
@@ -27,19 +29,45 @@ EXIT_BY_VERDICT = {
 }
 
 
+def _safe_console() -> None:
+    """A console that cannot show a character prints it escaped and goes on.
+
+    The summary holds a middle dot and an ellipsis, and a finding may quote any text. On a
+    console in another encoding (cp437, ASCII under ``LANG=C``) printing them raised, after
+    the verdict was reached, and the command ended with Python's exit code 1: "warn".
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        with contextlib.suppress(ValueError, OSError):  # closed, or not to be changed
+            reconfigure(errors="backslashreplace")
+
+
 class _Group(click.Group):
     """A group whose usage errors exit 3, not click's 2 (2 means hold here)."""
 
     def main(self, *args: Any, **kwargs: Any) -> Any:
-        """Run the command; map click's own errors to exit 3."""
+        """Run the command; map click's own errors, and any fault, to exit 3."""
         kwargs["standalone_mode"] = False
+        _safe_console()
         try:
             code = super().main(*args, **kwargs)
         except click.ClickException as exc:
             exc.show()
-            sys.exit(EXIT_ERROR)
+            # A group named without a command prints its help: that is no error.
+            no_args = getattr(click.exceptions, "NoArgsIsHelpError", None)
+            sys.exit(EXIT_PASS if no_args is not None and isinstance(exc, no_args) else EXIT_ERROR)
         except click.Abort:
             click.echo("Aborted.", err=True)
+            sys.exit(EXIT_ERROR)
+        except Exception as exc:
+            # Python would exit 1, which means "warn" here. A fault is an error: exit 3.
+            traceback.print_exc()
+            click.echo(
+                f"error: {type(exc).__name__}: {exc} (a fault in scrapewatch; please report it)",
+                err=True,
+            )
             sys.exit(EXIT_ERROR)
         sys.exit(code if isinstance(code, int) else EXIT_PASS)
 
@@ -117,29 +145,66 @@ def _write_report(
     return [f"report: {path}", f"summary: {summary}"]
 
 
-@click.group(cls=_Group, context_settings={"help_option_names": ["-h", "--help"]})
+@click.group(
+    cls=_Group,
+    invoke_without_command=True,
+    context_settings={"help_option_names": ["-h", "--help"]},
+)
 @click.version_option(__version__, prog_name="scrapewatch")
-def main() -> None:
+@click.pass_context
+def main(ctx: click.Context) -> None:
     """Health and cost monitor for any web scraper."""
+    if ctx.invoked_subcommand is None:
+        click.echo(ctx.get_help())
 
 
 @main.command()
 @click.argument("path", type=click.Path(exists=True, dir_okay=False))
-@click.option("--rules", "rules_path", required=True, type=click.Path(exists=True, dir_okay=False))
-@click.option("--history", "history_path", default=None, type=click.Path(file_okay=False))
+@click.option(
+    "--rules",
+    "rules_path",
+    default=None,
+    type=click.Path(exists=True, dir_okay=False),
+    help="Data rules file (default: `rules:` in ./scrapewatch.yml).",
+)
+@click.option(
+    "--history",
+    "history_path",
+    default=None,
+    type=click.Path(file_okay=False),
+    help="History directory (default: .scrapewatch).",
+)
 @click.option("--name", default=None, help="Run name used for baselines (default: rules name).")
-@click.option("--report", "report_path", default=None, type=click.Path(dir_okay=False))
-@click.option("--json", "json_path", default=None, type=click.Path(dir_okay=False))
+@click.option(
+    "--report",
+    "report_path",
+    default=None,
+    type=click.Path(dir_okay=False),
+    help="Write the HTML report here, and its summary beside it.",
+)
+@click.option(
+    "--json",
+    "json_path",
+    default=None,
+    type=click.Path(dir_okay=False),
+    help="Write the run summary (JSON) here.",
+)
 @click.option(
     "--promote-to", default=None, type=click.Path(dir_okay=False), help="Publish-gate live path."
 )
-@click.option("--format", "fmt", default=None, type=click.Choice(["csv", "jsonl", "parquet"]))
+@click.option(
+    "--format",
+    "fmt",
+    default=None,
+    type=click.Choice(["csv", "jsonl", "parquet"]),
+    help="File format (default: from the extension).",
+)
 @click.option(
     "--hold-on-warn", is_flag=True, help="With --promote-to: promote only on pass, not on warn."
 )
 def check(
     path: str,
-    rules_path: str,
+    rules_path: str | None,
     history_path: str | None,
     name: str | None,
     report_path: str | None,
@@ -152,6 +217,13 @@ def check(
     from scrapewatch.checks.engine import check as run_check
 
     try:
+        if rules_path is None:
+            from scrapewatch.config import load_settings
+
+            configured = load_settings().rules
+            if configured is None:
+                _fail("no rules: pass --rules FILE, or name one under `rules:` in scrapewatch.yml")
+            rules_path = str(configured)
         with tempfile.TemporaryDirectory(prefix="scrapewatch-check-") as snap_dir:
             checked = Path(path)
             if promote_to is not None:
@@ -181,27 +253,39 @@ def check(
     return EXIT_BY_VERDICT[run.verdict.status]
 
 
-def _saved_response(path: str, status: int | None) -> tuple[int, dict[str, str], bytes]:
-    """A saved body, or a raw HTTP response (``curl -i`` output): (status, headers, body)."""
+def _saved_response(path: str, status: int | None) -> tuple[int, dict[str, str], bytes, str]:
+    """A saved body, or a raw HTTP response (``curl -i`` output).
+
+    Returns the status, the headers, the body and where the status came from. ``curl -i -L``
+    writes one block of headers per answer on the way (a redirect, ``100 Continue``): the
+    last block belongs to the body. A byte order mark an editor put before ``HTTP/`` is
+    skipped, so a saved 403 is not read as a page with status 200.
+    """
     raw = Path(path).read_bytes()
     headers: dict[str, str] = {}
-    code = 200
+    code, source = 200, "assumed: the file holds no status line; pass --status"
+    if raw.startswith(b"\xef\xbb\xbfHTTP/"):
+        raw = raw[3:]
     if raw.startswith(b"HTTP/"):
-        head, sep, body = raw.partition(b"\r\n\r\n")
-        if not sep:
-            head, _, body = raw.partition(b"\n\n")
-        lines = head.decode("latin-1").splitlines()
-        parts = lines[0].split()
-        if len(parts) > 1 and parts[1].isdigit():
-            code = int(parts[1])
-        for line in lines[1:]:
-            name, colon, value = line.partition(":")
-            if colon:
-                headers[name.strip().lower()] = value.strip()
-        raw = body
+        while raw.startswith(b"HTTP/"):
+            head, sep, body = raw.partition(b"\r\n\r\n")
+            if not sep:
+                head, _, body = raw.partition(b"\n\n")
+            lines = head.decode("latin-1").splitlines()
+            parts = lines[0].split()
+            if len(parts) > 1 and parts[1].isdigit():
+                code, source = int(parts[1]), "from the file"
+            headers = {}
+            for line in lines[1:]:
+                name, colon, value = line.partition(":")
+                if colon:
+                    headers[name.strip().lower()] = value.strip()
+            raw = body
     elif Path(path).suffix.lower() in (".html", ".htm"):
         headers["content-type"] = "text/html"
-    return (status if status is not None else code), headers, raw
+    if status is not None:
+        code, source = status, "from --status"
+    return code, headers, raw, source
 
 
 def _store(history_path: str | None) -> Any:
@@ -231,16 +315,22 @@ def guard() -> None:
 @click.option(
     "--status", type=int, default=None, help="Status code (default: from the file or 200)."
 )
-@click.option("--url", default=None)
+@click.option("--url", default=None, help="The URL that was asked for.")
 @click.option("--final-url", default=None, help="URL after redirects, when it differs.")
 def guard_classify(path: str, status: int | None, url: str | None, final_url: str | None) -> None:
-    """Classify a saved HTML/HTTP response file."""
+    """Classify a saved HTML/HTTP response file.
+
+    PATH is a saved body, or the output of `curl -i`, whose status line and headers are read.
+    A file without a status line is judged as status 200: a saved refusal page needs
+    --status 403 (or whatever the server sent) to be judged as what it was.
+    """
     from scrapewatch.cli._output import guard_result
     from scrapewatch.guard.classify import classify
 
-    code, headers, body = _saved_response(path, status)
+    code, headers, body, source = _saved_response(path, status)
     result = classify(status=code, headers=headers, body=body, url=url, final_url=final_url)
     click.echo(guard_result(result))
+    click.echo(f"status: {code} ({source})")
 
 
 @guard.command("features")
@@ -248,7 +338,7 @@ def guard_classify(path: str, status: int | None, url: str | None, final_url: st
 @click.option(
     "--status", type=int, default=None, help="Status code (default: from the file or 200)."
 )
-@click.option("--url", default=None)
+@click.option("--url", default=None, help="The URL that was asked for.")
 @click.option("--final-url", default=None, help="URL after redirects, when it differs.")
 def guard_features(path: str, status: int | None, url: str | None, final_url: str | None) -> None:
     """Print the fixture-safe features of a saved response (for contributing rules)."""
@@ -258,7 +348,7 @@ def guard_features(path: str, status: int | None, url: str | None, final_url: st
     from scrapewatch.guard.features import extract_features, markers_for_fixture
     from scrapewatch.guard.rules import bundled_rules
 
-    code, headers, body = _saved_response(path, status)
+    code, headers, body, _ = _saved_response(path, status)
     rules = bundled_rules()
     features = extract_features(
         status=code,
@@ -350,6 +440,9 @@ def rules_validate(path: str) -> int:
 
     try:
         raw = _yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    except UnicodeDecodeError:
+        click.echo(f"invalid: {path} is not UTF-8 text (save it as UTF-8)")
+        return 1
     except Exception as exc:
         click.echo(f"invalid: {path} cannot be read as YAML: {exc}")
         return 1
@@ -374,8 +467,19 @@ def rules_validate(path: str) -> int:
 
 @main.command()
 @click.argument("run_id")
-@click.option("--history", "history_path", default=None, type=click.Path(file_okay=False))
-@click.option("--out", default=None, type=click.Path(dir_okay=False))
+@click.option(
+    "--history",
+    "history_path",
+    default=None,
+    type=click.Path(file_okay=False),
+    help="History directory (default: .scrapewatch).",
+)
+@click.option(
+    "--out",
+    default=None,
+    type=click.Path(dir_okay=False),
+    help="Where to write the report (default: the report directory).",
+)
 def report(run_id: str, history_path: str | None, out: str | None) -> None:
     """Re-render the HTML report of a past run."""
     from scrapewatch.models import BAD_LABELS
@@ -405,9 +509,15 @@ def history() -> None:
 
 
 @history.command("list")
-@click.option("--history", "history_path", default=None, type=click.Path(file_okay=False))
-@click.option("--name", default=None)
-@click.option("--limit", default=20, type=click.IntRange(1, 10000))
+@click.option(
+    "--history",
+    "history_path",
+    default=None,
+    type=click.Path(file_okay=False),
+    help="History directory (default: .scrapewatch).",
+)
+@click.option("--name", default=None, help="Only runs of this name.")
+@click.option("--limit", default=20, type=click.IntRange(1, 10000), help="How many runs.")
 def history_list(history_path: str | None, name: str | None, limit: int) -> None:
     """List recent runs."""
     from scrapewatch.cli._output import runs_table
@@ -422,7 +532,13 @@ def history_list(history_path: str | None, name: str | None, limit: int) -> None
 
 @history.command("show")
 @click.argument("run_id")
-@click.option("--history", "history_path", default=None, type=click.Path(file_okay=False))
+@click.option(
+    "--history",
+    "history_path",
+    default=None,
+    type=click.Path(file_okay=False),
+    help="History directory (default: .scrapewatch).",
+)
 def history_show(run_id: str, history_path: str | None) -> None:
     """Print one run's summary.json."""
     store = _store(history_path)
@@ -430,11 +546,20 @@ def history_show(run_id: str, history_path: str | None) -> None:
         run = _find(store, run_id)
     finally:
         store.close()
-    click.echo(json.dumps(run.model_dump(mode="json"), indent=2, ensure_ascii=False))
+    # JSON must stay JSON on a console, or into a file, that is not UTF-8 (Windows: cp1252).
+    encoding = (getattr(sys.stdout, "encoding", None) or "").lower().replace("-", "")
+    plain = encoding not in ("utf8", "utf8sig")
+    click.echo(json.dumps(run.model_dump(mode="json"), indent=2, ensure_ascii=plain))
 
 
 @history.command("prune")
-@click.option("--history", "history_path", default=None, type=click.Path(file_okay=False))
+@click.option(
+    "--history",
+    "history_path",
+    default=None,
+    type=click.Path(file_okay=False),
+    help="History directory (default: .scrapewatch).",
+)
 def history_prune(history_path: str | None) -> None:
     """Apply retention."""
     from scrapewatch.config import load_settings
@@ -453,7 +578,13 @@ def history_prune(history_path: str | None) -> None:
 
 @main.command()
 @click.argument("run_id")
-@click.option("--history", "history_path", default=None, type=click.Path(file_okay=False))
+@click.option(
+    "--history",
+    "history_path",
+    default=None,
+    type=click.Path(file_okay=False),
+    help="History directory (default: .scrapewatch).",
+)
 def cost(run_id: str, history_path: str | None) -> None:
     """Print the cost and waste breakdown of a run."""
     from scrapewatch.cli._output import cost_text
@@ -472,7 +603,7 @@ def alert() -> None:
 
 
 @alert.command("test")
-@click.option("--channel", default=None)
+@click.option("--channel", default=None, help="webhook, slack, telegram or email.")
 def alert_test(channel: str | None) -> int:
     """Send a test alert to configured channels (or only --channel). Exit 1 if any failed."""
     import os
@@ -501,7 +632,13 @@ def alert_test(channel: str | None) -> int:
 
 
 @main.command()
-@click.option("--dir", "target", default=".", type=click.Path(file_okay=False))
+@click.option(
+    "--dir",
+    "target",
+    default=".",
+    type=click.Path(file_okay=False),
+    help="Directory to write the two files to.",
+)
 @click.option("--force", is_flag=True, help="Overwrite existing files.")
 def init(target: str, force: bool) -> None:
     """Write a starter rules.yml and scrapewatch.yml."""
@@ -516,7 +653,10 @@ def init(target: str, force: bool) -> None:
     for path, text in files.items():
         path.write_text(text, encoding="utf-8")
         click.echo(f"wrote {path}")
-    click.echo("next: scrapewatch rules validate rules.yml, then wrap your scraper in watch()")
+    click.echo(
+        f"next: scrapewatch rules validate {folder / 'rules.yml'}, then wrap your scraper in "
+        "watch() or run scrapewatch check on its output file"
+    )
 
 
 if __name__ == "__main__":  # pragma: no cover

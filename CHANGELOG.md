@@ -65,8 +65,38 @@ been made with these rules yet. The date is set when the tag is pushed
   is read as CSV. UTF-16 text without a byte order mark is an error (exit 3), not a file of
   oddly named columns.
 
+- The command line, as a new user met it:
+  - On a console that is not UTF-8 (cp437, cp1252, `LANG=C`) the summary of a held run
+    crashed while it was printed and the command ended with exit code 1, which means
+    "warn". What the console cannot show is now printed escaped, and the exit code is the
+    verdict's. Any other fault inside scrapewatch ends with exit 3, never 1.
+  - `scrapewatch guard classify` on a saved response: a byte order mark before `HTTP/`
+    made a saved 403 a page with status 200; of several header blocks (`curl -i -L`) the
+    first was read, now the last. The command prints the status it judged and where it
+    came from.
+  - A run that was compared with no earlier run says so under "All checks passed". The
+    `findings:` line counts the run's own findings too (it said "hold 0" above a batch
+    finding that held the run). The `fixes:` line says that the file is not changed.
+  - `scrapewatch` without a command prints the help and exits 0 (3 before). `check` takes
+    its rules from `rules:` in `scrapewatch.yml` when `--rules` is not given. Every option
+    has a help text. `init --dir` names the file it wrote.
+  - Rules, settings and JSON Schema files that are not UTF-8 are an error with a sentence
+    (exit 3), not a traceback. One JSON object written over several lines gets a message
+    that says what is read. A time zone name in `assume_tz` that Python does not know
+    (every name on Windows without the `tzdata` package) is an error in the rules; each
+    date was flagged one by one before.
+- With `keep_values: 0` no text value of a record is kept any more: history stored a
+  field's twenty most common values whatever the setting said. It stores a hash of each
+  now, the comparison with earlier runs works on the hashes, and batch findings name no
+  value.
+- The publish gate tries a replace again for a second on Windows, where a file that another
+  program has open cannot be replaced; a run id with a path separator or `..` is refused;
+  a run named like a Windows device (`con`, `nul`) gets a report directory with `_` before
+  the name.
+
 ### Added
 
+- `python -m scrapewatch` runs the command line.
 - Batch checks `batch.constant` (a field that had five or more different values and has one:
   hold), `batch.numeric_share` (a number field that turned into text) and `batch.encoding`
   (text read in the wrong encoding, in any field, without a rule: warn).

@@ -13,7 +13,9 @@ playwright install chromium
 ```
 
 `scrape.py` exits 0 on pass, 1 on warn, 2 on hold. The quotes go to `output/quotes.jsonl`,
-the report and JSON summary to `output/quotes/`, history to `.scrapewatch/`.
+the report and JSON summary to `output/quotes/`, history to `.scrapewatch/`. To use a
+Chromium that is already installed, in place of `playwright install chromium`, set
+`PW_CHROMIUM_PATH` to its binary.
 
 Files: `scrape.py`, `rules.yml`, `scrapewatch.yml` (with an assumed browser-minute price),
 `run.sh`.

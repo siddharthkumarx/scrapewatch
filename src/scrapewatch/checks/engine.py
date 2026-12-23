@@ -557,7 +557,8 @@ def check(
         run.status = RunStatus.FINISHED
         run.finished_at = datetime.now(UTC)
         if store is not None:
-            store.write_field_stats(run.run_id, batch.stats.result())
+            hidden = batch.evidence.keep_values == 0
+            store.write_field_stats(run.run_id, batch.stats.result(hide_values=hidden))
             store.write_value_hashes(run.run_id, batch.value_hashes)
             store.write_findings(run.findings)
             store.finish_run(run)

@@ -22,6 +22,16 @@ from pydantic import BaseModel, ConfigDict, Field
 
 TOP_VALUES = 20
 HIST_BINS = 10
+VALUE_MARK = "sha256:"
+
+
+def value_mark(value: str) -> str:
+    """What is kept in place of a text value when the rules say ``keep_values: 0``.
+
+    A short hash: two runs can still be compared value by value, and no value is stored.
+    """
+    digest = hashlib.sha256(value.encode("utf-8", "surrogatepass")).hexdigest()
+    return VALUE_MARK + digest[:16]
 
 
 class FieldStats(BaseModel):
@@ -154,8 +164,12 @@ class StatsAccumulator:
         """Counts of the string values seen for a field."""
         return self._strings.get(key, Counter())
 
-    def result(self) -> dict[str, FieldStats]:
-        """Statistics per field, sorted by field name."""
+    def result(self, *, hide_values: bool = False) -> dict[str, FieldStats]:
+        """Statistics per field, sorted by field name.
+
+        ``hide_values`` (rules with ``keep_values: 0``) puts a hash in place of every text
+        value among the most common values, which is the one place they would be kept.
+        """
         out: dict[str, FieldStats] = {}
         for key in sorted(self._present):
             missing = self.records - self._present[key]
@@ -177,7 +191,7 @@ class StatsAccumulator:
                 stats.hist = {"edges": edges, "counts": histogram(nums, edges)}
             if strings:
                 ranked = sorted(strings.items(), key=lambda kv: (-kv[1], kv[0]))[:TOP_VALUES]
-                stats.top_values = [[v, c] for v, c in ranked]
+                stats.top_values = [[value_mark(v) if hide_values else v, c] for v, c in ranked]
             out[key] = stats
         return out
 

@@ -572,10 +572,17 @@ def render_html(
     )
 
 
+_RESERVED_NAMES = frozenset(
+    ["CON", "PRN", "AUX", "NUL"] + [f"{dev}{n}" for dev in ("COM", "LPT") for n in range(1, 10)]
+)
+
+
 def report_paths(report_dir: Path, run: Run) -> tuple[Path, Path]:
     """``<report_dir>/<name>/<started_at>_<run_id[:8]>.html`` and the ``.json`` beside it."""
     stamp = run.started_at.strftime("%Y-%m-%dT%H-%M-%S")
     safe = "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in run.name) or "run"
+    if safe.strip(".") == "" or safe.split(".")[0].upper() in _RESERVED_NAMES:
+        safe = "_" + safe  # "..", or a name Windows keeps for a device (CON, NUL, COM1)
     base = Path(report_dir) / safe / f"{stamp}_{run.run_id[:8]}"
     return base.with_suffix(".html"), base.with_suffix(".json")
 

@@ -34,7 +34,8 @@ have not been through a battle run yet.
 
 ## Quick start in 60 seconds
 
-Describe a good record in `rules.yml`:
+Describe a good record in `rules.yml` (`scrapewatch init` writes a longer starter file, and a
+`scrapewatch.yml` with the settings):
 
 ```yaml
 schema_version: 1
@@ -46,7 +47,8 @@ fields:
   url:   {type: url, required: true, clean: [url]}
 ```
 
-Wrap your scraper in `watch()`:
+Wrap your scraper in `watch()`. This block needs `pip install "scrapewatch[httpx]"`, and
+`parse` stands for your own function that turns a page into dicts:
 
 ```python
 import httpx
@@ -72,6 +74,19 @@ echo $?   # 0 pass, 1 warn, 2 hold, 3 error
 
 `--promote-to` publishes the file when the run passes or warns (add `--hold-on-warn` to
 publish on pass only); a held run leaves the last good file where it is. The full runnable version is [recipes/httpx_books](recipes/httpx_books/).
+
+Four things a first run does not say by itself:
+
+- **The first three runs are compared with nothing.** Row count, coverage and drift are
+  measured against earlier runs, and the summary says "Not compared with earlier runs" until
+  three runs have passed. Until then only your rules decide: a rule such as
+  `batch: {row_count: {min_rows: 50}}` holds a short file from the first run on.
+- **Only fields your rules name are compared with history.** Without `fields:` every field is.
+- **The file is published as you wrote it.** Cleaning (`£51.77` read as 51.77) is done for
+  the check; `--promote-to` copies your file byte for byte.
+- **`echo $?`** is `echo %ERRORLEVEL%` in cmd and `$LASTEXITCODE` in PowerShell. On Windows,
+  save rules and data files as UTF-8, and run the recipes' `run.sh` in Git Bash or WSL;
+  scrapewatch is tested on Linux only so far.
 
 <sub>Built by Siddharth Kumar, Founder of [SteadyData](https://steadydata.co). SteadyData is a founder-led e-commerce price and stock monitoring service for DTC brands, Shopify stores and online retailers. [Want this for your competitors?](https://steadydata.co/contact/)</sub>
 
@@ -105,11 +120,13 @@ run wrote it ([HTML](checks/results/2026-12-08-benchmark/benchmarks/output/held/
 - **Fix-or-flag cleaning.** A value changes only when there is one reading. `1,299` has two,
   so it is flagged, never guessed.
 - **Cost meter.** Measured compressed bytes, priced per GB, request or browser minute and
-  divided by the usable records. Retries and blocked pages show up as waste.
+  divided by the usable records. Retries and blocked pages show up as waste. The prices are
+  yours to set in `scrapewatch.yml`; until you do, the cost is 0.
 - **Waste cutter (opt-in).** Blocks images, fonts, media and trackers in Playwright: 36.9% to
   68.7% fewer bytes per page load in the December benchmark.
 - **Reports, alerts, exit codes.** One HTML file and one JSON per run; webhook, Slack,
-  Telegram and email; exit `0` pass, `1` warn, `2` hold, `3` error for cron and CI.
+  Telegram and email from `watch()` runs (`scrapewatch check` sends no alert: act on its exit
+  code); exit `0` pass, `1` warn, `2` hold, `3` error for cron and CI.
 
 <p align="center">
   <img src="docs/images/pipeline.svg" width="640" alt="A scraper written with httpx, requests, Playwright, Scrapy or Crawlee (or any language through the CLI) sends its responses and records to scrapewatch, which guards every response, checks every record and the batch against history, cleans values (fix or flag), meters bytes and cost per 1,000 usable records, and gates the output: published on pass, the last good output kept on hold. It writes history to SQLite, a JSON summary and an HTML report, exits 0, 1, 2 or 3 (pass, warn, hold, error), and can send alerts.">
@@ -197,7 +214,9 @@ wafw00f and others: [docs/comparison.md](docs/comparison.md).
 - **No page bodies.** Page bodies are never stored, cookies are kept as names only, and
   secret-looking headers and URL parameters (tokens, keys, sessions, signatures) are
   redacted. The rest of a URL is kept as it is, so an email address or phone number in a
-  URL is stored with it. `keep_values: 0` keeps no record values at all.
+  URL is stored with it. With `keep_values: 0` in the rules no text value of a record is
+  kept: findings carry counts only, and history holds a hash where it would hold a field's
+  most common values (numbers are kept as quantiles, as always).
 - **No telemetry.** No phone-home, no update checks, no account.
 
 ## FAQ
@@ -210,6 +229,14 @@ stop, slow down or ask for access; what to do is your decision.
 Barely: 1.1 ms per 64 KiB page with the guard on, 0.04 ms with it off. Monitoring errors are
 counted, never raised, so a fault in scrapewatch does not stop your scraper. Use 0.2.0 for
 pages you do not trust: [why](docs/features.md#overhead).
+
+**What does `ok` not tell me?**
+That the page is the one you wanted. `ok` means nothing in the answer says it was refused,
+empty or broken. An honest 404 is `ok` (your scraper sees the status), and so are a page of
+another country, an old copy from a cache and a wall whose words the rules do not know:
+[the list](docs/guard-rules.md#what-the-guard-does-not-judge). With Playwright the guard
+reads the document as the server sent it, before scripts run, so an app shell that only
+scripts fill in is labelled `empty`.
 
 **Do I need Python for my scraper?**
 No. Write CSV, JSONL or Parquet from any language and run `scrapewatch check`.

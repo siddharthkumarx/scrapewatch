@@ -20,14 +20,20 @@ def check_summary(run: Run, *, gate_line: str | None = None, files: list[str] | 
     c = run.counts
     lines = [f"scrapewatch · {run.name} · {v.status.value.upper()}"]
     lines += [f"  {reason}" for reason in v.reasons] or ["  All checks passed."]
+    if not v.baseline_runs:
+        # A run without a baseline was compared with nothing: say so beside "passed".
+        waiting = [f.message for f in run.findings if f.check == "batch.baseline"]
+        lines += [f"  Not compared with earlier runs. {waiting[0]}"] if waiting else []
     lines.append(
         f"records {c.records:,} · usable {c.usable_records:,} · duplicates {c.duplicates:,}"
         f" · schema invalid {c.schema_invalid:,} · flagged values {c.flags:,}"
     )
     if c.fixes_by_normalizer:
         fixes = " · ".join(f"{k} {n:,}" for k, n in sorted(c.fixes_by_normalizer.items()))
-        lines.append(f"fixes: {fixes}")
-    sev = c.findings_by_severity
+        lines.append(f"fixes: {fixes} (cleaned for the check; the file is not changed)")
+    # Record findings and the run's own (batch) findings together, as the verdict counts
+    # them: the line must not say "hold 0" above a batch finding that holds the run.
+    sev = v.counts or c.findings_by_severity
     lines.append(
         f"findings: hold {sev.get('hold', 0):,} · warn {sev.get('warn', 0):,}"
         f" · info {sev.get('info', 0):,}"

@@ -120,13 +120,22 @@ include = [
   "/pyproject.toml",
   "/hatch_build.py",
 ]
-# The battle's tests import the battle package, which is not shipped.
+# The battle's tests import the battle package, which is not shipped. The other files test
+# docs/, recipes/, scripts/ and the build, which are not in the sdist either: what is shipped
+# under tests/ passes from an unpacked sdist (three single tests skip themselves there).
 exclude = [
   "**/__pycache__",
   "**/.gitkeep",
   "/tests/battle_suite",
   "/tests/test_battle_readme.py",
   "/tests/test_no_site_names.py",
+  "/tests/test_commit_policy.py",
+  "/tests/test_packaging.py",
+  "/tests/test_public_words.py",
+  "/tests/test_recipes.py",
+  "/tests/test_release_check.py",
+  "/tests/test_release_notes.py",
+  "/tests/test_visuals.py",
 ]
 
 [tool.uv]

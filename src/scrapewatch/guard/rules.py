@@ -205,6 +205,8 @@ def _parse_file(path: Path) -> tuple[GuardRuleSet | None, list[str]]:
         raw = _yaml.safe_load(path.read_text(encoding="utf-8"))
     except OSError as exc:
         return None, [f"cannot read {path}: {exc}"]
+    except UnicodeDecodeError:
+        return None, [f"{path} is not UTF-8 text (save it as UTF-8)"]
     except yaml.YAMLError as exc:
         return None, [f"{path} is not valid YAML: {exc}"]
     if not isinstance(raw, dict):
@@ -278,7 +280,7 @@ def rule_fixture_paths(rules: GuardRuleSet, fixtures_dir: Path) -> dict[str, lis
     for path in sorted(Path(fixtures_dir).glob("*.yml")):
         try:
             data = _yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        except (OSError, yaml.YAMLError):
+        except (OSError, UnicodeDecodeError, yaml.YAMLError):
             continue
         rule_id = data.get("rule") if isinstance(data, dict) else None
         if rule_id is None:
