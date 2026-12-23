@@ -407,8 +407,7 @@ def review_entry(
         "role": page.role,
         "path": page.path,
         "why": page.truth_rule,
-        "guard": h.get("label"),
-        "rule_id": (h.get("guard") or {}).get("rule_id"),
+        # Neither the guard's label nor its rule (W-07): the truth is decided without them.
         "httpx": {
             "status": h.get("status"),
             "final": h.get("final"),

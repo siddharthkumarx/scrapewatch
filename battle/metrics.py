@@ -15,6 +15,7 @@ nothing is written (exit code 2). Output is counts only.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import shutil
@@ -31,6 +32,8 @@ from battle import vault
 from battle.rescore import reclassify
 from battle.sites import CATEGORIES, load_sites
 from battle.truth import ACCEPTED, FINE, PROBLEMS, REPEAT_TEXT_SHARE, accepted, redecide
+from battle.unseen import block as unseen_block
+from battle.unseen import hosts_read_before
 from scrapewatch.checks.rules import DataRules
 from scrapewatch.config import Settings
 from scrapewatch.gate import PublishGate
@@ -56,6 +59,32 @@ def load_labels(path: Path | None = None) -> dict[str, dict[str, Any]]:
             raise ValueError(f"labels.yaml: unknown truth {entry['truth']!r}")
         out[entry["key"]] = entry
     return out
+
+
+def label_set(labels: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """What identifies the review labels a run file was computed with (W-25).
+
+    A count and a hash of every (key, truth) pair: two files with the same value were scored
+    with the same labels, and the hash names no page. ``unsigned`` counts the labels that do
+    not say who decided them and when (``by``, ``at``).
+    """
+    pairs = sorted((str(k), str(v.get("truth"))) for k, v in labels.items())
+    digest = hashlib.sha256(json.dumps(pairs).encode("utf-8")).hexdigest()[:16]
+    unsigned = sum(1 for v in labels.values() if not (v.get("by") and v.get("at")))
+    return {"labels": len(pairs), "sha256": digest, "unsigned": unsigned}
+
+
+def revisions(earlier: dict[str, Any], now: dict[str, Any]) -> list[dict[str, Any]]:
+    """The history of a run file: one entry per time it was computed (W-25).
+
+    A run computed for the first time has one entry. Computing a stored run again adds one,
+    so the public file itself says that, when and with which label set its numbers were
+    made again. A file from before this list existed counts as revision 1 with no label set.
+    """
+    past = list(earlier.get("revisions") or [])
+    if earlier and not past:
+        past = [{"revision": 1, "computed": earlier.get("computed"), "label_set": None}]
+    return [*past, {"revision": len(past) + 1, **now}]
 
 
 def rate(n: int, d: int) -> float | None:
@@ -246,7 +275,8 @@ def compute(
                         "category": cat,
                         "role": p["role"],
                         "key": p.get("review_key"),
-                        "guard": h.get("label"),
+                        # Not the guard's label (W-07): whoever decides the truth must not
+                        # see what it would be scored against. It stays in the site file.
                     }
                 )
                 continue
@@ -345,7 +375,9 @@ def compute(
                 for k, v in sorted(by_tier.items())
             },
         },
-        "pages": dict(sorted(pages.items())) | {"skipped_terms": 3 * skipped_terms},
+        # No page count for the sites the Terms screen left out (W-24): they were never
+        # planned, and "3 pages each" was a guess. ``sites.skipped_by_terms`` is the count.
+        "pages": dict(sorted(pages.items())),
         "cases": {
             "by_truth": dict(sorted(cases.items())),
             "by_truth_and_page": {t: dict(sorted(r.items())) for t, r in sorted(by_role.items())},
@@ -517,6 +549,18 @@ def main() -> int:
     if not shards and (inp / "metrics.json").exists():  # recomputing a stored run
         earlier = json.loads((inp / "metrics.json").read_text("utf-8"))["run"]
     metrics = compute(sites, labels, listed, skipped_terms)
+    try:
+        seen_before: set[str] | None = hosts_read_before(vault.results_dir(), args.id)
+    except OSError:
+        seen_before = None
+    metrics["unseen"] = unseen_block(
+        sites,
+        seen_before,
+        labels,
+        lambda kept: compute(kept, labels, listed, skipped_terms),
+        rescored=bool(args.rescore),
+    )
+    computed = datetime.now(tz=UTC).isoformat(timespec="seconds")
     reached_hosts = [
         s["host"]
         for s in sites
@@ -526,7 +570,11 @@ def main() -> int:
         "run": {
             "id": args.id,
             "date": args.date,
-            "computed": datetime.now(tz=UTC).isoformat(timespec="seconds"),
+            "computed": computed,
+            "revisions": revisions(
+                {} if args.rescore else earlier,
+                {"computed": computed, "label_set": label_set(labels)},
+            ),
             "scrapewatch_version": (
                 build_version(scrapewatch.__version__, args.commit)
                 if args.rescore

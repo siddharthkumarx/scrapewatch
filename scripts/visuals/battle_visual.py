@@ -365,6 +365,26 @@ def block(run: Path, first: Path | None) -> str:
             else "."
         )
     )
+    left_out = sites.get("skipped_by_terms")
+    if left_out:
+        # W-24 of the 11 December audit: the selection stands beside the rates it shapes.
+        lines.append(
+            f"- **Left out before any run:** {_n(left_out)} candidate sites whose Terms name "
+            "automated access are not on the list, so every rate here describes sites that "
+            "do not forbid it. Sites that forbid it may well refuse more often; no run "
+            "here can say."
+        )
+    unseen = m.get("unseen") or {}
+    if unseen.get("pages"):
+        # W-07: pages no rule was fitted to, by the rule in battle/unseen.py.
+        ufa, uc = unseen["false_alarm"], unseen["catch"]
+        lines.append(
+            f"- **On sites no earlier run had read:** false alarms {pct(ufa['rate'])} "
+            f"({ufa['count']} of {_n(ufa['base'])}; {fine_ci(ufa['count'], ufa['base'])}), "
+            f"problems caught {pct(uc['rate'])} ({uc['count']} of {_n(uc['base'])}; "
+            f"{ci(uc['count'], uc['base'])}), on {_n(unseen['sites_new'])} sites. No rule "
+            "was fitted to these pages ([the rule](battle/unseen.py))."
+        )
     if first is not None and first != run:
         f = load(first)
         frel = first.relative_to(ROOT).as_posix()

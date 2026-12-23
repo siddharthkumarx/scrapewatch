@@ -151,7 +151,7 @@ def readme(rows: list[dict[str, Any]], latest: dict[str, Any]) -> str:
         '  <img src="trend.svg" width="760" alt="' + bv.esc(trend_alt(rows)) + '">',
         "</p>",
         "",
-        "| Run | Rules | Sites reached | Pages scored | False alarms (95% upper bound) "
+        "| Run | Rules | Sites reached | Pages scored | False alarms (95% interval) "
         "| Problems caught (95% interval) | Caught per label (95% interval) "
         "| Actions minutes |",
         "|---|---|---|---|---|---|---|---|",
@@ -162,7 +162,7 @@ def readme(rows: list[dict[str, Any]], latest: dict[str, Any]) -> str:
             f"| [{r['date']}](../{r['results']}) ({r['run']}) | {r['rules_version']} "
             f"| {r['sites_reached']:,} of {r['sites_listed']:,} | {r['pages_scored']:,} "
             f"| {pct(r['false_alarm_rate'])} ({r['false_alarms']} of {r['fine_pages']:,}; "
-            f"at most {pct(r['false_alarm_upper95'])}) "
+            f"{bv.fine_ci(r['false_alarms'], r['fine_pages'])}) "
             f"| {pct(r['catch_rate'])} ({r['problems_caught']} of {r['problem_pages']:,}; "
             f"{interval(r['catch_low95'], r['catch_high95'])}) "
             f"| {label_cell(r)} | {minutes} |"
@@ -209,7 +209,7 @@ def rescored_lines() -> list[str]:
         "published. The configured mode gives the guard the listing's item count, as a user",
         "who knows the listing sets it ([docs/battle.md](../docs/battle.md#scoring)).",
         "",
-        "| Run | Rules: published, re-scored | Pages scored | False alarms (95% upper bound) "
+        "| Run | Rules: published, re-scored | Pages scored | False alarms (95% interval) "
         "| Problems caught (95% interval) | Configured mode: caught (95% interval) "
         "| Labels, truths changed |",
         "|---|---|---|---|---|---|---|",
@@ -218,7 +218,6 @@ def rescored_lines() -> list[str]:
         a, b = bv.load(bv.RESULTS / again.name), bv.load(again)
         fa, c, conf = b["false_alarm"], b["catch"], b.get("configured")
         info = b["run"].get("rescored") or {}
-        upper = (bv.wilson(fa["count"], fa["base"]) or (0, 0))[1]
         configured = (
             f"{pct(conf['catch']['count'] / conf['catch']['base'])} ({conf['catch']['count']} of "
             f"{conf['catch']['base']:,}; {bv.ci(conf['catch']['count'], conf['catch']['base'])})"
@@ -230,7 +229,8 @@ def rescored_lines() -> list[str]:
             f"| [{b['run']['date']}](../{rel}) ({b['run']['id']}) "
             f"| {a['run']['rules_version']}, {b['run']['rules_version']} "
             f"| {b['pages']['scored']:,} "
-            f"| {pct(fa['rate'])} ({fa['count']} of {fa['base']:,}; at most {pct(upper)}) "
+            f"| {pct(fa['rate'])} ({fa['count']} of {fa['base']:,}; "
+            f"{bv.fine_ci(fa['count'], fa['base'])}) "
             f"| {pct(c['count'] / c['base'])} ({c['count']} of {c['base']:,}; "
             f"{bv.ci(c['count'], c['base'])}) "
             f"| {configured} "

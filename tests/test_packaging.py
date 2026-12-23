@@ -92,6 +92,23 @@ def test_sdist_builds_the_same_wheel_inputs(dist: Path) -> None:
         assert not any(n.endswith(".gitkeep") for n in zf.namelist())
 
 
+def test_the_lock_and_the_package_name_the_same_python() -> None:
+    """W-33 of the 11 December audit: both say >=3.11; the lock resolves for 3.11.5 on."""
+    import tomllib
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
+    lock = tomllib.loads((ROOT / "uv.lock").read_text("utf-8"))
+    assert lock["requires-python"] == project["project"]["requires-python"] == ">=3.11"
+    assert project["tool"]["uv"]["environments"] == ["python_full_version >= '3.11.5'"]
+
+
+def test_the_readme_types_no_coverage_number() -> None:
+    """W-34: a typed coverage badge went stale once (98.8% beside a measured 95%)."""
+    readme = (ROOT / "README.md").read_text("utf-8").lower()
+    assert "badge/coverage" not in readme
+    assert "coverage-" not in readme
+
+
 def test_metadata_for_search(dist: Path) -> None:
     meta = _metadata(dist)
     assert meta["Name"] == "scrapewatch"

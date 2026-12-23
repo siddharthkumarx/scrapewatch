@@ -53,8 +53,9 @@ review queue and the disagreements, which name sites; their sizes are kept under
 `review`), the [proof/](../proof/) folder, the table of runs below, the README section and
 its picture. No public file, commit message, workflow log or artifact holds a host, URL,
 store or brand name, per-site row, feature, label or excerpt: the workflow's logs print
-counts, no job uploads an artifact, and the disagreements issue lists counts by kind, tier,
-category, page, label, rule and bot-defence vendor. `tests/test_no_site_names.py` (and
+counts, no job uploads an artifact, and the disagreements issue lists counts by kind, truth,
+label and rule, and adds groups of fewer than five pages up in one line (tier, category,
+page and vendor are left out: a row of one or two pages could point at a site). `tests/test_no_site_names.py` (and
 `python -m battle.leaks`, which the workflow runs before it commits) fails when a public
 file holds a URL that is not a practice site or a service the project uses, or, where the
 vault is checked out, any host from the vault's lists; it reports file and line only.
@@ -248,7 +249,23 @@ A label is right when it is one the truth accepts:
   (residential) of docs/benchmarks.md, over the items on listing and past-the-end pages that
   were truly fine and labelled `ok`.
 - Counts: sites listed, reached and skipped by Terms; pages planned, read, skipped by
-  robots.txt, not read after a refusal, unreachable, in review, and scored.
+  robots.txt, not read after a refusal, unreachable, in review, and scored. From the next
+  run on a run file holds no page count for the sites the Terms screen left out
+  (`pages.skipped_terms` was three times the site count, a guess); the site count
+  (`sites.skipped_by_terms`) stands in the README beside the rates, with the selection it
+  means.
+- **Unseen pages, from the next run on** (`unseen` in the run file, `battle/unseen.py`). A
+  rate measured on pages the rules were fixed on says how well the fixes fit them. A page
+  counts as unseen when no earlier stored run read its site, when the labels are the ones
+  the run read with (a re-scored run is never unseen), and when a truth that came from
+  review is signed (`by` and `at` on its label). The rule is code, so nobody decides it
+  run by run; it is stricter than needed on purpose. The run's own rates are not touched:
+  the unseen rates stand beside them with their own intervals. No published run has this
+  part, and none is given one after the fact.
+- **A run file says how often it was computed** (`run.revisions`, from the next run on): one
+  entry per computation with its time and the label set used (how many labels, a hash of
+  their keys and truths, and how many are not signed). When review labels change a published
+  run, the file itself shows a second entry with another label set.
 - **Configured mode, a second number beside the guard's.** A page past the end of a store
   usually looks like any other page of the site: its title, menus, footer and text are all
   there, and only the item grid is missing. Nothing in one plain response says "this should
@@ -275,6 +292,13 @@ maintainer labels the queue in the vault's `labels.yaml` with a one-line reason;
 owner's review is the final say. Labels
 apply when metrics are computed; a pair without a label is counted as "in review" and is
 not scored.
+
+From the next run on the queue and the pair files do not show the guard's label or its rule:
+whoever decides what a page truly was must not see what the answer will be scored against
+(the label stays in the run's site file). A label says who decided it and when the owner
+agreed (`by:` and `at:` beside `key:` and `truth:`); a label without them still applies to
+the run's own rates, is counted as unsigned in the run file, and its page does not count as
+unseen.
 
 ## Automation
 

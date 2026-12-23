@@ -11,10 +11,14 @@ from battle.metrics import (
     build_version,
     compute,
     gate_metrics,
+    label_set,
     load_labels,
     public_view,
+    revisions,
     wilson,
 )
+from battle.unseen import RULE, hosts_read_before
+from battle.unseen import block as unseen_block
 
 
 def page(
@@ -91,7 +95,14 @@ def test_rates_confusion_cost_and_review() -> None:
     assert m["confusion"]["ok"] == {"empty": 1, "ok": 3}
     assert m["pages"]["in_review"] == 1
     assert m["pages"]["not_read_after_stop"] == 2
-    assert m["pages"]["skipped_terms"] == 6
+    # W-24: the sites the Terms screen left out are counted as sites; no page count is
+    # derived from them.
+    assert "skipped_terms" not in m["pages"]
+    assert m["sites"]["skipped_by_terms"] == 2
+    # W-07: the review queue does not show the label the truth will be scored against.
+    assert m["review_queue"] == [
+        {"host": "b.test", "tier": "public", "category": "docs", "role": "past_end", "key": "k1"}
+    ]
     assert m["sites"]["reached"] == 3
     shop = m["cost"]["by_category"]["shopify"]
     assert shop["usable_records"] == 20
@@ -131,10 +142,18 @@ def test_new_disagreements_and_issue_text() -> None:
     new = new_disagreements(m["disagreements"], old)
     assert [d["kind"] for d in new] == ["false_alarm"]
     text = body(m, new)
-    assert "| false_alarm |" in text
-    assert "| docs | listing | ok | empty |" in text
+    # W-26: one page in a group could point at one site, so it is not shown by its label.
+    assert "| in groups of fewer than 5 pages | | | | 1 |" in text
+    assert "| false_alarm |" not in text
+    assert "| docs" not in text
+    assert "listing" not in text
     assert ".test" not in text  # counts only: no host
     assert "http" not in text  # and no link
+    many = body(m, new * 5)
+    assert "| false_alarm | ok | empty | - | 5 |" in many
+    assert "fewer than" not in many
+    assert "| docs" not in many  # no category, tier, page role or vendor in the public text
+    assert "cloudflare" not in many
 
 
 def test_public_view_holds_no_site() -> None:
@@ -197,3 +216,74 @@ def test_run_files_name_the_commit_they_were_read_with() -> None:
     sha = "0123456789abcdef0123456789abcdef01234567"
     assert build_version("0.2.0", sha) == "0.2.0+g0123456"
     assert build_version("0.2.0", None) == "0.2.0"
+
+
+def test_a_run_file_says_how_often_and_with_which_labels_it_was_computed() -> None:
+    """W-25: a recomputed run file carries its history; the label set names no page."""
+    labels = {"k1": {"key": "k1", "truth": "empty"}, "k2": {"key": "k2", "truth": "ok"}}
+    first = label_set(labels)
+    assert first == {"labels": 2, "sha256": first["sha256"], "unsigned": 2}
+    assert len(first["sha256"]) == 16
+    assert "k1" not in json.dumps(first)
+    signed = {**labels, "k1": {"key": "k1", "truth": "empty", "by": "owner", "at": "2026-12-21"}}
+    assert label_set(signed) == {**first, "unsigned": 1}  # who signed changes no truth
+    changed = label_set({**labels, "k2": {"key": "k2", "truth": "block"}})
+    assert changed["sha256"] != first["sha256"]
+
+    run1 = revisions({}, {"computed": "2026-12-20T10:00:00+00:00", "label_set": first})
+    assert [r["revision"] for r in run1] == [1]
+    again = revisions(
+        {"revisions": run1}, {"computed": "2026-12-27T09:00:00+00:00", "label_set": changed}
+    )
+    assert [r["revision"] for r in again] == [1, 2]
+    assert again[0]["label_set"] != again[1]["label_set"]  # the file says the labels changed
+    # A file from before the history existed: its first computation is kept as revision 1.
+    old = revisions(
+        {"computed": "2026-12-09T08:00:00+00:00"},
+        {"computed": "2026-12-27T09:00:00+00:00", "label_set": first},
+    )
+    assert old[0] == {"revision": 1, "computed": "2026-12-09T08:00:00+00:00", "label_set": None}
+    assert old[1]["revision"] == 2
+
+
+def _stored_run(results: Path, run_id: str, sites: list[dict[str, Any]]) -> None:
+    folder = results / run_id / "sites"
+    folder.mkdir(parents=True)
+    for site in sites:
+        (folder / f"{site['host']}.json").write_text(json.dumps(site), "utf-8")
+
+
+def test_which_pages_count_as_unseen(tmp_path: Path) -> None:
+    """W-07: the rule is code. A site an earlier run read is seen; so is an unsigned truth."""
+    results = tmp_path / "results"
+    never_answered = {"host": "c.test", "pages": [{"role": "home", "httpx": {"status": None}}]}
+    _stored_run(results, "battle-2026-12-13", [SITES[0], never_answered])
+    _stored_run(results, "battle-2026-12-27", SITES)  # a later run does not count
+    (results / "battle-2026-12-13" / "sites" / "broken.json").write_text("{", "utf-8")
+    seen = hosts_read_before(results, "battle-2026-12-20")
+    assert seen == {"a.test", "broken"}  # c.test was listed and never answered: still new
+    assert hosts_read_before(tmp_path / "nothing", "battle-2026-12-20") == set()
+
+    def score(kept: list[dict[str, Any]]) -> dict[str, Any]:
+        return compute(kept, labels, listed=3, skipped_terms=0)
+
+    labels = {"k1": {"key": "k1", "truth": "empty"}}
+    part = unseen_block(SITES, seen, labels, score)
+    assert part["rule"] == RULE
+    assert (part["sites_new"], part["sites_seen_before"]) == (2, 1)
+    assert part["pages_unsigned_truth"] == 1  # k1 was decided by hand and is not signed
+    assert part["pages"] == 3  # b.test home and listing, c.test home
+    assert (part["false_alarm"]["count"], part["false_alarm"]["base"]) == (1, 2)
+    assert (part["catch"]["count"], part["catch"]["base"]) == (1, 1)
+
+    labels = {"k1": {"key": "k1", "truth": "empty", "by": "owner", "at": "2026-12-21"}}
+    signed = unseen_block(SITES, seen, labels, score)
+    assert signed["pages_unsigned_truth"] == 0
+    assert signed["pages"] == 4
+    assert (signed["catch"]["count"], signed["catch"]["base"]) == (1, 2)
+
+    whole = compute(SITES, labels, listed=3, skipped_terms=0)
+    assert whole["pages"]["scored"] == 7  # the run's own numbers are not touched by the rule
+    assert unseen_block(SITES, seen, labels, score, rescored=True)["pages"] == 0
+    assert unseen_block(SITES, None, labels, score)["why_none"].startswith("the earlier runs")
+    assert unseen_block(SITES, set(), labels, score)["pages"] == 7  # a first run: all unseen

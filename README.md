@@ -188,6 +188,9 @@ are 95% Wilson intervals:
 - **Counted:** 2,673 pages scored on 987 of 1,000 sites reached; 28 pages wait for review,
   34 were skipped by robots.txt and 529 were not read after a refusal; Actions time 169.3
   minutes.
+- **Left out before any run:** 417 candidate sites whose Terms name automated access are not
+  on the list, so every rate here describes sites that do not forbid it. Sites that forbid
+  it may well refuse more often; no run here can say.
 - **Before the fixes it led to:** the first run on this site list, on 9 December 2026 with
   rules 2026.12.0
   ([`proof/runs/battle-2026-12-09.json`](proof/runs/battle-2026-12-09.json)): false alarms
@@ -213,8 +216,8 @@ wafw00f and others: [docs/comparison.md](docs/comparison.md).
 - **No IP or proxy rotation around blocks.** The proxy label you give is used for cost only.
 - **No page bodies.** Page bodies are never stored, cookies are kept as names only, and
   secret-looking headers and URL parameters (tokens, keys, sessions, signatures) are
-  redacted. The rest of a URL is kept as it is, so an email address or phone number in a
-  URL is stored with it. With `keep_values: 0` in the rules no text value of a record is
+  redacted, and an email address in a URL becomes `[email]`. The rest of a URL is kept as
+  it is, so a phone number or a name in a URL is stored with it. With `keep_values: 0` in the rules no text value of a record is
   kept: findings carry counts only, and history holds a hash where it would hold a field's
   most common values (numbers are kept as quantiles, as always).
 - **No telemetry.** No phone-home, no update checks, no account.

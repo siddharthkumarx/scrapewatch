@@ -125,8 +125,12 @@ class ConditionalCache:
     # --- lookups ------------------------------------------------------------------------
     @staticmethod
     def key(url: str) -> str:
-        """The stored key: canonical URL with secret-looking query values redacted."""
-        return redact_url(canonical_url(url))
+        """The stored key: canonical URL with secret-looking query values redacted.
+
+        Email addresses stay in the key: two URLs that differ only by an address are two
+        pages, and one stored answer must not stand for both.
+        """
+        return redact_url(canonical_url(url), emails=False)
 
     def _entry(self, key: str) -> _Entry | None:
         pending = self._pending.get(key)

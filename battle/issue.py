@@ -48,21 +48,20 @@ def new_disagreements(
     return [d for d in current if key(d) not in seen]
 
 
+MIN_CELL = 5  # a smaller group could point at one site (W-26 of the 11 December audit)
+
+
 def body(run: dict[str, Any], new: list[dict[str, Any]]) -> str:
+    """The public text: counts by kind, truth, label and rule, and no cell under ``MIN_CELL``.
+
+    Tier, category, page role and vendor are left out on purpose: with them a row of one or
+    two pages names a site to anyone who knows the list. Smaller groups are added up in one
+    line; the per-site files stay in the private vault.
+    """
     fa, catch = run["false_alarm"], run["catch"]
-    groups = Counter(
-        (
-            d["kind"],
-            d.get("tier") or "-",
-            d["category"],
-            d["role"],
-            d["truth"],
-            d["guard"],
-            d.get("rule_id") or "-",
-            d.get("edge") or "-",
-        )
-        for d in new
-    )
+    groups = Counter((d["kind"], d["truth"], d["guard"], d.get("rule_id") or "-") for d in new)
+    shown = {g: n for g, n in groups.items() if n >= MIN_CELL}
+    small = sum(n for n in groups.values() if n < MIN_CELL)
     lines = [
         f"Run `{run['run']['id']}` ({run['run']['date']}, rules {run['run']['rules_version']}): "
         f"false-alarm rate {fa['rate']} ({fa['count']} of {fa['base']}), "
@@ -71,11 +70,13 @@ def body(run: dict[str, Any], new: list[dict[str, Any]]) -> str:
         f"{len(new)} disagreement(s) not in the previous run, by kind (counts only; the "
         "per-site files are in the private battle vault):",
         "",
-        "| Kind | Tier | Category | Page | Truth | scrapewatch | Rule | Vendor | Pages |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Kind | Truth | scrapewatch | Rule | Pages |",
+        "|---|---|---|---|---|",
     ]
-    for g, n in sorted(groups.items(), key=lambda kv: (-kv[1], kv[0])):
+    for g, n in sorted(shown.items(), key=lambda kv: (-kv[1], kv[0])):
         lines.append("| " + " | ".join(g) + f" | {n} |")
+    if small:
+        lines.append(f"| in groups of fewer than {MIN_CELL} pages | | | | {small} |")
     lines += [
         "",
         "Fix with a guard rule that names a vendor signal or a generic pattern (never one host), "

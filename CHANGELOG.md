@@ -89,6 +89,9 @@ been made with these rules yet. The date is set when the tag is pushed
   field's twenty most common values whatever the setting said. It stores a hash of each
   now, the comparison with earlier runs works on the hashes, and batch findings name no
   value.
+- An email address in a stored URL (path, query or fragment, with `@` or `%40`) is replaced
+  by `[email]`. `redact_url(url, emails=False)` keeps it, as the key of the
+  conditional-request cache does.
 - The publish gate tries a replace again for a second on Windows, where a file that another
   program has open cannot be replaced; a run id with a path separator or `..` is refused;
   a run named like a Windows device (`con`, `nul`) gets a report directory with `_` before
@@ -119,6 +122,13 @@ been made with these rules yet. The date is set when the tag is pushed
   `measure_own_text()`.
 - `tests/factory/`: made-up web answers and files with a known truth, every pair of their
   properties at least once, a fixed seed, no network (`python -m tests.factory`).
+
+- Battle (no run was made; the published numbers are as they were): a rule in code for
+  which pages count as unseen (`battle/unseen.py`), written into every run file from the
+  next run on; a run file says how often and with which label set it was computed; the
+  review queue no longer shows the guard's label; the public disagreements issue shows no
+  group of fewer than five pages; the README states the sites the Terms screen left out
+  beside the rates; `proof/README.md` gives intervals where it said "at most".
 
 ### Security
 

@@ -76,3 +76,47 @@ def test_header_object_with_failing_getter() -> None:
             raise RuntimeError("odd")
 
     assert cookie_names(Odd({"Set-Cookie": "x=1"})) == ["x"]
+
+
+@pytest.mark.parametrize(
+    ("url", "stored"),
+    [
+        ("https://shop.test/unsubscribe?email=ana.silva@mail.test.org", "?email=[email]"),
+        ("https://shop.test/unsubscribe?email=ana.silva%40mail.org&x=1", "?email=[email]&x=1"),
+        ("https://shop.test/u/ana+tag@mail.co.uk/orders", "/u/[email]/orders"),
+        ("https://shop.test/p#ana@mail.org", "/p#[email]"),
+        ("https://shop.test?to=ana@mail.test", "?to=[email]"),
+        ("https://shop.test/confirm?token=abc&to=ana@mail.org", "?token=[redacted]&to=[email]"),
+    ],
+)
+def test_an_email_address_in_a_url_is_not_stored(url: str, stored: str) -> None:
+    """W-29 of the 11 December audit: a URL is kept with every response."""
+    out = redact_url(url)
+    assert out.endswith(stored), out
+    assert "ana" not in out
+    assert out.startswith("https://shop.test")
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://cdn.test/img/logo@2x.png",
+        "https://cdn.test/npm/lib@1.2.min.js",
+        "https://cdn.test/npm/pkg@4.1.0/dist/index.mjs",
+        "https://shop.test/p/123-456-7890",  # a phone number looks like a product number
+        "https://user:pw@shop.test/a",  # userinfo goes as before, the host stays
+    ],
+)
+def test_what_is_no_email_address_stays(url: str) -> None:
+    assert redact_url(url) == url.replace("user:pw@", "")
+
+
+def test_the_cache_key_still_tells_two_addresses_apart() -> None:
+    from scrapewatch.waste.cache import ConditionalCache
+
+    a = ConditionalCache.key("https://shop.test/unsubscribe?email=ana@mail.org")
+    b = ConditionalCache.key("https://shop.test/unsubscribe?email=bo@mail.org")
+    assert a != b
+    assert redact_url("https://shop.test/?email=ana@mail.org", emails=False).endswith(
+        "ana@mail.org"
+    )

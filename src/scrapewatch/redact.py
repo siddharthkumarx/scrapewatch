@@ -124,13 +124,61 @@ def cookie_names(headers: Mapping[str, str]) -> list[str]:
     return names
 
 
-def redact_url(url: str) -> str:
-    """Strip userinfo and replace secret-looking query values.
+# An email address in a path, a query or a fragment, written with ``@`` or ``%40``. The name
+# after the last dot must be letters only and no file ending, so ``logo@2x.png`` and
+# ``lib@1.2.min.js`` stay as they are.
+_EMAIL_RE = re.compile(
+    r"[A-Za-z0-9._+\-]{1,64}(?:@|%40)[A-Za-z0-9\-]{1,63}(?:\.[A-Za-z0-9\-]{1,63}){0,8}"
+    r"\.([A-Za-z]{2,24})(?![A-Za-z0-9\-])",
+    re.IGNORECASE,
+)
+_FILE_ENDINGS = frozenset(
+    {
+        *("png", "jpg", "jpeg", "gif", "webp", "avif", "svg", "ico", "bmp"),
+        *("js", "mjs", "css", "map", "min", "json", "xml", "html", "htm", "php", "asp", "aspx"),
+        *("jsp", "txt", "csv", "pdf", "zip", "gz", "woff", "woff2", "ttf", "otf", "eot"),
+        *("mp3", "mp4", "webm", "mov"),
+    }
+)
+EMAIL = "[email]"
+
+
+def _redact_emails(text: str) -> str:
+    if "@" not in text and "%40" not in text:
+        return text
+    return _EMAIL_RE.sub(
+        lambda m: m.group(0) if m.group(1).lower() in _FILE_ENDINGS else EMAIL, text
+    )
+
+
+def redact_url(url: str, *, emails: bool = True) -> str:
+    """Strip userinfo, replace secret-looking query values and email addresses.
 
     The query string is rewritten pair by pair without re-encoding, so a URL without secrets
     comes back byte for byte. Key=value pairs in the fragment are treated the same way. A URL
     that cannot be parsed loses its query and fragment rather than leaking them.
+
+    An email address anywhere after the host becomes ``[email]`` (since 0.3.0): a URL is
+    stored with every response, and a sign-up or unsubscribe link carries the address of a
+    person. ``emails=False`` keeps them, for a key that must tell two URLs apart and is
+    never shown. A phone number cannot be told from a product number and is kept.
     """
+    cleaned = _redact_secrets(url)
+    if not emails:
+        return cleaned
+    head, sep, rest = cleaned.partition("://")
+    if not sep:
+        return _redact_emails(cleaned)
+    host, slash, after = rest.partition("/")
+    for mark in "?#":  # a URL without a path: the query or the fragment follows the host
+        if mark in host:
+            host, _, tail = host.partition(mark)
+            after, slash = mark + tail + slash + after, ""
+            break
+    return head + sep + host + slash + _redact_emails(after)
+
+
+def _redact_secrets(url: str) -> str:
     try:
         parts = urlsplit(url)
         netloc = parts.netloc

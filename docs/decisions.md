@@ -214,8 +214,9 @@ log lines verbatim, wrapped at 46 columns. Fonts: Plus Jakarta Sans and IBM Plex
 1.1); logos from Simple Icons (CC0), only of tools this repository uses (assets/LICENSES.md).
 Text colours are #0B1416, #3D4B49, #5F716E and #0B7468; the good green #0E8A7D and change
 amber #D98E14 are below 4.5:1 on white, so they mark bars and tints, never text. The
-coverage badge is a static badge from the committed milestone log (no third-party coverage
-service); the PyPI badge waits for the first upload.
+coverage badge was a static badge from the committed milestone log (no third-party coverage
+service); it was removed, because a typed number goes stale (W-34 of the 11 December
+audit), and the README carries none. The PyPI badge waits for the first upload.
 
 **D27. The PyPI page is the README, pinned to the release tag.** PyPI cannot resolve
 relative links, and links to `main` would change under a published release. `hatch_build.py`
