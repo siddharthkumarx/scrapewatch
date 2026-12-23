@@ -1,7 +1,8 @@
 # ok-truth-1223: when does scrapewatch say "ok" to something that is not ok?
 
-**Continue here:** Stages A to D, EXTRA 1 to 3, the reviewer's finds and the second
-tester's finds are done. Next: the gate once more on four Pythons, DONE commit.
+**Continue here:** done. Stages A to D, EXTRA 1 to 3, both outside rounds and the gate
+are finished and pushed. What is left is Siddharth's: read "Decisions for Siddharth", then
+the release lines under "EXTRA 3".
 
 Night run of 23 Dec 2026 on branch `ok-truth-1223`, from `main` at e2b34ac (0.2.0, guard
 rules 2026.12.4). No request went to any site: every page and file below is made up by the
@@ -686,27 +687,31 @@ waits for approval.
 
 ## The gate: the checks
 
-On the last commit of the branch, 23 December 2026:
+On the last commit of the branch, 23 December 2026, after both outside rounds:
 
-- `ruff check .` and `ruff format --check .` clean; `mypy`: no issues in 199 source files.
+- `ruff check .` and `ruff format --check .` clean; `mypy`: no issues in 201 source files.
 - The whole suite on Python 3.11, 3.12, 3.13 and 3.14, each in its own environment:
-  2,175 passed, 22 skipped (the same 22 as on `main`: live sites, optional packages).
+  2,248 passed, 22 skipped (the same 22 as on `main`: live sites, optional packages).
   `main` had 1,560 passed.
-- Coverage 95.17%; `main` has 95.11%.
+- Coverage 95.20%; `main` has 95.11%.
 - Wheel and sdist built, `twine check --strict` passed. The tests shipped in the sdist
-  pass against the installed wheel in an empty environment (Python 3.13; the timing tests
-  were left out there because another job ran beside them).
+  pass against the installed wheel in an empty environment (Python 3.13, timing tests
+  left out): 2,034 passed, 11 skipped.
 - `scripts/release_check.py 0.3.0` names three things, all of them for the day of the
   release: the date in the CHANGELOG, the date in `CITATION.cff`, and the README paragraph
   "Until 0.3.0 is on PyPI".
 - `origin/main` is still e2b34ac, the commit this branch started from: there was nothing
   to merge.
 - GitHub's own CI (`ci.yml`, job `test`) passed on every push of the branch, the last one
-  checked being 3ac5bab.
-- One timing test (`test_record_response_64k_guard_on`, limit 4.5 ms) failed once, on
-  Python 3.11, while two suites and a million-row file ran beside it on four cores, and
-  passed on the next run with nothing beside it. The cause it pointed at was real and is
-  fixed (decision 40).
+  checked being a9a7c56.
+- The factory on the last code, same seed: 38 of 840 bad pages called ok, 13 of 335 good
+  pages called bad; 36 of 212 bad files pass, 76 go live; 1 of 30 good files is told off.
+- Timing tests have fixed limits and this machine does not have a fixed speed. One
+  (`test_record_response_64k_guard_on`, limit 4.5 ms) failed once on Python 3.11 while
+  other jobs ran beside it; the cause it pointed at was real and is fixed (decision 40).
+  Another (`test_classify_64k_under_budget`, limit 4.5 ms) failed once on Python 3.12 at
+  4.6 ms with nothing beside it and passed on the next run: at that hour the same page
+  took 3.4 ms on this branch and 3.5 ms on `main`, twice what both took in the afternoon.
 
 ## The gate: the fresh reviewer said "Not today"
 
