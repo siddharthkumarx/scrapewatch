@@ -62,15 +62,15 @@ FORMATS = ("csv", "jsonl")
 # What names the cause of each defect in a run's findings (check ids) or verdict reasons.
 NAMED_BY: dict[str, tuple[str, ...]] = {
     "half_rows": ("batch.row_count",),
-    "empty_column": ("batch.coverage", "field.required"),
+    "empty_column": ("batch.coverage", "field.required", "batch.numeric_share"),
     "price_x100": ("batch.unit_error", "field.range"),
-    "constant": ("batch.distribution", "batch.constant"),
+    "constant": ("batch.constant",),
     "renamed": ("batch.coverage", "field.required", "batch.columns"),
     "duplicates": ("batch.duplicates",),
     "future_dates": ("field.date", "field.range", "cross."),
     "yesterday_rows": ("batch.changed_share",),
     "currency_changed": ("batch.currency", "field.allowed", "batch.distribution.categorical"),
-    "encoding_broke": ("clean.mojibake", "field.encoding", "read error"),
+    "encoding_broke": ("clean.mojibake", "batch.encoding", "read error"),
     "one_row": ("batch.row_count",),
     "no_row": ("usable record", "batch.row_count", "read error"),
     "million_rows": ("batch.row_count",),
@@ -111,12 +111,12 @@ RULES_TEXT: dict[str, str] = {
         "    coverage_hold_below_pct: 95\n"
         "  currency: {type: string, required: true, allowed: [USD]}\n"
         "  url: {type: url, required: true, clean: [url]}\n"
-        "  scraped_at: {type: date, required: true}\n"
+        "  scraped_at: {type: date, required: true, max_days_ahead: 1}\n"
         "batch:\n"
         "  row_count: {warn_pct: 20, hold_pct: 50, min_rows: 10}\n"
         "  coverage: {warn_drop_points: 5, hold_drop_points: 20}\n"
         "  distribution: {psi_warn: 0.25, new_values_warn_pct: 10}\n"
-        "  changed_share: {warn_above_pct: 50, warn_below_pct: 1}\n"
+        "  changed_share: {warn_above_pct: 50, warn_below_pct: 1, ignore: [scraped_at]}\n"
         "  unit_error: {fields: [price], ratios: [100, 1000], tolerance_pct: 15, severity: hold}\n"
         "  currency: {field: currency, value_field: price, expected: [USD], "
         "hold_mismatch_pct: 1}\n"
@@ -240,7 +240,7 @@ def _apply(name: str, rows: list[Row], prev: list[Row], v: int, big: int) -> lis
             r["price" if v == 0 else "brand"] = None
         elif name == "future_dates":
             if v == 0 or rng.random() < 0.1:
-                r["scraped_at"] = "2099-01-01" if v == 0 else "2031-06-30"
+                r["scraped_at"] = "2099-01-01" if v == 0 else "2098-06-30"
         elif name == "encoding_broke" and v == 0:
             for col in ("title", "brand"):
                 if isinstance(r.get(col), str):

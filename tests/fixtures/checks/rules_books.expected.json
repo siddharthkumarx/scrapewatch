@@ -43,6 +43,8 @@
    "max_length": null,
    "regex": null,
    "allowed": null,
+   "max_days_ahead": null,
+   "max_age_days": null,
    "clean": [
     "whitespace",
     "html_entities",
@@ -62,6 +64,8 @@
    "max_length": null,
    "regex": null,
    "allowed": null,
+   "max_days_ahead": null,
+   "max_age_days": null,
    "clean": [
     "price"
    ],
@@ -85,6 +89,8 @@
     "USD",
     "EUR"
    ],
+   "max_days_ahead": null,
+   "max_age_days": null,
    "clean": [],
    "clean_options": {},
    "severity": "warn",
@@ -100,6 +106,8 @@
    "max_length": null,
    "regex": null,
    "allowed": null,
+   "max_days_ahead": null,
+   "max_age_days": null,
    "clean": [
     "price"
    ],
@@ -117,6 +125,8 @@
    "max_length": null,
    "regex": null,
    "allowed": null,
+   "max_days_ahead": null,
+   "max_age_days": null,
    "clean": [
     "url"
    ],
@@ -141,6 +151,8 @@
    "max_length": null,
    "regex": null,
    "allowed": null,
+   "max_days_ahead": null,
+   "max_age_days": null,
    "clean": [
     "date"
    ],
@@ -165,6 +177,7 @@
   "row_count": {
    "warn_pct": 20.0,
    "hold_pct": 50.0,
+   "hold_above_pct": 900.0,
    "min_rows": 10
   },
   "coverage": {
@@ -179,7 +192,8 @@
   "changed_share": {
    "warn_above_pct": 50.0,
    "hold_above_pct": null,
-   "warn_below_pct": null
+   "warn_below_pct": null,
+   "ignore": []
   },
   "unit_error": {
    "fields": [
@@ -192,6 +206,11 @@
    "tolerance_pct": 15.0,
    "severity": "hold"
   },
+  "constant": {
+   "min_distinct": 5,
+   "min_records": 5,
+   "severity": "hold"
+  },
   "currency": {
    "field": "currency",
    "value_field": "price",
@@ -200,6 +219,7 @@
    ],
    "hold_mismatch_pct": 1.0
   },
+  "encoding_warn_pct": 1.0,
   "duplicates_warn_pct": 1.0,
   "duplicates_hold_pct": null
  },

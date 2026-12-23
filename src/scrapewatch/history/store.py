@@ -375,11 +375,20 @@ class HistoryStore:
             )
         return [Run.model_validate_json(r["summary_json"]) for r in rows]
 
-    def baseline_runs(self, name: str, *, n: int, passing_only: bool = True) -> list[Run]:
-        """The last ``n`` finished runs with verdict pass (used for batch checks)."""
+    def baseline_runs(
+        self, name: str, *, n: int, passing_only: bool = True, with_warn: bool = False
+    ) -> list[Run]:
+        """The last ``n`` finished runs with verdict pass (used for batch checks).
+
+        ``with_warn=True`` takes runs that ended in pass or warn: what a gate published.
+        ``passing_only=False`` takes every finished run, held ones too.
+        """
         sql = "SELECT summary_json FROM runs WHERE name = ? AND status = ?"
         params: list[Any] = [name, RunStatus.FINISHED.value]
-        if passing_only:
+        if with_warn:
+            sql += " AND verdict IN (?, ?)"
+            params += [VerdictStatus.PASS.value, VerdictStatus.WARN.value]
+        elif passing_only:
             sql += " AND verdict = ?"
             params.append(VerdictStatus.PASS.value)
         sql += " ORDER BY started_at DESC LIMIT ?"

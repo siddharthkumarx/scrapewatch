@@ -42,8 +42,39 @@ been made with these rules yet. The date is set when the tag is pushed
   its markup, markers and amount of text are judged, and a refusal among them gets its
   label. A page that matches no rule keeps the label `unknown`.
 - A cut-off body gets the label `error`, which until now only a failed request had.
+- Files that 0.2.0 published and 0.3.0 holds or warns about:
+  - A feed that warns on every run (two empty titles a day) had no baseline, so nothing was
+    ever compared with its history. When fewer than three runs passed, the runs that ended
+    in pass or warn are now the baseline, and the run says so. A held run is never part of
+    one. This amends decision D6.
+  - A record whose required field holds a value that is not of its type ("N/A" for a price)
+    is not usable. A file in which every price is "N/A" was published with a warning; it is
+    held now, as a file without the prices always was.
+  - A file more than ten times its usual size is held (`batch.row_count.hold_above_pct`,
+    900 by default; `null` keeps it a warning).
+  - A field cleaned with `price` is checked for a unit error (times 100, times 1,000)
+    without being named under `batch.unit_error.fields`. `fields: []` turns the check off.
+  - Rules without a `key` compare whole rows: a row that repeats an earlier one is a
+    duplicate, is not usable, and counts for `batch.duplicates`.
+- Fewer false alarms on files: a column that is new on every run (a scrape date) is no
+  longer "values never seen before", and a clock or counter is no shifted distribution.
+  Every feed with a date column warned on every run once it had a baseline.
+- Numbers a file keeps as text (every number in a CSV) have numeric statistics, so a CSV
+  without `clean` rules gets the distribution check. The records keep their text.
+- A CSV whose header has no comma but semicolons, tabs or bars is split at those, and `.tsv`
+  is read as CSV. UTF-16 text without a byte order mark is an error (exit 3), not a file of
+  oddly named columns.
 
 ### Added
+
+- Batch checks `batch.constant` (a field that had five or more different values and has one:
+  hold), `batch.numeric_share` (a number field that turned into text) and `batch.encoding`
+  (text read in the wrong encoding, in any field, without a rule: warn).
+- Field rules `max_days_ahead` and `max_age_days` for `date` and `datetime` fields
+  (`field.date`).
+- `batch.changed_share.ignore`: fields the share of changed records leaves out. A scrape
+  time makes every record count as changed; the warning now names the fields that look like
+  one.
 
 - Rule signals `status_between`, `status_not`, `headline`, `main_text_below`, `main_regex`,
   `captcha_guards_form`, `consent_only`, `json_error_regex`, `json_empty`, `cut_off`

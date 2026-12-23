@@ -535,7 +535,7 @@ _NO_JSON = object()
 
 TAIL_BYTES = 4096  # the end of a body, where a complete HTML document closes
 SHORT_BY = 1024  # bytes a body must miss of its Content-Length before that counts
-_CONTAINERS = ("div", "ul", "ol", "table", "main", "section", "article")
+_CONTAINERS = ("div", "table", "ul", "ol", "main", "section", "article")
 COUNT_MAX_BYTES = 4 * 1024 * 1024  # bodies above this are not searched for open elements
 
 

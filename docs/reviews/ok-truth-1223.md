@@ -1,9 +1,8 @@
 # ok-truth-1223: when does scrapewatch say "ok" to something that is not ok?
 
-**Continue here:** Stage B done. Stage C done for pages (guard rules 2026.12.5, section
-"Stage C: pages, after the fixes"). Next: Stage C for files (first runs that say what was not
-compared, a baseline for feeds that always warn, the date column that warns every run, dates
-in the future), then Stage A fixes, Stage D, EXTRA 1 to 3, the gate.
+**Continue here:** Stages B and C done (pages: guard rules 2026.12.5; files: section "Stage
+C: files, after the fixes"). Next: Stage A (the new user's findings, each with a test), then
+Stage D, EXTRA 1 to 3, the gate.
 
 Night run of 23 Dec 2026 on branch `ok-truth-1223`, from `main` at e2b34ac (0.2.0, guard
 rules 2026.12.4). No request went to any site: every page and file below is made up by the
@@ -395,6 +394,141 @@ One `classify()` of the 64 KiB benchmark page: about 2.4 to 2.5 ms on this machi
 own text is measured only when a rule asks for it. A long page that opens with more script
 than the first window holds is read once more, up to 256 KiB: the slowest factory page took
 15 ms (148 KB).
+
+## Stage C: files, after the fixes
+
+What changed is in the CHANGELOG under 0.3.0 and in `docs/architecture.md` sections 8 and
+12.3; one small feed per cause is in `tests/checks/test_ok_though_bad_files.py`.
+
+**Said ok though bad (verdict pass): 48 of 212 before, 36 after. Went live (pass or warn): 115
+before, 78 after. Good files that were warned though nothing was wrong: 10 of 30 before, 1
+after.** Same seed, same files, `uv run python -m tests.factory --files --big 20000`. The
+"full" rules of the factory gained two lines that 0.2.0 could not read, as a careful user
+would add them after the upgrade: `max_days_ahead: 1` on the scrape date and
+`ignore: [scraped_at]` under `batch.changed_share`.
+
+Bad files: 212. Said ok though bad (verdict pass): 36. Went live: 78.
+
+One defect per file:
+
+| defect | files | said ok though bad (pass) | warn | held | went live | cause named |
+|---|---|---|---|---|---|---|
+| constant | 3 | 1 | 0 | 2 | 1 | 2 |
+| currency_changed | 3 | 1 | 1 | 1 | 2 | 1 |
+| duplicates | 3 | 0 | 3 | 0 | 3 | 3 |
+| empty_column | 3 | 0 | 1 | 2 | 1 | 3 |
+| encoding_broke | 3 | 0 | 1 | 2 | 1 | 3 |
+| future_dates | 3 | 1 | 2 | 0 | 3 | 1 |
+| half_rows | 3 | 1 | 0 | 2 | 1 | 2 |
+| million_rows | 3 | 0 | 0 | 3 | 0 | 3 |
+| no_row | 3 | 0 | 0 | 3 | 0 | 3 |
+| one_row | 3 | 1 | 0 | 2 | 1 | 2 |
+| price_x100 | 3 | 1 | 0 | 2 | 1 | 2 |
+| renamed | 3 | 1 | 0 | 2 | 1 | 2 |
+| yesterday_rows | 3 | 2 | 1 | 0 | 3 | 1 |
+
+Every file with the defect (alone or with a second one):
+
+| defect | files | said ok though bad (pass) | warn | held | went live | cause named |
+|---|---|---|---|---|---|---|
+| constant | 31 | 5 | 1 | 25 | 6 | 14 |
+| currency_changed | 34 | 8 | 5 | 21 | 13 | 13 |
+| duplicates | 31 | 0 | 21 | 10 | 21 | 19 |
+| empty_column | 37 | 6 | 6 | 25 | 12 | 19 |
+| encoding_broke | 36 | 0 | 8 | 28 | 8 | 18 |
+| future_dates | 34 | 10 | 12 | 12 | 22 | 12 |
+| half_rows | 31 | 9 | 8 | 14 | 17 | 13 |
+| million_rows | 12 | 0 | 0 | 12 | 0 | 11 |
+| no_row | 6 | 0 | 0 | 6 | 0 | 3 |
+| one_row | 25 | 5 | 1 | 19 | 6 | 11 |
+| price_x100 | 35 | 6 | 3 | 26 | 9 | 14 |
+| renamed | 37 | 4 | 0 | 33 | 4 | 18 |
+| yesterday_rows | 36 | 10 | 10 | 16 | 20 | 13 |
+
+| history | files | said ok though bad (pass) | warn | held | went live | cause named |
+|---|---|---|---|---|---|---|
+| first | 70 | 34 | 12 | 24 | 46 | 8 |
+| flawed | 65 | 0 | 18 | 47 | 18 | 48 |
+| steady | 77 | 2 | 12 | 63 | 14 | 47 |
+
+| rules | files | said ok though bad (pass) | warn | held | went live | cause named |
+|---|---|---|---|---|---|---|
+| full | 76 | 4 | 13 | 59 | 17 | 57 |
+| none | 66 | 24 | 12 | 30 | 36 | 16 |
+| quickstart | 70 | 8 | 17 | 45 | 25 | 30 |
+
+Good files: 30. Said bad though ok: 1 (a feed with two empty titles a day is right to warn and wrong to be held).
+
+| kind | files | pass | warn | held | said bad though ok |
+|---|---|---|---|---|---|
+| bom | 3 | 2 | 1 | 0 | 0 |
+| busy_day | 3 | 2 | 1 | 0 | 0 |
+| extra_column | 3 | 2 | 1 | 0 | 0 |
+| growth | 3 | 2 | 1 | 0 | 0 |
+| gzip | 3 | 1 | 2 | 0 | 1 |
+| next_day | 3 | 2 | 1 | 0 | 0 |
+| quoted | 3 | 2 | 1 | 0 | 0 |
+| reordered | 3 | 2 | 1 | 0 | 0 |
+| sale | 3 | 2 | 1 | 0 | 0 |
+| shrink | 3 | 2 | 1 | 0 | 0 |
+| **all good files** | 30 | 19 | 11 | 0 | 1 |
+
+| history | files | pass | warn | held | said bad though ok |
+|---|---|---|---|---|---|
+| first | 10 | 10 | 0 | 0 | 0 |
+| flawed | 10 | 0 | 10 | 0 | 0 |
+| steady | 10 | 9 | 1 | 0 | 1 |
+| **all good files** | 30 | 19 | 11 | 0 | 1 |
+
+| what a good file was told | files |
+|---|---|
+| N% of N records seen in the previous run changed. scraped_at had new values on every earlier run: if that is a | 1 |
+
+Slowest file (big files cut to 20,000 rows for this table; the true million is in
+EXTRA 2): 6.0 s (file-bad-0052, 40,000 rows read).
+
+### The causes, and what was done
+
+1. **A feed that warns on every run was never compared with its history.** Baselines took
+   passing runs only, so a feed with two empty titles a day had none, for ever: 36 of the 65
+   bad files with such a history went live. Now the runs that ended in pass or warn are the
+   baseline when fewer than three passed, and the run says so. 18 still go live, all with a
+   warning that names a cause.
+2. **The scrape date warned on every run.** "100% of scraped_at values were never seen
+   before" was told to every good file with a history, so the warning that did mean
+   something was one of two on every run. A column that is new on every run is no longer a
+   category.
+3. **A column that turned constant, a number column that turned into text and text in the
+   wrong encoding had no check** unless a rule named the field. `batch.constant`,
+   `batch.numeric_share` and `batch.encoding` need no rule.
+4. **Prices times 100 were held only when the rules named the field** under
+   `batch.unit_error.fields`. A field cleaned with `price` is one.
+5. **A million rows where 400 were usual was a warning.** Above ten times the baseline it is
+   a hold.
+6. **A CSV without rules had no numbers**, so nothing compared its prices with earlier
+   runs. Numbers written as text have statistics now.
+7. **Dates in the future could not be said in the rules.** `max_days_ahead` and
+   `max_age_days` can.
+8. **Every price "N/A" was a warning**, and the file went live. A required field that is
+   not of its type makes the record unusable, so that file has no usable record and is held.
+
+### What is left, and why
+
+- **34 of the 36 are first runs.** A first file has nothing to be compared with: half the
+  rows, yesterday's rows, prices times 100 and one constant column all look like a feed that
+  is simply like that. What scrapewatch can do is say that nothing was compared (Stage A),
+  and it does not call the fourth run's baseline "passing" when it is not.
+- **2 are yesterday's rows under today's date with no rules at all**: without a `key` no
+  record can be followed from one run to the next.
+- **Went live with a warning that names the cause** (42 files): duplicates (a warning by
+  default, `duplicates_hold_pct` makes it a hold), 45% of the rows gone (the hold starts
+  above 50%), prices times 100 in a feed without rules (a shifted distribution warns), and
+  everything a feed with the quick-start rules and a scrape date does, where every record
+  counts as changed until `batch.changed_share.ignore` names the date. These thresholds are
+  yours; see "Decisions for Siddharth".
+- **The 1 false alarm**: the quick-start rules on a feed with a scrape date. "100% of 393
+  records seen in the previous run changed. scraped_at had new values on every earlier run:
+  if that is a scrape time, name it under batch.changed_share.ignore."
 
 ## Stage A: the new user
 

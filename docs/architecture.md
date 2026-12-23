@@ -809,6 +809,10 @@ fields:
     type: datetime
     clean: [date]
     clean_options: {day_first: false, assume_tz: UTC}
+  scraped_at:
+    type: date
+    max_days_ahead: 1                   # date and datetime fields: a later day is a finding
+    max_age_days: 2                     # and so is an older one (both optional)
 cross:
   - id: sale_le_regular
     expr: "sale_price <= price"
@@ -816,13 +820,15 @@ cross:
     severity: warn
     message: "sale price above regular price"
 batch:
-  row_count: {warn_pct: 20, hold_pct: 50, min_rows: 10}
+  row_count: {warn_pct: 20, hold_pct: 50, hold_above_pct: 900, min_rows: 10}
   coverage: {warn_drop_points: 5, hold_drop_points: 20}
   distribution: {psi_warn: 0.25, new_values_warn_pct: 10}
-  changed_share: {warn_above_pct: 50}
+  changed_share: {warn_above_pct: 50, ignore: [scraped_at]}
   unit_error: {fields: [price], ratios: [100, 1000], tolerance_pct: 15, severity: hold}
+  constant: {min_distinct: 5, min_records: 5, severity: hold}
   currency: {field: currency, value_field: price, expected: [GBP], hold_mismatch_pct: 1}
   duplicates_warn_pct: 1
+  encoding_warn_pct: 1
 verdict:
   blocked_share_warn_pct: 2
   blocked_share_hold_pct: 20
@@ -859,16 +865,22 @@ Cross-rule expressions (D16): comparisons (`< <= == != >= >`), `and`, `or`, `not
    The run-level schema-invalid share (8.3) decides warn or hold, so one bad record does not
    hold a run by itself.
 3. Field rules: `field.required`, `field.type`, `field.range`, `field.length`, `field.regex`,
-   `field.allowed`, each with the field's severity. A record without a required field is
-   unusable whatever that severity (since 0.2.0), so a file in which no record has its
-   required fields has no usable records and is held by `min_usable_records`.
+   `field.allowed`, `field.date`, each with the field's severity. A record without a required
+   field is unusable whatever that severity (since 0.2.0), and so is a record whose required
+   field holds a value that is not of its type, such as "N/A" for a price (since 0.3.0): a
+   file in which no record has its required fields has no usable records and is held by
+   `min_usable_records`. `field.date` compares a `date` or `datetime` value with the day of
+   the check (UTC): more than `max_days_ahead` days after it, or more than `max_age_days`
+   before it. Without those keys no date is judged; many feeds hold dates in the future.
 4. Cross rules: `cross.<id>` with the rule's severity. A rule that cannot be evaluated on a
    record (comparing None with a number, dividing by zero) gives `cross.<id>` with severity
    info and the error in the message; use `when:` to skip records the rule does not apply to.
 5. Dedupe key: sha256 of the JSON of the `key` fields (after cleaning). Later duplicates get
    `dup.repeat` (info) and `usable=false`. A record missing a key field gets `dup.key_missing` (warn). Duplicate
    detection needs one `RecordChecker` per run (the runtime and `check_records` keep one);
-   `check_record` on its own checks a single record.
+   `check_record` on its own checks a single record. Rules without a `key` compare whole
+   rows (since 0.3.0): a row that repeats an earlier one name for name and value for value
+   is a duplicate.
 
 ### 8.2 Per batch (in `check_batch`, at finish)
 
@@ -876,13 +888,16 @@ Compared with the baseline (section 12.3) when it exists; otherwise info finding
 
 | Check id | Compares | Warn | Hold |
 |---|---|---|---|
-| `batch.row_count` | records vs baseline median | outside ±20% | below −50% (or below `min_rows`) |
+| `batch.row_count` | records vs baseline median | outside ±20% | below −50%, above +900% (`hold_above_pct`, `null` for never), or below `min_rows` |
 | `batch.coverage` | per-field non-null share vs baseline, in points | drop > 5 | drop > 20, or below `coverage_hold_below_pct` |
 | `batch.null_rate` | alias view of coverage for the report | | |
 | `batch.distribution.numeric` | PSI of a numeric field vs baseline (10 quantile bins) | PSI > 0.25 | PSI > `psi_hold` if set |
 | `batch.distribution.categorical` | share of values never seen in baseline | > 10% | |
 | `batch.changed_share` | share of same-key records whose value hash changed vs previous run (records marked `unchanged` left out) | > 50% (or < `warn_below_pct`) | > `hold_above_pct` if set |
-| `batch.unit_error` | median of field vs baseline median; ratio within 15% of 100, 1000, 1/100, 1/1000 | | hold (default severity) |
+| `batch.unit_error` | median of field vs baseline median; ratio within 15% of 100, 1000, 1/100, 1/1000. Fields: `unit_error.fields`, or, when that is not given, every field cleaned with `price` (`fields: []` turns it off) | | hold (default severity) |
+| `batch.constant` | a field with one value in every record that had at least `min_distinct` (5) different values in the baseline | | hold (default severity) |
+| `batch.numeric_share` | share of a field's values that are numbers, for a field that was a number in at least 95% of the baseline's values; in points | drop > 5 | drop > 20 |
+| `batch.encoding` | share of a text field's values that hold U+FFFD or UTF-8 bytes spelled in cp1252 ("LumiÃ¨re") | > 1% (`encoding_warn_pct`) | |
 | `batch.currency` | share of records where `currency` disagrees with the currency parsed from `value_field` or is outside `expected` | | > 1% |
 | `batch.duplicates` | duplicates share | > 1% | > `duplicates_hold_pct` if set |
 
@@ -893,8 +908,19 @@ values (the stored top values are then complete), so free-text fields such as ti
 trip it. `batch.currency` counts records whose currency is outside `expected` or that carry a
 `clean.<normalizer>.extra_conflict` finding (the price string names another currency than the
 currency field). `batch.row_count` below `min_rows`, `batch.coverage` below a field's
-`coverage_hold_below_pct`, `batch.duplicates` and `batch.currency` need no history; the rest
-need a baseline, and without one the run gets a single `batch.baseline` info finding.
+`coverage_hold_below_pct`, `batch.duplicates`, `batch.encoding` and `batch.currency` need no
+history; the rest need a baseline, and without one the run gets a single `batch.baseline`
+info finding.
+
+A field whose values are new on every run is not held against its past (since 0.3.0): a text
+field more than half of whose most common values, in the median baseline run, appear in no
+other baseline run (a scrape date, a run id) gets no categorical check, and a numeric field
+whose range lies wholly above the run before in every baseline run (a clock, a counter) gets
+no PSI and no unit-error check. Such a field still makes every record count as changed:
+`batch.changed_share.ignore` names the fields the value hash leaves out, and the warning
+names the fields that look like it. The run after `ignore` changed is not compared (info).
+Numbers a file keeps as text ("12.50" in every CSV) are read as numbers for these statistics
+when at least nine in ten of a field's values are such text; the record keeps its text.
 `BatchStats` accumulates what these checks need record by record, so neither the runtime nor
 `check()` keeps a run's records in memory.
 
@@ -922,7 +948,7 @@ without a rules file.
 `guard.<label>`, `schema.invalid`, `field.required|type|range|length|regex|allowed`,
 `cross.<id>`, `dup.repeat`, `dup.key_missing`, `clean.<normalizer>.<flag>` (including
 `clean.<normalizer>.error` and the info `clean.<normalizer>.extra_conflict`), `batch.<name>` as
-in 8.2 plus `batch.baseline` (info: no baseline yet), `cost.unknown_label`,
+in 8.2 plus `batch.baseline` (info: no baseline yet, or a baseline that holds warn runs), `cost.unknown_label`,
 `run.blocked_share|schema_invalid|flagged|monitor_errors|usable_records|checks_failed`.
 
 ---
@@ -1272,7 +1298,11 @@ store never needs the raw records.
 ### 12.3 Baselines
 
 `compute_baseline(store, name, n=7, min_runs=3)` takes the last `n` runs with status finished
-and verdict pass (D6, D15). With fewer than `min_runs` it returns an empty baseline and batch
+and verdict pass (D6, D15). When fewer than `min_runs` passed, the last `n` runs that ended
+in pass or warn stand in, if there are `min_runs` of them, and the run says so in a
+`batch.baseline` info finding (since 0.3.0: a feed with a small standing flaw warns on every
+run and was never compared with its history at all). A held run is never part of a baseline.
+With fewer than `min_runs` either way it returns an empty baseline and batch
 checks emit info findings ("no baseline yet, 2 of 3 passing runs"). Row count baseline is the
 median; per-field coverage and quantiles are medians across runs; categorical top values are
 unioned; `previous_value_hashes` come from the most recent passing run only. The numeric

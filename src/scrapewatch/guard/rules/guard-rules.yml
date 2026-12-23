@@ -859,9 +859,19 @@ rules:
     since: "2026.12.0"
     notes: "A listing that says it has nothing: a stock empty-state sentence of a shop platform (WooCommerce, Magento, BigCommerce), or, on a page with little text, element text such as 'No products found', 'There are no products in the list' or '0 items'. Only text that starts an element counts, never a string in a script, and the sentence must name what a listing holds (products, items, results, quotes, jobs and the like) or be the whole element text ('No teams found.'), so prose such as 'No evidence found of wrongdoing' is not an empty listing (since 2026.12.4). Since 2026.12.5 the sentences are also known in German, French, Spanish, Portuguese, Russian, Japanese, Chinese, Arabic and Hindi; they are read in the page's own markup (not in links, menus, header or footer, so a cart badge that says '0 items' is no empty listing) and 'little text' means under 1,500 characters of the page's own text, so a listing inside a shop's long frame counts (a page with 8,000 characters of visible text or more is not looked at); a count of zero in a table cell is data and not a count of the listing; a stock sentence must be the whole text of its element; a title or first heading that says there are no results, and a list element named for products or results that holds nothing, count as well."
     any:
+      # The same sentence twice, each behind the words it cannot do without: a marker is one
+      # scan of the page, and the sentence, which may start at any tag, was the dearest
+      # signal of the whole file on a page that has neither.
       - all:
           - status_between: [200, 299]
           - content_type: "text/html"
+          - body_marker: "no products"
+          - body_regex: ">\\s*(?:no products were found matching your selection|we can(?:'|\u2019|&#0?39;|&rsquo;)t find products matching the selection|there are no products (?:listed under this category|matching the selection))\\s*[.!]?\\s*(?:<|$)"
+          - main_text_below: 2000
+      - all:
+          - status_between: [200, 299]
+          - content_type: "text/html"
+          - body_marker: "find products matching"
           - body_regex: ">\\s*(?:no products were found matching your selection|we can(?:'|\u2019|&#0?39;|&rsquo;)t find products matching the selection|there are no products (?:listed under this category|matching the selection))\\s*[.!]?\\s*(?:<|$)"
           - main_text_below: 2000
       - all:

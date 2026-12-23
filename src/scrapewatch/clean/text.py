@@ -138,6 +138,13 @@ def _suspicious(text: str) -> bool:
     return False
 
 
+def looks_mis_decoded(text: str) -> bool:
+    """True for text that holds the replacement character or spells UTF-8 bytes as cp1252."""
+    if "\ufffd" in text:
+        return True
+    return ("Ã" in text or "Â" in text or "â€" in text) and _suspicious(text)
+
+
 @register("mojibake")
 def normalize_mojibake(value: Any, options: Mapping[str, Any]) -> CleanOutcome:
     """Undo UTF-8 read as cp1252/Latin-1 ("CafÃ©" -> "Café") when that removes markers."""

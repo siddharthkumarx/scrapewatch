@@ -225,6 +225,43 @@ BAD: list[Case] = [
         "generic.empty.no_results",
     ),
     (
+        "a shop platform's stock sentence for an empty category, inside the frame",
+        200,
+        HTML,
+        framed(
+            "Bags",
+            '<p class="woocommerce-info">No products were found matching your selection.</p>',
+        ),
+        "https://shop.test/c/bags?page=9",
+        None,
+        "empty",
+        "generic.empty.no_results",
+    ),
+    (
+        "another platform's stock sentence, with a typographic apostrophe",
+        200,
+        HTML,
+        framed(
+            "Bags",
+            '<div class="message info empty"><div>We can\u2019t find products matching the '
+            "selection.</div></div>",
+        ),
+        "https://shop.test/c/bags?p=9",
+        None,
+        "empty",
+        "generic.empty.no_results",
+    ),
+    (
+        "a third stock sentence, in upper case as a theme prints it",
+        200,
+        HTML,
+        framed("Bags", "<p>THERE ARE NO PRODUCTS LISTED UNDER THIS CATEGORY.</p>"),
+        "https://shop.test/c/bags",
+        None,
+        "empty",
+        "generic.empty.no_results",
+    ),
+    (
         "empty listing in French",
         200,
         HTML,

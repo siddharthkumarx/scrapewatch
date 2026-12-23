@@ -76,6 +76,23 @@ def is_number(value: Any) -> bool:
     )
 
 
+def text_number(value: str) -> float | None:
+    """The number a string spells plainly ("12.50", "-3", "1299"), or None.
+
+    Only what ``float`` reads and what starts like a number: a CSV keeps every number as
+    text, and without this no file without ``clean`` rules had numeric statistics at all.
+    "1,299.00" and "$12" are not plain numbers; the ``price`` and ``number`` normalizers
+    read those.
+    """
+    if not value or len(value) > 32 or value[0] not in "0123456789-+.":
+        return None
+    try:
+        number = float(value)
+    except ValueError:
+        return None
+    return number if math.isfinite(number) and "_" not in value else None
+
+
 def _is_null(value: Any) -> bool:
     return value is None or (isinstance(value, str) and not value.strip())
 
@@ -95,6 +112,7 @@ class StatsAccumulator:
         self._present: Counter[str] = Counter()
         self._nulls: Counter[str] = Counter()
         self._numbers: dict[str, list[float]] = {}
+        self._text_numbers: dict[str, list[float]] = {}  # numbers that came as text
         self._strings: dict[str, Counter[str]] = {}
         self._others: dict[str, set[Any]] = {}
 
@@ -109,12 +127,28 @@ class StatsAccumulator:
                 self._numbers.setdefault(key, []).append(float(value))
             elif isinstance(value, str):
                 self._strings.setdefault(key, Counter())[value] += 1
+                number = text_number(value)
+                if number is not None:
+                    self._text_numbers.setdefault(key, []).append(number)
             else:
                 self._others.setdefault(key, set()).add(_hashable(value))
 
     def numbers(self, key: str) -> list[float]:
-        """Numeric values seen for a field (in arrival order)."""
-        return self._numbers.get(key, [])
+        """Numeric values seen for a field (in arrival order).
+
+        A field that held no number as such but text that spells plain numbers (every CSV
+        column does) gives those, when at least nine in ten of its values are such text.
+        """
+        native = self._numbers.get(key)
+        if native:
+            return native
+        spelled = self._text_numbers.get(key, [])
+        texts = sum(self._strings.get(key, Counter()).values())
+        return spelled if spelled and len(spelled) >= 0.9 * texts else []
+
+    def string_fields(self) -> list[str]:
+        """Names of the fields that held text."""
+        return list(self._strings)
 
     def strings(self, key: str) -> Counter[str]:
         """Counts of the string values seen for a field."""
@@ -125,14 +159,14 @@ class StatsAccumulator:
         out: dict[str, FieldStats] = {}
         for key in sorted(self._present):
             missing = self.records - self._present[key]
-            nums = sorted(self._numbers.get(key, []))
+            nums = sorted(self.numbers(key))
             strings = self._strings.get(key, Counter())
             others = self._others.get(key, set())
             stats = FieldStats(
                 count=self.records,
                 null_count=self._nulls[key] + missing,
-                distinct_count=len(set(nums)) + len(strings) + len(others),
-                numeric_count=len(nums),
+                distinct_count=len(set(self._numbers.get(key, ()))) + len(strings) + len(others),
+                numeric_count=len(self._numbers.get(key, ())),
             )
             if nums:
                 edges = [quantile(nums, i / HIST_BINS) for i in range(HIST_BINS + 1)]

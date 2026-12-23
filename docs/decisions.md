@@ -60,6 +60,10 @@ and live in the rules file, so a team tunes them per dataset.
 standard library, handles parallel workers with WAL mode and a busy timeout, and a single file
 is easy to back up or delete. Baselines use only runs that passed, so a bad run never poisons
 the next comparison. JSONL is a later backend for read-only or object-storage setups.
+Amended in 0.3.0: when fewer than three runs passed, the runs that ended in pass or warn are
+the baseline (a held run never is). A feed that warns on every run for a small standing flaw
+had no baseline at all, so half its rows could go and nothing said so; the gate published
+those warn runs, which makes them what the next run is to be measured against.
 
 **D7. Small core dependency set.** Core needs pydantic (models and validation), PyYAML
 (rules), jsonschema (JSON Schema rules) and click (CLI). HTTP clients, browsers, Scrapy,

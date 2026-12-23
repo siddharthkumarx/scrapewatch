@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Iterable, Mapping
 from datetime import UTC, date, datetime
@@ -45,9 +46,12 @@ class RecordChecker:
     seen so far in the run (so later duplicates are marked).
     """
 
-    def __init__(self, rules: DataRules) -> None:
-        """Compile everything once."""
+    def __init__(self, rules: DataRules, *, today: date | None = None) -> None:
+        """Compile everything once. ``today`` (UTC by default) is what date limits count from."""
         self.rules = rules
+        self.today = today or datetime.now(UTC).date()
+        self.required = frozenset(n for n, f in rules.fields.items() if f.required)
+        self.seen_rows: set[int] = set()  # whole rows, when the rules name no key
         schema = rules.json_schema if isinstance(rules.json_schema, dict) else None
         self.validator = Draft202012Validator(schema) if schema is not None else None
         self.regexes = {
@@ -192,14 +196,29 @@ class RecordChecker:
                     finding("dup.repeat", Severity.INFO, "duplicate of an earlier record")
                 else:
                     self.seen_keys.add(dkey)
+        else:
+            # No key: a row that repeats an earlier row value for value is a duplicate.
+            row = _row_hash(values)
+            if row in self.seen_rows:
+                duplicate = True
+                finding("dup.repeat", Severity.INFO, "the same as an earlier record")
+            else:
+                self.seen_rows.add(row)
         record.findings = findings
         record.fixes = fixes
         # A record without a required field is not usable, whatever the field's severity:
         # it counts in neither the usable records nor the cost per usable record (W-17).
+        # A required field whose value is not of its type ("N/A" for a price) is as good as
+        # missing.
         record.usable = not (
             schema_failed
             or duplicate
-            or any(f.severity == Severity.HOLD or f.check == "field.required" for f in findings)
+            or any(
+                f.severity == Severity.HOLD
+                or f.check == "field.required"
+                or (f.check == "field.type" and f.field in self.required)
+                for f in findings
+            )
         )
         return record
 
@@ -217,6 +236,28 @@ class RecordChecker:
             shown = _short(value)
             return [("field.type", f"{name} {shown} is not of type {rule.type}", value, rule.type)]
         out: list[tuple[str, str, Any, Any]] = []
+        if rule.max_days_ahead is not None or rule.max_age_days is not None:
+            day = _day_of(value)
+            if day is not None:
+                ahead = (day - self.today).days
+                if rule.max_days_ahead is not None and ahead > rule.max_days_ahead:
+                    out.append(
+                        (
+                            "field.date",
+                            f"{name} {_short(value)} is {ahead:,} day(s) after today",
+                            value,
+                            {"max_days_ahead": rule.max_days_ahead},
+                        )
+                    )
+                if rule.max_age_days is not None and -ahead > rule.max_age_days:
+                    out.append(
+                        (
+                            "field.date",
+                            f"{name} {_short(value)} is {-ahead:,} day(s) old",
+                            value,
+                            {"max_age_days": rule.max_age_days},
+                        )
+                    )
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             number = float(value)
             if rule.min is not None and number < rule.min:
@@ -292,6 +333,32 @@ def _short(value: Any, limit: int = 60) -> str:
 
 
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _row_hash(values: Mapping[str, Any]) -> int:
+    """A number that is the same for two rows with the same names and values."""
+    try:
+        return hash(frozenset(values.items()))
+    except TypeError:  # a list or an object among the values
+        return hash(json.dumps(values, sort_keys=True, separators=(",", ":"), default=str))
+
+
+def _day_of(value: Any) -> date | None:
+    """The calendar day (UTC for a time with a zone) of a date or datetime value."""
+    if isinstance(value, datetime):
+        moment = value
+    elif isinstance(value, date):
+        return value
+    elif isinstance(value, str):
+        try:
+            if _DATE_RE.match(value):
+                return date.fromisoformat(value)
+            moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    else:
+        return None
+    return (moment.astimezone(UTC) if moment.tzinfo is not None else moment).date()
 
 
 def _type_ok(kind: str, value: Any) -> bool:

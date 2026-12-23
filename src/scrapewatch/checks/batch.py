@@ -13,6 +13,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from scrapewatch.checks.rules import DataRules
+from scrapewatch.clean.text import looks_mis_decoded
 from scrapewatch.history.baselines import Baseline
 from scrapewatch.history.stats import TOP_VALUES, StatsAccumulator, value_hash
 from scrapewatch.models import (
@@ -27,6 +28,9 @@ from scrapewatch.models import (
 from scrapewatch.redact import redact_url
 
 SHOWN_TEXT_MAX = 200  # characters kept of one shown string
+# Stored with a run's value hashes: which fields the hashes leave out. No record key holds a
+# NUL, so the name cannot meet one.
+IGNORED_FIELDS_KEY = "\x00changed_share.ignore"
 PSI_FLOOR = 0.005  # 0.5% floor on both shares, so empty bins do not give infinite PSI
 
 
@@ -118,6 +122,10 @@ class BatchStats:
         self.stats = StatsAccumulator()
         self.value_hashes: dict[str, str] = {}
         self.unchanged_keys: set[str] = set()  # from unchanged pages: not in changed share
+        ignore = rules.batch.changed_share.ignore if rules is not None else []
+        self.hash_ignore = frozenset(ignore)
+        if self.hash_ignore:
+            self.value_hashes[IGNORED_FIELDS_KEY] = ",".join(sorted(self.hash_ignore))
         self.currency_checked = 0
         self.currency_mismatches = 0
         self.currency_values: list[Any] = []
@@ -138,7 +146,10 @@ class BatchStats:
             self.flagged_records += 1
         self.stats.add(record.data)
         if record.dedupe_key and record.usable:
-            self.value_hashes.setdefault(record.dedupe_key, value_hash(record.data))
+            data = record.data
+            if self.hash_ignore:
+                data = {k: v for k, v in data.items() if k not in self.hash_ignore}
+            self.value_hashes.setdefault(record.dedupe_key, value_hash(data))
             if record.unchanged:
                 self.unchanged_keys.add(record.dedupe_key)
         rule = self.rules.batch.currency if self.rules is not None else None
@@ -247,6 +258,24 @@ def batch_findings(
                 expected=b.currency.expected,
             )
 
+    # Text that was read in the wrong encoding, in any field: needs no history and no rule.
+    if n:
+        for name in sorted(batch.stats.string_fields()):
+            strings = batch.stats.strings(name)
+            bad = {v: c for v, c in strings.items() if looks_mis_decoded(v)}
+            share = sum(bad.values()) / sum(strings.values()) * 100 if bad else 0.0
+            if share > b.encoding_warn_pct:
+                worst = sorted(bad, key=lambda v: (-bad[v], v))[:3]
+                add(
+                    "batch.encoding",
+                    Severity.WARN,
+                    f"{_pct(share)} of {name} values look like text read in the wrong "
+                    f"encoding (e.g. {', '.join(repr(shown_value(v)) for v in worst)}).",
+                    field=name,
+                    observed=[shown_value(v) for v in worst],
+                    expected={"encoding_warn_pct": b.encoding_warn_pct},
+                )
+
     if not baseline.available:
         add(
             "batch.baseline",
@@ -257,13 +286,24 @@ def batch_findings(
             expected=baseline.min_runs,
         )
         return out
+    if baseline.warn_runs:
+        add(
+            "batch.baseline",
+            Severity.INFO,
+            f"Fewer than {baseline.min_runs} runs passed, so this run is compared with the "
+            f"last {len(baseline.run_ids)} runs that ended in pass or warn "
+            f"({baseline.warn_runs} in warn).",
+            observed=baseline.warn_runs,
+            expected=baseline.min_runs,
+        )
 
     # Row count against the baseline median.
     median = baseline.row_count_median or 0.0
     if median > 0:
         change = (n - median) / median * 100
         sev = None
-        if change < -b.row_count.hold_pct:
+        above = b.row_count.hold_above_pct
+        if change < -b.row_count.hold_pct or (above is not None and change > above):
             sev = Severity.HOLD
         elif abs(change) > b.row_count.warn_pct:
             sev = Severity.WARN
@@ -272,12 +312,13 @@ def batch_findings(
             add(
                 "batch.row_count",
                 sev,
-                f"Row count {n} is {abs(change):.0f}% {direction} baseline {median:g}.",
+                f"Row count {n} is {abs(change):,.0f}% {direction} baseline {median:g}.",
                 observed=n,
                 expected={
                     "baseline": median,
                     "warn_pct": b.row_count.warn_pct,
                     "hold_pct": b.row_count.hold_pct,
+                    "hold_above_pct": above,
                 },
             )
 
@@ -305,9 +346,52 @@ def batch_findings(
                     observed=round(cov_now * 100, 4),
                     expected={"baseline": round(base["coverage"] * 100, 4)},
                 )
+        # A field that was a number in earlier runs and is text now ("N/A", "call us").
+        was_number = base.get("numeric_share")
+        if cur is not None and was_number is not None and was_number >= 0.95:
+            present = cur.count - cur.null_count
+            share_now = cur.numeric_count / present if present else was_number
+            drop = (was_number - share_now) * 100
+            sev = None
+            if drop > b.coverage.hold_drop_points:
+                sev = Severity.HOLD
+            elif drop > b.coverage.warn_drop_points:
+                sev = Severity.WARN
+            if sev is not None:
+                add(
+                    "batch.numeric_share",
+                    sev,
+                    f"Only {_pct(share_now * 100)} of the {name} values are numbers; in "
+                    f"earlier runs {_pct(was_number * 100)} were.",
+                    field=name,
+                    observed=round(share_now * 100, 4),
+                    expected={"baseline": round(was_number * 100, 4)},
+                )
+        # A field that held different values in earlier runs and holds one value now.
+        had = base.get("distinct_count")
+        if (
+            cur is not None
+            and had is not None
+            and had >= b.constant.min_distinct
+            and cur.distinct_count == 1
+            and cur.count - cur.null_count >= b.constant.min_records
+        ):
+            only: Any = next(iter(batch.stats.strings(name)), None)
+            if only is None:
+                numbers_now = batch.stats.numbers(name)
+                only = numbers_now[0] if numbers_now else None
+            add(
+                "batch.constant",
+                b.constant.severity,
+                f"Every {name} value is the same ({shown_value(only)!r}); earlier runs had "
+                f"{had:g} different values.",
+                field=name,
+                observed=shown_value(only),
+                expected={"baseline_distinct": had, "min_distinct": b.constant.min_distinct},
+            )
         numbers = batch.stats.numbers(name)
         hist = base.get("hist")
-        if hist and numbers:
+        if hist and numbers and not base.get("moving"):
             value = psi(bin_shares(numbers, hist["edges"]), hist["shares"])
             sev = None
             if b.distribution.psi_hold is not None and value > b.distribution.psi_hold:
@@ -327,7 +411,13 @@ def batch_findings(
         strings = batch.stats.strings(name)
         known = base.get("top_values") or []
         distinct = base.get("distinct_count")
-        if strings and known and distinct is not None and distinct <= TOP_VALUES:
+        if (
+            strings
+            and known
+            and distinct is not None
+            and distinct <= TOP_VALUES
+            and not base.get("new_every_run")  # a scrape date is new on every run
+        ):
             total = sum(strings.values())
             new = sum(c for v, c in strings.items() if v not in set(known))
             share = new / total * 100
@@ -344,10 +434,13 @@ def batch_findings(
                 )
 
     # Unit errors: median moved by about x100 or x1000 (either way).
-    for name in b.unit_error.fields:
+    unit_fields = b.unit_error.fields
+    if unit_fields is None:  # not said: every field the rules clean as a price
+        unit_fields = [name for name, f in rules.fields.items() if "price" in f.clean]
+    for name in unit_fields:
         base = baseline.fields.get(name) or {}
         numbers = batch.stats.numbers(name)
-        if not numbers or not base.get("p50"):
+        if not numbers or not base.get("p50") or base.get("moving"):
             continue
         median_now = statistics.median(numbers)
         ratio = median_now / base["p50"]
@@ -369,8 +462,23 @@ def batch_findings(
     # Changed share: same dedupe key, different values, vs the previous passing run. Records
     # from pages the conditional cache found unchanged are left out: they cannot have changed.
     prev = baseline.previous_value_hashes
-    common = [k for k in batch.value_hashes if k in prev and k not in batch.unchanged_keys]
-    if common:
+    common = [
+        k
+        for k in batch.value_hashes
+        if k in prev and k not in batch.unchanged_keys and k != IGNORED_FIELDS_KEY
+    ]
+    ignored_then = prev.get(IGNORED_FIELDS_KEY, "")
+    ignored_now = batch.value_hashes.get(IGNORED_FIELDS_KEY, "")
+    if common and ignored_then != ignored_now:
+        add(
+            "batch.changed_share",
+            Severity.INFO,
+            "The fields under batch.changed_share.ignore changed since the previous run, so "
+            "the share of changed records is not compared this time.",
+            observed=ignored_now.split(",") if ignored_now else [],
+            expected=ignored_then.split(",") if ignored_then else [],
+        )
+    elif common:
         changed = sum(1 for k in common if batch.value_hashes[k] != prev[k])
         share = changed / len(common) * 100
         rule = b.changed_share
@@ -382,10 +490,22 @@ def batch_findings(
         ):
             sev = Severity.WARN
         if sev is not None:
+            hint = ""
+            fresh = sorted(
+                name
+                for name, base in baseline.fields.items()
+                if (base.get("new_every_run") or base.get("moving"))
+                and name not in batch.hash_ignore
+            )
+            if fresh and share > rule.warn_above_pct:
+                hint = (
+                    f" {', '.join(fresh)} had new values on every earlier run: if that is a "
+                    "scrape time, name it under batch.changed_share.ignore."
+                )
             add(
                 "batch.changed_share",
                 sev,
-                f"{_pct(share)} of {len(common)} records seen in the previous run changed.",
+                f"{_pct(share)} of {len(common)} records seen in the previous run changed." + hint,
                 observed=round(share, 4),
                 expected=rule.model_dump(),
             )

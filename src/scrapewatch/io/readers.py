@@ -2,6 +2,8 @@
 
 - CSV: ``csv.DictReader`` over UTF-8 (a BOM is skipped). An empty cell is ``None``, because
   CSV cannot tell an empty string from a missing value and coverage should count it missing.
+  A header line without a comma that holds semicolons, tabs or bars is split at those (a
+  spreadsheet in many countries writes ``;``, and ``.tsv`` files write tabs).
 - JSONL: one JSON object per line; blank lines are skipped. A ``.json`` file holding one JSON
   array is read as a list of records (the whole array is loaded; use JSONL for large files).
 - Parquet: ``pyarrow`` (the ``parquet`` extra), read in batches.
@@ -15,6 +17,7 @@ from __future__ import annotations
 import csv
 import gzip
 import io
+import itertools
 import json
 import sys
 from collections.abc import Iterator
@@ -26,6 +29,7 @@ from scrapewatch.errors import ReadError
 FORMATS = ("csv", "jsonl", "parquet")
 _SUFFIXES = {
     ".csv": "csv",
+    ".tsv": "csv",
     ".jsonl": "jsonl",
     ".ndjson": "jsonl",
     ".json": "jsonl",
@@ -55,7 +59,9 @@ def _open_text(path: Path) -> IO[str]:
 def _read_csv(path: Path) -> Iterator[dict[str, Any]]:
     csv.field_size_limit(min(sys.maxsize, 2**31 - 1))
     with _open_text(path) as fh:
-        reader = csv.DictReader(fh)
+        head = fh.readline()
+        _no_nul(path, head)
+        reader = csv.DictReader(itertools.chain([head], fh), delimiter=_delimiter(head))
         try:
             for row in reader:
                 if None in row:
@@ -63,6 +69,21 @@ def _read_csv(path: Path) -> Iterator[dict[str, Any]]:
                 yield {k: (None if v in ("", None) else v) for k, v in row.items()}
         except csv.Error as exc:
             raise ReadError(f"{path}:{reader.line_num}: {exc}") from exc
+
+
+def _delimiter(head: str) -> str:
+    """What separates the cells: a comma, or what the header line holds in place of one."""
+    if "," in head:
+        return ","
+    counts = {d: head.count(d) for d in (";", "\t", "|")}
+    best = max(counts, key=lambda d: counts[d])
+    return best if counts[best] else ","
+
+
+def _no_nul(path: Path, head: str) -> None:
+    """UTF-16 without a byte order mark decodes as UTF-8 full of NULs: say so, do not read it."""
+    if "\x00" in head:
+        raise ReadError(f"{path}: not UTF-8 text (it holds NUL bytes; is it UTF-16?)")
 
 
 def _read_jsonl(path: Path) -> Iterator[dict[str, Any]]:
@@ -81,6 +102,8 @@ def _read_jsonl(path: Path) -> Iterator[dict[str, Any]]:
                 yield item
             return
         for n, line in enumerate(_lines(first, fh), 1):
+            if n == 1:
+                _no_nul(path, line)
             if not line.strip():
                 continue
             try:

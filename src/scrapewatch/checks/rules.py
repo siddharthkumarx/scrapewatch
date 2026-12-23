@@ -50,6 +50,9 @@ class FieldRule(BaseModel):
     max_length: int | None = None
     regex: str | None = None
     allowed: list[Any] | None = None
+    # date and datetime fields: how far a value may lie after, or before, the day of the check
+    max_days_ahead: float | None = Field(default=None, ge=0)
+    max_age_days: float | None = Field(default=None, ge=0)
     clean: list[str] = Field(default_factory=list)  # normalizer names, applied in order
     clean_options: dict[str, Any] = Field(default_factory=dict)
     severity: Severity = Severity.WARN
@@ -73,6 +76,7 @@ class RowCountRule(BaseModel):
     model_config = ConfigDict(extra="forbid")
     warn_pct: float = 20.0
     hold_pct: float = 50.0
+    hold_above_pct: float | None = 900.0  # hold above ten times the baseline; null: never
     min_rows: int | None = None  # absolute floor; hold below
 
 
@@ -100,15 +104,29 @@ class ChangedShareRule(BaseModel):
     warn_above_pct: float = 50.0
     hold_above_pct: float | None = None
     warn_below_pct: float | None = None  # for sites that must change (e.g. news)
+    ignore: list[str] = Field(default_factory=list)  # fields left out (a scrape time)
 
 
 class UnitErrorRule(BaseModel):
-    """Median of a numeric field shifted by x100 / x1000 vs baseline."""
+    """Median of a numeric field shifted by x100 / x1000 vs baseline.
+
+    ``fields`` not given: every field cleaned with the ``price`` normalizer. ``fields: []``
+    turns the check off.
+    """
 
     model_config = ConfigDict(extra="forbid")
-    fields: list[str] = Field(default_factory=list)
+    fields: list[str] | None = None
     ratios: list[float] = Field(default_factory=lambda: [100.0, 1000.0])
     tolerance_pct: float = 15.0
+    severity: Severity = Severity.HOLD
+
+
+class ConstantRule(BaseModel):
+    """A field that held different values in earlier runs and holds one value now."""
+
+    model_config = ConfigDict(extra="forbid")
+    min_distinct: int = Field(default=5, ge=2)  # distinct values the baseline must have had
+    min_records: int = Field(default=5, ge=2)  # values the run must hold to be judged
     severity: Severity = Severity.HOLD
 
 
@@ -131,7 +149,9 @@ class BatchRules(BaseModel):
     distribution: DistributionRule = Field(default_factory=DistributionRule)
     changed_share: ChangedShareRule = Field(default_factory=ChangedShareRule)
     unit_error: UnitErrorRule = Field(default_factory=UnitErrorRule)
+    constant: ConstantRule = Field(default_factory=ConstantRule)
     currency: CurrencyRule | None = None
+    encoding_warn_pct: float = 1.0  # share of a field's text that looks mis-decoded
     duplicates_warn_pct: float = 1.0
     duplicates_hold_pct: float | None = None
 
@@ -238,6 +258,13 @@ def validate_data_rules(rules: DataRules, *, where: str = "rules") -> None:
                 re.compile(field.regex)
             except re.error as exc:
                 raise RulesError(f"{where}: field {name}: bad regex: {exc}") from exc
+        if (field.max_days_ahead is not None or field.max_age_days is not None) and (
+            field.type not in ("date", "datetime")
+        ):
+            raise RulesError(
+                f"{where}: field {name}: max_days_ahead and max_age_days need "
+                "type: date or type: datetime"
+            )
     seen: set[str] = set()
     for rule in rules.cross:
         if rule.id in seen:
