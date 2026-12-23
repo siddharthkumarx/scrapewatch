@@ -1,7 +1,7 @@
 # ok-truth-1223: when does scrapewatch say "ok" to something that is not ok?
 
-**Continue here:** Stages A to D and EXTRA 1 and 2 done. Next: EXTRA 3 (the release), the
-gate (four Pythons, then the fresh reviewer), the finish.
+**Continue here:** Stages A to D and EXTRA 1 to 3 done. Next: the gate (four Pythons, then
+the fresh reviewer and his finds), then the finish (merge main, gate again, DONE commit).
 
 Night run of 23 Dec 2026 on branch `ok-truth-1223`, from `main` at e2b34ac (0.2.0, guard
 rules 2026.12.4). No request went to any site: every page and file below is made up by the
@@ -655,6 +655,32 @@ in the URL cleaner was tried and gained nothing measurable, so it was not kept. 
 is by the row because keys and distinct text values are kept to the end. Both numbers are
 now in the README and in docs/architecture.md, and two tests fail when the cost stops
 being by the row. A million rows need about three minutes and 0.7 GB.
+
+## EXTRA 3: the release
+
+Version 0.3.0 is prepared and not tagged. `scripts/release_check.py 0.3.0` names what only
+the day of the release can fill in: the date in the CHANGELOG heading, the date in
+`CITATION.cff`, and the README paragraph "Until 0.3.0 is on PyPI". The check is new for the
+citation file: 0.2.0 went out on 17 December with `date-released` of 9 December in it,
+because nothing looked. In a copy of the tree `--prepare` left it "ready to tag 0.3.0".
+
+The CHANGELOG of 0.3.0 says in plain words what changed, and has a part "Still open" with
+what the version does not catch.
+
+The lines to type, after reading the decisions below (they are also in
+docs/publish-checklist.md, section 6):
+
+```bash
+git checkout main && git pull --ff-only origin main
+git merge --no-ff origin/ok-truth-1223 && git push origin main
+uv run python scripts/release_check.py 0.3.0 --prepare "$(date -u +%F)"
+git diff
+git commit -s -am "release: 0.3.0" && git push origin main
+git tag -a v0.3.0 -m "scrapewatch 0.3.0" && git push origin v0.3.0
+```
+
+Wait for CI on `main` after each push to it. The tag starts release.yml, whose `publish` job
+waits for approval.
 
 ## Decisions for Siddharth
 

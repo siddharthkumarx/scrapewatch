@@ -4,12 +4,14 @@
     python scripts/release_check.py 0.2.0 --prepare 2026-12-14  # date it and drop the note
 
 Ready means: ``src/scrapewatch/_version.py`` says the version, CHANGELOG.md has a heading
-``## <version> (YYYY-MM-DD)`` with a real date, and README.md has no paragraph that starts
+``## <version> (YYYY-MM-DD)`` with a real date, README.md has no paragraph that starts
 ``**Until <version> is on PyPI.**`` (text that is true only while the version is not on PyPI;
-public files carry no marker comments, so the lead itself is the marker). ``--prepare``
-writes the date into the heading and removes that paragraph; the owner reviews the diff,
-commits it and tags. release.yml runs the check on the tag, so a release cannot go out with
-an undated CHANGELOG or a stale README note.
+public files carry no marker comments, so the lead itself is the marker), and CITATION.cff
+names the version with the date of that heading (0.2.0 went out with the date of 0.1.0 in
+it). ``--prepare`` writes the date into the heading and into CITATION.cff and removes that
+paragraph; the owner reviews the diff, commits it and tags. release.yml runs the check on the
+tag, so a release cannot go out with an undated CHANGELOG, a stale README note or a stale
+citation date.
 """
 
 from __future__ import annotations
@@ -21,6 +23,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 _VERSION = re.compile(r'__version__\s*=\s*"([^"]+)"')
+_CFF_VERSION = re.compile(r'^version:[ \t]*"?([^"\n]+?)"?[ \t]*$', re.M)
+_CFF_DATE = re.compile(r'^date-released:[ \t]*"?([^"\n]*?)"?[ \t]*$', re.M)
 
 
 def _heading(version: str) -> re.Pattern[str]:
@@ -50,6 +54,19 @@ def problems(root: Path, version: str) -> list[str]:
             out.append(f"CHANGELOG.md heading of {version} has no date: '{head.group(0)}'")
     if _note(version).search((root / "README.md").read_text("utf-8")):
         out.append(f"README.md still has the paragraph 'Until {version} is on PyPI.'")
+    cff = root / "CITATION.cff"
+    if cff.exists():
+        text = cff.read_text("utf-8")
+        named = _CFF_VERSION.search(text)
+        if named is None or named.group(1) != version:
+            out.append(f"CITATION.cff says version {named.group(1) if named else None}")
+        dated = _CFF_DATE.search(text)
+        released = head.group(1) if head is not None else None
+        if dated is None or dated.group(1) != released:
+            out.append(
+                f"CITATION.cff says date-released {dated.group(1) if dated else None}, "
+                f"the CHANGELOG heading says {released}"
+            )
     return out
 
 
@@ -63,6 +80,11 @@ def prepare(root: Path, version: str, date: str) -> None:
     path.write_text(text, "utf-8")
     readme = root / "README.md"
     readme.write_text(_note(version).sub("", readme.read_text("utf-8")), "utf-8")
+    cff = root / "CITATION.cff"
+    if cff.exists():
+        cff.write_text(
+            _CFF_DATE.sub(f'date-released: "{date}"', cff.read_text("utf-8"), count=1), "utf-8"
+        )
 
 
 def main(argv: list[str], root: Path = ROOT) -> int:

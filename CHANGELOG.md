@@ -125,7 +125,11 @@ been made with these rules yet. The date is set when the tag is pushed
 - `extract_features()` takes `read_on=` and `own_text=`; `scrapewatch.guard.features` has
   `measure_own_text()`.
 - `tests/factory/`: made-up web answers and files with a known truth, every pair of their
-  properties at least once, a fixed seed, no network (`python -m tests.factory`).
+  properties at least once, a fixed seed, no network (`python -m tests.factory`). A fixed
+  part runs with the normal tests and lists by id every case that got "ok" though it was
+  bad, the fixed ones and the ones still open (`tests/factory/known.json`).
+- `scripts/release_check.py` also checks that `CITATION.cff` names the version and the day
+  of the release, and `--prepare` writes the day. 0.2.0 went out with the date of 0.1.0.
 
 - Battle (no run was made; the published numbers are as they were): a rule in code for
   which pages count as unseen (`battle/unseen.py`), written into every run file from the
@@ -133,6 +137,15 @@ been made with these rules yet. The date is set when the tag is pushed
   review queue no longer shows the guard's label; the public disagreements issue shows no
   group of fewer than five pages; the README states the sites the Terms screen left out
   beside the rates; `proof/README.md` gives intervals where it said "at most".
+
+### Still open
+
+What 0.3.0 does not catch, so nobody has to find it out: an empty JSON list without a count
+of zero beside it; a stale copy that no cache header marks; a page of another country when
+the URL does not say so; a notice in a wording the lists do not have. And for files: on the
+first three runs of a feed nothing is compared with earlier runs (the run says so), so a
+first file that is wrong in itself is published unless a field rule catches it. A file
+costs about 0.2 ms and 0.65 KiB of memory a row. docs/guard-rules.md has the full list.
 
 ### Security
 

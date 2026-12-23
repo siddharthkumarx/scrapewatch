@@ -71,3 +71,47 @@ rules 2026.12.4, 40 rules).
   `pip install scrapewatch==0.2.0` and `scrapewatch --version` gives
   `scrapewatch, version 0.2.0`.
 - [ ] Publish the draft GitHub release.
+
+## 6. Release 0.3.0 (owner, from the laptop)
+
+Prepared on branch `ok-truth-1223` (23 December 2026): `_version.py` and `CITATION.cff` say
+0.3.0, the CHANGELOG heading reads `## 0.3.0 (unreleased)`, and the README's install section
+has a paragraph that starts "**Until 0.3.0 is on PyPI.**". `scripts/release_check.py 0.3.0`
+names exactly these three things as missing: the date in the heading, the date in
+`CITATION.cff`, and the paragraph. In a copy of the tree, `--prepare` left it "ready to tag
+0.3.0". The wheel and the sdist built and installed in empty environments on Python 3.11,
+3.12, 3.13 and 3.14 (`scrapewatch, version 0.3.0`, guard rules 2026.12.5, 53 rules), and
+both passed `twine check --strict`.
+
+The rules of 0.3.0 have not been through a battle run. Every battle number in the README was
+measured with the rules of 0.2.0, and the README says so. A run before the tag is the
+owner's choice; nothing below needs one.
+
+- [ ] Read docs/reviews/ok-truth-1223.md ("Decisions for Siddharth") and merge the branch:
+
+  ```bash
+  git checkout main && git pull --ff-only origin main
+  git merge --no-ff origin/ok-truth-1223 && git push origin main
+  ```
+
+- [ ] Wait for CI on `main`. Then date the release, review the diff, commit, push, and wait
+  for CI again:
+
+  ```bash
+  uv run python scripts/release_check.py 0.3.0 --prepare "$(date -u +%F)"
+  git diff
+  git commit -s -am "release: 0.3.0" && git push origin main
+  ```
+
+- [ ] Tag and push the tag (release.yml checks the tag, the dated heading, the README and
+  the citation file, builds, runs `twine check --strict`, installs the wheel in a clean venv
+  and drafts the release):
+
+  ```bash
+  git tag -a v0.3.0 -m "scrapewatch 0.3.0" && git push origin v0.3.0
+  ```
+
+- [ ] Approve the `publish` job (environment `pypi`), then in a clean venv:
+  `pip install scrapewatch==0.3.0` and `scrapewatch --version` gives
+  `scrapewatch, version 0.3.0`.
+- [ ] Publish the draft GitHub release.
