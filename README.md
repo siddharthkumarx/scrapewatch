@@ -268,8 +268,8 @@ stop, slow down or ask for access; what to do is your decision.
 
 **Will it slow my scraper down?**
 Barely: 1.1 ms per 64 KiB page with the guard on, 0.04 ms with it off (measured on
-8 December 2026 with the rules of 0.2.0; with the rules of 0.3.0 the same page takes about
-a tenth longer on one machine, and the test allows 4.5 ms). A file costs about 0.15 ms and
+8 December 2026 with the rules of 0.2.0; with the rules of 0.3.0 the same page takes 11 to
+15% longer on one machine, and the test allows 4.5 ms). A file costs about 0.15 ms and
 0.7 KiB of memory a row: a million rows took two and a half minutes and 756 MiB
 ([the run](checks/results/2026-12-23-big-file/results.json)). Monitoring errors are
 counted, never raised, so a fault in scrapewatch does not stop your scraper. Use 0.2.0 or

@@ -197,6 +197,7 @@ class Features(BaseModel):
     empty_body: bool = Field(default=False, exclude=True)
     redirect_target: str | None = Field(default=None, exclude=True)
     read_on: bool = Field(default=False, exclude=True)
+    has_noscript: bool = Field(default=False, exclude=True)
     text_starts: list[int] | None = Field(default=None, exclude=True)  # of a long main_window
     text_starts_many: bool = Field(default=False, exclude=True)
     # In-memory only: the markers searched for in the window (found ones are in ``markers``),
@@ -345,16 +346,16 @@ def measure_own_text(feats: Features) -> Features:
     consent_boxes: list[str] = []
     unboxed = _without_named_boxes(shown, consent_boxes)
     feats.main_window = _FURNITURE_RE.sub(" ", unboxed)
-    feats.main_text_length = len(_plain(_scripted(feats.main_window)))
+    feats.main_text_length = len(_plain(_scripted(feats.main_window, feats.has_noscript)))
     if consent_boxes and len(_plain(" ".join(consent_boxes))) >= CONSENT_BOX_MIN:
         rest = len(_plain(_FRAME_RE.sub(" ", unboxed)))
         feats.consent_only = rest < CONSENT_REST_MAX and not feats.window_truncated
     return feats
 
 
-def _scripted(markup: str) -> str:
+def _scripted(markup: str, has_noscript: bool) -> str:
     """``markup`` as a browser with scripts shows it: without what ``<noscript>`` holds."""
-    return _NOSCRIPT_RE.sub(" ", markup) if "<noscript" in markup.lower() else markup
+    return _NOSCRIPT_RE.sub(" ", markup) if has_noscript else markup
 
 
 def looks_like_html(window: str) -> bool:
@@ -876,7 +877,8 @@ def extract_features(
         title = _SPACE_RE.sub(" ", html.unescape(_TAG_RE.sub(" ", raw_title))).strip()
         feats.title = title[:TITLE_MAX]
     shown = _INVISIBLE_RE.sub(" ", window)  # the window without scripts, styles and comments
-    feats.text_length = len(_plain(_scripted(shown)))
+    feats.has_noscript = "<noscript" in lower
+    feats.text_length = len(_plain(_scripted(shown, feats.has_noscript)))
     if feats.window_truncated and feats.text_length < READ_ON_BELOW and read_on:
         # The window holds scripts and styles and next to no text: nothing to judge the page
         # by. Read a longer window once (a refusal page can carry its script before its text).

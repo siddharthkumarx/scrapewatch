@@ -392,7 +392,8 @@ One `classify()` of the 64 KiB benchmark page: about 2.4 to 2.5 ms on this machi
 2.3 to 2.4 ms on `main` (lowest of 200 runs each; the budget test allows 4.5 ms). The page's
 own text is measured only when a rule asks for it. A long page that opens with more script
 than the first window holds is read once more, up to 256 KiB: the slowest factory page took
-15 ms (148 KB).
+15 ms (148 KB). After the reviewer's fixes, with nothing else running: 1.73 ms against 1.56 on
+`main` with Python 3.12, 1.83 against 1.59 with 3.11 (the middle of 300 runs each).
 
 ## Stage C: files, after the fixes
 
@@ -804,7 +805,8 @@ back or changes less, and each can be turned round by you. The first group matte
 22. The rules of 0.3.0 have not been through a battle run, and the README says so. Every
     number in `proof/` is from the rules of 0.2.0. A run before the tag is your choice.
 23. The README's 1.1 ms per page is the measurement of 8 December. On one machine the
-    rules of 0.3.0 take about a tenth longer; the README says that too.
+    rules of 0.3.0 take 11% longer on Python 3.12 and 15% on 3.11 (1.73 against 1.56 ms,
+    1.83 against 1.59 ms, guard alone, same machine, same minute); the README says that.
 24. A million rows cost about two and a half minutes and 0.75 GB. Not made faster: the time is
     spread over many small steps, and the memory is the keys and the distinct values.
 25. The factory's "after" numbers are on pages and files the fixes were made for. Five
@@ -844,3 +846,9 @@ back or changes less, and each can be turned round by you. The first group matte
 38. The README's battle block was not touched. Its numbers make the weakest point of the
     project plain (status checks catch most of it). A battle run with the rules of 0.3.0
     before the launch is the one thing that would give the page a number for this version.
+39. The reviewer, as a reader: the process files in `docs/` (build progress, plans,
+    reviews, this file) and the sponsor line under the quick start read as a work log and
+    an advertisement to a first visitor. Nothing was moved or removed; that is yours.
+40. A second look at a cut page happens only when a rule matched in all but the amount of
+    text. Reading every cut page with little text of its own a second time was tried first
+    and cost every page over 64 KiB half as much time again, so it was not kept.
