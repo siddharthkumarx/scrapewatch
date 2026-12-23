@@ -13,7 +13,7 @@ import statistics
 from collections.abc import Iterable
 from typing import Any
 
-from scrapewatch.checks.rules import DataRules
+from scrapewatch.checks.rules import DataRules, unit_fields
 from scrapewatch.clean.text import looks_mis_decoded
 from scrapewatch.history.baselines import Baseline
 from scrapewatch.history.stats import (
@@ -43,8 +43,11 @@ PSI_FLOOR = 0.005  # 0.5% floor on both shares, so empty bins do not give infini
 
 # A value that starts like an HTML document (see ``BatchRules.markup_warn_pct``). At its
 # start only: a headline about the <title> tag is a headline.
-_PAGE_RE = re.compile(r"\s*(?:<!doctype\s+html|<html[\s>]|<head[\s>]|<body[\s>])", re.IGNORECASE)
+_PAGE_RE = re.compile(
+    r"\s*(?:<!doctype\s+html|<html[\s>]|<head[\s>]|<title[\s>]|<body[\s>])", re.IGNORECASE
+)
 MIN_KEYS = 20  # keys a run and the run before must hold for their overlap to be judged
+KEYLESS_SHARED_PCT = 50.0  # rules without a key: rows the last two runs must have shared
 
 
 def psi(actual_shares: list[float], baseline_shares: list[float]) -> float:
@@ -121,6 +124,29 @@ def bin_shares(values: list[float], edges: list[float]) -> list[float]:
     return [c / n for c in counts] if n else [0.0] * bins
 
 
+def breaks_a_rule(record: Record) -> bool:
+    """True for a record with a finding that says a rule of the user's is broken.
+
+    A value a normalizer would not guess at (``clean.*``: a price range in an optional
+    field) is a flag with a limit of its own (``verdict.flag_rate_warn_pct``), not a broken
+    rule, and neither is the type finding that follows from it in a record that stays
+    usable: the value it left behind is still text. In a required field that same value
+    makes the record unusable, and counts.
+    """
+    flagged = {f.field for f in record.findings if f.check.startswith("clean.")}
+    for f in record.findings:
+        if f.severity == Severity.INFO or f.check.startswith("clean."):
+            continue
+        if f.check == "field.type" and f.field in flagged and record.usable:
+            continue
+        return True
+    return False
+
+
+# A field whose name says it keeps the page it was read from: markup is its value.
+_MARKUP_FIELD_RE = re.compile(r"(?:^|[_-])(?:html|markup|page_source|raw)$|html$", re.IGNORECASE)
+
+
 class BatchStats:
     """What batch checks need from a run's records, accumulated one record at a time."""
 
@@ -132,12 +158,13 @@ class BatchStats:
         self.duplicates = 0
         self.schema_invalid = 0
         self.flagged_records = 0
-        self.rule_breaking = 0  # records with a finding of severity warn or hold
+        self.rule_breaking = 0  # records with a finding above info that is no cleaning flag
         self.stats = StatsAccumulator()
         self.value_hashes: dict[str, str] = {}
         self.unchanged_keys: set[str] = set()  # from unchanged pages: not in changed share
         ignore = rules.batch.changed_share.ignore if rules is not None else []
         self.hash_ignore = frozenset(ignore)
+        self.keyless = rules is not None and not rules.key
         if self.hash_ignore:
             self.value_hashes[IGNORED_FIELDS_KEY] = ",".join(sorted(self.hash_ignore))
         self.currency_checked = 0
@@ -158,7 +185,7 @@ class BatchStats:
             self.schema_invalid += 1
         if any(c.startswith("clean.") for c in checks):
             self.flagged_records += 1
-        if any(f.severity != Severity.INFO for f in record.findings):
+        if record.findings and breaks_a_rule(record):
             self.rule_breaking += 1
         self.stats.add(record.data)
         if record.dedupe_key and record.usable:
@@ -168,6 +195,13 @@ class BatchStats:
             self.value_hashes.setdefault(record.dedupe_key, value_hash(data))
             if record.unchanged:
                 self.unchanged_keys.add(record.dedupe_key)
+        elif self.keyless and record.usable:
+            # Rules without a key: the row is its own key, so that the next run can tell how
+            # many of its rows this run had (batch.new_keys, batch.old_copy).
+            data = record.data
+            if self.hash_ignore:
+                data = {k: v for k, v in data.items() if k not in self.hash_ignore}
+            self.value_hashes.setdefault(value_hash(data), "")
         rule = self.rules.batch.currency if self.rules is not None else None
         if rule is not None:
             value = record.data.get(rule.field)
@@ -297,6 +331,8 @@ def batch_findings(
     # A web page where a value belongs, in any field: needs no history and no rule.
     if n and b.markup_warn_pct is not None:
         for name in sorted(batch.stats.string_fields()):
+            if _MARKUP_FIELD_RE.search(name):
+                continue  # "html", "body_html", "raw": the page is what this field keeps
             strings = batch.stats.strings(name)
             pages = sum(c for v, c in strings.items() if _PAGE_RE.match(v))
             share = pages / n * 100
@@ -491,10 +527,13 @@ def batch_findings(
                 )
 
     # Unit errors: median moved by about x100 or x1000 (either way).
-    unit_fields = b.unit_error.fields
-    if unit_fields is None:  # not said: every field the rules clean as a price
-        unit_fields = [name for name, f in rules.fields.items() if "price" in f.clean]
-    for name in unit_fields:
+    checked = b.unit_error.fields
+    if checked is None:  # not said: the fields that hold money (see unit_fields)
+        checked = unit_fields(rules)
+    prev = baseline.previous_value_hashes
+    keys_now = [k for k in batch.value_hashes if k != IGNORED_FIELDS_KEY]
+    new_keys = sum(1 for k in keys_now if k not in prev)
+    for name in checked:
         base = baseline.fields.get(name) or {}
         numbers = batch.stats.numbers(name)
         if not numbers or not base.get("p50") or base.get("moving"):
@@ -541,20 +580,33 @@ def batch_findings(
             floor = low / far if low is not None and low > 0 else None
             out_now = sum(1 for v in numbers if v > high * far or (floor and 0 < v < floor))
             share = out_now / len(numbers) * 100
+            # A new product line has prices of its own, and is no unit error. With a key in
+            # the rules, the far values that records new in this run can account for do not
+            # count for a hold: what is left is at least that many records the previous run
+            # had, with a value far outside every earlier run. (Without a key a changed row
+            # is a new row, and every far value counts.)
+            in_new = min(new_keys, out_now) if rules.key and prev else 0
+            known_share = (out_now - in_new) / len(numbers) * 100
             sev = None
             hold_at = b.unit_error.outlier_hold_pct
-            if hold_at is not None and share > hold_at:
+            if hold_at is not None and known_share > hold_at:
                 sev = b.unit_error.severity
             elif share > b.unit_error.outlier_warn_pct:
                 sev = Severity.WARN
             if sev is not None:
+                new_part = (
+                    f" Up to {in_new:,} of them are in records the previous run did not have: "
+                    "a new line of products has prices of its own."
+                    if in_new
+                    else ""
+                )
                 add(
                     "batch.unit_error",
                     sev,
                     f"{_pct(share)} of the {name} values ({out_now:,} of {len(numbers):,}) lie "
                     f"more than {far:g}x outside what earlier runs held (5th to 95th "
                     f"percentile {_num(low or 0.0)} to {_num(high)}): part of the values in "
-                    "another unit or scale?",
+                    f"another unit or scale?{new_part}",
                     field=name,
                     observed=round(share, 4),
                     expected={"baseline_p05": low, "baseline_p95": high, "outlier_factor": far},
@@ -562,18 +614,24 @@ def batch_findings(
 
     # Changed share: same dedupe key, different values, vs the previous passing run. Records
     # from pages the conditional cache found unchanged are left out: they cannot have changed.
-    prev = baseline.previous_value_hashes
     # Keys: how many of this run's records the previous run did not have at all. Records
     # that are all new compare with nothing below, so a file whose every row comes from
-    # another site passed. Not judged for a feed whose keys are new on every run.
-    keys_now = [k for k in batch.value_hashes if k != IGNORED_FIELDS_KEY]
+    # another site passed. Not judged for a feed whose keys are new on every run. Rules
+    # without a key compare whole rows: a row counts as known when every field is the same,
+    # and the check runs when the previous run shared half of its rows or more with the
+    # run before it (a feed whose rows change on every run has nothing to compare).
     keys_then = len(prev) - (IGNORED_FIELDS_KEY in prev)
     rule_keys = b.changed_share
-    recurring = bool(rules.key) and not any(
-        (baseline.fields.get(f) or {}).get("new_every_run") for f in rules.key
-    )
+    if rules.key:
+        recurring = not any((baseline.fields.get(f) or {}).get("new_every_run") for f in rules.key)
+    else:
+        shared = baseline.previous_shared_pct
+        # (rows hashed without other fields than last time are other rows, all of them)
+        same_fields = prev.get(IGNORED_FIELDS_KEY, "") == batch.value_hashes.get(
+            IGNORED_FIELDS_KEY, ""
+        )
+        recurring = shared is not None and shared >= KEYLESS_SHARED_PCT and same_fields
     if recurring and len(keys_now) >= MIN_KEYS and keys_then >= MIN_KEYS:
-        new_keys = sum(1 for k in keys_now if k not in prev)
         share = new_keys / len(keys_now) * 100
         sev = None
         if rule_keys.new_keys_hold_pct is not None and share > rule_keys.new_keys_hold_pct:
@@ -581,22 +639,31 @@ def batch_findings(
         elif rule_keys.new_keys_warn_pct is not None and share > rule_keys.new_keys_warn_pct:
             sev = Severity.WARN
         if sev is not None:
+            what = (
+                f"have a key ({', '.join(rules.key)}) that the previous run did not have: are "
+                "these the records of another site, section or key format?"
+                if rules.key
+                else "are not in the previous run as they are, and "
+                f"{_pct(baseline.previous_shared_pct or 0.0)} of that run's records were in the "
+                "run before it: are these the records of another site or section, or did "
+                "every row change? (The rules name no `key`, so a row counts as known only "
+                "when every field is the same.)"
+            )
             add(
                 "batch.new_keys",
                 sev,
-                f"{_pct(share)} of the records ({new_keys:,} of {len(keys_now):,}) have a key "
-                f"({', '.join(rules.key)}) that the previous run did not have: are these the "
-                "records of another site, section or key format?",
+                f"{_pct(share)} of the records ({new_keys:,} of {len(keys_now):,}) {what}",
                 observed=round(share, 4),
                 expected={
                     "new_keys_warn_pct": rule_keys.new_keys_warn_pct,
                     "new_keys_hold_pct": rule_keys.new_keys_hold_pct,
                 },
             )
+    # (rules without a key: a row is its own key, so no row is "the same record, changed")
     common = [
         k
         for k in batch.value_hashes
-        if k in prev and k not in batch.unchanged_keys and k != IGNORED_FIELDS_KEY
+        if rules.key and k in prev and k not in batch.unchanged_keys and k != IGNORED_FIELDS_KEY
     ]
     ignored_then = prev.get(IGNORED_FIELDS_KEY, "")
     ignored_now = batch.value_hashes.get(IGNORED_FIELDS_KEY, "")

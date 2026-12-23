@@ -550,7 +550,14 @@ def _old_copy(
     """
     now = batch.value_hashes
     keys = [k for k in now if k != IGNORED_FIELDS_KEY]
-    if len(keys) < MIN_KEYS or now == baseline.previous_value_hashes:
+    least = batch.rules.batch.old_copy_min_pct if batch.rules is not None else None
+    if least is None or len(keys) < MIN_KEYS or now == baseline.previous_value_hashes:
+        return []
+    # An old copy differs from the last run by all that changed in between. One price that
+    # went up for a day and came back also gives a file equal to the one before last.
+    prev = baseline.previous_value_hashes
+    differ = sum(1 for k in keys if prev.get(k) != now[k]) + sum(1 for k in prev if k not in now)
+    if differ / len(keys) * 100 <= least:
         return []
     probe = keys[:OLD_COPY_PROBE]
     for age, run_id in enumerate(baseline.run_ids[1:], start=2):
@@ -579,14 +586,23 @@ def _old_copy(
     return []
 
 
-def _history_elsewhere(run: Run, published: str, history: Path) -> Finding:
-    """A published file is about to be replaced by one that was compared with nothing.
+def _history_elsewhere(run: Run, published: str, history: Path, runs: int) -> Finding:
+    """A published file is about to be replaced by one that was not compared with it.
 
-    The gate promoted a run before, and this history neither knows that run nor holds a
-    baseline for this name: the earlier runs are somewhere else (the default folder is
-    relative to where the command starts, so a job started from another folder has none),
-    or they are gone. Without them a file with three quarters of its rows missing passes.
+    The gate promoted a run before, and this history does not know that run: the runs the
+    live file came from are somewhere else (the default folder is relative to where the
+    command starts, so a job started from another folder has none of them), or they are
+    gone. Without them a file with three quarters of its rows missing passes: against no
+    baseline at all, or (``runs`` above 0) against the runs of a history that belongs to
+    another folder, where the feed was a quarter of its size.
     """
+    compared = (
+        f"has no baseline for {run.name!r}: this file would replace a published file "
+        "without being compared with any earlier run"
+        if not runs
+        else f"compares this file with {runs} other run(s) of {run.name!r}: this file would "
+        "replace a published file without being compared with the runs it came from"
+    )
     return Finding(
         run_id=run.run_id,
         scope=FindingScope.RUN,
@@ -594,9 +610,8 @@ def _history_elsewhere(run: Run, published: str, history: Path) -> Finding:
         severity=Severity.HOLD,
         message=(
             f"The file that is live came from run {published[:8]}, and the history at "
-            f"{history.resolve()} does not know that run and has no baseline for "
-            f"{run.name!r}: this file would replace a published file without being compared "
-            "with any earlier run. The default history folder is relative to the folder the "
+            f"{history.resolve()} does not know that run and {compared}. "
+            "The default history folder is relative to the folder the "
             "command starts in: pass --history DIR, or set SCRAPEWATCH_HISTORY__PATH. To "
             "start a new history on purpose, remove last-good.json from the .scrapewatch "
             "folder beside the live file."
@@ -621,7 +636,7 @@ def check(
     :class:`ReadError` for an unreadable file; history problems hold the run (fail closed).
     ``published_run`` is the id of the run the publish gate promoted last: when the history
     does not know that run, the file is being compared with other runs than the published
-    one (or with none), and the run says so with a warning.
+    one (or with none), and the run is held (``batch.history_elsewhere``).
     """
     data_rules = rules if isinstance(rules, DataRules) else load_data_rules(rules)
     settings = load_settings()
@@ -641,10 +656,13 @@ def check(
     notes: list[Finding] = []
     try:
         store = open_store(settings.history.path)
-        baseline = compute_baseline(store, run.name, n=settings.history.baseline_runs)
-        unseen = published_run is not None and store.get_run(published_run) is None
-        if published_run is not None and unseen and not baseline.run_ids:
-            notes.append(_history_elsewhere(run, published_run, settings.history.path))
+        baseline = compute_baseline(
+            store, run.name, n=settings.history.baseline_runs, shared=not data_rules.key
+        )
+        if published_run is not None and store.get_run(published_run) is None:
+            notes.append(
+                _history_elsewhere(run, published_run, settings.history.path, len(baseline.run_ids))
+            )
         store.start_run(run)
     except Exception as exc:  # fail closed: the run cannot be compared, so it is held
         failure = f"history at {settings.history.path} is not usable ({exc})"

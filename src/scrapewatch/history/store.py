@@ -435,6 +435,15 @@ class HistoryStore:
         rows = self._read("SELECT COUNT(*) AS n FROM record_hashes WHERE run_id = ?", (run_id,))
         return int(rows[0]["n"])
 
+    def shared_key_count(self, run_id: str, other_run_id: str) -> int:
+        """How many record keys of one run the other run holds too."""
+        rows = self._read(
+            "SELECT COUNT(*) AS n FROM record_hashes a JOIN record_hashes b "
+            "ON a.dedupe_key = b.dedupe_key WHERE a.run_id = ? AND b.run_id = ?",
+            (run_id, other_run_id),
+        )
+        return int(rows[0]["n"])
+
     def value_hashes_of(self, run_id: str, keys: Sequence[str]) -> dict[str, str]:
         """dedupe_key -> value hash of a run, for a few keys (at most 500)."""
         keys = list(keys)[:500]

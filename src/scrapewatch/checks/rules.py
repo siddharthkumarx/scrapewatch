@@ -121,9 +121,11 @@ class UnitErrorRule(BaseModel):
     where it was): the share of values above ``outlier_factor`` times the baseline's 95th
     percentile, or below its 5th percentile divided by that factor.
 
-    ``fields`` not given: every field cleaned with the ``price`` normalizer. ``fields: []``
-    turns the check off. ``shift_factor: null`` and ``outlier_factor: null`` turn their part
-    off.
+    ``fields`` not given: every field cleaned with the ``price`` normalizer and every number
+    field whose name says money (``price``, ``sale_price``, ``cost``, ``amount``, ``fee``).
+    ``fields: []`` turns the check off. ``shift_factor: null`` and ``outlier_factor: null``
+    turn their part off. A hold for single values (``outlier_hold_pct``) counts the records
+    the previous run had: values of records that are new in this run warn at most.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -171,7 +173,12 @@ class BatchRules(BaseModel):
     # Share of a field's values that are a web page (``<!doctype html``, ``<html``, ``<head``,
     # ``<body``, ``<title``) where a value belongs: the scraper kept an error page as the
     # title. ``null``: never (a field that is meant to hold whole pages).
+    # A field named for the page it keeps (``html``, ``body_html``, ``raw``) is not looked at.
     markup_warn_pct: float | None = 1.0
+    # ``batch.old_copy``: the file equals an earlier run and not the last one. It must differ
+    # from the last run in more than this share of its records: one price that went up for a
+    # day and came back is no old copy. ``null``: never.
+    old_copy_min_pct: float | None = Field(default=2.0, ge=0.0)
     duplicates_warn_pct: float = 1.0
     duplicates_hold_pct: float | None = None
 
@@ -216,12 +223,37 @@ class DataRules(BaseModel):
         return rules
 
 
+_MONEY_WORDS = frozenset(
+    {"price", "prices", "cost", "costs", "amount", "fee", "fees", "fare", "salary", "msrp", "rrp"}
+)
+_NAME_PART_RE = re.compile(r"[A-Z]+(?![a-z])|[A-Za-z][a-z]*")  # sale_price, shippingCost
+
+
+def unit_fields(rules: DataRules) -> list[str]:
+    """The fields checked for a unit or scale error when the rules do not name them.
+
+    Every field cleaned with the ``price`` normalizer, and every number field whose name
+    says money (``price``, ``sale_price``, ``shippingCost``, ``amount``): a price that comes
+    as a JSON number needs no cleaner. Other numbers (a rating, a stock level, a
+    temperature) move by more between two runs than a price does, and are named by hand.
+    """
+    out = []
+    for name, f in rules.fields.items():
+        money = f.type in ("number", "integer") and any(
+            part.lower() in _MONEY_WORDS for part in _NAME_PART_RE.findall(name)
+        )
+        if "price" in f.clean or money:
+            out.append(name)
+    return out
+
+
 def rule_notes(rules: DataRules) -> list[str]:
     """What is valid in a rules file and still checks nothing: for ``rules validate``.
 
     A name under ``key``, ``batch.unit_error.fields``, ``batch.changed_share.ignore`` or
     ``batch.currency`` that is no field of the rules (a misspelling switches the check off
-    without a word), and a row-count limit that no run can cross.
+    without a word), number fields of which none is checked for a unit error, and a
+    row-count limit that no run can cross.
     """
     notes: list[str] = []
     known = set(rules.fields)
@@ -244,6 +276,13 @@ def rule_notes(rules: DataRules) -> list[str]:
                         f"{where} names {name!r}, which is no field under `fields`: if no "
                         "record has it, this checks nothing"
                     )
+    numbers = [n for n, f in rules.fields.items() if f.type in ("number", "integer")]
+    if rules.batch.unit_error.fields is None and numbers and not unit_fields(rules):
+        notes.append(
+            f"batch.unit_error checks no field: none is cleaned with `price`, and no number "
+            f"field ({', '.join(numbers[:5])}) is named for money. A field that holds prices "
+            "goes under batch.unit_error.fields"
+        )
     rc = rules.batch.row_count
     if rc.hold_pct >= 100:
         notes.append(

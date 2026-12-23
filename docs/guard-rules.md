@@ -61,9 +61,9 @@ Where a note says "200 or 202", read "any status from 200 to 299" from rules 202
 | `generic.empty.no_results` | — | empty | 0.6 | status + content type + body marker + body regex + own text below / status + content type + text length below + own text below + own-text regex / status + content type + title or first heading + own text below | A listing that says it has nothing: a stock empty-state sentence of a shop platform (WooCommerce, Magento, BigCommerce), or, on a page with little text, element text such as 'No products found', 'There are no products in the list' or '0 items'. Only text that starts an element counts, never a string in a script, and the sentence must name what a listing holds (products, items, results, quotes, jobs and the like) or be the whole element text ('No teams found.'), so prose such as 'No evidence found of wrongdoing' is not an empty listing (since 2026.12.4). Since 2026.12.5 the sentences are also known in German, French, Spanish, Portuguese, Russian, Japanese, Chinese, Arabic and Hindi; they are read in the page's own markup (not in links, menus, header or footer, so a cart badge that says '0 items' is no empty listing) and 'little text' means under 1,500 characters of the page's own text, so a listing inside a shop's long frame counts (a page with 8,000 characters of visible text or more is not looked at); a count of zero in a table cell is data and not a count of the listing; a stock sentence must be the whole text of its element; a title or first heading that says there are no results, and a list element named for products or results that holds nothing, count as well. (added in 2026.12.0). |
 | `generic.error_page.title` | — | error_page | 0.65 | status + title regex + text length below / status + title regex / status + title or first heading + own text below | Status 200 but the title names a server error, on a short page; or the title is nothing but 'Server Error', 'Internal Server Error' or 'Error 5xx', on a page of any size (changed in 2026.12.1). Since 2026.12.5 also a title or first heading that names a server error or maintenance, in ten languages, on a page with under 500 characters of text of its own. |
 | `generic.error_page.soft_404` | — | error_page | 0.65 | status + title regex / status + title regex + text length below / status + title or first heading + own text below | Status 200 but the title says the page does not exist (soft 404). On a page of any size the error must be a whole part of the title, between its start or end and a separator ('404', 'Error 404', '404 Not Found', 'Page not found \| Shop', 'Shop - Not Found'); a title that only contains the words ('How to fix error 404 in nginx', '404 Page Design Inspiration', 'File not found - a game review') counts only on a page with under 1,500 characters of text (since 2026.12.4). A 404 counts only as an error code, never as part of a name. Since 2026.12.5 a title or first heading that says so in one of ten languages counts too, on a page with under 500 characters of text of its own (outside links, menus, header and footer). (changed in 2026.12.0). |
-| `generic.redirect.meta_refresh` | — | redirect | 0.7 | status + content type + size below + body regex | A small HTML page whose job is a meta refresh to another URL at once or within five seconds, written with or without 'url=': the data is elsewhere. A page that reloads itself (a delay and no URL) is not matched. (added in 2026.12.0). |
+| `generic.redirect.meta_refresh` | — | redirect | 0.7 | status + content type + size below + text length below + body regex | A small HTML page whose job is a meta refresh to another URL at once or within five seconds, written with or without 'url=': the data is elsewhere. Such a page has a line of text at most ('Redirecting...'), so one with 500 characters or more to read is not matched (a status board that reloads itself and names its own URL), and neither is a page that reloads itself with a delay and no URL. (added in 2026.12.0). |
 | `generic.redirect.login` | — | redirect | 0.7 | final URL regex | Final URL is a login path. The word must end there: /signing-day is no sign-in page. Also the Location of a 3xx that nobody followed, like every final URL rule. |
-| `generic.redirect.block` | — | redirect | 0.7 | final URL regex | Final URL is a captcha, block or robot-check path (/captcha, /blocked.html, /access-denied, /bot-check, /are-you-human). Also the Location of a 3xx that nobody followed, like every final URL rule: a client that does not follow redirects gets every page as a 302 to /captcha. (added in 2026.12.5) |
+| `generic.redirect.block` | — | redirect | 0.7 | final URL regex | Final URL is a captcha, block or robot-check path (/captcha, /blocked.html, /access-denied, /bot-check, /are-you-human). The word is the first part of the path, or follows a language (/en/captcha) or one of a few service folders (/errors/captcha): /books/forbidden and /wiki/captcha are pages about the word. Also the Location of a 3xx that nobody followed, like every final URL rule: a client that does not follow redirects gets every page as a 302 to /captcha. (added in 2026.12.5) |
 | `generic.redirect.geo` | — | redirect | 0.7 | final URL regex | Final URL is a region selector or a not-available-in-your-country page. |
 | `generic.redirect.currency` | — | redirect | 0.6 | final URL regex | Final URL switches the store currency. |
 | `generic.redirect.consent` | — | redirect | 0.6 | final URL regex | Final URL is a consent host or path. |
@@ -170,6 +170,26 @@ have. Each is fixed with a test (`tests/guard/test_reviewer_pages.py`):
   And three false alarms: a cart badge named as one (`mini-cart`) is site furniture wherever
   it stands, `/index.html` answered at `/` is no redirect home, and `/p/signing-day` is no
   sign-in page.
+
+**After a second outside test the same day.** A second tester was given those fixes and
+looked for good answers they now called bad. He found five causes, each narrowed with a
+test (`tests/guard/test_good_answers_stay_ok.py`):
+
+- **A binary download.** An image, a PDF or an archive under its own content type is `ok`
+  with the signal "binary body under its own content type: not read". It was `unknown`,
+  which counts against a run since 0.3.0, so a run that fetched pages and their images was
+  held. Bytes under a text type or under none stay `unknown`.
+- **JSON about a record.** The refusal shapes need an object that holds nothing but the
+  report (a message, a code, a request id). A stock answer with a `sku` and the message
+  "Currently unavailable", a comment that says "blocked", a setting named
+  `captcha_provider` and a job record with `"status": "failed"` are data. JSON documents
+  one after another are whole.
+- **A slug that is the word.** `generic.redirect.block` reads the first part of the path
+  (after a language or a service folder at most): `/books/forbidden`, `/drains/blocked/` and
+  `/wiki/captcha` are pages.
+- **A page that reloads itself.** A meta refresh is a redirect on a page with under 500
+  characters to read.
+- **A HEAD request.** Its answer has no body, and in a run it is never `empty`.
 
 The numbers of the factory, before and after, are in `docs/reviews/ok-truth-1223.md` and are
 reproduced by `python -m tests.factory`. They are counts on made-up pages. They say which

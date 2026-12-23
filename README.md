@@ -114,7 +114,8 @@ Six things a first run does not say by itself:
 - **Earlier runs are kept in `.scrapewatch/` in the folder the command starts in.** A
   scheduled job that starts somewhere else finds no earlier run there. Name the folder:
   `--history DIR`, or `SCRAPEWATCH_HISTORY__PATH`. A file that would replace a published one
-  without being compared with any earlier run is held, and the summary names the folder.
+  while the history there does not know the run that is live is held, and the run names the
+  folder.
 - **A held run stays held until the data or the rules change.** When the change is real (the
   site did shrink by 60%), widen that rule, or start a new baseline with `--name`.
 - **The file is published as you wrote it.** Cleaning (`£51.77` read as 51.77) is done for

@@ -405,6 +405,8 @@ def classify_features(
     if features.transport_error or features.status is None:
         return GuardResult(label=GuardLabel.ERROR, signals=["transport error"])
     if features.decode_error:
+        if features.binary_body:  # an image, a PDF: asked for as that, and nothing to read
+            return GuardResult(signals=["binary body under its own content type: not read"])
         return GuardResult(label=GuardLabel.UNKNOWN, signals=["body could not be decoded"])
     return GuardResult()
 

@@ -227,6 +227,7 @@
   },
   "encoding_warn_pct": 1.0,
   "markup_warn_pct": 1.0,
+  "old_copy_min_pct": 2.0,
   "duplicates_warn_pct": 1.0,
   "duplicates_hold_pct": null
  },

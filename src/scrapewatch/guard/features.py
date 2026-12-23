@@ -198,6 +198,9 @@ class Features(BaseModel):
     redirect_target: str | None = Field(default=None, exclude=True)
     read_on: bool = Field(default=False, exclude=True)
     has_noscript: bool = Field(default=False, exclude=True)
+    # In-memory only: bytes that are no text, under a content type that says so (an image,
+    # a PDF, an archive). There is nothing for the guard to read, and nothing against it.
+    binary_body: bool = Field(default=False, exclude=True)
     text_starts: list[int] | None = Field(default=None, exclude=True)  # of a long main_window
     text_starts_many: bool = Field(default=False, exclude=True)
     # In-memory only: the markers searched for in the window (found ones are in ``markers``),
@@ -218,6 +221,14 @@ def _charset(headers: Mapping[str, str]) -> str | None:
             m = _CHARSET_RE.search(str(v))
             return m.group(1).lower() if m else None
     return None
+
+
+_TEXT_WORDS = ("json", "xml", "html", "javascript", "ecmascript", "yaml", "csv", "urlencoded")
+
+
+def _says_text(content_type: str) -> bool:
+    """True for a content type whose body is text (text/*, JSON, XML, a script, a form)."""
+    return content_type.startswith("text/") or any(w in content_type for w in _TEXT_WORDS)
 
 
 def decode_window(raw: bytes, charset: str | None, *, truncated: bool = False) -> str | None:
@@ -491,16 +502,42 @@ _REFUSAL_RE = re.compile(
     re.IGNORECASE,
 )
 _MESSAGE_KEYS = ("message", "msg", "detail", "reason")
+# What an answer that is only a report carries beside the report: where, when, which request.
+_REPORT_KEYS = frozenset(
+    {*_ERROR_KEYS, *_STATUS_KEYS, *_SAID_KEYS, "success", "ok", "description", "hint",
+     "timestamp", "time", "date", "path", "url", "uri", "instance", "method", "request_id",
+     "requestid", "req_id", "trace_id", "traceid", "trace", "correlation_id", "correlationid",
+     "documentation_url", "docs", "doc_url", "help", "more_info", "moreinfo", "retry_after",
+     "retryafter", "version", "api_version"}
+)  # fmt: skip
+# A key that asks for a captcha ("captcha", "captcha_url", "requires_captcha"), not one that
+# describes a setting ("captcha_provider").
+_CAPTCHA_KEY_RE = re.compile(
+    r"^(?:(?:requires?|needs?|show|solve|is)[_-]?)?captcha"
+    r"(?:[_-]?(?:required|needed|url|uri|challenge|image|img|id|sid))?$"
+)
+
+
+def _bare(low: dict[str, object], skip: str | None = None) -> bool:
+    """True when the object holds nothing but a report.
+
+    Every key is one a report carries (the message, a code, a request id), or holds nothing.
+    ``{"sku": "A-1", "in_stock": false, "message": "Currently unavailable"}`` is an item
+    that says something about itself: the ``sku`` makes it one.
+    """
+    return all(k in _REPORT_KEYS or k == skip or not v for k, v in low.items())
 
 
 def _only_a_message(low: dict[str, object]) -> str | None:
     """The message of a small object that is nothing but a refusal, or None.
 
     ``{"message": "Forbidden"}`` and ``{"detail": "Request was throttled."}`` carry no
-    ``error`` key. Up to three keys, none of them a list or an object, and a message that
-    says a refusal: an item or a row list has more to it.
+    ``error`` key. A message that says a refusal, in an object that holds nothing else
+    (``_bare``): an item, a comment or a row list has more to it.
     """
-    if not 1 <= len(low) <= 3 or any(isinstance(v, (dict, list)) for v in low.values()):
+    if not 1 <= len(low) <= 6 or any(isinstance(v, (dict, list)) and v for v in low.values()):
+        return None
+    if not _bare(low):
         return None
     for key in _MESSAGE_KEYS:
         value = low.get(key)
@@ -543,10 +580,12 @@ def json_error(doc: object) -> str | None:
     """What a JSON document says went wrong, or None when it reports no error.
 
     An error is a top-level ``error`` (or ``errors``, ``fault``, ``exception``, an error code
-    or message) with a value, ``success`` or ``ok`` that is false (or 0 beside a message), a
-    ``status`` that is an HTTP error code or, in an object that says something or holds
-    little else, an error word, a ``code`` from 400 to 599 beside a message, a small object
-    that is nothing but a message of refusal, or a small object with a ``captcha`` key.
+    or message) with a value, ``success`` or ``ok`` that is false (or 0 beside a message, in
+    an object that holds nothing else), a ``status`` that is an HTTP error code or, in an
+    object that says something or holds nothing else, an error word, a ``code`` from 400 to
+    599 beside a message, a small object that is nothing but a message of refusal, or one
+    that is nothing but a request for a captcha. "Holds nothing else" is ``_bare``: a record
+    about a product, a comment or a job has keys of its own, and what it says is its data.
     ``errors`` beside ``data`` that holds something (a GraphQL answer with part of its data)
     is not judged. A number under ``error`` or ``errors`` in an object that says nothing
     else is a count or a measurement, not a report.
@@ -568,13 +607,13 @@ def json_error(doc: object) -> str | None:
         value = low.get(key)
         if value is False or (isinstance(value, str) and value.strip().lower() == "false"):
             hit = True
-        if value == 0 and not isinstance(value, bool) and said:
-            hit = True
+        if value == 0 and not isinstance(value, bool) and said and _bare(low):
+            hit = True  # {"success": 0, "skipped": 12, "message": ...} counts imports
     for key in _STATUS_KEYS:
         value = low.get(key)
         word = isinstance(value, str) and value.strip().lower() in _ERROR_WORDS
         # "status": "failed" in a record about a job is the job's state, not this answer's.
-        if _http_error(value) or (word and (said or len(low) <= 3)):
+        if _http_error(value) or (word and (said or _bare(low))):
             hit = True
     if _http_error(low.get("code")) and said and len(low) <= 6:
         hit = True
@@ -585,7 +624,7 @@ def json_error(doc: object) -> str | None:
         extra.append(message[:80])
     if len(low) <= 4:
         for key, value in low.items():
-            if "captcha" in key and _says_error(value):
+            if _CAPTCHA_KEY_RE.match(key) and _says_error(value) and _bare(low, skip=key):
                 hit = True
                 extra.append("captcha")
     if not hit:
@@ -716,7 +755,22 @@ def _json_cut(window: str) -> bool:
     JSON (one document a line) are whole when their last line is.
     """
     last = window.rstrip().rsplit("\n", 1)[-1].strip()
-    return _parse_json(last) is _NO_JSON
+    return _parse_json(last) is _NO_JSON and not _json_stream(last)
+
+
+def _json_stream(text: str) -> bool:
+    """True when the text is whole JSON documents one after another (``{"a":1}{"a":2}``)."""
+    decoder = json.JSONDecoder()
+    pos, docs = 0, 0
+    while pos < len(text):
+        try:
+            _, pos = decoder.raw_decode(text, pos)
+        except (ValueError, RecursionError):
+            return False
+        docs += 1
+        while pos < len(text) and text[pos] in " \t\r\n":
+            pos += 1
+    return docs > 1
 
 
 def _incomplete(
@@ -841,6 +895,7 @@ def extract_features(
         decoded = decode_window(raw, _charset(headers), truncated=feats.body_bytes > raw_len)
         if decoded is None:
             feats.decode_error = True
+            feats.binary_body = content_type is not None and not _says_text(content_type)
             if b"\x00" in raw or (content_type is not None and content_type not in TEXT_TYPES):
                 return feats
             # Neither the declared charset, UTF-8 nor cp1252 fits: an encoding nobody declared.

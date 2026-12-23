@@ -37,10 +37,19 @@ SENSITIVE_HEADER_RE = re.compile(r"(?i)(token|secret|key|auth|session|password|c
 SENSITIVE_QUERY_RE = re.compile(
     # ("token_type=bearer" and the like say what kind of secret it is, not the secret)
     r"(?i)^(?!.*[_-](?:type|kind|expires?|expires[_-]in|ttl|count)$)"
-    r"(?:key|auth|sid|sig|hash|code|otp|jwt|pwd|pass|ticket|"
+    # (a page token says where a list goes on, and max_tokens is a number: with these hidden,
+    # every page of a list read the same in the history)
+    r"(?!(?:next|prev|previous|page|paging|continuation|continue|sync|max|min|num|total)"
+    r"[_-]?(?:page[_-]?)?tokens?$)"
+    r"(?:key|auth|authorization|sid|sig|hash|code|otp|jwt|pwd|pass|passphrase|ticket|"
+    r"auth[_-]?(?:code|key)|code[_-]verifier|"
     r".*(?:token|secret|passw(?:or)?d|signature|credential|session|sessid|csrf|xsrf|"
-    r"(?:api|access|private|auth|secret)[_-]?key).*)$"
+    r"(?:api|app|access|private|auth|secret|subscription|consumer|client|licen[sc]e)[_-]?key"
+    r").*)$"
 )
+# A parameter in the path (";jsessionid=0A1B..." before the query), where a Java server puts
+# the session of a client without cookies.
+_PATH_PARAM_RE = re.compile(r";([^;=/?#]+)=([^;/?#]*)")
 
 # Headers worth keeping for the guard and the cost meter (lower-case names).
 KEPT_HEADERS: frozenset[str] = frozenset(
@@ -185,6 +194,13 @@ def redact_url(url: str, *, emails: bool = True) -> str:
     return head + sep + host + slash + _redact_emails(after)
 
 
+def _redact_path_param(m: re.Match[str]) -> str:
+    key = m.group(1)
+    if SENSITIVE_QUERY_RE.match(unquote(key).strip()):
+        return f";{key}={REDACTED}"
+    return m.group(0)
+
+
 def _redact_secrets(url: str) -> str:
     try:
         parts = urlsplit(url)
@@ -194,7 +210,7 @@ def _redact_secrets(url: str) -> str:
         rebuilt = SplitResult(
             parts.scheme,
             netloc,
-            parts.path,
+            _PATH_PARAM_RE.sub(_redact_path_param, parts.path) if ";" in parts.path else parts.path,
             _redact_pairs(parts.query),
             _redact_pairs(parts.fragment) if "=" in parts.fragment else parts.fragment,
         )

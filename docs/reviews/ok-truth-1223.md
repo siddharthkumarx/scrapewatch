@@ -1,7 +1,7 @@
 # ok-truth-1223: when does scrapewatch say "ok" to something that is not ok?
 
-**Continue here:** Stages A to D, EXTRA 1 to 3 and the reviewer's finds are done and
-pushed. Next: the gate once more on four Pythons, merge main, DONE commit.
+**Continue here:** Stages A to D, EXTRA 1 to 3, the reviewer's finds and the second
+tester's finds are done. Next: the gate once more on four Pythons, DONE commit.
 
 Night run of 23 Dec 2026 on branch `ok-truth-1223`, from `main` at e2b34ac (0.2.0, guard
 rules 2026.12.4). No request went to any site: every page and file below is made up by the
@@ -684,6 +684,30 @@ git tag -a v0.3.0 -m "scrapewatch 0.3.0" && git push origin v0.3.0
 Wait for CI on `main` after each push to it. The tag starts release.yml, whose `publish` job
 waits for approval.
 
+## The gate: the checks
+
+On the last commit of the branch, 23 December 2026:
+
+- `ruff check .` and `ruff format --check .` clean; `mypy`: no issues in 199 source files.
+- The whole suite on Python 3.11, 3.12, 3.13 and 3.14, each in its own environment:
+  2,175 passed, 22 skipped (the same 22 as on `main`: live sites, optional packages).
+  `main` had 1,560 passed.
+- Coverage 95.17%; `main` has 95.11%.
+- Wheel and sdist built, `twine check --strict` passed. The tests shipped in the sdist
+  pass against the installed wheel in an empty environment (Python 3.13; the timing tests
+  were left out there because another job ran beside them).
+- `scripts/release_check.py 0.3.0` names three things, all of them for the day of the
+  release: the date in the CHANGELOG, the date in `CITATION.cff`, and the README paragraph
+  "Until 0.3.0 is on PyPI".
+- `origin/main` is still e2b34ac, the commit this branch started from: there was nothing
+  to merge.
+- GitHub's own CI (`ci.yml`, job `test`) passed on every push of the branch, the last one
+  checked being 3ac5bab.
+- One timing test (`test_record_response_64k_guard_on`, limit 4.5 ms) failed once, on
+  Python 3.11, while two suites and a million-row file ran beside it on four cores, and
+  passed on the next run with nothing beside it. The cause it pointed at was real and is
+  fixed (decision 40).
+
 ## The gate: the fresh reviewer said "Not today"
 
 One reviewer who had seen neither the factory nor the fixes got two hours on ac177a9, with
@@ -729,6 +753,50 @@ run with the new rules can change them.
 The factory after these fixes, same seed: pages unchanged (38 of 840 bad pages called ok,
 13 of 335 good pages called bad). Files: 36 of 212 bad files pass without a word, as
 before; 76 go live where 78 did; 1 of 30 good files is warned, none is held.
+
+## The gate: a second outside tester
+
+The fixes of the first review were written in a hurry, so a second tester who had seen
+neither the factory nor the first review got them: break the fixes, and find good data they
+now hold. He needed twelve minutes. Three fixes did not hold, and seven held good data.
+All ten are fixed, each with a test (`tests/guard/test_good_answers_stay_ok.py`,
+`tests/checks/test_good_files_stay_good.py`, `tests/cli/test_reviewer_gate.py`).
+
+| | what he got | cause | now |
+|---|---|---|---|
+| 1 | `pass` and published: one price in ten times 100, in a feed whose prices are JSON numbers | the unit check ran on fields cleaned with `price` only | number fields named for money are checked; hold |
+| 2 | `pass` and published: a file with three quarters of its rows gone | the gate held only when the other history was empty; this one knew three old runs | held whenever the history does not know the run that is live |
+| 3 | `pass` and published: every row from another site, rules without a `key` | new keys and old copies were judged for rules with a key only | a row is its own key; warn |
+| 4 | a run of pages and their images, or of PDFs: hold | `unknown` became a bad label, and every binary body is `unknown` | a binary body under its own content type is `ok` |
+| 5 | a stock API whose records carry a message: hold | the JSON refusal shapes matched any small object with a refusal word | the object must hold nothing but the report |
+| 6 | a good feed with fifteen new products far above or below the rest: hold | far values counted whoever they belonged to | records new in this run warn at most |
+| 7 | a price range in an optional field on 30% of rows: hold on every run | a cleaning flag counted as a broken rule | a flag in a usable record is no broken rule |
+| 8 | an id that redirects to `/books/forbidden`: `redirect` | the block words were looked for anywhere in the path | first part of the path only |
+| 9 | exit 1 on good feeds: one price back to yesterday's; a field that keeps the page | `batch.old_copy` and `batch.markup` had no lower bound and no way out | 2% must differ; fields named `html` are left out |
+| 10 | `;jsessionid=` in the path stored in plain; page tokens hidden | redaction read the query only, and hid every key with "token" in it | both fixed |
+
+Smaller ones, fixed with them: a status board that reloads itself (`redirect`), JSON
+documents one after another (`error`), a job record with `"status": "failed"`
+(`error_page`), a run of HEAD requests (`empty`, hold; this one was in 0.2.0 too).
+
+Left as it is and written down (CHANGELOG, "Still open"): more than half of the prices at
+0.00 under `min: 0` warn and publish; a title that is a piece of an error page is not seen
+as markup; a live path that is a hard link to the server's file; a clearance of more than
+5% of the known products to under a tenth of the cheapest earlier prices is held as a unit
+error; a history that 0.3.0 wrote cannot be read by 0.2.0.
+
+What this round says about the first one: every one of the seven false holds came from a
+fix that was tested against the attack and not against ordinary data. The factory has good
+pages and good files, and none of them had an image, a JSON record with a message, a new
+product line or an optional price range in it, so its numbers did not move: after these
+fixes it reads as before (38 of 840 bad pages called ok, 13 of 335 good pages called bad;
+36 of 212 bad files pass, 76 go live, 1 of 30 good files is told off). A third tester
+would find more of the same kind. That is the honest state: the checks added in this
+release have met two testers and no real feed.
+
+The twelve million-row files of the factory were also run at their true size during the
+gate (the tables above use 20,000 rows for them): all twelve held, none published, 47 to
+297 seconds each.
 
 ## Decisions for Siddharth
 
@@ -852,3 +920,23 @@ back or changes less, and each can be turned round by you. The first group matte
 40. A second look at a cut page happens only when a rule matched in all but the amount of
     text. Reading every cut page with little text of its own a second time was tried first
     and cost every page over 64 KiB half as much time again, so it was not kept.
+41. A binary download under its own content type is `ok` (with a signal that it was not
+    read), not `unknown`. In 0.2.0 it was `unknown`, which did not count then. The other
+    way, keeping `unknown` and not counting it, needed a second kind of `unknown` in the
+    counts.
+42. Which number fields get the unit check when the rules do not say: those cleaned with
+    `price`, and those named for money. Every number field would be the wider net, and
+    would hold a feed of temperatures or stock levels on an ordinary day.
+43. The gate holds whenever the history does not know the published run. This also holds
+    the honest case "I rebuilt the history": the way out is the same as in 33.
+44. A deep clearance (more than 5% of the known products at under a tenth of the cheapest
+    earlier prices) is held as a unit error. From the values alone it cannot be told from
+    prices divided by 100; the previous prices are not kept, only their hashes.
+45. `ticket` and `pass` as query keys stay hidden, though a support ticket number is no
+    secret: a single sign-on ticket and a password are. Page tokens are readable again.
+46. Rules without a key now keep one hash a row, in memory and in the history, as rules
+    with a key always did. What that costs at a million rows was not measured: the
+    million-row measurement in `checks/results/` is a feed with a key.
+47. 0.2.0 cannot read a history folder that 0.3.0 wrote to (it holds every run). The
+    CHANGELOG says so. Making 0.3.0 write what 0.2.0 accepts would mean dropping the new
+    count from the stored summary.

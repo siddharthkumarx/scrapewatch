@@ -173,10 +173,64 @@ made with these rules yet. The date is set when the tag is pushed
     `error code: 1020`, and a status below 0 or above 99,999 are no longer `ok`.
   - Three false alarms less: a cart badge (`mini-cart`) outside the header, `/index.html`
     answered at `/`, and a product address that holds "signing".
+- After a second outside test, of those fixes. He looked for good data they held and for
+  fixes that did not hold, and found both.
+  - **A binary download is not an unreadable page.** An image, a PDF or an archive under
+    its own content type is `ok`, with the signal "binary body under its own content type:
+    not read". It was `unknown`, which counts against a run since this release, so a run
+    that fetched pages and their images was held. Bytes under a text type (HTML, JSON,
+    plain text) or under none are `unknown`, and a refusal page sent as
+    `application/octet-stream` is still read.
+  - **JSON that says something about its own record is data.**
+    `{"sku": "A-1", "in_stock": false, "message": "Currently unavailable"}` was
+    `error_page`. The refusal shapes above now need an object that holds nothing but the
+    report: a message, a code, a request id. `{"captcha_provider": "recaptcha"}` describes
+    a setting, `{"success": 0, "skipped": 12, ...}` counts imports, and
+    `{"job_id": 17, "status": "failed"}` is a record about a job. JSON documents one after
+    another (`{"a":1}{"a":2}`) are whole, not cut.
+  - `generic.redirect.block` reads the first part of the path, after a language or a
+    service folder at most. `/books/forbidden` and `/wiki/captcha` are pages about the
+    word, and an id that redirects to such a slug is no redirect to a block page.
+  - A meta refresh is a redirect only on a page with under 500 characters to read: a status
+    board that reloads itself every five seconds and names its own URL is a page.
+  - The answer to a HEAD request is never `empty` in a run.
+  - **Prices that come as numbers are checked for a unit error.** Without
+    `batch.unit_error.fields`, the check ran on fields cleaned with `price` only, and a
+    price that is a JSON number needs no cleaner: every price times 60 warned, one in ten
+    times 100 passed. Number fields whose name says money (`price`, `sale_price`, `cost`,
+    `amount`, `fee`) are checked too. Other number fields are named by hand, and
+    `scrapewatch rules validate` says so when none is checked.
+  - **A new line of products is no unit error.** Far values warn above 1% as before; for a
+    hold (above 5%) only the records the previous run had count, when the rules name a
+    key. Fifteen new products priced far above the rest held a good feed.
+  - **A value the cleaner would not guess at is a flag, not a broken rule.** A price range
+    in an optional field on 30% of the rows held a feed on every run. Such a record no
+    longer counts in `rule_breaking_records`; in a required field it does, as the record is
+    not usable.
+  - **Rules without a key compare whole rows from run to run.** `batch.new_keys` and
+    `batch.old_copy` did nothing for them, and a file in which every row came from another
+    site passed without a word. A row is its own key now (one more hash a row in the
+    history), and the check runs when the last two runs shared half of their rows or more.
+  - `batch.old_copy` needs more than 2% of the records to differ from the last run
+    (`batch.old_copy_min_pct`; `null` turns it off): one price that went up for a day and
+    came back gave a file equal to the one before last.
+  - `batch.markup` leaves out a field named for the page it keeps (`html`, `body_html`,
+    `raw`, `page_source`), and sees a value that starts with `<title`.
+  - **The gate holds whenever the history does not know the run that is live**
+    (`batch.history_elsewhere`), also when that history holds other runs of the name. A
+    job that had run from another folder months before, on a quarter of the catalogue,
+    passed a file with three quarters of its rows gone and published it.
 - More secrets are kept out of stored URLs. A query key was secret only by its full name
   (`token`, `session`); now `session_id`, `PHPSESSID`, `jsessionid`, `id_token`,
-  `refresh_token`, `client_secret`, `csrf_token`, `jwt` and the `X-Amz-` keys of a signed
-  download link are too, in the URL and in a stored `Location` header.
+  `refresh_token`, `client_secret`, `csrf_token`, `jwt`, `subscription-key`, `app_key`,
+  `authorization`, `passphrase`, `auth_code`, `code_verifier` and the `X-Amz-` keys of a
+  signed download link are too, in the URL and in a stored `Location` header, and so is a
+  session in the path (`/list;jsessionid=...`). A page token (`pageToken`,
+  `next_page_token`, `continuation_token`) and `max_tokens` stay readable: they are no
+  secrets, and with them hidden every page of a list read the same in the history.
+- A history folder that 0.3.0 has written to is not for 0.2.0 any more: the run summary has
+  a new count, which 0.2.0 refuses, so `scrapewatch check` of 0.2.0 holds every run there
+  ("history is not usable"). Going back to 0.2.0 means a new history folder.
 
 ### Added
 
@@ -247,7 +301,14 @@ fall by under 20% pass, and a fall of 20% to 50% warns and is published unless
 `--hold-on-warn` is set. On the first three runs nothing is compared with earlier runs (the
 run says so). Records that are all new, an old copy, a web page in a field and values
 shifted between rows are warnings, not holds. A wrong value that keeps every rule and lies
-inside the range of earlier runs is not seen.
+inside the range of earlier runs is not seen. More than half of the prices at 0.00 under
+`min: 0` warn and are published. A number field that is no price by its name is not checked
+for a unit error until the rules name it. A title that is a piece of an error page
+(`<h1>403 Forbidden</h1>`) and not a whole one is not seen as markup. A live path that is a
+hard link to the file a web server reads gets a new file, and the server keeps the old one.
+More than 5% of the known products at under a tenth of the cheapest earlier prices is held
+as a unit error, also when it is a clearance (`batch.unit_error.outlier_hold_pct: null`
+makes it a warning).
 
 A file costs about 0.15 ms and 0.7 KiB of memory a row
 (`checks/results/2026-12-23-big-file/`). docs/guard-rules.md has the full

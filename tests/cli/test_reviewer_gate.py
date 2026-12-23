@@ -144,10 +144,38 @@ def test_a_secret_under_any_of_its_names_is_not_stored(key: str) -> None:
     assert "MARK123" not in kept["location"]
 
 
-@pytest.mark.parametrize("key", ["token_type", "page", "keyword", "sort_key", "author", "passage"])
+@pytest.mark.parametrize(
+    "key",
+    [
+        *("token_type", "page", "keyword", "sort_key", "author", "passage"),
+        *("pageToken", "next_page_token", "nextPageToken", "continuation_token", "nextToken"),
+        *("max_tokens", "session_count"),
+    ],
+)
 def test_a_key_that_only_looks_like_one_is_kept(key: str) -> None:
     url = f"https://shop.test/search?{key}=plain"
     assert redact_url(url) == url
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        *("subscription-key", "app_key", "authorization", "passphrase", "auth_code"),
+        *("code_verifier", "client_key", "license_key"),
+    ],
+)
+def test_more_names_a_secret_goes_by(key: str) -> None:
+    out = redact_url(f"https://api.shop.test/v1/items?{key}=MARK123&page=2")
+    assert "MARK123" not in out
+    assert "page=2" in out
+
+
+def test_a_session_in_the_path_is_not_stored() -> None:
+    """A Java server puts the session of a client without cookies before the query."""
+    out = redact_url("https://shop.test/list;jsessionid=0A1B2C3D4E5F6A7B8C9D?page=2")
+    assert out == "https://shop.test/list;jsessionid=[redacted]?page=2"
+    plain = "https://shop.test/list;sort=price;v=2/items?page=2"
+    assert redact_url(plain) == plain
 
 
 def test_nothing_of_a_signed_link_reaches_the_history(tmp_path: Path) -> None:
@@ -234,6 +262,25 @@ def test_a_file_that_would_replace_a_published_one_unseen_is_held(tmp_path: Path
     found = _run([*args, "--history", str(tmp_path / "job-history")])
     assert found.exit_code == 2
     assert "75% below baseline" in found.output
+
+
+def test_a_history_that_knows_other_runs_but_not_the_published_one_holds(tmp_path: Path) -> None:
+    """The job ran from another folder before, with a quarter of the catalogue."""
+    rules = _rules(tmp_path)
+    live = tmp_path / "live" / "books.jsonl"
+    small = _books(tmp_path / "small.jsonl", n=100)
+    for _ in range(3):  # no gate yet
+        args = ["check", str(small), "--rules", str(rules), "--history", str(tmp_path / "old")]
+        assert _run(args).exit_code == 0
+    good = _books(tmp_path / "good.jsonl")
+    for _ in range(4):
+        args = ["check", str(good), "--rules", str(rules), "--promote-to", str(live)]
+        assert _run([*args, "--history", str(tmp_path / "job-history")]).exit_code == 0
+    args = ["check", str(small), "--rules", str(rules), "--promote-to", str(live)]
+    lost = _run([*args, "--history", str(tmp_path / "old")])  # 75% of the rows gone
+    assert lost.exit_code == 2, lost.output
+    assert "does not know that run and compares this file with 3 other run(s)" in lost.output
+    assert live.read_bytes() == good.read_bytes()
 
 
 def test_a_new_run_name_in_the_same_history_starts_over(tmp_path: Path) -> None:

@@ -36,6 +36,9 @@ class Baseline(BaseModel):
     row_count_median: float | None = None
     fields: dict[str, dict[str, Any]] = Field(default_factory=dict)
     previous_value_hashes: dict[str, str] = Field(default_factory=dict)
+    # Of the previous run's records, the share (0..100) the run before it held too. Asked for
+    # by rules without a ``key`` (``compute_baseline(..., shared=True)``); None otherwise.
+    previous_shared_pct: float | None = None
 
     @property
     def available(self) -> bool:
@@ -43,13 +46,16 @@ class Baseline(BaseModel):
         return bool(self.run_ids)
 
 
-def compute_baseline(store: HistoryStore, name: str, *, n: int = 7, min_runs: int = 3) -> Baseline:
+def compute_baseline(
+    store: HistoryStore, name: str, *, n: int = 7, min_runs: int = 3, shared: bool = False
+) -> Baseline:
     """Aggregate the last ``n`` passing runs of ``name``; empty Baseline below ``min_runs``.
 
     When fewer than ``min_runs`` runs passed, the last ``n`` runs that ended in pass or warn
     stand in, if there are ``min_runs`` of them (``warn_runs`` says how many warned). A feed
     with a small standing flaw warns on every run; without this it would never be compared
-    with its history at all. A held run is never part of a baseline.
+    with its history at all. A held run is never part of a baseline. ``shared``: also say
+    how much of the previous run was in the run before it (``previous_shared_pct``).
     """
     runs = store.baseline_runs(name, n=n, passing_only=True)
     if len(runs) < min_runs:
@@ -63,7 +69,13 @@ def compute_baseline(store: HistoryStore, name: str, *, n: int = 7, min_runs: in
         name: aggregate_field([stats[r] for r in run_ids if r in stats])
         for name, stats in per_field.items()
     }
+    shared_pct: float | None = None
+    if shared and len(run_ids) > 1:
+        held = store.value_hash_count(run_ids[0])
+        if held:
+            shared_pct = store.shared_key_count(run_ids[0], run_ids[1]) / held * 100
     return Baseline(
+        previous_shared_pct=shared_pct,
         run_ids=run_ids,
         candidate_runs=len(runs),
         min_runs=min_runs,

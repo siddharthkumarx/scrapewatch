@@ -1108,17 +1108,19 @@ rules:
     label: redirect
     confidence: 0.7
     since: "2026.12.0"
-    notes: "A small HTML page whose job is a meta refresh to another URL at once or within five seconds, written with or without 'url=': the data is elsewhere. A page that reloads itself (a delay and no URL) is not matched."
+    notes: "A small HTML page whose job is a meta refresh to another URL at once or within five seconds, written with or without 'url=': the data is elsewhere. Such a page has a line of text at most ('Redirecting...'), so one with 500 characters or more to read is not matched (a status board that reloads itself and names its own URL), and neither is a page that reloads itself with a delay and no URL."
     any:
       - all:
           - status_between: [200, 299]
           - content_type: "text/html"
           - size_below: 4096
+          - text_length_below: 500
           - body_regex: "<meta[^>]{0,80}http-equiv=[\"']?refresh[\"']?[^>]{0,40}content=[\"']?\\s*[0-5](?:\\.\\d)?\\s*[;,]\\s*(?:url\\s*=\\s*)?[\"']?[^\\s\"'>]"
       - all:
           - status_between: [200, 299]
           - content_type: "text/html"
           - size_below: 4096
+          - text_length_below: 500
           - body_regex: "<meta[^>]{0,40}content=[\"']?\\s*[0-5](?:\\.\\d)?\\s*[;,]\\s*(?:url\\s*=\\s*)?[\"']?[^\\s\"'>][^>]{0,200}http-equiv=[\"']?refresh"
 
   - id: generic.redirect.login
@@ -1134,10 +1136,10 @@ rules:
     label: redirect
     confidence: 0.7
     since: "2026.12.5"
-    notes: "Final URL is a captcha, block or robot-check path (/captcha, /blocked.html, /access-denied, /bot-check, /are-you-human). Also the Location of a 3xx that nobody followed, like every final URL rule: a client that does not follow redirects gets every page as a 302 to /captcha."
+    notes: "Final URL is a captcha, block or robot-check path (/captcha, /blocked.html, /access-denied, /bot-check, /are-you-human). The word is the first part of the path, or follows a language (/en/captcha) or one of a few service folders (/errors/captcha): /books/forbidden and /wiki/captcha are pages about the word. Also the Location of a 3xx that nobody followed, like every final URL rule: a client that does not follow redirects gets every page as a 302 to /captcha."
     any:
       - all:
-          - final_url_regex: "/(?:captcha|recaptcha|showcaptcha|validatecaptcha|blocked|access[-_]?denied|forbidden|bot[-_]?check|bot[-_]?detected|are[-_]you[-_](?:a[-_])?human|human[-_]verification)(?:[/?#.]|$)"
+          - final_url_regex: "^(?:https?:)?(?://[^/?#]*)?/(?:(?:[a-z]{2}(?:[-_][a-zA-Z]{2})?|errors?|security|challenge|verify|waf|bot|sorry)/)?(?:captcha|recaptcha|showcaptcha|validatecaptcha|blocked|access[-_]?denied|forbidden|bot[-_]?check|bot[-_]?detected|are[-_]you[-_](?:a[-_])?human|human[-_]verification)(?:[/?#.]|$)"
 
   - id: generic.redirect.geo
     label: redirect

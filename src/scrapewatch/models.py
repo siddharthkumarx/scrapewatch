@@ -327,7 +327,7 @@ class RunCounts(_Model):
     usable_records: int = 0
     duplicates: int = 0
     schema_invalid: int = 0  # records with at least one schema.invalid finding
-    rule_breaking_records: int = 0  # records with a finding of severity warn or hold
+    rule_breaking_records: int = 0  # records with a finding above info, cleaning flags apart
     findings_by_severity: dict[str, int] = Field(default_factory=dict)
     fixes_by_normalizer: dict[str, int] = Field(default_factory=dict)
     flags: int = 0  # values a normalizer could not fix (clean.* findings above info)

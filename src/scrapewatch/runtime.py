@@ -24,7 +24,7 @@ from urllib.parse import urlsplit
 
 from scrapewatch._version import __version__
 from scrapewatch.alerts.base import send_alerts
-from scrapewatch.checks.batch import BatchStats, batch_findings
+from scrapewatch.checks.batch import BatchStats, batch_findings, breaks_a_rule
 from scrapewatch.checks.engine import RecordChecker
 from scrapewatch.checks.rules import DataRules, VerdictThresholds, load_data_rules
 from scrapewatch.checks.verdict import compute_verdict, not_finished
@@ -527,7 +527,7 @@ class Watch:
                 c.duplicates += 1
         if any(f.check == "schema.invalid" for f in record.findings):
             c.schema_invalid += 1
-        if any(f.severity != Severity.INFO for f in record.findings):
+        if record.findings and breaks_a_rule(record):
             c.rule_breaking_records += 1
         for fix in record.fixes:
             c.fixes_by_normalizer[fix.normalizer] = c.fixes_by_normalizer.get(fix.normalizer, 0) + 1
@@ -645,7 +645,9 @@ class Watch:
                 if self.store is not None:
                     n = self.settings.history.baseline_runs
                     try:
-                        baseline = compute_baseline(self.store, self.run.name, n=n)
+                        baseline = compute_baseline(
+                            self.store, self.run.name, n=n, shared=not rules.key
+                        )
                     except Exception:
                         self.history_failed = failed = True
                         raise
@@ -814,6 +816,8 @@ def _guard_hook(w: Watch, event: ResponseEvent, ctx: ResponseContext) -> None:
         # No byte in answer to a beacon, a HEAD or a POST is how those go. Only a page that
         # was asked for and came back with nothing is an empty page.
         result = GuardResult()
+    if event.method == "HEAD" and result.label == GuardLabel.EMPTY:
+        result = GuardResult()  # the answer to a HEAD has no body, whatever its headers say
     event.guard = result
 
 

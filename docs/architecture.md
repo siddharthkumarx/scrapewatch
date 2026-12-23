@@ -613,7 +613,7 @@ the only view of a response the rules get, and it is also the fixture format.
 | `redirect_target` | where the `Location` of a 3xx that nobody followed points (in memory only) | `final_url_regex` and `locale_changed` judge it as they judge a final URL |
 | `baseline_p50_bytes` | history size baseline for domain + path pattern | empty shell |
 | `body_window` | first `body_window_bytes` decoded, in memory only | never stored |
-| `decode_error` | the window could not be decoded (declared charset, UTF-8 and cp1252 all failed, or NUL bytes) | label `unknown` when no rule matches. Since 2026.12.5 such a window is read as Latin-1 unless it holds NUL bytes or its content type is not text, so markup, markers and text length are still judged |
+| `decode_error` | the window could not be decoded (declared charset, UTF-8 and cp1252 all failed, or NUL bytes) | label `unknown` when no rule matches; `ok` with the signal "binary body under its own content type: not read" when the content type says the body is no text (an image, a PDF, an archive: anything but `text/*`, JSON, XML, HTML, a script, YAML, CSV or a form). Since 2026.12.5 such a window is read as Latin-1 unless it holds NUL bytes or its content type is not text, so markup, markers and text length are still judged |
 | `transport_error` | no response (timeout, DNS, TLS, reset) | label `error` when no rule matches |
 | `body_seen` | false when the integration never read the body (`meta={"body_seen": False}`, a streamed response closed unread) | body signals (`body_marker`, `body_regex`, `title_regex`, `size_below*`, `text_*`, `has_*`) then never match; default true |
 | `window_truncated` | true when the body is longer than the window (in memory only, like `body_seen`) | `text_length_below` and `text_density_below` then never match: the text counted is only part of the page (item 24) |
@@ -710,7 +710,7 @@ a challenge, and the project does not accept rules that do.
 1. Extract features once per response.
 2. Evaluate every rule; collect matches with (label, confidence, rule id, matched signals).
 3. If no rule matched: label `ok` (or `error` for transport errors, `unknown` when the body
-   could not be decoded) with confidence 0.
+   could not be decoded and its content type does not say it is binary) with confidence 0.
 4. Otherwise pick by label precedence captcha > challenge > block > rate_limit > login >
    consent > redirect > error_page > empty > error > unknown > ok, then by higher
    confidence, then by rule order in the file.
@@ -842,7 +842,7 @@ batch:
   distribution: {psi_warn: 0.25, new_values_warn_pct: 10}
   changed_share: {warn_above_pct: 50, ignore: [scraped_at], new_keys_warn_pct: 90}
   unit_error:
-    fields: [price]
+    fields: [price]                     # not given: fields cleaned with price, and number fields named for money
     ratios: [100, 1000]
     tolerance_pct: 15
     severity: hold
@@ -855,6 +855,7 @@ batch:
   duplicates_warn_pct: 1
   encoding_warn_pct: 1
   markup_warn_pct: 1                    # a web page where a value belongs; null: off
+  old_copy_min_pct: 2                   # batch.old_copy: least share that differs from the last run; null: off
 verdict:
   blocked_share_warn_pct: 2
   blocked_share_hold_pct: 20
@@ -921,17 +922,17 @@ Compared with the baseline (section 12.3) when it exists; otherwise info finding
 | `batch.distribution.numeric` | PSI of a numeric field vs baseline (10 quantile bins) | PSI > 0.25 | PSI > `psi_hold` if set |
 | `batch.distribution.categorical` | share of values never seen in baseline | > 10% | |
 | `batch.changed_share` | share of same-key records whose value hash changed vs previous run (records marked `unchanged` left out) | > 50% (or < `warn_below_pct`) | > `hold_above_pct` if set |
-| `batch.unit_error` | median of field vs baseline median: ratio within 15% of 100, 1000, 1/100, 1/1000, or at least `shift_factor` (5) away either way whatever the number (times 10, another currency). Else single values: the share above `outlier_factor` (10) times the baseline's 95th percentile or below its 5th divided by that. Fields: `unit_error.fields`, or, when that is not given, every field cleaned with `price` (`fields: []` turns it off) | far values > 1% (`outlier_warn_pct`) | the median (default severity), or far values > 5% (`outlier_hold_pct`) |
+| `batch.unit_error` | median of field vs baseline median: ratio within 15% of 100, 1000, 1/100, 1/1000, or at least `shift_factor` (5) away either way whatever the number (times 10, another currency). Else single values: the share above `outlier_factor` (10) times the baseline's 95th percentile or below its 5th divided by that. Fields: `unit_error.fields`, or, when that is not given, every field cleaned with `price` and every number field whose name holds `price`, `cost`, `amount`, `fee`, `fare`, `salary`, `msrp` or `rrp` as a word (`fields: []` turns it off) | far values > 1% (`outlier_warn_pct`) | the median (default severity), or far values > 5% (`outlier_hold_pct`); with a `key` in the rules, far values that records new in this run can account for do not count for the hold (a new line of products) |
 | `batch.constant` | a field with one value in every record that had at least `min_distinct` (5) different values in the baseline | | hold (default severity) |
 | `batch.numeric_share` | share of a field's values that are numbers, for a field that was a number in at least 95% of the baseline's values; in points | drop > 5 | drop > 20 |
 | `batch.encoding` | share of a text field's values that hold U+FFFD or UTF-8 bytes spelled in cp1252 ("LumiÃ¨re") | > 1% (`encoding_warn_pct`) | |
 | `batch.currency` | share of records where `currency` disagrees with the currency parsed from `value_field` or is outside `expected` | | > 1% |
 | `batch.duplicates` | duplicates share | > 1% | > `duplicates_hold_pct` if set |
-| `batch.new_keys` | share of this run's keys the previous run did not have, for a feed whose key fields were not new on every baseline run; both runs must hold 20 keys | > 90% (`changed_share.new_keys_warn_pct`) | > `new_keys_hold_pct` if set |
-| `batch.markup` | share of records whose value in a text field starts like an HTML document | > 1% (`markup_warn_pct`, `null` for never) | |
-| `batch.old_copy` | every record equals, key and values, an earlier baseline run that is not the previous one, while the previous one differs (`check()` only: it reads the history) | warn | |
+| `batch.new_keys` | share of this run's keys the previous run did not have, for a feed whose key fields were not new on every baseline run; both runs must hold 20 keys. Rules without a `key`: a row is its own key (known when every field is the same), and the check runs when the previous run shared half of its rows or more with the run before it | > 90% (`changed_share.new_keys_warn_pct`) | > `new_keys_hold_pct` if set |
+| `batch.markup` | share of records whose value in a text field starts like an HTML document (`<!doctype html`, `<html`, `<head`, `<title`, `<body`); a field named for the page it keeps (`html`, `..._html`, `markup`, `raw`, `page_source`) is left out | > 1% (`markup_warn_pct`, `null` for never) | |
+| `batch.old_copy` | every record equals, key and values, an earlier baseline run that is not the previous one, while the previous one differs in more than 2% of the records (`old_copy_min_pct`, `null` for never; `check()` only: it reads the history) | warn | |
 | `batch.field_absent` | a field the rules name (not `required`), a `key` field or a `unit_error` field that no record has | info; `scrapewatch check` prints it as a note | |
-| `batch.history_elsewhere` | `check(published_run=...)`: the publish gate promoted a run that this history does not know, and the history holds no baseline for the name | | hold |
+| `batch.history_elsewhere` | `check(published_run=...)`: the publish gate promoted a run that this history does not know, whether it holds other runs of the name or none | | hold |
 
 PSI = Σ (actual% − baseline%) × ln(actual% / baseline%) over bins, with 0.5% floors.
 
@@ -960,10 +961,10 @@ when at least nine in ten of a field's values are such text; the record keeps it
 
 | Rule | Warn | Hold |
 |---|---|---|
-| Blocked share: document responses with a bad label (`counts.bad_documents`) / document responses; in a run without one document, all responses with a bad label / all responses. `unknown` (a body the guard could not read) is a bad label since 0.3.0 | > 2% | > 20% |
+| Blocked share: document responses with a bad label (`counts.bad_documents`) / document responses; in a run without one document, all responses with a bad label / all responses. `unknown` (a body the guard could not read) is a bad label since 0.3.0; an image or a PDF under its own content type is `ok` and not `unknown` | > 2% | > 20% |
 | Nothing recorded: no response, no error and no record, in a run without data rules | | hold |
 | Schema-invalid records share | > 1% | > 5% |
-| Records that break a rule (`counts.rule_breaking_records`: a finding of severity warn or hold; a duplicate is none) / records | (each one warns, as a finding) | > 20% (`rule_break_hold_pct`, `null` for never) |
+| Records that break a rule (`counts.rule_breaking_records`: a finding of severity warn or hold; a duplicate is none, and neither is a value a normalizer would not guess at in a record that stays usable) / records | (each one warns, as a finding) | > 20% (`rule_break_hold_pct`, `null` for never) |
 | Flagged (unfixable) values: `counts.flags` / records | > 5% | |
 | Monitor errors | ≥ 1 | |
 | Usable records (only when data rules are set or records were recorded) | | < `min_usable_records` |
@@ -1054,10 +1055,12 @@ plain file and the file a web server read through another path never changed.
 
 `scrapewatch check --promote-to LIVE` adds three things around the gate. The file to check
 may not be LIVE itself (exit 3): a file written straight to the live path is live before it
-is checked. When the gate promoted before and the history neither knows that run nor has a
-baseline for the name (`batch.history_elsewhere`), the run is held: the default history
-folder is relative to the working folder, so a job started somewhere else would compare with
-nothing and publish. And when the summary cannot be printed (a full disk under a redirected
+is checked. When the gate promoted before and the history does not know that run
+(`batch.history_elsewhere`), the run is held: the default history folder is relative to the
+working folder, so a job started somewhere else would compare with nothing, or with the runs
+of a history that belongs to that other folder, and publish. A live path that is a hard link
+to the file a server reads is not seen: the path gets the new file and the other name keeps
+the old one. And when the summary cannot be printed (a full disk under a redirected
 stdout, a closed pipe), the exit code is still the verdict's, not 3: the file is already
 published or held by then.
 
@@ -1525,7 +1528,8 @@ Monitoring fails open:
   flush itself guarded. Alerts and report rendering run only in `finish()`.
 - `finish()` is guarded step by step: if the report fails, the summary is still stored; if
   alerts fail, the verdict is still returned. `finish()` always returns a Run.
-- The guard never raises on odd bodies: undecodable bytes give label `unknown`.
+- The guard never raises on odd bodies: undecodable bytes give label `unknown` (`ok` for
+  a binary download under its own content type).
 - Timeouts: the guard's regexes are bounded (loader rejects catastrophic patterns), the body
   window is capped, and `record_response` has a hard overhead ceiling checked by the test in
   section 15.
