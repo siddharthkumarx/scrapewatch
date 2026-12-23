@@ -89,6 +89,10 @@ been made with these rules yet. The date is set when the tag is pushed
   field's twenty most common values whatever the setting said. It stores a hash of each
   now, the comparison with earlier runs works on the hashes, and batch findings name no
   value.
+- No crafted page takes the guard longer than 0.25 s. A page of 256 KiB of tags with nothing
+  between them took 0.29 s, because a dozen notice patterns each tried every tag end; on a
+  long page they are now tried only where text follows a tag end, which finds the same
+  matches (slowest crafted page now: 0.14 s).
 - An email address in a stored URL (path, query or fragment, with `@` or `%40`) is replaced
   by `[email]`. `redact_url(url, emails=False)` keeps it, as the key of the
   conditional-request cache does.

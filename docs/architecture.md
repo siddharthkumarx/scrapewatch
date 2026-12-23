@@ -613,7 +613,12 @@ the only view of a response the rules get, and it is also the fixture format.
 
 The window is the first 64 KiB by default. When that window was cut from a longer body and
 holds under 200 characters of visible text (a page that opens with more script and style than
-the window holds), the guard reads a window four times as long instead, once. Visible text
+the window holds), the guard reads a window four times as long instead, once. On such a long
+page a `main_regex` of the shape "tag end, spaces, words" (twelve of the fifteen bundled
+ones) is not tried at every tag end: its words are tried where text follows a tag end, the
+only places it can match (`GuardRuleSet.after_tag`, `features.text_starts`). The answer is
+the same, and 256 KiB of tags with nothing between them cost 0.14 s where they cost
+0.29 s. Visible text
 excludes comments, scripts, styles, templates and the title, including one the window cut
 before its closing tag. Non-HTML content types (JSON, images) skip text analysis; the guard
 still applies status and header rules, and a body that starts with `{` or `[` is parsed as
@@ -1502,6 +1507,20 @@ Budget per response on the reference runner (ubuntu-latest, Python 3.12), measur
 | `record_record` with 10 fields, 3 normalizers, no schema | 0.2 ms | < 0.6 ms |
 | `record_record` with JSON Schema (10 fields) | 0.5 ms | < 1.5 ms |
 | Memory per stored event (in the flush queue) | 2 KiB | queue of 200 < 1 MiB |
+
+Large inputs, measured on the machine of the night run of 23 December 2026 (four cores,
+Python 3.12), not on the reference runner:
+
+| Input | Measured | Test |
+|---|---|---|
+| A crafted page built to be slow (9,728 of them, 64 and 256 KiB) | slowest 0.14 s | `tests/guard/test_hostile_input.py`: under 0.25 s |
+| A page of 20 MB (a list, tags, spaces, one script, bytes, JSON) | slowest 0.03 s; the guard reads its windows, not the page | same file: under 0.25 s |
+| 10,000 factory pages in a row through one `Watch` | 56 s (5.6 ms a page, pages up to 150 KiB), memory 1.6 MiB above the start | same file: 1,000 pages keep under 1 KiB each |
+| `scrapewatch check` on a CSV of 1,000,000 rows (nine columns, three cleaned fields, a key) | 155 to 200 s, 673 MiB at the peak | `tests/perf/test_big_inputs.py`: time grows with the rows and no faster; under 2 KiB a row |
+
+A file costs about 0.15 to 0.2 ms and 0.65 KiB a row. The memory is by the row because
+every key (duplicates, the changed share) and every distinct text value (the statistics) is
+kept until the end of the run; nothing in 0.3.0 changes that.
 
 The test is marked `perf`, runs in CI, and writes its numbers to the test log (`pytest -s`)
 and, when `SCRAPEWATCH_PERF_OUT` names a file, to that file as JSON; the benchmark item copies

@@ -5,6 +5,7 @@ from __future__ import annotations
 import functools
 import re
 from pathlib import Path
+from typing import Any
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, ValidationError
@@ -74,6 +75,71 @@ class GuardRule(BaseModel):
     since: str | None = None  # rules_version that introduced the rule
 
 
+_TAG_END = r">\s*"
+
+
+def begins_with_text(regex: str) -> bool:
+    """True when every match of ``regex`` begins with a character that is no ``<`` and no space.
+
+    Read from the parsed pattern, and cautious: False whenever that cannot be told (a part
+    that may be empty all the way through, a negated class, a back-reference, a parser this
+    code does not know). False only costs time, never a match.
+    """
+    try:
+        from re import _constants as c  # type: ignore[attr-defined]
+        from re import _parser  # type: ignore[attr-defined]
+
+        def klass(items: Any) -> bool:  # may this character class hold "<" or a space?
+            for op, av in items:
+                if op is c.LITERAL:
+                    if av == 60 or chr(av).isspace():
+                        return True
+                elif op is c.RANGE:
+                    low, high = av
+                    if high - low > 0x3000 or any(
+                        n == 60 or chr(n).isspace() for n in range(low, high + 1)
+                    ):
+                        return True
+                elif op is c.CATEGORY and av in (c.CATEGORY_DIGIT, c.CATEGORY_WORD):
+                    continue
+                else:  # NEGATE, \s, \W, \D and anything unknown
+                    return True
+            return False
+
+        def first(seq: Any) -> tuple[bool, bool]:  # (may begin badly, may be empty)
+            for op, av in seq:
+                bad, empty = item(op, av)
+                if bad:
+                    return True, True
+                if not empty:
+                    return False, False
+            return False, True
+
+        def item(op: Any, av: Any) -> tuple[bool, bool]:
+            if op is c.LITERAL:
+                return av == 60 or chr(av).isspace(), False
+            if op is c.IN:
+                return klass(av), False
+            if op in (c.MAX_REPEAT, c.MIN_REPEAT, c.POSSESSIVE_REPEAT):
+                bad, empty = first(av[2])
+                return bad, empty or av[0] == 0
+            if op is c.SUBPATTERN:
+                return first(av[3])
+            if op is c.ATOMIC_GROUP:
+                return first(av)
+            if op is c.BRANCH:
+                found = [first(alt) for alt in av[1]]
+                return any(b for b, _ in found), any(e for _, e in found)
+            if op in (c.AT, c.ASSERT, c.ASSERT_NOT):
+                return False, True  # no width: says nothing about the first character
+            return True, True  # ANY, NOT_LITERAL, GROUPREF, ...: cannot tell
+
+        bad, empty = first(_parser.parse(regex, re.IGNORECASE))
+    except Exception:
+        return False
+    return not bad and not empty
+
+
 class GuardRuleSet(BaseModel):
     """The whole file."""
 
@@ -87,6 +153,20 @@ class GuardRuleSet(BaseModel):
         default_factory=dict
     )
     _markers: list[str] | None = PrivateAttr(default=None)
+    _after_tag: dict[str, re.Pattern[str] | None] = PrivateAttr(default_factory=dict)
+
+    def after_tag(self, regex: str) -> re.Pattern[str] | None:
+        """For a regex of the shape "tag end, spaces, words": the compiled words; else None.
+
+        Such a pattern can only match where text follows a tag end, so on a long page its
+        ``words`` are tried at those places alone. None for every other shape, and when the
+        words could begin with ``<`` or a space or be empty: those are searched as usual.
+        """
+        if regex not in self._after_tag:
+            words = regex[len(_TAG_END) :] if regex.startswith(_TAG_END) else ""
+            usable = bool(words) and begins_with_text(words)
+            self._after_tag[regex] = re.compile(words, re.IGNORECASE) if usable else None
+        return self._after_tag[regex]
 
     def by_id(self) -> dict[str, GuardRule]:
         """Index rules by id."""

@@ -67,6 +67,13 @@ CONSENT_REST_MAX = 20  # characters the rest of a page holds at most when it is 
 HEADING_SCAN = 2000  # characters of an <h1> read at most
 READ_ON_BELOW = 200  # visible characters in a cut window below which the guard reads on
 READ_ON_FACTOR = 4  # how many windows it then reads (256 KiB with the default window)
+# A page that is read on has up to four windows of markup and next to no text. A dozen notice
+# patterns that each try every tag end of it cost a crafted page 0.29 s. Above this many
+# characters of own markup a pattern of the shape ``>\s*words`` is tried only where text
+# follows a tag end (``text_starts``), which finds the same matches.
+OWN_SEARCH_CHARS = 65536
+TEXT_STARTS_MAX = 2000  # more places than this: the page is full of text, search as usual
+_TEXT_START_RE = re.compile(r">\s*+(?=[^<\s])")
 _FORM_RE = re.compile(r"<form\b[^<>]*>.*?(?:</form\s*>|\Z)", re.IGNORECASE | re.DOTALL)
 # A field a visitor fills in: a form with one is a form the captcha guards, not a gate.
 _FIELD_RE = re.compile(
@@ -167,6 +174,8 @@ class Features(BaseModel):
     # In-memory only: the window without scripts and styles, kept until the page's own text
     # has been measured from it (``measure_own_text``).
     shown_window: str | None = Field(default=None, exclude=True)
+    text_starts: list[int] | None = Field(default=None, exclude=True)  # of a long main_window
+    text_starts_many: bool = Field(default=False, exclude=True)
     # In-memory only: the markers searched for in the window (found ones are in ``markers``),
     # so the classifier never scans the window again for them. None for fixtures.
     scanned_markers: frozenset[str] | None = Field(default=None, exclude=True)
@@ -308,6 +317,20 @@ def measure_own_text(feats: Features) -> Features:
         rest = len(_plain(_FRAME_RE.sub(" ", unboxed)))
         feats.consent_only = rest < CONSENT_REST_MAX and not feats.window_truncated
     return feats
+
+
+def text_starts(own: str) -> list[int] | None:
+    """Where text begins right after a tag end in ``own``, or None when in too many places.
+
+    Each place is the index of the first character of the text. A long run of tags with
+    nothing between them has none, however long it is.
+    """
+    out: list[int] = []
+    for m in _TEXT_START_RE.finditer(own):
+        if len(out) >= TEXT_STARTS_MAX:
+            return None
+        out.append(m.end())
+    return out
 
 
 def main_text(window: str) -> str:

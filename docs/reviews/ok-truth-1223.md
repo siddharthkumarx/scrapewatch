@@ -1,7 +1,7 @@
 # ok-truth-1223: when does scrapewatch say "ok" to something that is not ok?
 
-**Continue here:** Stages A to D done. Next: EXTRA 1 (a fixed part of the factory in the
-normal tests), EXTRA 2 (speed and memory), EXTRA 3 (the release), the gate, the finish.
+**Continue here:** Stages A to D and EXTRA 1 and 2 done. Next: EXTRA 3 (the release), the
+gate (four Pythons, then the fresh reviewer), the finish.
 
 Night run of 23 Dec 2026 on branch `ok-truth-1223`, from `main` at e2b34ac (0.2.0, guard
 rules 2026.12.4). No request went to any site: every page and file below is made up by the
@@ -607,6 +607,54 @@ run files.
 
 Closed: 5 fixed (W-24, W-26, W-27, W-29, W-34) and 4 decided (W-05, W-20, W-31, W-33).
 Left: W-07 and W-25 need the next live run and the vault, W-10 needs the owner's yes.
+
+## EXTRA 1: a fixed part of the factory in the normal tests
+
+`tests/factory/test_fixed_part.py`, about 15 seconds in the normal run (27 s of processor
+time, in three programs side by side; a machine with one core needs about 28 s).
+
+- Pages: all 1,175. The 318 bad pages that 0.2.0 called ok are listed by id in
+  `tests/factory/known.json`; 283 of them must be flagged, and the 38 pages that are still
+  called ok are listed as known limits (json_empty 16, stale_cache 14, other_country 8).
+- Files: the 115 bad files that 0.2.0 published and the 30 good files. 37 of the 115 must
+  stay held; the 78 that still go live are listed (42 with a warning, 36 without a word,
+  34 of those on a first run).
+- Both directions fail the test: a fixed case that comes back, and a listed limit that is
+  caught now (it must then be taken off the list, so the list cannot flatter).
+- The good side is held the same way: 13 good pages and 1 good file are told they are bad,
+  listed by id; a fourteenth fails the test.
+
+One thing the list shows that the tables above did not: **3 of the 38 pages were flagged by
+0.2.0 and are called ok now** (two stale copies and one page of another country, all three
+labelled `empty` by a "no results" rule that fired on any short page). The rule was made
+narrower because it raised false alarms; these three are its price. They are of kinds that
+are stated limits, and the test keeps the number in sight.
+
+## EXTRA 2: speed and memory
+
+| What | Before | After | Held by |
+|---|---|---|---|
+| Slowest of 9,728 crafted pages (64 and 256 KiB) | 0.29 s | 0.14 s | `tests/guard/test_hostile_input.py`, limit 0.25 s |
+| Slowest page of 20 MB (7 kinds) | 0.03 s | 0.03 s | same file |
+| 10,000 factory pages in a row, one `Watch` | not measured | 56 s, 1.6 MiB kept | same file (1,000 pages, under 1 KiB each) |
+| `scrapewatch check`, CSV of 1,000,000 rows | 175 µs a row (2,000,000 rows: 350 s) | 155 to 200 s, 673 MiB | `tests/perf/test_big_inputs.py` |
+
+**The one fault.** A page between 64 and 256 KiB that is all tags or all spaces is read on
+(four windows), and then twelve notice patterns each tried every one of its 131,000 tag ends:
+0.27 to 0.29 s, over the limit. The first fix, searching only the first 64 KiB of the page's
+own markup, was thrown away: it made a "no products found" notice behind 84 KiB of empty
+tags come out as `ok`, which is the fault this night is about. The fix that stayed gives
+the same answers: a pattern of the shape "tag end, spaces, words" is tried only where text
+follows a tag end. That the answers are the same was checked on the 1,025 factory pages
+with markup and on 150,000 random texts (0 differences), and the notice behind the tags is
+a test.
+
+**Not fixed, and said.** A file costs about 0.15 to 0.2 ms and 0.65 KiB a row, as before.
+The time is spread over many small steps (cleaning, pydantic objects, hashes); a fast path
+in the URL cleaner was tried and gained nothing measurable, so it was not kept. The memory
+is by the row because keys and distinct text values are kept to the end. Both numbers are
+now in the README and in docs/architecture.md, and two tests fail when the cost stops
+being by the row. A million rows need about three minutes and 0.7 GB.
 
 ## Decisions for Siddharth
 

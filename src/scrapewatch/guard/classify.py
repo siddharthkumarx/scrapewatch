@@ -7,7 +7,13 @@ import re
 from collections.abc import Mapping
 from urllib.parse import parse_qs, urlsplit
 
-from scrapewatch.guard.features import Features, extract_features, measure_own_text
+from scrapewatch.guard.features import (
+    OWN_SEARCH_CHARS,
+    Features,
+    extract_features,
+    measure_own_text,
+    text_starts,
+)
 from scrapewatch.guard.rules import GuardRule, GuardRuleSet, Signal, bundled_rules, norm_phrase
 from scrapewatch.models import GUARD_LABEL_PRECEDENCE, GuardLabel, GuardResult
 
@@ -142,6 +148,25 @@ def locale_changed(request_url: str | None, final_url: str | None) -> str | None
     return None
 
 
+def _own_search(regex: str, own: str, f: Features, rules: GuardRuleSet) -> bool:
+    """True when ``regex`` matches the page's own markup.
+
+    A long page (one that was read on) is not searched tag end by tag end for a pattern of
+    the shape "tag end, spaces, words": the words are tried where text follows a tag end, which are
+    the only places such a pattern can match. The answer is the same; a page of 256 KiB of
+    tags with nothing between them costs a dozen such patterns nothing.
+    """
+    if len(own) > OWN_SEARCH_CHARS:
+        words = rules.after_tag(regex)
+        if words is not None:
+            if f.text_starts is None and not f.text_starts_many:
+                f.text_starts = text_starts(own)
+                f.text_starts_many = f.text_starts is None
+            if f.text_starts is not None:
+                return any(words.match(own, at) for at in f.text_starts)
+    return rules.pattern(regex).search(own) is not None
+
+
 def _signal(sig: Signal, f: Features, rules: GuardRuleSet, lower_window: str | None) -> str | None:
     """Description of the signal when it matches, else None."""
     if sig.status is not None:
@@ -221,8 +246,8 @@ def _signal(sig: Signal, f: Features, rules: GuardRuleSet, lower_window: str | N
     if sig.main_regex is not None:
         measure_own_text(f)
         own = f.body_window if f.main_window is None else f.main_window
-        hit = own is not None and rules.pattern(sig.main_regex).search(own)
-        return f"page text ~ {sig.main_regex}" if hit else None
+        found = own is not None and _own_search(sig.main_regex, own, f, rules)
+        return f"page text ~ {sig.main_regex}" if found else None
     if sig.body_regex is not None:
         hit = f.body_window is not None and rules.pattern(sig.body_regex).search(f.body_window)
         return f"body ~ {sig.body_regex}" if hit else None
