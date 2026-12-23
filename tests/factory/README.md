@@ -17,7 +17,12 @@ uv run python -m tests.factory --files --big 20000   # files, with a smaller lar
 uv run python -m tests.factory --out out/ # also writes every wrong answer as JSON
 ```
 
-The normal test suite runs a small fixed part of it (`test_pairs.py`, `test_pinned.py`).
+The normal test suite runs a fixed part of it in about 15 seconds (`test_fixed_part.py`):
+every page, every bad file that 0.2.0 published, and the good files. `known.json` lists by id
+the cases 0.2.0 got wrong and the cases that are still wrong. A fixed case that comes back
+fails the test; so does a listed limit that is caught now, until it is taken off the list.
+The work runs in three programs side by side (`fixed.py`). `test_pairs.py` checks that every
+pair of two factor values is in at least one case.
 
 ## Pages (`pages.py`)
 

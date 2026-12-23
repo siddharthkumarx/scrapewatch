@@ -50,6 +50,7 @@ def all_pairs(
     must return False only when the values present already exclude each other.
     """
     names = list(factors)
+    place = {name: i for i, name in enumerate(names)}
     rng = random.Random(seed)
     todo = feasible_pairs(factors, valid)
     cases: list[Case] = []
@@ -73,8 +74,12 @@ def all_pairs(
                 def gain(
                     v: Any, name: str = name, case: Case = case, todo: set[Pair] = todo
                 ) -> int:
+                    mine = place[name]
                     return sum(
-                        1 for other, ov in case.items() if _key(name, v, other, ov, names) in todo
+                        1
+                        for other, ov in case.items()
+                        if ((name, v, other, ov) if mine < place[other] else (other, ov, name, v))
+                        in todo
                     )
 
                 case[name] = max(options, key=gain)
@@ -90,10 +95,6 @@ def all_pairs(
         cases.append({n: best[n] for n in names})
         todo -= pairs_of(best, names)
     return cases
-
-
-def _key(a: str, va: Any, b: str, vb: Any, names: Sequence[str]) -> Pair:
-    return (a, va, b, vb) if names.index(a) < names.index(b) else (b, vb, a, va)
 
 
 def uncovered(
