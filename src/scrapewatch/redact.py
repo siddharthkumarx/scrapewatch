@@ -30,9 +30,16 @@ SENSITIVE_HEADERS: frozenset[str] = frozenset(
     }
 )
 SENSITIVE_HEADER_RE = re.compile(r"(?i)(token|secret|key|auth|session|password|credential)")
+# A query key is secret when it is one of the short names in full, or holds one of the words
+# anywhere: ``session_id``, ``PHPSESSID``, ``jsessionid``, ``id_token``, ``refresh_token``,
+# ``client_secret``, ``csrf_token``, ``X-Amz-Signature``, ``X-Amz-Security-Token`` and
+# ``X-Amz-Credential`` of a signed download link (until 0.3.0 only the names in full counted).
 SENSITIVE_QUERY_RE = re.compile(
-    r"(?i)^(api[_-]?key|apikey|key|token|access[_-]?token|secret|password|passwd|pwd|auth|"
-    r"session(id)?|sid|sig|signature|hash|code|otp)$"
+    # ("token_type=bearer" and the like say what kind of secret it is, not the secret)
+    r"(?i)^(?!.*[_-](?:type|kind|expires?|expires[_-]in|ttl|count)$)"
+    r"(?:key|auth|sid|sig|hash|code|otp|jwt|pwd|pass|ticket|"
+    r".*(?:token|secret|passw(?:or)?d|signature|credential|session|sessid|csrf|xsrf|"
+    r"(?:api|access|private|auth|secret)[_-]?key).*)$"
 )
 
 # Headers worth keeping for the guard and the cost meter (lower-case names).

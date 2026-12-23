@@ -80,7 +80,7 @@ has a paragraph that starts "**Until 0.3.0 is on PyPI.**". `scripts/release_chec
 names exactly these three things as missing: the date in the heading, the date in
 `CITATION.cff`, and the paragraph. In a copy of the tree, `--prepare` left it "ready to tag
 0.3.0". The wheel and the sdist built and installed in empty environments on Python 3.11,
-3.12, 3.13 and 3.14 (`scrapewatch, version 0.3.0`, guard rules 2026.12.5, 53 rules), and
+3.12, 3.13 and 3.14 (`scrapewatch, version 0.3.0`, guard rules 2026.12.5, 55 rules), and
 both passed `twine check --strict`.
 
 The rules of 0.3.0 have not been through a battle run. Every battle number in the README was

@@ -1,6 +1,7 @@
 import json
 import math
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -167,7 +168,7 @@ def test_unit_error_divided_and_row_increase() -> None:
     assert "above baseline" in msgs["batch.row_count"]
 
 
-def _run(**counts: int) -> Run:
+def _run(**counts: Any) -> Run:
     run = Run(status=RunStatus.FINISHED)
     for k, v in counts.items():
         setattr(run.counts, k, v)
@@ -196,7 +197,46 @@ T = VerdictThresholds()
         ),
         (_run(records=10, usable_records=10), [], {"checks_failed": True}, "hold"),
         (_run(records=0, usable_records=0), [], {}, "hold"),
-        (_run(records=0, usable_records=0), [], {"expect_records": False}, "pass"),
+        # A run that recorded nothing at all has nothing that could be called ok.
+        (_run(records=0, usable_records=0), [], {"expect_records": False}, "hold"),
+        (_run(responses=3, document_responses=3), [], {"expect_records": False}, "pass"),
+        # No document among the responses: every response is the base of the share.
+        (
+            _run(responses=50, by_label={"block": 50}),
+            [],
+            {"expect_records": False},
+            "hold",
+        ),
+        (_run(responses=50, by_label={"ok": 50}), [], {"expect_records": False}, "pass"),
+        (
+            _run(responses=50, by_label={"unknown": 50}),
+            [],
+            {"expect_records": False},
+            "hold",
+        ),
+        # More than a fifth of the records break a rule: held. One in five: a warning.
+        (
+            _run(
+                records=100,
+                usable_records=100,
+                rule_breaking_records=21,
+                findings_by_severity={"warn": 21},
+            ),
+            [],
+            {},
+            "hold",
+        ),
+        (
+            _run(
+                records=100,
+                usable_records=100,
+                rule_breaking_records=20,
+                findings_by_severity={"warn": 20},
+            ),
+            [],
+            {},
+            "warn",
+        ),
         (
             _run(records=10, usable_records=10, document_responses=100, bad_documents=3),
             [],
@@ -278,4 +318,5 @@ def test_batch_stats_counts() -> None:
     stats = BatchStats.from_records([rec], rules)
     assert (stats.records, stats.schema_invalid, stats.currency_mismatches) == (1, 1, 1)
     out = batch_findings(stats, rules, Baseline(), run_id="r")
-    assert [f.check for f in out] == ["batch.currency", "batch.baseline"]
+    checks = [f.check for f in out if f.check != "batch.field_absent"]  # notes on unused rules
+    assert checks == ["batch.currency", "batch.baseline"]

@@ -5,11 +5,48 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from scrapewatch.checks.rules import VerdictThresholds
-from scrapewatch.models import Finding, Run, RunStatus, Severity, Verdict, VerdictStatus
+from scrapewatch.models import (
+    BAD_LABELS,
+    Finding,
+    GuardLabel,
+    Run,
+    RunCounts,
+    RunStatus,
+    Severity,
+    Verdict,
+    VerdictStatus,
+)
+
+NOT_FINISHED = (
+    "The run has not finished: its verdict is final after the with-block (or finish()), "
+    "and nothing may be published before that."
+)
+NOTHING_RECORDED = (
+    "Nothing was recorded: no response and no record. A run that saw nothing has nothing "
+    "that could be called ok."
+)
 
 
 def _pct(x: float) -> str:
     return f"{x:.1f}%"
+
+
+def not_finished() -> Verdict:
+    """The verdict of a run that is still going: hold, so that nothing is published early."""
+    return Verdict(status=VerdictStatus.HOLD, reasons=[NOT_FINISHED])
+
+
+def _blocked(c: RunCounts) -> tuple[int, int, str]:
+    """Bad responses, the responses they are a share of, and what those are called.
+
+    Documents are the base. A run that recorded no document at all (a scraper that reads
+    an API and says so with ``resource_type``) is judged on every response it recorded:
+    fifty refused calls are not a run with nothing to judge.
+    """
+    if c.document_responses:
+        return c.bad_documents, c.document_responses, "pages"
+    bad = sum(c.by_label.get(label.value, 0) for label in BAD_LABELS)
+    return bad, c.responses, "responses, none of them a document"
 
 
 def compute_verdict(
@@ -41,18 +78,28 @@ def compute_verdict(
     if run.status == RunStatus.CRASHED:
         holds.append("The scraper crashed before the run finished.")
 
-    if c.document_responses:
-        share = c.bad_documents / c.document_responses * 100
+    bad, base, what = _blocked(c)
+    if base:
+        share = bad / base * 100
+        unread = c.by_label.get(GuardLabel.UNKNOWN.value, 0)
+        note = (
+            f" {unread} response(s) could not be read at all (label unknown): "
+            "is the body handed over decoded?"
+            if unread
+            else ""
+        )
         if share > t.blocked_share_hold_pct:
             holds.append(
                 f"Blocked share {_pct(share)} is above {t.blocked_share_hold_pct:g}% "
-                f"({c.bad_documents} of {c.document_responses} pages)."
+                f"({bad} of {base} {what}).{note}"
             )
         elif share > t.blocked_share_warn_pct:
             warns.append(
                 f"Blocked share {_pct(share)} is above {t.blocked_share_warn_pct:g}% "
-                f"({c.bad_documents} of {c.document_responses} pages)."
+                f"({bad} of {base} {what}).{note}"
             )
+    elif not c.records and not expect_records and run.status != RunStatus.CRASHED:
+        holds.append(NOTHING_RECORDED)
     if c.records:
         share = c.schema_invalid / c.records * 100
         if share > t.schema_invalid_hold_pct:
@@ -62,6 +109,12 @@ def compute_verdict(
         elif share > t.schema_invalid_warn_pct:
             warns.append(
                 f"{_pct(share)} of records failed the schema, above {t.schema_invalid_warn_pct:g}%."
+            )
+        broken = c.rule_breaking_records / c.records * 100
+        if t.rule_break_hold_pct is not None and broken > t.rule_break_hold_pct:
+            holds.append(
+                f"{_pct(broken)} of records break a rule ({c.rule_breaking_records:,} of "
+                f"{c.records:,}), above {t.rule_break_hold_pct:g}%. The findings name the rules."
             )
         flagged = c.flags / c.records * 100
         if flagged > t.flagged_warn_pct:

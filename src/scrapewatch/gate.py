@@ -146,8 +146,16 @@ class PublishGate:
     def __init__(
         self, output: Path | str, *, keep_good: int = 3, promote_on_warn: bool = True
     ) -> None:
-        """``output`` is the live path the consumer reads."""
+        """``output`` is the live path the consumer reads.
+
+        A live path that is a symbolic link stays one: the gate guards the file the link
+        points at (and keeps its state beside that file), so whoever reads through the link
+        or reads the file itself gets the promoted data. Replacing the link by a plain file
+        left the file a web server reads as it was, under a line that said "promoted".
+        """
         self.output = Path(output)
+        if self.output.is_symlink():
+            self.output = Path(os.path.realpath(self.output))
         self.keep_good = keep_good
         self.promote_on_warn = promote_on_warn
         self._lock_owned = False

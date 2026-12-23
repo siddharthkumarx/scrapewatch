@@ -7,13 +7,15 @@ always with an entry here).
 ## 0.3.0 (unreleased)
 
 The pages and files that got "ok" though they were not. A factory of made-up answers with a
-known truth (`tests/factory/`) was built to find them; the fixes are below. No battle run has
-been made with these rules yet. The date is set when the tag is pushed
+known truth (`tests/factory/`) was built to find them, and then a reviewer who had seen
+neither the factory nor the fixes spent two hours getting "ok" for bad pages and bad files.
+The fixes for both are below, and what is still open is at the end. No battle run has been
+made with these rules yet. The date is set when the tag is pushed
 (`scripts/release_check.py`).
 
 ### Changed
 
-- Guard `rules_version` 2026.12.5, 53 rules (40 before). A refusal is now a refusal whatever
+- Guard `rules_version` 2026.12.5, 55 rules (40 before). A refusal is now a refusal whatever
   status carries it: the content rules apply to every status but an honest 404 or 410, and
   status rules name classes, so any 5xx, any 4xx but 404 and 410, and a status outside 100 to
   599 are `error_page`. Pages that 0.2.0 called `ok` and 0.3.0 does not:
@@ -101,8 +103,96 @@ been made with these rules yet. The date is set when the tag is pushed
   a run named like a Windows device (`con`, `nul`) gets a report directory with `_` before
   the name.
 
+- After the outside review, runs: what `pass` meant where it should not have.
+  - **A run in which no page could be read is held.** `unknown` (a body the guard could not
+    decode, such as gzip nobody unpacked) now counts as a bad label: it is in `BAD_LABELS`
+    and in the blocked share. Fifty such pages passed.
+  - **A run without a single document is judged on all its responses.** Fifty API calls
+    that all answered 403 passed, because the blocked share counted documents only.
+  - **A run that recorded nothing is held**: no response, no error and no record, in a run
+    without data rules. (With data rules it always was: "0 usable records".)
+  - **`w.verdict` inside the `with` block is a hold** that says the run has not finished.
+    It was an empty verdict whose status read `pass`, so a script that asked too early
+    published on it.
+- After the outside review, files: what was published and is held or warned about now.
+  - **More than a fifth of the records break a rule: hold** (`verdict.rule_break_hold_pct`,
+    20; `null` turns it off). Field rules warn, and a warning publishes, so a file in which
+    every price was above its `max` went live. A few bad records warn as before.
+    `counts.rule_breaking_records` is new in the JSON summary.
+  - **NaN and infinity are not numbers.** A file whose every price was NaN kept
+    `type: number, min: 0, max: 1000`. A price of 1e308 in every row crashed the check
+    (exit 3); a `Decimal` from a Parquet file was refused as "not a number". All three are
+    read rightly now.
+  - **Prices in another unit, scale or currency.** The unit check knew times 100 and times
+    1,000. A median that moved five times or more either way is now held whatever the
+    number (`batch.unit_error.shift_factor`), and so is a file in which more than 5% of the
+    values lie ten times outside what earlier runs held, such as one price in ten times
+    100, which leaves the median where it was (`outlier_factor`, `outlier_warn_pct`,
+    `outlier_hold_pct`).
+  - **Records that are not the feed's.** When more than 90% of the keys were not in the
+    previous run, the run warns (`batch.new_keys`; `batch.changed_share.new_keys_warn_pct`
+    and `new_keys_hold_pct`). Not for a feed whose keys are new on every run.
+  - **A web page where a value belongs** (a title that is an HTML error page) in more than
+    1% of the records warns (`batch.markup`, `batch.markup_warn_pct`).
+  - **An old copy.** A file that equals, record for record, an earlier run that is not the
+    last one warns (`batch.old_copy`).
+- After the outside review, the publish gate (`scrapewatch check --promote-to`):
+  - A live path that is a symbolic link stays one, and the file it points at is replaced.
+    The link was replaced by a plain file, "promoted" was printed, and the file a web
+    server read never changed.
+  - Checking the live file itself (`check live.jsonl --promote-to live.jsonl`) is an error,
+    exit 3: nothing is held back that way.
+  - A file that would replace a published one without being compared with any earlier run
+    is held (`batch.history_elsewhere`). The history folder is `.scrapewatch` in the folder
+    the command starts in; a job started from another folder found no earlier run, passed
+    a file with three quarters of its rows gone, and published it. The summary now names
+    the folder it looked in.
+  - When the summary cannot be printed (a full disk under a redirected stdout, a closed
+    pipe), the exit code is the verdict's. It was 3, after the file had gone live.
+  - A read error names the file you gave, not the temporary copy that was checked.
+- After the outside review, the guard (`rules_version` stays 2026.12.5, not yet released):
+  - A 3xx that nobody followed is judged by its `Location`. A client that does not follow
+    redirects got every page as a 302 to `/captcha`, each one `ok`. New rule
+    `generic.redirect.block`, also for a final URL at `/captcha`, `/blocked.html` and the
+    like.
+  - Status 200 and no byte of body is `empty` (new rule `generic.empty.no_body`); in a run,
+    for pages fetched with GET.
+  - A body that opens like an HTML document is read as one whatever its content type says
+    (`application/octet-stream`, a header without a value). A `bytearray` or `memoryview`
+    body is read; it raised.
+  - JSON that refuses without the word "error" (`{"message": "Forbidden"}`,
+    `{"detail": "Request was throttled."}`, `{"success": 0, ...}`, a `captcha` key, GraphQL
+    errors with empty data, an error report longer than the window, a list cut after one of
+    its objects). `"error": 0.2` and `"status": "failed"` in a record are data, not errors.
+  - A cut page that is called `ok` while a rule matched in everything but the amount of
+    text is read once more, four windows long: the same block page was `block` with 60 KiB
+    of script behind it and `ok` with 70 KiB.
+  - A UTF-8 notice under a wrong `charset` header, a captcha in a form whose only field is
+    hidden, text inside `<noscript>`, a meta refresh with a delay of up to five seconds or
+    without `url=`, a bare block page of up to 2,500 characters, the plain-text line
+    `error code: 1020`, and a status below 0 or above 99,999 are no longer `ok`.
+  - Three false alarms less: a cart badge (`mini-cart`) outside the header, `/index.html`
+    answered at `/`, and a product address that holds "signing".
+- More secrets are kept out of stored URLs. A query key was secret only by its full name
+  (`token`, `session`); now `session_id`, `PHPSESSID`, `jsessionid`, `id_token`,
+  `refresh_token`, `client_secret`, `csrf_token`, `jwt` and the `X-Amz-` keys of a signed
+  download link are too, in the URL and in a stored `Location` header.
+
 ### Added
 
+- `scrapewatch rules validate` prints `note:` lines for rules that are valid and check
+  nothing: a name under `key`, `unit_error.fields`, `changed_share.ignore` or `currency`
+  that is no field (a misspelling), and a row-count limit of 100% or more. The exit code
+  stays 0. A run notes a field the rules name that no record has (`batch.field_absent`,
+  info), and the summary shows it.
+- The summary of `scrapewatch check` says what to write in the rules for the two findings
+  a first run most often ends on: a price like `1,000` (`clean_options: {locale: us}`) and
+  numbers in a CSV (`clean: [number]`). A UTF-16 file (what `>` writes in Windows
+  PowerShell 5) is named as one.
+- Rule signal `empty_body`; `scrapewatch.guard.classify.classify_body()`;
+  `classify_features(..., waiting=)`; `check(..., published_run=)`; `check_records(..., notes=, late=)`;
+  `scrapewatch.checks.rules.rule_notes()`; `HistoryStore.value_hash_count()` and
+  `value_hashes_of()`.
 - `python -m scrapewatch` runs the command line.
 - Batch checks `batch.constant` (a field that had five or more different values and has one:
   hold), `batch.numeric_share` (a number field that turned into text) and `batch.encoding`
@@ -140,12 +230,28 @@ been made with these rules yet. The date is set when the tag is pushed
 
 ### Still open
 
-What 0.3.0 does not catch, so nobody has to find it out: an empty JSON list without a count
-of zero beside it; a stale copy that no cache header marks; a page of another country when
-the URL does not say so; a notice in a wording the lists do not have. And for files: on the
-first three runs of a feed nothing is compared with earlier runs (the run says so), so a
-first file that is wrong in itself is published unless a field rule catches it. A file
-costs about 0.2 ms and 0.65 KiB of memory a row. docs/guard-rules.md has the full list.
+What 0.3.0 does not catch, so nobody has to find it out.
+
+Pages. The largest gap: **a refusal in the site's own words inside the site's own frame is
+`ok`.** The rules know the stock sentences of servers, firewalls and shop software; the
+outside reviewer wrote 42 notices in everyday words ("Your access has been paused",
+"Members only") and got `ok` for 41. The net for those is the data check: such a page has
+no records. Also `ok`: a login wall without a password field, an age gate or a consent wall
+in words of the site's own; a page that redirects with a script; a body cut between two
+elements with no `Content-Length`; an empty JSON list without a count of zero; a stale copy
+that no cache header marks; a page of another country when the URL does not say so; a
+redirect to another site.
+
+Files. `pass` means the rules were kept and the run looks like the runs before it. Rows that
+fall by under 20% pass, and a fall of 20% to 50% warns and is published unless
+`--hold-on-warn` is set. On the first three runs nothing is compared with earlier runs (the
+run says so). Records that are all new, an old copy, a web page in a field and values
+shifted between rows are warnings, not holds. A wrong value that keeps every rule and lies
+inside the range of earlier runs is not seen.
+
+A file costs about 0.15 ms and 0.7 KiB of memory a row
+(`checks/results/2026-12-23-big-file/`). docs/guard-rules.md has the full
+list for pages, with the good pages that are called bad.
 
 ### Security
 

@@ -131,7 +131,7 @@ def test_no_bad_file_0_2_0_published_goes_live_beyond_the_known_limits(
         "held now, take them off published_though_bad_now in known.json: "
         f"{_kinds(limits - live, got)}"
     )
-    assert len(found - live) == 37  # of the 115, the files that no longer go live
+    assert len(found - live) == 39  # of the 115, the files that no longer go live
     # A bad file that still passes without a word is a first run (nothing to compare with)
     # in all but two cases.
     silent = Counter(got[i]["history"] for i in live if got[i]["verdict"] == "pass")

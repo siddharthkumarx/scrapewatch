@@ -1,0 +1,9 @@
+# A 302 that nobody followed: its Location is what it is judged by.
+rule: generic.redirect.block
+expect: {label: redirect, rule_id: generic.redirect.block}
+features:
+  status: 302
+  headers: {location: /blocked.html}
+  request_url: https://shop.example/c/shoes?page=2
+  redirect_target: https://shop.example/blocked.html
+  body_bytes: 0

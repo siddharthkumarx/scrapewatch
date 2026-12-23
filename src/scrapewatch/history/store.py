@@ -430,6 +430,24 @@ class HistoryStore:
         )
         return {r["dedupe_key"]: r["value_hash"] for r in rows}
 
+    def value_hash_count(self, run_id: str) -> int:
+        """How many records of a run have a stored value hash."""
+        rows = self._read("SELECT COUNT(*) AS n FROM record_hashes WHERE run_id = ?", (run_id,))
+        return int(rows[0]["n"])
+
+    def value_hashes_of(self, run_id: str, keys: Sequence[str]) -> dict[str, str]:
+        """dedupe_key -> value hash of a run, for a few keys (at most 500)."""
+        keys = list(keys)[:500]
+        if not keys:
+            return {}
+        marks = ",".join("?" * len(keys))  # only question marks: the keys are parameters
+        rows = self._read(
+            "SELECT dedupe_key, value_hash FROM record_hashes "  # noqa: S608
+            f"WHERE run_id = ? AND dedupe_key IN ({marks})",
+            (run_id, *keys),
+        )
+        return {r["dedupe_key"]: r["value_hash"] for r in rows}
+
     def size_baseline(self, domain: str, path_pattern: str) -> tuple[int, int] | None:
         """(p50 body bytes, number of measurements) of past OK document responses, or None."""
         rows = self._read(
@@ -464,7 +482,7 @@ class HistoryStore:
         """Response counters of a run aggregated from the events table (all writers)."""
         total = self._read(
             "SELECT COUNT(*) AS n, COALESCE(SUM(resource_type = 'document'), 0) AS docs, "
-            "COALESCE(SUM(resource_type = 'document' AND label NOT IN ('ok', 'unknown')), 0) "
+            "COALESCE(SUM(resource_type = 'document' AND label != 'ok'), 0) "
             "AS bad_docs, "
             "COALESCE(SUM(attempt > 1), 0) AS retries, COALESCE(SUM(wire_bytes), 0) AS wire "
             "FROM events WHERE run_id = ?",

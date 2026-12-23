@@ -1,8 +1,9 @@
 """A big file costs time and memory by the row, and no more (measured for 0.3.0).
 
-One million rows of a shop feed (CSV, nine columns, three cleaned fields, a key) took 155 to
-200 s and 673 MiB on the machine of the night run of 23 December 2026: about 0.15 to 0.2 ms
-and 0.65 KiB a row, because every key and every distinct text value is kept until the end
+One million rows of a shop feed (CSV, seven columns, three cleaned fields, a key) took 147 s
+and 756 MiB on the machine of the night run of 23 December 2026
+(``benchmarks/big_file.py``, ``checks/results/2026-12-23-big-file/``): about 0.15 ms and
+0.7 KiB a row, because every key and every distinct text value is kept until the end
 (duplicates, the changed share and the statistics need them). These tests do not repeat the
 million; they fail when the cost stops being by the row: time that grows faster than the
 rows, or memory per row that doubles.
@@ -79,4 +80,4 @@ def test_memory_of_a_file_is_under_two_kib_a_row(tmp_path: Path) -> None:
         peak = tracemalloc.get_traced_memory()[1] - before
     finally:
         tracemalloc.stop()
-    assert peak / rows < 2048  # about 0.65 KiB a row measured on a million rows
+    assert peak / rows < 2048  # about 0.7 KiB a row measured on a million rows

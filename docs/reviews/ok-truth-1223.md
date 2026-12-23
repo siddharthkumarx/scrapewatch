@@ -1,7 +1,7 @@
 # ok-truth-1223: when does scrapewatch say "ok" to something that is not ok?
 
-**Continue here:** Stages A to D and EXTRA 1 to 3 done. Next: the gate (four Pythons, then
-the fresh reviewer and his finds), then the finish (merge main, gate again, DONE commit).
+**Continue here:** Stages A to D, EXTRA 1 to 3 and the reviewer's finds are done and
+pushed. Next: the gate once more on four Pythons, merge main, DONE commit.
 
 Night run of 23 Dec 2026 on branch `ok-truth-1223`, from `main` at e2b34ac (0.2.0, guard
 rules 2026.12.4). No request went to any site: every page and file below is made up by the
@@ -400,13 +400,14 @@ What changed is in the CHANGELOG under 0.3.0 and in `docs/architecture.md` secti
 12.3; one small feed per cause is in `tests/checks/test_ok_though_bad_files.py`.
 
 **Said ok though bad (verdict pass): 48 of 212 before, 36 after. Went live (pass or warn): 115
-before, 78 after. Good files that were warned though nothing was wrong: 10 of 30 before, 1
+before, 76 after (78 before the reviewer's finds at the gate; the table below is the run
+after them). Good files that were warned though nothing was wrong: 10 of 30 before, 1
 after.** Same seed, same files, `uv run python -m tests.factory --files --big 20000`. The
 "full" rules of the factory gained two lines that 0.2.0 could not read, as a careful user
 would add them after the upgrade: `max_days_ahead: 1` on the scrape date and
 `ignore: [scraped_at]` under `batch.changed_share`.
 
-Bad files: 212. Said ok though bad (verdict pass): 36. Went live: 78.
+Bad files: 212. Said ok though bad (verdict pass): 36. Went live: 76.
 
 One defect per file:
 
@@ -432,29 +433,29 @@ Every file with the defect (alone or with a second one):
 |---|---|---|---|---|---|---|
 | constant | 31 | 5 | 1 | 25 | 6 | 14 |
 | currency_changed | 34 | 8 | 5 | 21 | 13 | 13 |
-| duplicates | 31 | 0 | 21 | 10 | 21 | 19 |
+| duplicates | 31 | 0 | 20 | 11 | 20 | 19 |
 | empty_column | 37 | 6 | 6 | 25 | 12 | 19 |
-| encoding_broke | 36 | 0 | 8 | 28 | 8 | 18 |
-| future_dates | 34 | 10 | 12 | 12 | 22 | 12 |
+| encoding_broke | 36 | 0 | 7 | 29 | 7 | 18 |
+| future_dates | 34 | 10 | 10 | 14 | 20 | 12 |
 | half_rows | 31 | 9 | 8 | 14 | 17 | 13 |
 | million_rows | 12 | 0 | 0 | 12 | 0 | 11 |
 | no_row | 6 | 0 | 0 | 6 | 0 | 3 |
-| one_row | 25 | 5 | 1 | 19 | 6 | 11 |
-| price_x100 | 35 | 6 | 3 | 26 | 9 | 14 |
+| one_row | 25 | 5 | 1 | 19 | 6 | 12 |
+| price_x100 | 35 | 6 | 3 | 26 | 9 | 15 |
 | renamed | 37 | 4 | 0 | 33 | 4 | 18 |
 | yesterday_rows | 36 | 10 | 10 | 16 | 20 | 13 |
 
 | history | files | said ok though bad (pass) | warn | held | went live | cause named |
 |---|---|---|---|---|---|---|
-| first | 70 | 34 | 12 | 24 | 46 | 8 |
-| flawed | 65 | 0 | 18 | 47 | 18 | 48 |
+| first | 70 | 34 | 10 | 26 | 44 | 8 |
+| flawed | 65 | 0 | 18 | 47 | 18 | 49 |
 | steady | 77 | 2 | 12 | 63 | 14 | 47 |
 
 | rules | files | said ok though bad (pass) | warn | held | went live | cause named |
 |---|---|---|---|---|---|---|
-| full | 76 | 4 | 13 | 59 | 17 | 57 |
+| full | 76 | 4 | 11 | 61 | 15 | 57 |
 | none | 66 | 24 | 12 | 30 | 36 | 16 |
-| quickstart | 70 | 8 | 17 | 45 | 25 | 30 |
+| quickstart | 70 | 8 | 17 | 45 | 25 | 31 |
 
 Good files: 30. Said bad though ok: 1 (a feed with two empty titles a day is right to warn and wrong to be held).
 
@@ -484,7 +485,7 @@ Good files: 30. Said bad though ok: 1 (a feed with two empty titles a day is rig
 | N% of N records seen in the previous run changed. scraped_at had new values on every earlier run: if that is a | 1 |
 
 Slowest file (big files cut to 20,000 rows for this table; the true million is in
-EXTRA 2): 6.0 s (file-bad-0052, 40,000 rows read).
+EXTRA 2): 6.4 s (file-bad-0052, 40,000 rows read).
 
 ### The causes, and what was done
 
@@ -519,7 +520,7 @@ EXTRA 2): 6.0 s (file-bad-0052, 40,000 rows read).
   and it does not call the fourth run's baseline "passing" when it is not.
 - **2 are yesterday's rows under today's date with no rules at all**: without a `key` no
   record can be followed from one run to the next.
-- **Went live with a warning that names the cause** (42 files): duplicates (a warning by
+- **Went live with a warning that names the cause** (40 files): duplicates (a warning by
   default, `duplicates_hold_pct` makes it a hold), 45% of the rows gone (the hold starts
   above 50%), prices times 100 in a feed without rules (a shifted distribution warns), and
   everything a feed with the quick-start rules and a scrape date does, where every record
@@ -616,9 +617,9 @@ time, in three programs side by side; a machine with one core needs about 28 s).
 - Pages: all 1,175. The 318 bad pages that 0.2.0 called ok are listed by id in
   `tests/factory/known.json`; 283 of them must be flagged, and the 38 pages that are still
   called ok are listed as known limits (json_empty 16, stale_cache 14, other_country 8).
-- Files: the 115 bad files that 0.2.0 published and the 30 good files. 37 of the 115 must
-  stay held; the 78 that still go live are listed (42 with a warning, 36 without a word,
-  34 of those on a first run).
+- Files: the 115 bad files that 0.2.0 published and the 30 good files. 39 of the 115 must
+  stay held (37 before the reviewer's finds); the 76 that still go live are listed (40 with
+  a warning, 36 without a word, 34 of those on a first run).
 - Both directions fail the test: a fixed case that comes back, and a listed limit that is
   caught now (it must then be taken off the list, so the list cannot flatter).
 - The good side is held the same way: 13 good pages and 1 good file are told they are bad,
@@ -637,7 +638,7 @@ are stated limits, and the test keeps the number in sight.
 | Slowest of 9,728 crafted pages (64 and 256 KiB) | 0.29 s | 0.14 s | `tests/guard/test_hostile_input.py`, limit 0.25 s |
 | Slowest page of 20 MB (7 kinds) | 0.03 s | 0.03 s | same file |
 | 10,000 factory pages in a row, one `Watch` | not measured | 56 s, 1.6 MiB kept | same file (1,000 pages, under 1 KiB each) |
-| `scrapewatch check`, CSV of 1,000,000 rows | 175 µs a row (2,000,000 rows: 350 s) | 155 to 200 s, 673 MiB | `tests/perf/test_big_inputs.py` |
+| `scrapewatch check`, CSV of 1,000,000 rows | 175 µs a row (2,000,000 rows: 350 s) | 147 s, 756 MiB (`checks/results/2026-12-23-big-file/`, measured after the reviewer's fixes) | `tests/perf/test_big_inputs.py` |
 
 **The one fault.** A page between 64 and 256 KiB that is all tags or all spaces is read on
 (four windows), and then twelve notice patterns each tried every one of its 131,000 tag ends:
@@ -649,12 +650,12 @@ follows a tag end. That the answers are the same was checked on the 1,025 factor
 with markup and on 150,000 random texts (0 differences), and the notice behind the tags is
 a test.
 
-**Not fixed, and said.** A file costs about 0.15 to 0.2 ms and 0.65 KiB a row, as before.
+**Not fixed, and said.** A file costs about 0.15 ms and 0.7 KiB a row, as before.
 The time is spread over many small steps (cleaning, pydantic objects, hashes); a fast path
 in the URL cleaner was tried and gained nothing measurable, so it was not kept. The memory
 is by the row because keys and distinct text values are kept to the end. Both numbers are
 now in the README and in docs/architecture.md, and two tests fail when the cost stops
-being by the row. A million rows need about three minutes and 0.7 GB.
+being by the row. A million rows need about two and a half minutes and 0.75 GB.
 
 ## EXTRA 3: the release
 
@@ -682,6 +683,164 @@ git tag -a v0.3.0 -m "scrapewatch 0.3.0" && git push origin v0.3.0
 Wait for CI on `main` after each push to it. The tag starts release.yml, whose `publish` job
 waits for approval.
 
+## The gate: the fresh reviewer said "Not today"
+
+One reviewer who had seen neither the factory nor the fixes got two hours on ac177a9, with
+the wheel he built himself and without a network: one hour to get "ok" for a page or a file
+that is not ok, one hour as a new reader who wants to complain. About 150 kinds of bad page,
+about 110 bad files and gate situations. His verdict, word for word:
+
+> Not today: a visitor gets `ok` from a refusal in plain words, `pass` from a run in which
+> every request failed or was unreadable, and a published file in which every row breaks a
+> rule, each within minutes and each against a sentence in the README.
+
+He was right on all three. The second and third were faults and are fixed. The first is a
+limit of the method; it is not fixed, and it is now said in the first place a reader looks.
+**No second outside reviewer has checked these fixes.** They were made by the one who made
+the faults, and they are held by tests written beside them.
+
+| Find | What he showed | What was done |
+|---|---|---|
+| 1 | A file in which all 400 rows break a field rule is published with a warning. NaN keeps `min` and `max`. Prices times 10, times 60, one price in ten times 100, every URL from another site, a title that is an HTML error page, and the file of four days ago all pass or warn. | More than a fifth of the records breaking a rule holds the run. NaN and infinity are no numbers. The unit check holds a median that moved five times or more, and values ten times outside earlier runs. New keys, markup in a field and an old copy warn. `tests/checks/test_reviewer_files.py` |
+| 2 | `watch()` says `pass` for 50 pages of undecoded gzip, 50 API calls that answered 403, 50 timeouts under httpx, 50 redirects to `/captcha` nobody followed, 50 answers without a byte, and for `w.verdict` read inside the block. | `unknown` counts as blocked; a run without documents is judged on all responses; a run that recorded nothing is held; the verdict before the end is a hold; a 3xx is judged by its `Location`; no body is `empty`. httpx timeouts still need `record_error`, and the README's first block now shows it. `tests/guard/test_reviewer_pages.py`, `tests/checks/test_batch_verdict.py` |
+| 3 | 42 refusals written in everyday words inside a shop's frame: 41 are `ok`. | **Not fixed.** A list of phrases cannot hold a sentence nobody has written yet. The "one bad page in 800" of docs/guard-rules.md is gone; the README, the CHANGELOG and that page now name this as the largest gap and the data check as the net for it. His 42 notices stay in `tests/guard/test_known_limits.py`, which fails when the 41 moves in either direction. |
+| 4 to 8 | A block page under `application/octet-stream` or a header without a value; six JSON refusals without the word "error"; a UTF-8 notice under a wrong charset; the same block page `block` at 60 KiB and `ok` at 70; a status of -1 or 100000; a `bytearray` body raises. | All fixed in `features.py` and the rules (sniffing, JSON shapes, UTF-8 first, the second look, status bounds, bytes-like bodies). `tests/guard/test_reviewer_pages.py` |
+| 9 | Walls and cuts: a captcha in a form whose only field is hidden, text in `<noscript>`, a meta refresh after one second, a login wall without a password field, an age gate, a consent wall in its own words, a script redirect, pages and files cut between two elements. | The first three, a JSON list cut after an object and a text body short of its `Content-Length` are fixed. The walls in the site's own words, the script redirect and the cut between elements are limits, listed in docs/guard-rules.md. |
+| 10 | The gate: a symlinked live file is replaced by a plain file while the real one stays; a cron job started from another folder finds no history, passes a file with three quarters of its rows gone and publishes it; exit 3 after the file went live when stdout is full. | The link is followed; a file that would replace a published one with no earlier run to compare with is held; the exit code is the verdict's; checking the live file itself is an error. `tests/cli/test_reviewer_gate.py` |
+| 11 | `PHPSESSID`, `session_id`, `id_token`, `X-Amz-Signature` and five more are written to the history in plain text, against the README. | The pattern is wider; `token_type=bearer` stays readable. `tests/cli/test_reviewer_gate.py` |
+| 12 | Good pages called bad: a cart badge "0 items", `/index.html` at `/`, an address with "signing", `"error": 0.2`, `"status": "failed"` in a record, a book titled "Access Denied", a record titled "Not Found", a side box "No articles found". | The first five are fixed. The last three stay, and are listed as known false alarms. |
+| 13 | `$1,299` is "ambiguous" and the feed is unusable, with no word on what to set; `Decimal` from Parquet is "not a number". | The summary says what to write in the rules; `Decimal` is a number. |
+| 14 | `rules validate` says "ok" to a misspelled key field and to limits that can never fire. | `note:` lines for both; a field no record has is noted in the run. |
+| 15 | Exit codes: `rules validate` 1 for invalid, `guard classify` 0 for a block. | Left as they are (compatibility) and said in the README. |
+| 16 | The quick start does not run as written; "use 0.2.0 for pages you do not trust"; "one line, nothing else changes"; "only when it passes"; "four packages"; a million rows quoted from a docstring; a UTF-16 file from PowerShell without a word; errors that name a temporary copy. | Each fixed. The quick start runs as written in a test (`tests/test_readme_quickstart.py`); the million rows are a committed run (`checks/results/2026-12-23-big-file/`). `scrapewatch history --help` no longer promises pruning. Left: `--report` with `--json` prints two summary paths (decision 17). |
+
+What he could not break is in his report and is longer than this table: every status
+refusal, the vendor pages, cut bodies with a `Content-Length`, 22 bodies built to be slow
+(slowest 121 ms), every broken file format (exit 3, live file kept), two and six checks at
+once on one live path, a file swapped under the check, the price cleaner on 84 odd strings.
+
+What a reader will still post, and it is fair: the README's own battle numbers say that
+status checks alone catch most of what the guard catches (223 of 344 against 245), that on
+2xx problem pages it caught 18.3%, and that the rules of 0.3.0 have not met a real site.
+Those numbers are generated from the run of 20 December and were not touched. Only a battle
+run with the new rules can change them.
+
+The factory after these fixes, same seed: pages unchanged (38 of 840 bad pages called ok,
+13 of 335 good pages called bad). Files: 36 of 212 bad files pass without a word, as
+before; 76 go live where 78 did; 1 of 30 good files is warned, none is held.
+
 ## Decisions for Siddharth
 
-(to be filled in)
+Every point below was open during the night. Each was decided on the side that holds data
+back or changes less, and each can be turned round by you. The first group matters most.
+
+**What "ok" still covers (guard)**
+
+1. An honest 404 or 410 stays `ok`: the page says what it is, and the scraper's own status
+   check is the right place for it. A whole-title "page not found" with status 200 is a soft
+   404 (`error_page`).
+2. A bare empty JSON list (`[]`, or `{"items": []}` without a count of zero beside it) is not
+   judged: many good answers are empty. 16 factory pages stay `ok` for this.
+3. A stale copy is flagged only when a cache itself says so (a `Warning` header 110 or
+   111, `cf-cache-status` or `x-cache-status: stale`, or the banner a cache puts on a kept
+   copy). A copy that only carries yesterday's date or a large `Age` is `ok`: 14 factory
+   pages. Nothing in one answer tells an old page from a page that did not change.
+4. Another country or currency is flagged only when the final URL says so. A page that
+   changed its prices without changing its URL is `ok`. 8 factory pages.
+5. Three of those 38 pages were flagged by 0.2.0 and are `ok` now: the "no results" rule
+   that caught them fired on any short page and was made narrower (it raised false alarms).
+6. A page in an encoding nobody declared is read as Latin-1 and judged; when no rule
+   matches it is `unknown`, not `ok`.
+7. A short forum thread titled with a consent phrase is still called a consent wall, and a
+   Playwright app shell (a page that fills itself in by script) is still `empty`; the
+   integrations page says what to set.
+8. The vendor groups for consent, DataDome, Imperva, F5 and the Cloudflare title were made
+   narrower to stop false alarms. Their effect on real sites is unknown until a battle run.
+
+**What the publish gate still lets through (files)**
+
+9. The first three runs of a feed stay `pass` when nothing in the file itself is wrong,
+   and say "Not compared with earlier runs". 34 of the 36 bad files that pass without a
+   word are first runs. Holding every first run would hold every new user's first file.
+10. Your thresholds are as they were: the hold for missing rows starts above 50%
+    (`row_count.hold_pct`), so 45% of the rows gone is a warning and the file goes live;
+    duplicates only warn (`duplicates_hold_pct` is null). Prices times 100 without rules
+    only warn. Future dates need `max_days_ahead` in the rules. 40 bad factory files go
+    live with a warning that names the cause; `--hold-on-warn` holds every one of them.
+11. New defaults that hold more than 0.2.0 did: `batch.constant` holds; a file over ten
+    times its usual size holds (`hold_above_pct` 900); a required field of the wrong type
+    makes the record unusable; whole-row duplicates count when the rules have no key; a
+    unit error is looked for on every price-cleaned field. `batch.encoding` only warns.
+12. Decision D6 is amended: when fewer than three runs passed, runs that ended in pass or
+    warn are the baseline. A held run never is.
+13. Only fields named in the rules are compared with history (as before; now in the
+    README). `keep_values: 0` now really keeps no value (hashes), where the README had
+    promised it and history had stored the twenty most common values.
+
+**The command line and Windows**
+
+14. `scrapewatch check` sends no alert; the README says so. Not built.
+15. Windows is not in CI. The README says "tested on Linux only so far"; `pyproject.toml`
+    still says "OS Independent". The Windows fixes of this night were made by reading the
+    code, and are tested on Linux with the Windows conditions set up by hand.
+16. `tzdata` is not made a dependency on Windows (D7 stays); the rules error names it.
+    An unknown `assume_tz` is now a rules error (exit 3), where each date was flagged.
+17. `--report` with `--json` writes two summaries, as designed.
+
+**The audit of 11 December**
+
+18. W-05: the headline keeps counting HTTP 429. W-10: no fifth page role without your yes.
+    W-20: `fixes_by_normalizer` stays until 1.0. W-31: no option to write cleaned records.
+    W-33: the lock stays resolved for 3.11.5 and later.
+19. W-07 and W-25 are done in code and wait for a run: the next run file carries the
+    `unseen` part and its revisions. With today's list every site has been read, so an
+    unseen rate needs new sites on the list. The labels in the vault are not signed yet.
+20. W-29: email addresses in stored URLs are replaced; phone numbers are not, because
+    nothing tells one from a product number.
+
+**The release and the numbers**
+
+21. Version 0.3.0 is prepared with the paragraph "Until 0.3.0 is on PyPI". You tag.
+22. The rules of 0.3.0 have not been through a battle run, and the README says so. Every
+    number in `proof/` is from the rules of 0.2.0. A run before the tag is your choice.
+23. The README's 1.1 ms per page is the measurement of 8 December. On one machine the
+    rules of 0.3.0 take about a tenth longer; the README says that too.
+24. A million rows cost about two and a half minutes and 0.75 GB. Not made faster: the time is
+    spread over many small steps, and the memory is the keys and the distinct values.
+25. The factory's "after" numbers are on pages and files the fixes were made for. Five
+    other seeds gave 31 to 39 misses and 8 to 16 false alarms, about the same. The outside
+    check is the fresh reviewer at the gate (above), not these numbers.
+
+**After the reviewer (each holds more than before; each can be turned round)**
+
+26. **A refusal in the site's own words is `ok`, and stays so.** Not fixed on purpose: more
+    phrases would catch his 42 sentences and not the 43rd, and wide patterns ("access",
+    "paused") would raise false alarms on good pages. The docs say it; the data check is
+    the net. Whether that is enough for the front page of Hacker News is your call.
+27. `unknown` counts as blocked, and is in `BAD_LABELS`. A program that read that set sees
+    one more label.
+28. A run that recorded nothing is held. A script that opens `watch()` and records only
+    later, in another process, now gets a hold from the empty one.
+29. `w.verdict` before the end of the block is a hold. A script that read it early and
+    published on `pass` now holds: that is the point, and it is a change.
+30. More than 20% of records breaking a rule holds the run (`rule_break_hold_pct`). A feed
+    whose rules are stricter than its data, and that was published with a warning every
+    day, is held from 0.3.0 on. `null` gives the old behaviour.
+31. A median that moved five times or more holds (`shift_factor`). A feed that really
+    changes its prices fivefold in a day is held once; `shift_factor: null` turns it off.
+32. New keys above 90%, an old copy, and a web page in a field only warn. Each can be a
+    true state of a feed (a new catalogue, a site that did not change for days).
+33. A file that would replace a published one without any earlier run to compare with is
+    held. This also holds the honest case "I deleted `.scrapewatch`": the way out is
+    `--history` at the old folder, or removing `last-good.json` beside the live file.
+34. `--promote-to` at the file that is being checked is an error (exit 3). A symlinked
+    live path now changes the file the link points at.
+35. No body with status 200 is `empty` only for pages fetched with GET, so a POST or a
+    beacon that answers nothing does not raise the blocked share.
+36. Exit codes of `guard classify` (0 for any label) and `rules validate` (1 for invalid)
+    were left, for compatibility, and are said in the README.
+37. The reviewer left one file outside the repository, `/nonexistent-dir/x/run.json` at
+    the root of this machine, and was refused its removal. It was left alone.
+38. The README's battle block was not touched. Its numbers make the weakest point of the
+    project plain (status checks catch most of it). A battle run with the rules of 0.3.0
+    before the launch is the one thing that would give the page a number for this version.

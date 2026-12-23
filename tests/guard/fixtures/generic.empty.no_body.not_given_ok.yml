@@ -1,0 +1,8 @@
+# Status 200 and no body handed over at all (a scraper that records statuses only): nothing
+# is known about the body, so nothing is said about it.
+rule: generic.empty.no_body
+expect: {label: ok}
+features:
+  status: 200
+  headers: {}
+  body_bytes: 0

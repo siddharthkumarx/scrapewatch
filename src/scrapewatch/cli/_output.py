@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
 from typing import Any
 
 from scrapewatch.models import GuardResult, Run
 
 _MAX_FINDING_LINES = 8
+_NOTES = frozenset({"batch.field_absent"})
+_PLAIN_NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?")
 
 
 def _value_text(value: Any) -> str:
@@ -14,8 +18,17 @@ def _value_text(value: Any) -> str:
     return text if len(text) <= 40 else text[:39] + "…"
 
 
-def check_summary(run: Run, *, gate_line: str | None = None, files: list[str] | None = None) -> str:
-    """One screen: verdict, reasons, counts, fixes, the main findings and where things went."""
+def check_summary(
+    run: Run,
+    *,
+    gate_line: str | None = None,
+    files: list[str] | None = None,
+    history: Path | None = None,
+) -> str:
+    """One screen: verdict, reasons, counts, fixes, the main findings and where things went.
+
+    ``history``: the folder the earlier runs are kept in, named while there is no baseline.
+    """
     v = run.verdict
     c = run.counts
     lines = [f"scrapewatch · {run.name} · {v.status.value.upper()}"]
@@ -24,6 +37,10 @@ def check_summary(run: Run, *, gate_line: str | None = None, files: list[str] | 
         # A run without a baseline was compared with nothing: say so beside "passed".
         waiting = [f.message for f in run.findings if f.check == "batch.baseline"]
         lines += [f"  Not compared with earlier runs. {waiting[0]}"] if waiting else []
+        if waiting and history is not None:
+            # The default folder is relative to where the command runs: a job started from
+            # another folder finds no earlier run there, and says nothing else about it.
+            lines.append(f"  Earlier runs are looked for in {history}")
     lines.append(
         f"records {c.records:,} · usable {c.usable_records:,} · duplicates {c.duplicates:,}"
         f" · schema invalid {c.schema_invalid:,} · flagged values {c.flags:,}"
@@ -48,11 +65,37 @@ def check_summary(run: Run, *, gate_line: str | None = None, files: list[str] | 
     batch = [f for f in run.findings if f.severity.value != "info"]
     for f in batch[:_MAX_FINDING_LINES]:
         lines.append(f"  {f.severity.value:<4} {f.check}: {f.message}")
+    # Notes that change no verdict and that a first run should still show: a rule on a field
+    # no record has (a misspelled name) checks nothing, and says nothing either.
+    for f in [f for f in run.findings if f.check in _NOTES][:_MAX_FINDING_LINES]:
+        lines.append(f"  note {f.check}: {f.message}")
+    lines += _hints(run)
     if gate_line:
         lines.append(gate_line)
     for path in files or []:
         lines.append(path)
     return "\n".join(lines)
+
+
+def _hints(run: Run) -> list[str]:
+    """What to write in the rules, for the two findings a first run most often ends on."""
+    out: list[str] = []
+    for s in run.evidence.findings:
+        if s.check == "clean.price.ambiguous_separator":
+            out.append(
+                f"  hint: a {s.field} like '1,000' can mean one thousand or one. Say which, "
+                "in the rules, on the field: clean_options: {locale: us} (or eu)."
+            )
+        elif (
+            s.check == "field.type"
+            and s.values
+            and all(isinstance(v, str) and _PLAIN_NUMBER.fullmatch(v.strip()) for v in s.values)
+        ):
+            out.append(
+                f"  hint: the {s.field} values are text that reads as a number (every cell of "
+                "a CSV file is text). Add clean: [number] to the field in the rules."
+            )
+    return list(dict.fromkeys(out))
 
 
 def guard_result(result: GuardResult) -> str:

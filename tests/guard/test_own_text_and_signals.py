@@ -444,9 +444,13 @@ def test_a_body_shorter_than_its_content_length_is_cut() -> None:
     assert feats(body, headers=gz).cut_off is False
     assert feats(body, headers={**HTML, "content-length": "many"}).cut_off is False
     assert feats(body, headers={**HTML, "content-length": str(len(body) - 50)}).cut_off is False
-    # Decoded text is not compared with a length in bytes.
+    # Decoded text: it has at most as many bytes in the encoding it came in as in UTF-8, so
+    # a length that promises 5,000 more was not kept. UTF-16 is the one encoding with more.
     text = body.decode()
-    assert feats(text, headers={**HTML, "content-length": str(len(body) + 5000)}).cut_off is False
+    assert feats(text, headers={**HTML, "content-length": str(len(body) + 5000)}).cut_off is True
+    assert feats(text, headers={**HTML, "content-length": str(len(body) + 900)}).cut_off is False
+    wide = {"content-type": "text/html; charset=utf-16", "content-length": str(len(body) * 2)}
+    assert feats(text, headers=wide).cut_off is False
 
 
 def test_the_first_part_of_a_body_has_no_end_to_read() -> None:

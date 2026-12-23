@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import functools
 import json
+import math
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, date, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -14,7 +17,7 @@ from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ConfigDict, Field
 
 from scrapewatch._version import __version__
-from scrapewatch.checks.batch import BatchStats, batch_findings
+from scrapewatch.checks.batch import IGNORED_FIELDS_KEY, MIN_KEYS, BatchStats, batch_findings
 from scrapewatch.checks.expr import compile_expr, evaluate
 from scrapewatch.checks.rules import DataRules, FieldRule, load_data_rules
 from scrapewatch.checks.verdict import compute_verdict
@@ -258,8 +261,8 @@ class RecordChecker:
                             {"max_age_days": rule.max_age_days},
                         )
                     )
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            number = float(value)
+        if _is_number(value):
+            number = _as_float(value)
             if rule.min is not None and number < rule.min:
                 out.append(
                     (
@@ -324,7 +327,27 @@ def _missing(value: Any) -> bool:
 
 
 def _is_number(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    """An int, a float or a Decimal that is a number one can compare.
+
+    NaN and infinity are not: ``NaN < 0`` and ``NaN > 1000`` are both false, so a column of
+    NaN (what a data frame writes where no price was parsed) passed ``min`` and ``max`` and
+    was published. A Decimal is what Parquet gives for a decimal column.
+    """
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, int):
+        return True
+    if isinstance(value, float):
+        return math.isfinite(value)
+    return isinstance(value, Decimal) and value.is_finite()
+
+
+def _as_float(value: Any) -> float:
+    """``float(value)``; an int too large for a float is infinite on its own side."""
+    try:
+        return float(value)
+    except OverflowError:
+        return math.inf if value > 0 else -math.inf
 
 
 def _short(value: Any, limit: int = 60) -> str:
@@ -367,7 +390,7 @@ def _type_ok(kind: str, value: Any) -> bool:
     if kind == "number":
         return _is_number(value)
     if kind == "integer":
-        return _is_number(value) and float(value).is_integer()
+        return _is_number(value) and _as_float(value).is_integer()
     if kind == "boolean":
         return isinstance(value, bool)
     if kind == "object":
@@ -436,6 +459,8 @@ def check_records(
     keep_records: bool = True,
     failure: str | None = None,
     batch: BatchStats | None = None,
+    notes: Iterable[Finding] = (),
+    late: Callable[[BatchStats], Iterable[Finding]] | None = None,
 ) -> CheckResult:
     """Check an iterable of items end to end (records, batch findings, verdict).
 
@@ -445,6 +470,9 @@ def check_records(
     reason of an earlier failure (history unreadable): the run is held with it. A
     :class:`ReadError` from the items (an unreadable input file) is raised, not held. Pass
     ``batch`` to keep the accumulated statistics (field stats, value hashes) for storing.
+    ``notes`` are findings about the run that the caller made before the rows were read;
+    they count in the verdict like the batch findings. ``late`` is called once the rows are
+    read and returns more of them (a comparison that needs the history store).
     """
     run = run or Run(name=rules.name)
     baseline = baseline or Baseline()
@@ -459,7 +487,9 @@ def check_records(
             if keep_records:
                 records.append(rec)
             batch.add(rec)
-        findings = batch_findings(batch, rules, baseline, run_id=run.run_id)
+        findings = [*notes, *batch_findings(batch, rules, baseline, run_id=run.run_id)]
+        if late is not None:
+            findings += late(batch)
     except ReadError:
         raise
     except Exception as exc:
@@ -490,6 +520,7 @@ def fill_record_counts(run: Run, batch: BatchStats) -> None:
     c.usable_records = batch.usable
     c.duplicates = batch.duplicates
     c.schema_invalid = batch.schema_invalid
+    c.rule_breaking_records = batch.rule_breaking
     c.findings_by_severity = {}
     c.fixes_by_normalizer = {}
     c.flags = 0
@@ -504,6 +535,75 @@ def fill_record_counts(run: Run, batch: BatchStats) -> None:
         )
 
 
+OLD_COPY_PROBE = 50  # records looked up before a whole earlier run is read
+
+
+def _old_copy(
+    store: HistoryStore, baseline: Baseline, run: Run, batch: BatchStats
+) -> list[Finding]:
+    """This file is, record for record, the file of an earlier run and not of the last one.
+
+    A cache or a mirror that serves the copy of four days ago gives a file with every row in
+    place and every rule kept. Against the run before it, it is a file with some changes;
+    against the run it is a copy of, it is the same file. A file equal to the last run's is
+    a site that did not change, and is not meant here.
+    """
+    now = batch.value_hashes
+    keys = [k for k in now if k != IGNORED_FIELDS_KEY]
+    if len(keys) < MIN_KEYS or now == baseline.previous_value_hashes:
+        return []
+    probe = keys[:OLD_COPY_PROBE]
+    for age, run_id in enumerate(baseline.run_ids[1:], start=2):
+        if store.value_hash_count(run_id) != len(now):
+            continue
+        if store.value_hashes_of(run_id, probe) != {k: now[k] for k in probe}:
+            continue
+        if store.value_hashes(run_id) != now:
+            continue
+        return [
+            Finding(
+                run_id=run.run_id,
+                scope=FindingScope.BATCH,
+                check="batch.old_copy",
+                severity=Severity.WARN,
+                message=(
+                    f"Every one of the {len(keys):,} records is the same as in run "
+                    f"{run_id[:8]} ({age} runs ago), and the run before this one was "
+                    "different: is this an old copy (a cache, a mirror, a file that was "
+                    "not written anew), or did every change since go back?"
+                ),
+                observed=run_id,
+                expected={"runs_ago": age},
+            )
+        ]
+    return []
+
+
+def _history_elsewhere(run: Run, published: str, history: Path) -> Finding:
+    """A published file is about to be replaced by one that was compared with nothing.
+
+    The gate promoted a run before, and this history neither knows that run nor holds a
+    baseline for this name: the earlier runs are somewhere else (the default folder is
+    relative to where the command starts, so a job started from another folder has none),
+    or they are gone. Without them a file with three quarters of its rows missing passes.
+    """
+    return Finding(
+        run_id=run.run_id,
+        scope=FindingScope.RUN,
+        check="batch.history_elsewhere",
+        severity=Severity.HOLD,
+        message=(
+            f"The file that is live came from run {published[:8]}, and the history at "
+            f"{history.resolve()} does not know that run and has no baseline for "
+            f"{run.name!r}: this file would replace a published file without being compared "
+            "with any earlier run. The default history folder is relative to the folder the "
+            "command starts in: pass --history DIR, or set SCRAPEWATCH_HISTORY__PATH. To "
+            "start a new history on purpose, remove last-good.json from the .scrapewatch "
+            "folder beside the live file."
+        ),
+    )
+
+
 def check(
     path: str | Path,
     *,
@@ -511,6 +611,7 @@ def check(
     history: str | Path | None = None,
     name: str | None = None,
     fmt: str | None = None,
+    published_run: str | None = None,
 ) -> Run:
     """Check a CSV, JSONL or Parquet file. This is what ``scrapewatch check`` calls.
 
@@ -518,6 +619,9 @@ def check(
     of the same name (``history`` directory, default ``history.path`` from the environment or
     ``.scrapewatch``), and stored there. Raises :class:`RulesError` for bad rules and
     :class:`ReadError` for an unreadable file; history problems hold the run (fail closed).
+    ``published_run`` is the id of the run the publish gate promoted last: when the history
+    does not know that run, the file is being compared with other runs than the published
+    one (or with none), and the run says so with a warning.
     """
     data_rules = rules if isinstance(rules, DataRules) else load_data_rules(rules)
     settings = load_settings()
@@ -534,9 +638,13 @@ def check(
     store: HistoryStore | None = None
     baseline = Baseline()
     failure: str | None = None
+    notes: list[Finding] = []
     try:
         store = open_store(settings.history.path)
         baseline = compute_baseline(store, run.name, n=settings.history.baseline_runs)
+        unseen = published_run is not None and store.get_run(published_run) is None
+        if published_run is not None and unseen and not baseline.run_ids:
+            notes.append(_history_elsewhere(run, published_run, settings.history.path))
         store.start_run(run)
     except Exception as exc:  # fail closed: the run cannot be compared, so it is held
         failure = f"history at {settings.history.path} is not usable ({exc})"
@@ -553,6 +661,8 @@ def check(
             keep_records=False,
             failure=failure,
             batch=batch,
+            notes=notes,
+            late=functools.partial(_old_copy, store, baseline, run) if store else None,
         )
         run.status = RunStatus.FINISHED
         run.finished_at = datetime.now(UTC)

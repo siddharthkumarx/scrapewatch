@@ -60,16 +60,16 @@ def test_only_page_encodings_are_used() -> None:
 def test_a_guard_that_fails_labels_the_response_unknown_not_ok(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def broken(**_kw: object) -> None:
+    def broken(*_args: object, **_kw: object) -> None:
         raise RuntimeError("boom")
 
-    monkeypatch.setattr("scrapewatch.runtime.extract_features", broken)
+    monkeypatch.setattr("scrapewatch.runtime.classify_body", broken)
     with scrapewatch.watch("broken") as w:
         ev = w.record_response("https://shop.test/p/1", status=200, headers=HTML, body=b"<p>x</p>")
     assert ev is not None
     assert ev.guard.label.value == "unknown"
     assert ev.monitor_error is not None
-    assert w.verdict.status.value != "pass"  # monitoring errors warn
+    assert w.verdict.status.value == "hold"  # the one page of the run could not be read
 
 
 HOSTILE_UNITS = [

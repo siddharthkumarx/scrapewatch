@@ -1,8 +1,9 @@
 # Integrations
 
-One line wires scrapewatch into each client; nothing else in your scraper changes. Every
-integration measures the compressed bytes on the wire and never breaks a request: if
-monitoring fails, it counts the error and the scraper carries on.
+One line wires scrapewatch into each client. Every integration measures the compressed
+bytes on the wire and never breaks a request: if monitoring fails, it counts the error and
+the scraper carries on. With httpx there is a second line, for requests that fail before
+any answer comes (see below).
 
 The blocks below show that one line and leave out the rest: each needs the client's own
 import (`import httpx` and so on), the matching extra (`pip install "scrapewatch[httpx]"`),
@@ -19,6 +20,22 @@ client = httpx.Client(event_hooks=sw_httpx.hooks(w, proxy="datacenter"))
 ```
 
 For `httpx.AsyncClient` the hooks are `sw_httpx.async_hooks(w, proxy="datacenter")`.
+
+httpx calls its hooks for answers only. A timeout, a refused connection or a failed TLS
+handshake raises in your code and never reaches them, so a run in which every request timed
+out would record nothing. Hand such an error over yourself:
+
+```python
+try:
+    r = client.get(url)
+except httpx.RequestError as exc:
+    sw_httpx.record_error(w, exc)
+```
+
+requests, Playwright and Scrapy report failed requests without this. Crawlee retries a
+failed request itself and counts it in its own statistics; scrapewatch sees the answers
+only. A run that records nothing at all (no response, no error, no record) is held, not
+passed.
 
 ## requests
 

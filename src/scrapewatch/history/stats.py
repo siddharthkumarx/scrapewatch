@@ -16,6 +16,7 @@ import json
 import math
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
+from decimal import Decimal
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -78,12 +79,21 @@ def histogram(sorted_values: Sequence[float], edges: Sequence[float]) -> list[in
 
 
 def is_number(value: Any) -> bool:
-    """True for int/float values that are finite and not bools."""
-    return (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isfinite(float(value))
-    )
+    """True for int, float and Decimal values that are finite and not bools."""
+    if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except OverflowError:  # an int too large for a float
+        return False
+
+
+def mean(values: Sequence[float]) -> float:
+    """The mean of finite floats. Their sum may be too large for a float; the mean is not."""
+    try:
+        return math.fsum(values) / len(values)
+    except OverflowError:
+        return math.fsum(v / len(values) for v in values)
 
 
 def text_number(value: str) -> float | None:
@@ -187,7 +197,7 @@ class StatsAccumulator:
                 stats.p05 = quantile(nums, 0.05)
                 stats.p50 = quantile(nums, 0.5)
                 stats.p95 = quantile(nums, 0.95)
-                stats.mean = math.fsum(nums) / len(nums)
+                stats.mean = mean(nums)
                 stats.hist = {"edges": edges, "counts": histogram(nums, edges)}
             if strings:
                 ranked = sorted(strings.items(), key=lambda kv: (-kv[1], kv[0]))[:TOP_VALUES]

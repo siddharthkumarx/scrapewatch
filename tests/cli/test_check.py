@@ -326,7 +326,7 @@ def test_summary_lists_many_kinds_briefly(tmp_path: Path) -> None:
     result = _run(
         ["check", str(clean / "records_messy.jsonl"), "--rules", str(clean / "rules_clean.yml")]
     )
-    assert result.exit_code == 1
+    assert result.exit_code == 2  # more than a fifth of these records break a rule
     assert "more kinds in the summary" in result.output
     assert "fixes: date 6" in result.output
 

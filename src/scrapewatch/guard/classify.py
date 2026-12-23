@@ -5,10 +5,12 @@ from __future__ import annotations
 import functools
 import re
 from collections.abc import Mapping
+from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 from scrapewatch.guard.features import (
     OWN_SEARCH_CHARS,
+    READ_ON_FACTOR,
     Features,
     extract_features,
     measure_own_text,
@@ -31,6 +33,7 @@ _BODY_SIGNALS = (
     "json_error_regex",
     "json_empty",
     "cut_off",
+    "empty_body",
     "size_below",
     "size_below_baseline_pct",
     "text_density_below",
@@ -148,6 +151,13 @@ def locale_changed(request_url: str | None, final_url: str | None) -> str | None
     return None
 
 
+def _final_url(f: Features) -> str | None:
+    """Where the answer came from: the final URL, or the target of a redirect nobody followed."""
+    if f.final_url and f.final_url != f.request_url:
+        return f.final_url
+    return f.redirect_target or f.final_url
+
+
 def _own_search(regex: str, own: str, f: Features, rules: GuardRuleSet) -> bool:
     """True when ``regex`` matches the page's own markup.
 
@@ -179,7 +189,7 @@ def _signal(sig: Signal, f: Features, rules: GuardRuleSet, lower_window: str | N
         other = f.status is not None and f.status not in sig.status_not
         return f"status {f.status} not in {sig.status_not}" if other else None
     if sig.locale_changed is not None:
-        how = locale_changed(f.request_url, f.final_url)
+        how = locale_changed(f.request_url, _final_url(f))
         if sig.locale_changed:
             return how
         return None if how else "same country and currency as requested"
@@ -239,6 +249,10 @@ def _signal(sig: Signal, f: Features, rules: GuardRuleSet, lower_window: str | N
         if f.json_empty == sig.json_empty:
             return "JSON row list is empty" if sig.json_empty else "JSON holds rows"
         return None
+    if sig.empty_body is not None:
+        if f.empty_body == sig.empty_body:
+            return "the body holds no byte" if sig.empty_body else "the body holds something"
+        return None
     if sig.cut_off is not None:
         if f.cut_off == sig.cut_off:
             return "body stops before its end" if sig.cut_off else "body is complete"
@@ -257,14 +271,18 @@ def _signal(sig: Signal, f: Features, rules: GuardRuleSet, lower_window: str | N
     if sig.final_url_regex is not None:
         # The keyword must be new: a page asked for at a login path is not sent away to one.
         pat = rules.pattern(sig.final_url_regex)
+        final = _final_url(f)
         sent_away = (
-            moved_away(f.request_url, f.final_url)
-            and pat.search(f.final_url or "") is not None
+            moved_away(f.request_url, final)
+            and pat.search(final or "") is not None
             and not (f.request_url and pat.search(f.request_url))
         )
         return f"final url ~ {sig.final_url_regex}" if sent_away else None
     if sig.content_type is not None:
-        ok = f.content_type is not None and f.content_type.startswith(sig.content_type.lower())
+        want = sig.content_type.lower()
+        ok = f.content_type is not None and f.content_type.startswith(want)
+        # A body that opens like an HTML document is one, whatever its content type says.
+        ok = ok or (f.sniffed_html and want == "text/html")
         return f"content-type {sig.content_type}*" if ok else None
     if sig.size_below is not None:
         return f"size {f.body_bytes} < {sig.size_below}" if f.body_bytes < sig.size_below else None
@@ -301,29 +319,75 @@ def _signal(sig: Signal, f: Features, rules: GuardRuleSet, lower_window: str | N
     return None  # pragma: no cover - the loader rejects empty signals
 
 
+def _little(sig: Signal) -> bool:
+    """True for a signal that says "little text", which a cut window cannot answer."""
+    return (
+        sig.main_text_below is not None
+        or sig.text_length_below is not None
+        or sig.text_density_below is not None
+    )
+
+
+def _may_be_little(sig: Signal, f: Features) -> bool:
+    """False when the cut window alone already holds more text than the signal allows."""
+    if f.decode_error and f.body_window is None:
+        return False
+    if sig.text_length_below is not None:
+        return f.text_length < sig.text_length_below
+    if sig.main_text_below is not None:
+        if f.text_length < sig.main_text_below:
+            return True  # the page's own text is part of what it shows
+        measure_own_text(f)
+        length = f.text_length if f.main_text_length is None else f.main_text_length
+        return length < sig.main_text_below
+    return sig.text_density_below is not None and f.text_density < sig.text_density_below
+
+
 def match_rule(
-    rule: GuardRule, features: Features, rules: GuardRuleSet, lower_window: str | None = None
+    rule: GuardRule,
+    features: Features,
+    rules: GuardRuleSet,
+    lower_window: str | None = None,
+    waiting: list[str] | None = None,
 ) -> list[str] | None:
-    """Signals of the first matching group of a rule, or None when no group matches."""
+    """Signals of the first matching group of a rule, or None when no group matches.
+
+    ``waiting`` collects the id of a rule that matched in everything but the amount of text,
+    on a window cut from a longer body: there "little text" is unknown, not false. It is
+    false, as before, when the window alone already holds more text than the signal allows.
+    """
+    cut = waiting is not None and features.window_truncated
     for group in rule.any:
         found: list[str] = []
+        unknown = False
         for sig in group.all:
             desc = _signal(sig, features, rules, lower_window)
             if desc is None:
+                if cut and _little(sig) and _may_be_little(sig, features):
+                    unknown = True
+                    continue
                 break
             found.append(desc)
         else:
-            return found
+            if not unknown:
+                return found
+            if waiting is not None:
+                waiting.append(rule.id)
     return None
 
 
-def classify_features(features: Features, rules: GuardRuleSet) -> GuardResult:
-    """Evaluate every rule; pick by label precedence, then confidence, then rule order."""
+def classify_features(
+    features: Features, rules: GuardRuleSet, waiting: list[str] | None = None
+) -> GuardResult:
+    """Evaluate every rule; pick by label precedence, then confidence, then rule order.
+
+    ``waiting``: see :func:`match_rule`.
+    """
     lower_window = features.body_window.lower() if features.body_window else None
     best: tuple[int, float, int] | None = None
     result: GuardResult | None = None
     for order, rule in enumerate(rules.rules):
-        signals = match_rule(rule, features, rules, lower_window)
+        signals = match_rule(rule, features, rules, lower_window, waiting)
         if signals is None:
             continue
         key = (_RANK[rule.label], -rule.confidence, order)
@@ -345,6 +409,38 @@ def classify_features(features: Features, rules: GuardRuleSet) -> GuardResult:
     return GuardResult()
 
 
+def classify_body(
+    rules: GuardRuleSet, *, window_bytes: int = 65536, **response: Any
+) -> tuple[Features, GuardResult]:
+    """Extract features and classify, with one longer look when a rule waits for it.
+
+    Every "little text" signal is unknown on a window cut from a longer body, so a refusal
+    with 60 KiB of script behind it was a block and the same page with 70 KiB was ok. When
+    a cut window is called ok while a rule matched in everything but the amount of text,
+    the page gets one longer look (``READ_ON_FACTOR`` windows), where that signal can speak.
+    A page no rule waits for is read once, as before.
+
+    ``response`` are the arguments of :func:`extract_features` (``status``, ``headers``,
+    ``body`` and the rest).
+    """
+    features = extract_features(
+        window_bytes=window_bytes, markers=rules.markers(), own_text=False, **response
+    )
+    waiting: list[str] = []
+    result = classify_features(features, rules, waiting)
+    if result.label == GuardLabel.OK and waiting and not features.read_on:
+        features = extract_features(
+            window_bytes=window_bytes * READ_ON_FACTOR,
+            markers=rules.markers(),
+            own_text=False,
+            read_on=False,
+            **response,
+        )
+        features.read_on = True
+        result = classify_features(features, rules)
+    return features, result
+
+
 def classify(
     *,
     status: int | None,
@@ -357,14 +453,13 @@ def classify(
 ) -> GuardResult:
     """Convenience: extract features and classify with the bundled rules."""
     ruleset = rules if rules is not None else bundled_rules()
-    features = extract_features(
+    _, result = classify_body(
+        ruleset,
         status=status,
         headers=headers,
         body=body,
         request_url=url,
         final_url=final_url,
         baseline_p50_bytes=baseline_p50_bytes,
-        markers=ruleset.markers(),
-        own_text=False,
     )
-    return classify_features(features, ruleset)
+    return result

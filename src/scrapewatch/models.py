@@ -59,9 +59,12 @@ GUARD_LABEL_PRECEDENCE: tuple[GuardLabel, ...] = (
     GuardLabel.OK,
 )
 
-# Labels that count as "not usable" for the blocked-share verdict rule.
+# Labels that count as "not usable" for the blocked-share verdict rule. ``unknown`` is one of
+# them: a response the guard could not read (compressed bytes handed over undecoded, an
+# encoding nobody can name) is not known to be fine, and a run of them must not pass.
 BAD_LABELS: frozenset[GuardLabel] = frozenset(
     {
+        GuardLabel.UNKNOWN,
         GuardLabel.BLOCK,
         GuardLabel.CHALLENGE,
         GuardLabel.CAPTCHA,
@@ -316,7 +319,7 @@ class RunCounts(_Model):
 
     responses: int = 0
     document_responses: int = 0
-    bad_documents: int = 0  # document responses with a label in BAD_LABELS
+    bad_documents: int = 0  # document responses with a label in BAD_LABELS (unknown too)
     by_label: dict[str, int] = Field(default_factory=dict)
     by_status: dict[str, int] = Field(default_factory=dict)
     retries: int = 0
@@ -324,6 +327,7 @@ class RunCounts(_Model):
     usable_records: int = 0
     duplicates: int = 0
     schema_invalid: int = 0  # records with at least one schema.invalid finding
+    rule_breaking_records: int = 0  # records with a finding of severity warn or hold
     findings_by_severity: dict[str, int] = Field(default_factory=dict)
     fixes_by_normalizer: dict[str, int] = Field(default_factory=dict)
     flags: int = 0  # values a normalizer could not fix (clean.* findings above info)

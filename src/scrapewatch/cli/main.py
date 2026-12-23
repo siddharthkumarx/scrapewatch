@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -215,23 +216,37 @@ def check(
 ) -> int:
     """Check a CSV/JSONL/Parquet file. Exit 0 pass, 1 warn, 2 hold, 3 error."""
     from scrapewatch.checks.engine import check as run_check
+    from scrapewatch.config import load_settings
 
+    checked = Path(path)
     try:
         if rules_path is None:
-            from scrapewatch.config import load_settings
-
             configured = load_settings().rules
             if configured is None:
                 _fail("no rules: pass --rules FILE, or name one under `rules:` in scrapewatch.yml")
             rules_path = str(configured)
+        if promote_to is not None and _same_file(path, promote_to):
+            # The gate keeps a bad file from reaching the live path. A file that is written
+            # straight to the live path is live before anything was checked.
+            _fail(
+                f"{path} is the live file itself (--promote-to names the same file): nothing "
+                "is held back that way. Write the scraper's output to another path and let "
+                "--promote-to publish it."
+            )
         with tempfile.TemporaryDirectory(prefix="scrapewatch-check-") as snap_dir:
-            checked = Path(path)
             if promote_to is not None:
                 # Check a copy and publish that copy: rows a writer adds to the file after the
                 # check began are never published unchecked (W-18 of the 11 Dec audit).
                 checked = Path(snap_dir) / checked.name
                 shutil.copyfile(path, checked)
-            run = run_check(checked, rules=rules_path, history=history_path, name=name, fmt=fmt)
+            run = run_check(
+                checked,
+                rules=rules_path,
+                history=history_path,
+                name=name,
+                fmt=fmt,
+                published_run=_published_run(promote_to),
+            )
             gate_line = None
             if promote_to is not None:
                 gate_line = _gate(run, checked, Path(promote_to), promote_on_warn=not hold_on_warn)
@@ -244,13 +259,58 @@ def check(
         # --report also writes a summary beside it: list a path once if --json names it too.
         files = list(dict.fromkeys(files))
     except ScrapewatchError as exc:
-        _fail(str(exc))
+        # The copy that was checked lives in a temporary folder: name the file the user gave.
+        _fail(str(exc).replace(str(checked), path))
     except OSError as exc:
-        _fail(f"{type(exc).__name__}: {exc}")
+        _fail(f"{type(exc).__name__}: {exc}".replace(str(checked), path))
     from scrapewatch.cli._output import check_summary
 
-    click.echo(check_summary(run, gate_line=gate_line, files=files))
-    return EXIT_BY_VERDICT[run.verdict.status]
+    history = Path(history_path) if history_path else load_settings().history.path
+    code = EXIT_BY_VERDICT[run.verdict.status]
+    _say(check_summary(run, gate_line=gate_line, files=files, history=history.resolve()), code)
+    return code
+
+
+def _published_run(live: str | None) -> str | None:
+    """The id of the run whose file the gate promoted last, when there is one."""
+    if live is None:
+        return None
+    from scrapewatch.errors import GateError
+    from scrapewatch.gate import PublishGate
+
+    try:
+        good = PublishGate(live).last_good()
+    except GateError:
+        return None  # an unreadable pointer stops the promotion later, with its own words
+    return good.run_id if good is not None else None
+
+
+def _same_file(a: str, b: str) -> bool:
+    try:
+        return os.path.samefile(a, b)
+    except OSError:  # the live file does not exist yet
+        return False
+
+
+def _say(text: str, code: int) -> None:
+    """Print the summary; when it cannot be printed, the verdict's exit code still stands.
+
+    By now the verdict is reached and the file is published or held. A full disk under a
+    redirected stdout, or a reader that closed the pipe, is no reason to exit 3 ("error")
+    after a file went live: the script that reads the exit code would take a publish for a
+    failure.
+    """
+    try:
+        click.echo(text)
+        sys.stdout.flush()
+    except (OSError, ValueError):
+        with contextlib.suppress(OSError, ValueError):
+            click.echo(f"scrapewatch: the summary could not be written; exit {code}", err=True)
+        with contextlib.suppress(OSError, ValueError):
+            # Python flushes stdout once more when it exits, and would turn the exit code
+            # into 120: give it a stream that takes anything.
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        sys.exit(code)
 
 
 def _saved_response(path: str, status: int | None) -> tuple[int, dict[str, str], bytes, str]:
@@ -395,7 +455,11 @@ def rules_test(fixtures: str | None, rules_path: str | None) -> int:
 
     folder = Path(fixtures or "tests/guard/fixtures")
     if not folder.is_dir():
-        _fail(f"no fixture directory {folder} (pass FIXTURES)")
+        _fail(
+            f"no fixture directory {folder}: the fixtures of the bundled rules are in the "
+            "source checkout, not in the installed package. Pass FIXTURES, the folder of "
+            "your own."
+        )
     try:
         ruleset = load_rules(Path(rules_path)) if rules_path else bundled_rules()
     except ScrapewatchError as exc:
@@ -435,7 +499,7 @@ def rules_test(fixtures: str | None, rules_path: str | None) -> int:
 def rules_validate(path: str) -> int:
     """Validate a guard-rules or data-rules file."""
     from scrapewatch import _yaml
-    from scrapewatch.checks.rules import load_data_rules
+    from scrapewatch.checks.rules import load_data_rules, rule_notes
     from scrapewatch.guard.rules import validate_rules_file
 
     try:
@@ -462,6 +526,9 @@ def rules_validate(path: str) -> int:
         f"ok: data rules {data_rules.name!r}, {len(data_rules.fields)} fields, "
         f"{len(data_rules.cross)} cross rules"
     )
+    # Valid, and still switched off: a name that no field has, a limit no run can cross.
+    for note in rule_notes(data_rules):
+        click.echo(f"note: {note}")
     return 0
 
 
@@ -505,7 +572,7 @@ def report(run_id: str, history_path: str | None, out: str | None) -> None:
 
 @main.group()
 def history() -> None:
-    """Inspect and prune the history store."""
+    """List the runs in the history store."""
 
 
 @history.command("list")

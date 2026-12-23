@@ -25,7 +25,7 @@ needs no server or account, and sends nothing anywhere except the alerts you set
 
 - **Response guard.** Labels every response `ok`, `block`, `challenge`, `captcha`,
   `consent`, `login`, `rate_limit`, `empty`, `redirect`, `error_page` or `error`, and names the
-  vendor: 53 rules in 0.3.0 (40 in 0.2.0, 33 in 0.1.0) for Cloudflare, Akamai, DataDome, HUMAN, Imperva,
+  vendor: 55 rules in 0.3.0 (40 in 0.2.0, 33 in 0.1.0) for Cloudflare, Akamai, DataDome, HUMAN, Imperva,
   Kasada, AWS WAF, F5, the reCAPTCHA, hCaptcha and Turnstile widgets, plus generic rules, each
   with a test fixture ([guard-rules.md](guard-rules.md)). On real sites it is strong
   where the refusal carries an error status and weak on pages that answer 2xx: see
@@ -58,7 +58,7 @@ needs no server or account, and sends nothing anywhere except the alerts you set
 ## How the guard recognises a block or captcha page
 
 From the response's status, header names, cookie names, title and short text markers,
-matched against a versioned rules file (53 rules in 0.3.0, 40 in 0.2.0, 33 in 0.1.0) and one test fixture per rule. It
+matched against a versioned rules file (55 rules in 0.3.0, 40 in 0.2.0, 33 in 0.1.0) and one test fixture per rule. It
 never sends requests of its own to find out.
 
 ## How the cost per 1,000 usable records is worked out
@@ -76,7 +76,8 @@ guard on and 0.040 ms with it off, and a 10-field record took 0.087 ms to check 
 That is a typical page. A 64 KiB page built to make the guard's patterns slow (the hostile
 pages of the 11 Dec audit) costs at most 6.2 ms in 0.2.0 (measured in the build sandbox,
 13 Dec 2026), and a test holds each under 0.25 s; the audit measured 2.2 to 4.6 s of CPU for
-such pages in 0.1.0's guard. So use 0.2.0 if you scrape pages you do not trust.
+such pages in 0.1.0's guard. So use 0.2.0 or later, not 0.1.0, if you scrape pages you do
+not trust.
 
 Monitoring errors are counted, never raised, so a fault in scrapewatch
 does not stop your scraper.

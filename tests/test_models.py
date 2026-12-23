@@ -124,7 +124,8 @@ def test_label_precedence_covers_every_label_once() -> None:
     assert GUARD_LABEL_PRECEDENCE[0] is GuardLabel.CAPTCHA
     assert GUARD_LABEL_PRECEDENCE[-1] is GuardLabel.OK
     assert GuardLabel.OK not in BAD_LABELS
-    assert GuardLabel.UNKNOWN not in BAD_LABELS
+    # A response nobody could read is not known to be fine: it counts as not usable.
+    assert GuardLabel.UNKNOWN in BAD_LABELS
 
 
 def test_verdict_values_match_exit_codes() -> None:

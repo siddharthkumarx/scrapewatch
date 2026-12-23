@@ -69,7 +69,7 @@ rules:
     label: block
     confidence: 0.9
     since: "2026.11.0"
-    notes: "Firewall block page (error 1020 and similar). Since 2026.12.5 also with another status than 403, when the title refuses access and the page holds Cloudflare's error box."
+    notes: "Firewall block page (error 1020 and similar). Since 2026.12.5 also with another status than 403, when the title refuses access and the page holds Cloudflare's error box; and the one line of plain text 'error code: 1020' (1000 to 1099) that a client which is no browser gets."
     any:
       - all:
           - status: [403]
@@ -85,6 +85,13 @@ rules:
           - status_not: [404, 410]
           - title_regex: "attention required!|access denied|restrict access"
           - body_regex: "class=[\"'][^\"'<>]{0,80}\\bcf-error-details\\b"
+      # What a client that is no browser gets in place of the page: one line of plain text
+      # with an error code from 1000 to 1099 (1020 access denied, 1015 rate limited,
+      # 1010 browser signature, 1006 to 1008 banned).
+      - all:
+          - status_not: [404, 410]
+          - size_below: 64
+          - body_regex: "^\\s*error code: 10\\d\\d\\s*$"
 
   # --- Akamai -----------------------------------------------------------------------------
   - id: akamai.block
@@ -494,18 +501,18 @@ rules:
     notes: "A status that is no HTTP answer to a request: below 200, or 600 and above (999 has its own rule)."
     any:
       - all:
-          - status_between: [0, 199]
+          - status_between: [-2147483648, 199]
       - all:
           - status_between: [600, 998]
       - all:
-          - status_between: [1000, 99999]
+          - status_between: [1000, 2147483647]
 
   # --- Generic: a page that calls itself a refusal ----------------------------------------
   - id: generic.block.notice
     label: block
     confidence: 0.6
     since: "2026.12.5"
-    notes: "The page calls itself a refusal in its title or first heading ('Access Denied', '403 Forbidden', 'Access Denied | Shop', 'Sorry, this store is not available in your country'), in ten languages, and holds under 500 characters of text outside links, menus, header and footer: a block notice, bare or inside the site's own frame, whatever status it carries. Never an honest 404 or 410."
+    notes: "The page calls itself a refusal in its title or first heading ('Access Denied', '403 Forbidden', 'Access Denied | Shop', 'Sorry, this store is not available in your country'), in ten languages, and holds under 500 characters of text outside links, menus, header and footer: a block notice, bare or inside the site's own frame, whatever status it carries. Never an honest 404 or 410. Also a page whose whole title is the refusal ('Access Denied', '403 Forbidden') and that holds under 2,500 characters of text in all, frame included: the stock page of a server or a firewall, which may explain itself at more length than 500 characters."
     any:
       - all:
           - status_not: [404, 410]
@@ -552,6 +559,13 @@ rules:
               "액세스가 거부되었습니다", "접근이 거부되었습니다", "접근 거부"
             ]
           - main_text_below: 500
+      # A page whose whole title is the refusal and that holds little text in all, frame
+      # included: the stock page of a server or a firewall, which may explain itself in a
+      # paragraph or two (over the 500 characters above).
+      - all:
+          - status_not: [404, 410]
+          - title_regex: "^\\s*(?:access denied|403 forbidden|403 - forbidden|forbidden|error 403|request blocked|request rejected|access blocked|you have been blocked|sorry, you have been blocked|permission denied|zugriff verweigert|accès refusé|acceso denegado|acesso negado|доступ запрещ[её]н)\\s*[.!]?\\s*$"
+          - text_length_below: 2500
       # The sentence a block notice opens with, on a page that holds little else.
       - all:
           - status_not: [404, 410]
@@ -815,6 +829,16 @@ rules:
               "हम कुकीज़ का उपयोग करते हैं*", "यह साइट कुकीज़ का उपयोग करती है*"
             ]
           - main_text_below: 1500
+
+  - id: generic.empty.no_body
+    label: empty
+    confidence: 0.6
+    since: "2026.12.5"
+    notes: "A page was asked for and the answer has status 200 to 203 or 206 and no byte of body, whatever its content type. In a run this counts for pages fetched with GET only: no body in answer to a beacon, a HEAD or a POST is how those go."
+    any:
+      - all:
+          - status: [200, 201, 202, 203, 206]
+          - empty_body: true
 
   - id: generic.empty.small_vs_baseline
     label: empty
@@ -1084,27 +1108,36 @@ rules:
     label: redirect
     confidence: 0.7
     since: "2026.12.0"
-    notes: "A small HTML page whose job is an immediate meta refresh to another URL (delay 0): the data is elsewhere. A page that reloads itself after a delay is not matched."
+    notes: "A small HTML page whose job is a meta refresh to another URL at once or within five seconds, written with or without 'url=': the data is elsewhere. A page that reloads itself (a delay and no URL) is not matched."
     any:
       - all:
           - status_between: [200, 299]
           - content_type: "text/html"
           - size_below: 4096
-          - body_regex: "<meta[^>]{0,80}http-equiv=[\"']?refresh[\"']?[^>]{0,40}content=[\"']?\\s*0\\s*;\\s*url="
+          - body_regex: "<meta[^>]{0,80}http-equiv=[\"']?refresh[\"']?[^>]{0,40}content=[\"']?\\s*[0-5](?:\\.\\d)?\\s*[;,]\\s*(?:url\\s*=\\s*)?[\"']?[^\\s\"'>]"
       - all:
           - status_between: [200, 299]
           - content_type: "text/html"
           - size_below: 4096
-          - body_regex: "<meta[^>]{0,40}content=[\"']?\\s*0\\s*;\\s*url=[^>]{0,200}http-equiv=[\"']?refresh"
+          - body_regex: "<meta[^>]{0,40}content=[\"']?\\s*[0-5](?:\\.\\d)?\\s*[;,]\\s*(?:url\\s*=\\s*)?[\"']?[^\\s\"'>][^>]{0,200}http-equiv=[\"']?refresh"
 
   - id: generic.redirect.login
     label: redirect
     confidence: 0.7
     since: "2026.11.0"
-    notes: "Final URL is a login path."
+    notes: "Final URL is a login path. The word must end there: /signing-day is no sign-in page. Also the Location of a 3xx that nobody followed, like every final URL rule."
     any:
       - all:
-          - final_url_regex: "/(login|log-in|signin|sign-in|sign_in|account/login|session/new|auth/)"
+          - final_url_regex: "/(?:(?:login|log-in|signin|sign-in|sign_in|account/login|session/new)(?![a-z0-9])|auth/)"
+
+  - id: generic.redirect.block
+    label: redirect
+    confidence: 0.7
+    since: "2026.12.5"
+    notes: "Final URL is a captcha, block or robot-check path (/captcha, /blocked.html, /access-denied, /bot-check, /are-you-human). Also the Location of a 3xx that nobody followed, like every final URL rule: a client that does not follow redirects gets every page as a 302 to /captcha."
+    any:
+      - all:
+          - final_url_regex: "/(?:captcha|recaptcha|showcaptcha|validatecaptcha|blocked|access[-_]?denied|forbidden|bot[-_]?check|bot[-_]?detected|are[-_]you[-_](?:a[-_])?human|human[-_]verification)(?:[/?#.]|$)"
 
   - id: generic.redirect.geo
     label: redirect
@@ -1139,10 +1172,10 @@ rules:
     label: redirect
     confidence: 0.6
     since: "2026.12.5"
-    notes: "A page deeper in the site was asked for and the answer came from the site's front page: the usual way a shop answers for a page that is gone."
+    notes: "A page deeper in the site was asked for and the answer came from the site's front page: the usual way a shop answers for a page that is gone. The front page under its file name (/index.html, /index.php, /default.aspx) is the front page: asked for by that name and answered at /, nothing moved."
     any:
       - all:
-          - final_url_regex: "^https?://[^/?#]+/?(?:[?#].*)?$"
+          - final_url_regex: "^https?://[^/?#]+/?(?:(?:index|default|home)\\.(?:html?|php|aspx?|jsp))?(?:[?#].*)?$"
 
   - id: generic.redirect.locale
     label: redirect

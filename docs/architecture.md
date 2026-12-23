@@ -193,6 +193,7 @@ is a dotted id from a fixed vocabulary (section 8.4). `rule_id` is set for guard
     "by_label": {"ok": 1049, "empty": 2, "error": 1},
     "by_status": {"200": 1051, "null": 1},
     "retries": 3, "records": 1000, "usable_records": 998, "duplicates": 2, "schema_invalid": 0,
+    "rule_breaking_records": 2,
     "findings_by_severity": {"info": 4, "warn": 3, "hold": 0},
     "fixes_by_normalizer": {"price": 1000, "whitespace": 412},
     "flags": 0, "monitor_errors": 0, "wire_bytes": 13891022
@@ -348,8 +349,11 @@ counts its failures in the Watch given to it.
 ### 3.2 check()
 
 ```python
-def check(path, *, rules, history=None, name=None, fmt=None) -> Run
+def check(path, *, rules, history=None, name=None, fmt=None, published_run=None) -> Run
 ```
+
+`published_run` (since 0.3.0) is the id of the run the publish gate promoted last, which
+`scrapewatch check --promote-to` passes: see `batch.history_elsewhere` in 8.2.
 
 What the CLI runs: read CSV/JSONL/Parquet, clean and check every row, compare with history,
 return the Run with its verdict.
@@ -604,6 +608,9 @@ the only view of a response the rules get, and it is also the fixture format.
 | `json_error` | the body is a JSON document that reports an error: the words of its top-level `error`, `errors`, `fault`, `exception`, `message`, `code` and `status`, lower-case, max 200 chars | null when it reports none. `errors` beside `data` that holds something is not an error (a partial GraphQL answer) |
 | `json_empty` | the body is a JSON object whose row list (`data`, `items`, `results`, `products` and the like) is empty and whose count (`total`, `count` and the like) is 0 | a bare `[]` or `{}` and an empty list without a count are not judged |
 | `cut_off` | the body stops before its end: over 1,024 bytes short of its `Content-Length` (not compressed), HTML that ends inside a tag or script, or with a `div`, list, table, `main`, `section` or `article` open and neither `</body>` nor `</html>`, or JSON without its closing bracket | 204, 304, empty and partial (206) answers are not judged |
+| `empty_body` | a body was handed over and holds no byte (in memory only) | `generic.empty.no_body`; in a run, for pages fetched with GET only |
+| `sniffed_html` | the body opens like an HTML document (`<!doctype html`, `<html`, `<head>`, `<body`) though its content type is not an HTML one, or is missing (in memory only) | the body is then read as a page, and `content_type: text/html` signals match |
+| `redirect_target` | where the `Location` of a 3xx that nobody followed points (in memory only) | `final_url_regex` and `locale_changed` judge it as they judge a final URL |
 | `baseline_p50_bytes` | history size baseline for domain + path pattern | empty shell |
 | `body_window` | first `body_window_bytes` decoded, in memory only | never stored |
 | `decode_error` | the window could not be decoded (declared charset, UTF-8 and cp1252 all failed, or NUL bytes) | label `unknown` when no rule matches. Since 2026.12.5 such a window is read as Latin-1 unless it holds NUL bytes or its content type is not text, so markup, markers and text length are still judged |
@@ -613,7 +620,12 @@ the only view of a response the rules get, and it is also the fixture format.
 
 The window is the first 64 KiB by default. When that window was cut from a longer body and
 holds under 200 characters of visible text (a page that opens with more script and style than
-the window holds), the guard reads a window four times as long instead, once. On such a long
+the window holds), the guard reads a window four times as long instead, once. The same longer
+look follows when a cut window is called `ok` while a rule matched in everything but the
+amount of text: every "little text" signal is unknown on a cut window, so a block page was
+`block` with 60 KiB of script behind it and `ok` with 70 KiB. A page no rule waits for is
+read once. Both `classify()` and the runtime go through `classify.classify_body`, which
+does this. On such a long
 page a `main_regex` of the shape "tag end, spaces, words" (twelve of the fifteen bundled
 ones) is not tried at every tag end: its words are tried where text follows a tag end, the
 only places it can match (`GuardRuleSet.after_tag`, `features.text_starts`). The answer is
@@ -674,12 +686,12 @@ Signals (exactly one key per signal):
 | `main_regex: str` | the same on the page's own markup (what `main_text_length` counts); on the window in a fixture |
 | `headline: [phrases]` | (a leading "please" is ignored, and a title that looks mis-decoded is also read in thirteen legacy encodings) the title or the first `<h1>`, or a part of either set off by ` - `, ` \| `, `: `, ` · `, ` » ` and the like, is one of the phrases (case, spaces and edge punctuation ignored; a phrase that ends in `*` matches as a prefix; at most 80 characters each) |
 | `main_text_below: n` | `main_text_length` < n; never on a window that was cut or could not be decoded |
-| `captcha_guards_form: bool`, `consent_only: bool`, `json_empty: bool`, `cut_off: bool` | feature equals |
+| `captcha_guards_form: bool`, `consent_only: bool`, `json_empty: bool`, `cut_off: bool`, `empty_body: bool` | feature equals |
 | `json_error_regex: str` | the body reports a JSON error and the regex matches its words |
 | `locale_changed: true` | the request named a country, language or currency (first path segment such as `/en-us/`, first host label such as `de.`, or a query value of `country`, `region`, `locale`, `lang`, `language`, `currency`, `curr`, `market`, `store`) and the final URL names another in the same place |
 | `title_regex: str` | regex on the title |
-| `final_url_regex: str` | regex on the final URL (and `final_url != request_url`) |
-| `content_type: str` | prefix match |
+| `final_url_regex: str` | regex on the final URL (and `final_url != request_url`), or on the `Location` of a 3xx that nobody followed |
+| `content_type: str` | prefix match; `text/html` also matches a body that opens like an HTML document under another type |
 | `size_below: n` | body_bytes < n |
 | `size_below_baseline_pct: p` | baseline exists and body_bytes < p% of baseline p50 |
 | `text_density_below: f` | text_density < f |
@@ -828,18 +840,28 @@ batch:
   row_count: {warn_pct: 20, hold_pct: 50, hold_above_pct: 900, min_rows: 10}
   coverage: {warn_drop_points: 5, hold_drop_points: 20}
   distribution: {psi_warn: 0.25, new_values_warn_pct: 10}
-  changed_share: {warn_above_pct: 50, ignore: [scraped_at]}
-  unit_error: {fields: [price], ratios: [100, 1000], tolerance_pct: 15, severity: hold}
+  changed_share: {warn_above_pct: 50, ignore: [scraped_at], new_keys_warn_pct: 90}
+  unit_error:
+    fields: [price]
+    ratios: [100, 1000]
+    tolerance_pct: 15
+    severity: hold
+    shift_factor: 5                     # median moved 5x or more either way; null: off
+    outlier_factor: 10                  # values 10x outside the baseline's 5th to 95th percentile
+    outlier_warn_pct: 1
+    outlier_hold_pct: 5
   constant: {min_distinct: 5, min_records: 5, severity: hold}
   currency: {field: currency, value_field: price, expected: [GBP], hold_mismatch_pct: 1}
   duplicates_warn_pct: 1
   encoding_warn_pct: 1
+  markup_warn_pct: 1                    # a web page where a value belongs; null: off
 verdict:
   blocked_share_warn_pct: 2
   blocked_share_hold_pct: 20
   schema_invalid_warn_pct: 1
   schema_invalid_hold_pct: 5
   flagged_warn_pct: 5
+  rule_break_hold_pct: 20               # records that break a rule; null: never hold on it
   monitor_errors_warn: 1
   min_usable_records: 1
 ```
@@ -899,12 +921,17 @@ Compared with the baseline (section 12.3) when it exists; otherwise info finding
 | `batch.distribution.numeric` | PSI of a numeric field vs baseline (10 quantile bins) | PSI > 0.25 | PSI > `psi_hold` if set |
 | `batch.distribution.categorical` | share of values never seen in baseline | > 10% | |
 | `batch.changed_share` | share of same-key records whose value hash changed vs previous run (records marked `unchanged` left out) | > 50% (or < `warn_below_pct`) | > `hold_above_pct` if set |
-| `batch.unit_error` | median of field vs baseline median; ratio within 15% of 100, 1000, 1/100, 1/1000. Fields: `unit_error.fields`, or, when that is not given, every field cleaned with `price` (`fields: []` turns it off) | | hold (default severity) |
+| `batch.unit_error` | median of field vs baseline median: ratio within 15% of 100, 1000, 1/100, 1/1000, or at least `shift_factor` (5) away either way whatever the number (times 10, another currency). Else single values: the share above `outlier_factor` (10) times the baseline's 95th percentile or below its 5th divided by that. Fields: `unit_error.fields`, or, when that is not given, every field cleaned with `price` (`fields: []` turns it off) | far values > 1% (`outlier_warn_pct`) | the median (default severity), or far values > 5% (`outlier_hold_pct`) |
 | `batch.constant` | a field with one value in every record that had at least `min_distinct` (5) different values in the baseline | | hold (default severity) |
 | `batch.numeric_share` | share of a field's values that are numbers, for a field that was a number in at least 95% of the baseline's values; in points | drop > 5 | drop > 20 |
 | `batch.encoding` | share of a text field's values that hold U+FFFD or UTF-8 bytes spelled in cp1252 ("LumiÃ¨re") | > 1% (`encoding_warn_pct`) | |
 | `batch.currency` | share of records where `currency` disagrees with the currency parsed from `value_field` or is outside `expected` | | > 1% |
 | `batch.duplicates` | duplicates share | > 1% | > `duplicates_hold_pct` if set |
+| `batch.new_keys` | share of this run's keys the previous run did not have, for a feed whose key fields were not new on every baseline run; both runs must hold 20 keys | > 90% (`changed_share.new_keys_warn_pct`) | > `new_keys_hold_pct` if set |
+| `batch.markup` | share of records whose value in a text field starts like an HTML document | > 1% (`markup_warn_pct`, `null` for never) | |
+| `batch.old_copy` | every record equals, key and values, an earlier baseline run that is not the previous one, while the previous one differs (`check()` only: it reads the history) | warn | |
+| `batch.field_absent` | a field the rules name (not `required`), a `key` field or a `unit_error` field that no record has | info; `scrapewatch check` prints it as a note | |
+| `batch.history_elsewhere` | `check(published_run=...)`: the publish gate promoted a run that this history does not know, and the history holds no baseline for the name | | hold |
 
 PSI = Σ (actual% − baseline%) × ln(actual% / baseline%) over bins, with 0.5% floors.
 
@@ -913,8 +940,8 @@ values (the stored top values are then complete), so free-text fields such as ti
 trip it. `batch.currency` counts records whose currency is outside `expected` or that carry a
 `clean.<normalizer>.extra_conflict` finding (the price string names another currency than the
 currency field). `batch.row_count` below `min_rows`, `batch.coverage` below a field's
-`coverage_hold_below_pct`, `batch.duplicates`, `batch.encoding` and `batch.currency` need no
-history; the rest need a baseline, and without one the run gets a single `batch.baseline`
+`coverage_hold_below_pct`, `batch.duplicates`, `batch.encoding`, `batch.markup`,
+`batch.field_absent` and `batch.currency` need no history; the rest need a baseline, and without one the run gets a single `batch.baseline`
 info finding.
 
 A field whose values are new on every run is not held against its past (since 0.3.0): a text
@@ -933,8 +960,10 @@ when at least nine in ten of a field's values are such text; the record keeps it
 
 | Rule | Warn | Hold |
 |---|---|---|
-| Blocked share: document responses with a bad label (`counts.bad_documents`) / document responses | > 2% | > 20% |
+| Blocked share: document responses with a bad label (`counts.bad_documents`) / document responses; in a run without one document, all responses with a bad label / all responses. `unknown` (a body the guard could not read) is a bad label since 0.3.0 | > 2% | > 20% |
+| Nothing recorded: no response, no error and no record, in a run without data rules | | hold |
 | Schema-invalid records share | > 1% | > 5% |
+| Records that break a rule (`counts.rule_breaking_records`: a finding of severity warn or hold; a duplicate is none) / records | (each one warns, as a finding) | > 20% (`rule_break_hold_pct`, `null` for never) |
 | Flagged (unfixable) values: `counts.flags` / records | > 5% | |
 | Monitor errors | ≥ 1 | |
 | Usable records (only when data rules are set or records were recorded) | | < `min_usable_records` |
@@ -943,7 +972,9 @@ when at least nine in ten of a field's values are such text; the record keeps it
 | Checks engine failed (exception, rules not loadable, history unreadable when the gate is in use) | | hold |
 | Run crashed (an exception left the `watch()` block) | | hold |
 
-Verdict = hold if any hold condition, else warn if any warn condition, else pass. `reasons`
+Verdict = hold if any hold condition, else warn if any warn condition, else pass. Before
+`finish` (inside the `with` block) `Watch.verdict` is a hold with the reason "the run has
+not finished": until 0.3.0 it was an empty verdict that read as a pass. `reasons`
 hold one sentence per triggered condition with the numbers ("blocked share 23.4% is above
 20%"). Thresholds come from `verdict:` and `batch:` in rules.yml; the defaults above apply
 without a rules file.
@@ -1016,6 +1047,19 @@ promotion is rolled back. Cross-filesystem outputs raise `GateError` at `stage()
 
 The gate fails closed: a missing verdict, an unreadable pointer, a lock that cannot be taken,
 or a checks engine exception all mean "do not promote".
+
+A live path that is a symbolic link stays one (since 0.3.0): the gate guards the file the
+link points at and keeps its state beside that file. Before, the link was replaced by a
+plain file and the file a web server read through another path never changed.
+
+`scrapewatch check --promote-to LIVE` adds three things around the gate. The file to check
+may not be LIVE itself (exit 3): a file written straight to the live path is live before it
+is checked. When the gate promoted before and the history neither knows that run nor has a
+baseline for the name (`batch.history_elsewhere`), the run is held: the default history
+folder is relative to the working folder, so a job started somewhere else would compare with
+nothing and publish. And when the summary cannot be printed (a full disk under a redirected
+stdout, a closed pipe), the exit code is still the verdict's, not 3: the file is already
+published or held by then.
 
 ---
 
@@ -1399,7 +1443,7 @@ and returned by `scrapewatch history show`.
 | `scrapewatch guard classify FILE [--status N] [--url U] [--final-url U]` | classify a saved response (a body, or a raw HTTP response such as `curl -i` output; of several header blocks the last one counts, a byte order mark before `HTTP/` is skipped) | 0; prints label, vendor, rule, signals, and the status it judged with where that came from (the file, `--status`, or assumed 200) |
 | `scrapewatch guard features FILE [--status N] [--url U] [--final-url U]` | print a fixture skeleton with fixture-safe features (YAML) | 0 |
 | `scrapewatch rules test [FIXTURES] [--rules FILE]` | run every guard fixture (default `tests/guard/fixtures`) against the bundled rules or FILE; a rule without a fixture fails | 0 ok, 1 failures |
-| `scrapewatch rules validate FILE` | validate a guard or data rules file | 0 ok, 1 invalid |
+| `scrapewatch rules validate FILE` | validate a guard or data rules file; for data rules also `note:` lines for what is valid and checks nothing (a name under `key`, `unit_error.fields`, `changed_share.ignore` or `currency` that is no field, a row-count limit of 100% or more) | 0 ok, 1 invalid |
 | `scrapewatch report RUN_ID [--out F]` | re-render HTML | 0 |
 | `scrapewatch history list [--name N] [--limit N]` / `show RUN_ID` / `prune` | inspect history | 0 |
 | `scrapewatch cost RUN_ID` | cost and waste breakdown | 0 |
@@ -1516,9 +1560,9 @@ Python 3.12), not on the reference runner:
 | A crafted page built to be slow (9,728 of them, 64 and 256 KiB) | slowest 0.14 s | `tests/guard/test_hostile_input.py`: under 0.25 s |
 | A page of 20 MB (a list, tags, spaces, one script, bytes, JSON) | slowest 0.03 s; the guard reads its windows, not the page | same file: under 0.25 s |
 | 10,000 factory pages in a row through one `Watch` | 56 s (5.6 ms a page, pages up to 150 KiB), memory 1.6 MiB above the start | same file: 1,000 pages keep under 1 KiB each |
-| `scrapewatch check` on a CSV of 1,000,000 rows (nine columns, three cleaned fields, a key) | 155 to 200 s, 673 MiB at the peak | `tests/perf/test_big_inputs.py`: time grows with the rows and no faster; under 2 KiB a row |
+| `scrapewatch check` on a CSV of 1,000,000 rows (seven columns, three cleaned fields, a key; `benchmarks/big_file.py`, `checks/results/2026-12-23-big-file/`) | 147 s, 756 MiB at the peak (100,000 rows: 15 s, 119 MiB) | `tests/perf/test_big_inputs.py`: time grows with the rows and no faster; under 2 KiB a row |
 
-A file costs about 0.15 to 0.2 ms and 0.65 KiB a row. The memory is by the row because
+A file costs about 0.15 ms and 0.7 KiB a row. The memory is by the row because
 every key (duplicates, the changed share) and every distinct text value (the statistics) is
 kept until the end of the run; nothing in 0.3.0 changes that.
 
@@ -1543,7 +1587,12 @@ records `overhead_ms_p50` so a user can see the monitor's cost in their own repo
   URLs.
 - Cookies: names only, from both request and response.
 - URLs: userinfo removed; query values whose key matches `SENSITIVE_QUERY_RE` become
-  `[redacted]` in stored events, findings, reports and alerts. The guard sees the original
+  `[redacted]` in stored events, findings, reports and alerts. A key matches when it is one
+  of `key`, `auth`, `sid`, `sig`, `hash`, `code`, `otp`, `jwt`, `pwd`, `pass`, `ticket`, or
+  holds `token`, `secret`, `password`, `signature`, `credential`, `session`, `sessid`,
+  `csrf`, `xsrf` or an api, access, private or auth key anywhere (`PHPSESSID`, `id_token`,
+  `X-Amz-Signature`); a name that ends in `_type`, `_kind`, `_expires`, `_ttl` or `_count`
+  says what kind of secret it is and is kept. The guard sees the original
   URL in memory only.
 - Bodies: never stored; the guard keeps the body window in memory for the duration of one
   `record_response` call. `store_events: false` keeps only summaries and field stats.

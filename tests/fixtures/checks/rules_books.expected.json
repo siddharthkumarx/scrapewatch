@@ -193,7 +193,9 @@
    "warn_above_pct": 50.0,
    "hold_above_pct": null,
    "warn_below_pct": null,
-   "ignore": []
+   "ignore": [],
+   "new_keys_warn_pct": 90.0,
+   "new_keys_hold_pct": null
   },
   "unit_error": {
    "fields": [
@@ -204,7 +206,11 @@
     1000.0
    ],
    "tolerance_pct": 15.0,
-   "severity": "hold"
+   "severity": "hold",
+   "shift_factor": 5.0,
+   "outlier_factor": 10.0,
+   "outlier_warn_pct": 1.0,
+   "outlier_hold_pct": 5.0
   },
   "constant": {
    "min_distinct": 5,
@@ -220,6 +226,7 @@
    "hold_mismatch_pct": 1.0
   },
   "encoding_warn_pct": 1.0,
+  "markup_warn_pct": 1.0,
   "duplicates_warn_pct": 1.0,
   "duplicates_hold_pct": null
  },
@@ -229,6 +236,7 @@
   "schema_invalid_warn_pct": 1.0,
   "schema_invalid_hold_pct": 5.0,
   "flagged_warn_pct": 5.0,
+  "rule_break_hold_pct": 20.0,
   "monitor_errors_warn": 1,
   "min_usable_records": 1
  },

@@ -162,6 +162,15 @@ def read_records(path: Path, fmt: str | None = None) -> Iterator[dict[str, Any]]
     return _rows(path, fmt)
 
 
+def _starts_utf16(path: Path) -> bool:
+    """True when the file opens with a UTF-16 byte order mark."""
+    try:
+        with path.open("rb") as fh:
+            return fh.read(2) in (b"\xff\xfe", b"\xfe\xff")
+    except OSError:
+        return False
+
+
 def _rows(path: Path, fmt: str) -> Iterator[dict[str, Any]]:
     try:
         if fmt == "csv":
@@ -171,6 +180,12 @@ def _rows(path: Path, fmt: str) -> Iterator[dict[str, Any]]:
         else:
             yield from _read_parquet(path)
     except UnicodeDecodeError as exc:
+        if _starts_utf16(path):
+            raise ReadError(
+                f"{path}: this is UTF-16 text, not UTF-8 (what `>` writes in Windows "
+                "PowerShell 5). Write the file as UTF-8: in PowerShell, "
+                "`... | Out-File -Encoding utf8 FILE`; in Python, open(..., encoding='utf-8')"
+            ) from exc
         raise ReadError(f"{path}: not UTF-8 text ({exc.reason} at byte {exc.start})") from exc
     except (OSError, EOFError) as exc:
         raise ReadError(f"{path}: {exc}") from exc

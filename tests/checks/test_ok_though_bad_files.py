@@ -489,11 +489,17 @@ def test_date_limits_need_a_date_field(tmp_path: Path) -> None:
         Feed(tmp_path, "fields:\n  price: {type: number, max_days_ahead: 1}\n").run(feed(0))
 
 
-def test_future_dates_in_a_file_warn_through_the_command(tmp_path: Path) -> None:
+def test_future_dates_in_a_file_are_held_when_most_rows_have_them(tmp_path: Path) -> None:
     f = Feed(tmp_path, "fields:\n  scraped_at: {type: date, max_days_ahead: 1}\n")
     ahead = (datetime.now(UTC).date() + timedelta(days=400)).isoformat()
-    run = f.run([{**r, "scraped_at": ahead} for r in feed(0)])
-    assert run.verdict.status == VerdictStatus.WARN
+    rows = feed(0)
+    few = f.run([{**r, "scraped_at": ahead} if i < 12 else r for i, r in enumerate(rows)])
+    assert few.verdict.status == VerdictStatus.WARN  # 12 of 60: one row in five
+    run = f.run([{**r, "scraped_at": ahead} for r in rows])
+    assert run.verdict.status == VerdictStatus.HOLD
+    assert run.verdict.reasons[0] == (
+        "100.0% of records break a rule (60 of 60), above 20%. The findings name the rules."
+    )
     assert run.counts.findings_by_severity == {"warn": 60}
     assert [e.check for e in run.evidence.findings] == ["field.date"]
 

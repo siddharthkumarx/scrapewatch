@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import bisect
 import math
+import re
 import statistics
 from collections.abc import Iterable
 from typing import Any
@@ -38,6 +39,12 @@ SHOWN_TEXT_MAX = 200  # characters kept of one shown string
 # NUL, so the name cannot meet one.
 IGNORED_FIELDS_KEY = "\x00changed_share.ignore"
 PSI_FLOOR = 0.005  # 0.5% floor on both shares, so empty bins do not give infinite PSI
+
+
+# A value that starts like an HTML document (see ``BatchRules.markup_warn_pct``). At its
+# start only: a headline about the <title> tag is a headline.
+_PAGE_RE = re.compile(r"\s*(?:<!doctype\s+html|<html[\s>]|<head[\s>]|<body[\s>])", re.IGNORECASE)
+MIN_KEYS = 20  # keys a run and the run before must hold for their overlap to be judged
 
 
 def psi(actual_shares: list[float], baseline_shares: list[float]) -> float:
@@ -125,6 +132,7 @@ class BatchStats:
         self.duplicates = 0
         self.schema_invalid = 0
         self.flagged_records = 0
+        self.rule_breaking = 0  # records with a finding of severity warn or hold
         self.stats = StatsAccumulator()
         self.value_hashes: dict[str, str] = {}
         self.unchanged_keys: set[str] = set()  # from unchanged pages: not in changed share
@@ -150,6 +158,8 @@ class BatchStats:
             self.schema_invalid += 1
         if any(c.startswith("clean.") for c in checks):
             self.flagged_records += 1
+        if any(f.severity != Severity.INFO for f in record.findings):
+            self.rule_breaking += 1
         self.stats.add(record.data)
         if record.dedupe_key and record.usable:
             data = record.data
@@ -282,6 +292,40 @@ def batch_findings(
                     field=name,
                     observed=len(bad) if hide else [shown_value(v) for v in worst],
                     expected={"encoding_warn_pct": b.encoding_warn_pct},
+                )
+
+    # A web page where a value belongs, in any field: needs no history and no rule.
+    if n and b.markup_warn_pct is not None:
+        for name in sorted(batch.stats.string_fields()):
+            strings = batch.stats.strings(name)
+            pages = sum(c for v, c in strings.items() if _PAGE_RE.match(v))
+            share = pages / n * 100
+            if share > b.markup_warn_pct:
+                add(
+                    "batch.markup",
+                    Severity.WARN,
+                    f"{_pct(share)} of records hold a web page in {name} (a value that "
+                    "starts like an HTML document): was an error page kept as the value?",
+                    field=name,
+                    observed=round(share, 4),
+                    expected={"markup_warn_pct": b.markup_warn_pct},
+                )
+
+    # A field the rules name that no record has: a rule on it checks nothing. A note, not a
+    # warning: a field that is there only now and then (a sale price) is no fault.
+    if n:
+        named = [name for name, frule in rules.fields.items() if not frule.required]
+        named += [*rules.key, *(b.unit_error.fields or [])]
+        for name in dict.fromkeys(named):
+            if name not in results:
+                add(
+                    "batch.field_absent",
+                    Severity.INFO,
+                    f"No record has the field {name} that the rules name: what the rules "
+                    "say about it checked nothing. Is the name spelled as in the file?",
+                    field=name,
+                    observed=0,
+                    expected={"records": n},
                 )
 
     if not baseline.available:
@@ -458,9 +502,11 @@ def batch_findings(
         median_now = statistics.median(numbers)
         ratio = median_now / base["p50"]
         tol = b.unit_error.tolerance_pct / 100
+        told = False
         for r in b.unit_error.ratios:
             for factor, word in ((r, "times"), (1 / r, "1/")):
                 if ratio > 0 and abs(ratio / factor - 1) <= tol:
+                    told = True
                     shown = f"about {r:g}x" if word == "times" else f"about 1/{r:g} of"
                     add(
                         "batch.unit_error",
@@ -471,10 +517,82 @@ def batch_findings(
                         observed=median_now,
                         expected={"baseline_p50": base["p50"], "ratio": factor},
                     )
+        # The median moved by a factor no price moves by between two runs, whatever the
+        # number: times 10 (a lost decimal point), times 60 or 1/80 (another currency).
+        shift = b.unit_error.shift_factor
+        if not told and shift is not None and ratio > 0 and not 1 / shift < ratio < shift:
+            times = f"{ratio:,.1f}x" if ratio >= 1 else f"1/{1 / ratio:,.1f} of"
+            add(
+                "batch.unit_error",
+                b.unit_error.severity,
+                f"Median {name} {_num(median_now)} is {times} the baseline "
+                f"{_num(base['p50'])}, more than {shift:g}x away: another unit, scale or "
+                "currency?",
+                field=name,
+                observed=median_now,
+                expected={"baseline_p50": base["p50"], "shift_factor": shift},
+            )
+            told = True
+        # Single values far outside what the baseline held: the median does not move when
+        # one price in ten is times 100.
+        far = b.unit_error.outlier_factor
+        high, low = base.get("p95"), base.get("p05")
+        if not told and far is not None and high is not None and high > 0:
+            floor = low / far if low is not None and low > 0 else None
+            out_now = sum(1 for v in numbers if v > high * far or (floor and 0 < v < floor))
+            share = out_now / len(numbers) * 100
+            sev = None
+            hold_at = b.unit_error.outlier_hold_pct
+            if hold_at is not None and share > hold_at:
+                sev = b.unit_error.severity
+            elif share > b.unit_error.outlier_warn_pct:
+                sev = Severity.WARN
+            if sev is not None:
+                add(
+                    "batch.unit_error",
+                    sev,
+                    f"{_pct(share)} of the {name} values ({out_now:,} of {len(numbers):,}) lie "
+                    f"more than {far:g}x outside what earlier runs held (5th to 95th "
+                    f"percentile {_num(low or 0.0)} to {_num(high)}): part of the values in "
+                    "another unit or scale?",
+                    field=name,
+                    observed=round(share, 4),
+                    expected={"baseline_p05": low, "baseline_p95": high, "outlier_factor": far},
+                )
 
     # Changed share: same dedupe key, different values, vs the previous passing run. Records
     # from pages the conditional cache found unchanged are left out: they cannot have changed.
     prev = baseline.previous_value_hashes
+    # Keys: how many of this run's records the previous run did not have at all. Records
+    # that are all new compare with nothing below, so a file whose every row comes from
+    # another site passed. Not judged for a feed whose keys are new on every run.
+    keys_now = [k for k in batch.value_hashes if k != IGNORED_FIELDS_KEY]
+    keys_then = len(prev) - (IGNORED_FIELDS_KEY in prev)
+    rule_keys = b.changed_share
+    recurring = bool(rules.key) and not any(
+        (baseline.fields.get(f) or {}).get("new_every_run") for f in rules.key
+    )
+    if recurring and len(keys_now) >= MIN_KEYS and keys_then >= MIN_KEYS:
+        new_keys = sum(1 for k in keys_now if k not in prev)
+        share = new_keys / len(keys_now) * 100
+        sev = None
+        if rule_keys.new_keys_hold_pct is not None and share > rule_keys.new_keys_hold_pct:
+            sev = Severity.HOLD
+        elif rule_keys.new_keys_warn_pct is not None and share > rule_keys.new_keys_warn_pct:
+            sev = Severity.WARN
+        if sev is not None:
+            add(
+                "batch.new_keys",
+                sev,
+                f"{_pct(share)} of the records ({new_keys:,} of {len(keys_now):,}) have a key "
+                f"({', '.join(rules.key)}) that the previous run did not have: are these the "
+                "records of another site, section or key format?",
+                observed=round(share, 4),
+                expected={
+                    "new_keys_warn_pct": rule_keys.new_keys_warn_pct,
+                    "new_keys_hold_pct": rule_keys.new_keys_hold_pct,
+                },
+            )
     common = [
         k
         for k in batch.value_hashes

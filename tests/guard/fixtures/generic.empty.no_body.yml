@@ -1,0 +1,9 @@
+# Status 200 and a body that was handed over and holds no byte, under any content type.
+rule: generic.empty.no_body
+expect: {label: empty, rule_id: generic.empty.no_body}
+features:
+  status: 200
+  headers: {content-type: application/json}
+  content_type: application/json
+  body_bytes: 0
+  empty_body: true

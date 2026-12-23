@@ -52,6 +52,7 @@ class Signal(BaseModel):
     json_error_regex: str | None = None  # regex on what a JSON answer says went wrong
     json_empty: bool | None = None  # a JSON answer with an empty row list and a count of zero
     cut_off: bool | None = None  # the body stops before its end
+    empty_body: bool | None = None  # a body was handed over and holds no byte
     locale_changed: bool | None = None  # the final URL names another country than the request
 
 

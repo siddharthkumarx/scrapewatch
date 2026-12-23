@@ -1,6 +1,6 @@
 <h1 align="center">scrapewatch</h1>
 
-<p align="center"><b>A free, open-source Python library and CLI that checks every scraper run: it labels block, captcha and rate-limit responses by vendor, holds a run whose rows drop or break your rules, cleans messy values and shows what each usable record cost.</b></p>
+<p align="center"><b>A free, open-source Python library and CLI that checks every scraper run: it labels block, captcha and rate-limit responses by vendor, holds a run whose rows fall by half or break your rules in more than a fifth of the records, cleans messy values and shows what each usable record cost.</b></p>
 
 <p align="center">
   <a href="#battle-tested-on-real-sites"><img alt="Newest battle run: share of problem pages caught, share of false alarms, and the date" src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsiddharthkumarx%2Fscrapewatch%2Fmain%2Fproof%2FREADME.md&search=Battle%20runs%20from%20.*%20to%20%28%5B%5E%3A%5D%2B%29%3A%20false%20alarms%20%28%5B%5E%20%5D%2B%29.*problems%20caught%20%28%5B%5E%20%5D%2B%29&replace=%243%20of%20problem%20pages%20caught%2C%20%242%20false%20alarms%2C%20%241&label=battle%20test&color=0B7468"></a>
@@ -22,13 +22,14 @@ pip install "scrapewatch[httpx]"        # with the httpx integration
 pip install "git+https://github.com/siddharthkumarx/scrapewatch"   # the latest code on main
 ```
 
-Python 3.11 to 3.14. The core needs four packages (pydantic, PyYAML, jsonschema, click).
+Python 3.11 to 3.14. The core needs four packages (pydantic, PyYAML, jsonschema, click);
+with what those need, a plain install brings twelve.
 Integrations are extras: `[httpx]`, `[requests]`, `[playwright]`, `[scrapy]`, `[crawlee]`,
 `[parquet]`, or `[all]`.
 
 **Until 0.3.0 is on PyPI.** `pip install scrapewatch` gives 0.2.0 (17 December 2026, guard
 rules 2026.12.4, 40 rules). This page describes `main`, which will be released as 0.3.0 (guard
-rules 2026.12.5, 53 rules; [CHANGELOG](CHANGELOG.md)); until then, install it from git as
+rules 2026.12.5, 55 rules; [CHANGELOG](CHANGELOG.md)); until then, install it from git as
 above. Every battle number below was measured with the rules of 0.2.0; the rules of 0.3.0
 have not been through a battle run yet.
 
@@ -47,25 +48,50 @@ fields:
   url:   {type: url, required: true, clean: [url]}
 ```
 
-Wrap your scraper in `watch()`. This block needs `pip install "scrapewatch[httpx]"`, and
-`parse` stands for your own function that turns a page into dicts:
+Wrap your scraper in `watch()`. This block needs `pip install "scrapewatch[httpx]"` and runs
+as it stands; `parse` is where your own parser goes:
 
 ```python
+import json
+import re
+
 import httpx
 import scrapewatch
 from scrapewatch.integrations import httpx as sw_httpx
 
+ITEM = re.compile(
+    r'<h3><a href="([^"]+)" title="([^"]+)">.*?<p class="price_color">([^<]+)</p>', re.S
+)
+
+
+def parse(html, page_url):  # your parser
+    for href, title, price in ITEM.findall(html):
+        yield {"title": title, "price": price, "url": str(httpx.URL(page_url).join(href))}
+
+
 with scrapewatch.watch("books", rules="rules.yml") as w:
-    with httpx.Client(event_hooks=sw_httpx.hooks(w)) as client:
+    with (
+        httpx.Client(event_hooks=sw_httpx.hooks(w)) as client,
+        open("books.jsonl", "w", encoding="utf-8") as out,
+    ):
         for page in range(1, 6):
-            r = client.get(f"https://books.toscrape.com/catalogue/page-{page}.html")
-            for item in parse(r.text):  # your parser
+            url = f"https://books.toscrape.com/catalogue/page-{page}.html"
+            try:
+                r = client.get(url)
+            except httpx.RequestError as exc:
+                sw_httpx.record_error(w, exc)  # a timeout never reaches the hooks
+                continue
+            for item in parse(r.text, url):
                 w.record_record(item)
+                out.write(json.dumps(item) + "\n")
 
 print(w.verdict.status.value, w.report_path())  # pass / warn / hold, and the HTML report
 ```
 
-Or check a file written by a scraper in any language:
+Read `w.verdict` after the `with` block: inside it the run has not finished, and the verdict
+is a hold that says so.
+
+Or check a file written by a scraper in any language (the block above wrote `books.jsonl`):
 
 ```bash
 scrapewatch check books.jsonl --rules rules.yml --promote-to data/books.jsonl
@@ -73,15 +99,24 @@ echo $?   # 0 pass, 1 warn, 2 hold, 3 error
 ```
 
 `--promote-to` publishes the file when the run passes or warns (add `--hold-on-warn` to
-publish on pass only); a held run leaves the last good file where it is. The full runnable version is [recipes/httpx_books](recipes/httpx_books/).
+publish on pass only); a held run leaves the last good file where it is. Write the scraper's
+output to another path than the live one: a file written straight to the live path is live
+before anything checked it, and `scrapewatch check` refuses to "promote" a file onto itself.
+The full runnable version is [recipes/httpx_books](recipes/httpx_books/).
 
-Four things a first run does not say by itself:
+Six things a first run does not say by itself:
 
 - **The first three runs are compared with nothing.** Row count, coverage and drift are
   measured against earlier runs, and the summary says "Not compared with earlier runs" until
   three runs have passed. Until then only your rules decide: a rule such as
   `batch: {row_count: {min_rows: 50}}` holds a short file from the first run on.
 - **Only fields your rules name are compared with history.** Without `fields:` every field is.
+- **Earlier runs are kept in `.scrapewatch/` in the folder the command starts in.** A
+  scheduled job that starts somewhere else finds no earlier run there. Name the folder:
+  `--history DIR`, or `SCRAPEWATCH_HISTORY__PATH`. A file that would replace a published one
+  without being compared with any earlier run is held, and the summary names the folder.
+- **A held run stays held until the data or the rules change.** When the change is real (the
+  site did shrink by 60%), widen that rule, or start a new baseline with `--name`.
 - **The file is published as you wrote it.** Cleaning (`£51.77` read as 51.77) is done for
   the check; `--promote-to` copies your file byte for byte.
 - **`echo $?`** is `echo %ERRORLEVEL%` in cmd and `$LASTEXITCODE` in PowerShell. On Windows,
@@ -112,11 +147,12 @@ run wrote it ([HTML](checks/results/2026-12-08-benchmark/benchmarks/output/held/
 ## What it does
 
 - **Response guard.** Labels every response (ok, block, challenge, captcha, consent, login,
-  rate limit, empty, redirect, error page, error) and names the vendor: 53 rules in 0.3.0
-  (40 in 0.2.0), each with a test fixture ([docs/guard-rules.md](docs/guard-rules.md)).
+  rate limit, empty, redirect, error page, error) and names the vendor: 55 rules in 0.3.0
+  (40 in 0.2.0), each with a test fixture: a summary of what a page holds, never a page
+  ([docs/guard-rules.md](docs/guard-rules.md)).
 - **Data checks and the publish gate.** Your field rules per record, and row count, coverage,
-  drift, x100 unit errors, currency mismatch and duplicates per run, against the median of
-  earlier passing runs. A held run never replaces the last good file.
+  drift, unit and scale errors, currency mismatch and duplicates per run, against the median
+  of earlier passing runs. A held run never replaces the last good file.
 - **Fix-or-flag cleaning.** A value changes only when there is one reading. `1,299` has two,
   so it is flagged, never guessed.
 - **Cost meter.** Measured compressed bytes, priced per GB, request or browser minute and
@@ -126,7 +162,9 @@ run wrote it ([HTML](checks/results/2026-12-08-benchmark/benchmarks/output/held/
   68.7% fewer bytes per page load in the December benchmark.
 - **Reports, alerts, exit codes.** One HTML file and one JSON per run; webhook, Slack,
   Telegram and email from `watch()` runs (`scrapewatch check` sends no alert: act on its exit
-  code); exit `0` pass, `1` warn, `2` hold, `3` error for cron and CI.
+  code); exit `0` pass, `1` warn, `2` hold, `3` error for cron and CI. Those are the codes of
+  `scrapewatch check`: `guard classify` prints its label and exits 0 whatever the label, and
+  `rules validate` exits 1 for a file that is not valid.
 
 <p align="center">
   <img src="docs/images/pipeline.svg" width="640" alt="A scraper written with httpx, requests, Playwright, Scrapy or Crawlee (or any language through the CLI) sends its responses and records to scrapewatch, which guards every response, checks every record and the batch against history, cleans values (fix or flag), meters bytes and cost per 1,000 usable records, and gates the output: published on pass, the last good output kept on hold. It writes history to SQLite, a JSON summary and an HTML report, exits 0, 1, 2 or 3 (pass, warn, hold, error), and can send alerts.">
@@ -231,10 +269,11 @@ stop, slow down or ask for access; what to do is your decision.
 **Will it slow my scraper down?**
 Barely: 1.1 ms per 64 KiB page with the guard on, 0.04 ms with it off (measured on
 8 December 2026 with the rules of 0.2.0; with the rules of 0.3.0 the same page takes about
-a tenth longer on one machine, and the test allows 4.5 ms). A file costs about 0.2 ms and
-0.65 KiB of memory a row: a million rows took about three minutes and 673 MiB. Monitoring errors are
-counted, never raised, so a fault in scrapewatch does not stop your scraper. Use 0.2.0 for
-pages you do not trust: [why](docs/features.md#overhead).
+a tenth longer on one machine, and the test allows 4.5 ms). A file costs about 0.15 ms and
+0.7 KiB of memory a row: a million rows took two and a half minutes and 756 MiB
+([the run](checks/results/2026-12-23-big-file/results.json)). Monitoring errors are
+counted, never raised, so a fault in scrapewatch does not stop your scraper. Use 0.2.0 or
+later, not 0.1.0, for pages you do not trust: [why](docs/features.md#overhead).
 
 **What does `ok` not tell me?**
 That the page is the one you wanted. `ok` means nothing in the answer says it was refused,
@@ -244,11 +283,21 @@ another country, an old copy from a cache and a wall whose words the rules do no
 reads the document as the server sent it, before scripts run, so an app shell that only
 scripts fill in is labelled `empty`.
 
+**What does `pass` not tell me?**
+That the data is right. `pass` means your rules were kept and the run looks like the runs
+before it, within limits you can read and change: rows that fall by up to 20% pass, by 20%
+to 50% warn, and a warning publishes unless you add `--hold-on-warn`. One record in five may
+break a field rule before the run is held (`verdict.rule_break_hold_pct`). Nothing is
+compared on the first three runs. A file whose records are all new, a file that is the copy
+of an earlier run, and a web page where a value belongs are warnings, not holds. A wrong
+value that keeps every rule and sits inside the range of earlier runs is not seen at all.
+
 **Do I need Python for my scraper?**
 No. Write CSV, JSONL or Parquet from any language and run `scrapewatch check`.
 
 **Where does my data go?**
-Nowhere. History is one SQLite file on your disk (`.scrapewatch/` by default), reports are
+Nowhere. History is one SQLite file on your disk (`.scrapewatch/` in the folder the command
+starts in, by default), reports are
 static HTML files, and scrapewatch makes no network calls except the alerts you configure.
 
 ## Contributing a guard rule

@@ -27,12 +27,11 @@ from scrapewatch.alerts.base import send_alerts
 from scrapewatch.checks.batch import BatchStats, batch_findings
 from scrapewatch.checks.engine import RecordChecker
 from scrapewatch.checks.rules import DataRules, VerdictThresholds, load_data_rules
-from scrapewatch.checks.verdict import compute_verdict
+from scrapewatch.checks.verdict import compute_verdict, not_finished
 from scrapewatch.config import Settings, config_hash, load_settings
 from scrapewatch.cost.meter import CostMeter
 from scrapewatch.errors import AlertError
-from scrapewatch.guard.classify import classify_features
-from scrapewatch.guard.features import extract_features
+from scrapewatch.guard.classify import classify_body
 from scrapewatch.guard.rules import GuardRuleSet, bundled_rules, load_rules
 from scrapewatch.history.baselines import Baseline, compute_baseline
 from scrapewatch.history.store import EventRow, HistoryStore, event_row, open_store, path_pattern
@@ -64,6 +63,7 @@ FLUSH_EVERY_EVENTS = 200
 FLUSH_EVERY_SECONDS = 2.0
 PRUNE_EVERY_RUNS = 20
 BAD_EVENTS_KEPT = 20  # blocked or empty responses listed in the report
+EMPTY_BODY_RULE = "generic.empty.no_body"  # judged for pages only (see _guard_hook)
 SIZE_BASELINE_CACHE = 512  # (domain, path pattern) lookups kept per run
 RETRY_KEYS_MAX = 50_000  # request keys remembered for retry linkage
 _OVERHEAD_SAMPLES = 10_000
@@ -163,6 +163,9 @@ class Watch:
             scrapewatch_version=__version__,
             config_hash=config_hash(settings),
         )
+        # Until finish() the verdict is a hold that says so. It was a "pass" with no reasons,
+        # and a gate asked inside the with-block published a run that was then held.
+        self.run.verdict = not_finished()
         self._lock = threading.RLock()
         self._log = _RateLimitedLog()
         self._started = False
@@ -524,6 +527,8 @@ class Watch:
                 c.duplicates += 1
         if any(f.check == "schema.invalid" for f in record.findings):
             c.schema_invalid += 1
+        if any(f.severity != Severity.INFO for f in record.findings):
+            c.rule_breaking_records += 1
         for fix in record.fixes:
             c.fixes_by_normalizer[fix.normalizer] = c.fixes_by_normalizer.get(fix.normalizer, 0) + 1
 
@@ -755,7 +760,12 @@ class Watch:
 
     @property
     def verdict(self) -> Verdict:
-        """Verdict so far (final after ``finish``)."""
+        """The run's verdict.
+
+        Before ``finish`` (inside the with-block) it is a hold that says the run has not
+        finished: no check against history has run yet, so nothing is known that could be
+        published on.
+        """
         return self.run.verdict
 
     def report_path(self) -> Path | None:
@@ -785,7 +795,8 @@ def _guard_hook(w: Watch, event: ResponseEvent, ctx: ResponseContext) -> None:
     baseline = ctx.meta.get("baseline_p50_bytes")
     if baseline is None and event.resource_type == ResourceType.DOCUMENT:
         baseline = w.size_baseline(event.domain, ctx.raw_url)
-    features = extract_features(
+    _, result = classify_body(
+        rules,
         status=event.status,
         headers=ctx.raw_headers,
         body=ctx.body,
@@ -793,13 +804,17 @@ def _guard_hook(w: Watch, event: ResponseEvent, ctx: ResponseContext) -> None:
         final_url=ctx.raw_final_url,
         window_bytes=w.settings.guard.body_window_bytes,
         baseline_p50_bytes=baseline if isinstance(baseline, int) else None,
-        markers=rules.markers(),
         transport_error=event.error is not None,
         body_seen=ctx.meta.get("body_seen") is not False,
         total_bytes=event.body_bytes,
-        own_text=False,  # measured when a rule asks for it
     )
-    event.guard = classify_features(features, rules)
+    if result.rule_id == EMPTY_BODY_RULE and (
+        event.resource_type != ResourceType.DOCUMENT or event.method != "GET"
+    ):
+        # No byte in answer to a beacon, a HEAD or a POST is how those go. Only a page that
+        # was asked for and came back with nothing is an empty page.
+        result = GuardResult()
+    event.guard = result
 
 
 def _guard_finding(event: ResponseEvent) -> Finding | None:

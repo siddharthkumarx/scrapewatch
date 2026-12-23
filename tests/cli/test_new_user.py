@@ -320,7 +320,10 @@ def test_keep_values_0_keeps_no_text_value_of_a_record(tmp_path: Path) -> None:
     rules.write_text(
         "schema_version: 1\nname: people\nkeep_values: 0\n"
         "fields:\n  name: {type: string, required: true, max_length: 5}\n"
-        "  city: {type: string}\n  note: {type: string}\n",
+        "  city: {type: string}\n  note: {type: string}\n"
+        # Every name breaks max_length, so that a finding has a value to show or to hide;
+        # the hold for that is switched off, because the runs must become a baseline.
+        "verdict: {rule_break_hold_pct: null}\n",
         encoding="utf-8",
     )
     people = _people(tmp_path / "people.jsonl")

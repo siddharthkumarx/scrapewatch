@@ -106,13 +106,24 @@ class ChangedShareRule(BaseModel):
     hold_above_pct: float | None = None
     warn_below_pct: float | None = None  # for sites that must change (e.g. news)
     ignore: list[str] = Field(default_factory=list)  # fields left out (a scrape time)
+    # Share of this run's keys that the previous run did not have. Judged only for a feed
+    # whose keys came back from run to run so far (not today's articles). ``null``: never.
+    new_keys_warn_pct: float | None = 90.0
+    new_keys_hold_pct: float | None = None
 
 
 class UnitErrorRule(BaseModel):
-    """Median of a numeric field shifted by x100 / x1000 vs baseline.
+    """A numeric field in another unit or scale than in the baseline.
+
+    The median shifted by about x100 or x1000 (``ratios``, either way), or by ``shift_factor``
+    or more whatever the number (prices times 10, or in another currency); and single values
+    far outside what the baseline held (one price in ten times 100, which leaves the median
+    where it was): the share of values above ``outlier_factor`` times the baseline's 95th
+    percentile, or below its 5th percentile divided by that factor.
 
     ``fields`` not given: every field cleaned with the ``price`` normalizer. ``fields: []``
-    turns the check off.
+    turns the check off. ``shift_factor: null`` and ``outlier_factor: null`` turn their part
+    off.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -120,6 +131,10 @@ class UnitErrorRule(BaseModel):
     ratios: list[float] = Field(default_factory=lambda: [100.0, 1000.0])
     tolerance_pct: float = 15.0
     severity: Severity = Severity.HOLD
+    shift_factor: float | None = Field(default=5.0, gt=1.0)
+    outlier_factor: float | None = Field(default=10.0, gt=1.0)
+    outlier_warn_pct: float = 1.0
+    outlier_hold_pct: float | None = 5.0
 
 
 class ConstantRule(BaseModel):
@@ -153,6 +168,10 @@ class BatchRules(BaseModel):
     constant: ConstantRule = Field(default_factory=ConstantRule)
     currency: CurrencyRule | None = None
     encoding_warn_pct: float = 1.0  # share of a field's text that looks mis-decoded
+    # Share of a field's values that are a web page (``<!doctype html``, ``<html``, ``<head``,
+    # ``<body``, ``<title``) where a value belongs: the scraper kept an error page as the
+    # title. ``null``: never (a field that is meant to hold whole pages).
+    markup_warn_pct: float | None = 1.0
     duplicates_warn_pct: float = 1.0
     duplicates_hold_pct: float | None = None
 
@@ -166,6 +185,11 @@ class VerdictThresholds(BaseModel):
     schema_invalid_warn_pct: float = 1.0
     schema_invalid_hold_pct: float = 5.0
     flagged_warn_pct: float = 5.0
+    # Records that break a rule (a finding of severity warn or hold; a duplicate is none).
+    # One such record warns, as it always did; above this share the run is held, because a
+    # file in which every price is above its ``max`` was published with a warning. ``null``
+    # turns the hold off.
+    rule_break_hold_pct: float | None = 20.0
     monitor_errors_warn: int = 1
     min_usable_records: int = 1
 
@@ -190,6 +214,48 @@ class DataRules(BaseModel):
         rules = cls.model_validate({**values, "schema": model.model_json_schema()})
         validate_data_rules(rules)
         return rules
+
+
+def rule_notes(rules: DataRules) -> list[str]:
+    """What is valid in a rules file and still checks nothing: for ``rules validate``.
+
+    A name under ``key``, ``batch.unit_error.fields``, ``batch.changed_share.ignore`` or
+    ``batch.currency`` that is no field of the rules (a misspelling switches the check off
+    without a word), and a row-count limit that no run can cross.
+    """
+    notes: list[str] = []
+    known = set(rules.fields)
+    schema = rules.json_schema
+    if isinstance(schema, dict) and isinstance(schema.get("properties"), dict):
+        known |= set(schema["properties"])
+    named: list[tuple[str, list[str]]] = [
+        ("key", rules.key),
+        ("batch.unit_error.fields", rules.batch.unit_error.fields or []),
+        ("batch.changed_share.ignore", rules.batch.changed_share.ignore),
+    ]
+    if rules.batch.currency is not None:
+        cur = rules.batch.currency
+        named.append(("batch.currency", [cur.field, cur.value_field]))
+    if known:
+        for where, names in named:
+            for name in names:
+                if name not in known:
+                    notes.append(
+                        f"{where} names {name!r}, which is no field under `fields`: if no "
+                        "record has it, this checks nothing"
+                    )
+    rc = rules.batch.row_count
+    if rc.hold_pct >= 100:
+        notes.append(
+            f"batch.row_count.hold_pct is {rc.hold_pct:g}: rows cannot fall by more than "
+            "100%, so no fall in rows is ever held"
+        )
+    if rc.warn_pct >= 100:
+        notes.append(
+            f"batch.row_count.warn_pct is {rc.warn_pct:g}: rows cannot fall by more than "
+            "100%, so no fall in rows is ever warned about"
+        )
+    return notes
 
 
 def load_data_rules(path: Path | str) -> DataRules:

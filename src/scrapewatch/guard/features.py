@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import codecs
+import contextlib
 import html
 import json
 import re
 from collections.abc import Callable, Iterable, Mapping
+from urllib.parse import urljoin
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -49,7 +51,9 @@ _BOX_NAME_RE = re.compile(
     r"\b(?:id|class)\s*=\s*[\"']?[^\"'<>]{0,200}?(?:cookie|consent|gdpr|onetrust|didomi|"
     r"usercentrics|truste|cmp[-_]|cmpbox|privacy[-_ ]?(?:banner|notice|modal|prompt|wall)|"
     r"(?<![\w-])(?:(?:site|page|main|global|top|bottom)[-_]?)?"
-    r"(?:header|footer|navbar|navigation|nav|menu|sidebar)(?![a-z]))",
+    r"(?:header|footer|navbar|navigation|nav|menu|sidebar)(?![a-z])|"
+    # The cart badge of a shop, wherever it stands ("0 items" there is no empty listing).
+    r"mini[-_]?(?:cart|basket)|(?:cart|basket)[-_]?(?:count|badge|icon|summary|link|toggle))",
     re.IGNORECASE,
 )
 NAMED_BOXES = 12  # boxes taken out of a page at most
@@ -77,8 +81,18 @@ _TEXT_START_RE = re.compile(r">\s*+(?=[^<\s])")
 _FORM_RE = re.compile(r"<form\b[^<>]*>.*?(?:</form\s*>|\Z)", re.IGNORECASE | re.DOTALL)
 # A field a visitor fills in: a form with one is a form the captcha guards, not a gate.
 _FIELD_RE = re.compile(
-    r"<textarea\b|<select\b|<input\b(?![^<>]*\btype\s*=\s*[\"']?"
-    r"(?:hidden|submit|button|image|reset|checkbox|radio)\b)",
+    r"<textarea\b|<select\b|<input\b(?![^<>]*(?:\btype\s*=\s*[\"']?"
+    r"(?:hidden|submit|button|image|reset|checkbox|radio)\b"
+    # A field the visitor never sees (a trap for robots) is no field to fill in either.
+    r"|display\s*:\s*none|visibility\s*:\s*hidden|\shidden(?=[\s/>=])))",
+    re.IGNORECASE,
+)
+# Text a browser with scripts never shows: it does not count as text the page holds.
+_NOSCRIPT_RE = re.compile(r"<noscript\b[^<>]*>.*?(?:</noscript\s*>|\Z)", re.IGNORECASE | re.DOTALL)
+# The start of a JSON error report whose end the window does not hold.
+_JSON_ERROR_START_RE = re.compile(
+    r"\s*\{\s*\"(?:error|errors|error_message|errormessage|fault|exception)\"\s*:\s*"
+    r"(?:\"([^\"\\]{1,200})\"|[{\[]|true\b)",
     re.IGNORECASE,
 )
 _SPACE_RE = re.compile(r"\s+")
@@ -174,6 +188,15 @@ class Features(BaseModel):
     # In-memory only: the window without scripts and styles, kept until the page's own text
     # has been measured from it (``measure_own_text``).
     shown_window: str | None = Field(default=None, exclude=True)
+    # In-memory only. ``sniffed_html``: the body opens like an HTML document though its
+    # content type says otherwise or nothing (a refusal page sent as octet-stream is still a
+    # refusal page). ``empty_body``: a body was handed over and holds no byte.
+    # ``redirect_target``: where the Location header of a 3xx that nobody followed points.
+    # ``read_on``: these features come from the longer look (``READ_ON_FACTOR`` windows).
+    sniffed_html: bool = Field(default=False, exclude=True)
+    empty_body: bool = Field(default=False, exclude=True)
+    redirect_target: str | None = Field(default=None, exclude=True)
+    read_on: bool = Field(default=False, exclude=True)
     text_starts: list[int] | None = Field(default=None, exclude=True)  # of a long main_window
     text_starts_many: bool = Field(default=False, exclude=True)
     # In-memory only: the markers searched for in the window (found ones are in ``markers``),
@@ -183,14 +206,14 @@ class Features(BaseModel):
 
 def _content_type(headers: Mapping[str, str]) -> str | None:
     for k, v in headers.items():
-        if k.lower() == "content-type":
+        if k.lower() == "content-type" and v is not None:  # a header without a value is none
             return str(v).split(";", 1)[0].strip().lower() or None
     return None
 
 
 def _charset(headers: Mapping[str, str]) -> str | None:
     for k, v in headers.items():
-        if k.lower() == "content-type":
+        if k.lower() == "content-type" and v is not None:
             m = _CHARSET_RE.search(str(v))
             return m.group(1).lower() if m else None
     return None
@@ -207,6 +230,16 @@ def decode_window(raw: bytes, charset: str | None, *, truncated: bool = False) -
     """
     if b"\x00" in raw:
         return None
+    if not raw.isascii():
+        # Bytes that are valid UTF-8 with characters beyond ASCII are UTF-8, whatever the
+        # header says: text in another encoding does not come out that way by chance, and a
+        # notice in Cyrillic read under a wrong ISO-8859-1 label matched no rule.
+        try:
+            return codecs.getincrementaldecoder("utf-8")(errors="strict").decode(
+                raw, final=not truncated
+            )
+        except UnicodeDecodeError:
+            pass
     m = _META_CHARSET_RE.search(raw[:META_CHARSET_BYTES])
     meta = m.group(1).decode("ascii", "replace").lower() if m else None
     candidates = [c for c in (page_encoding(charset), page_encoding(meta)) if c]
@@ -312,11 +345,22 @@ def measure_own_text(feats: Features) -> Features:
     consent_boxes: list[str] = []
     unboxed = _without_named_boxes(shown, consent_boxes)
     feats.main_window = _FURNITURE_RE.sub(" ", unboxed)
-    feats.main_text_length = len(_plain(feats.main_window))
+    feats.main_text_length = len(_plain(_scripted(feats.main_window)))
     if consent_boxes and len(_plain(" ".join(consent_boxes))) >= CONSENT_BOX_MIN:
         rest = len(_plain(_FRAME_RE.sub(" ", unboxed)))
         feats.consent_only = rest < CONSENT_REST_MAX and not feats.window_truncated
     return feats
+
+
+def _scripted(markup: str) -> str:
+    """``markup`` as a browser with scripts shows it: without what ``<noscript>`` holds."""
+    return _NOSCRIPT_RE.sub(" ", markup) if "<noscript" in markup.lower() else markup
+
+
+def looks_like_html(window: str) -> bool:
+    """True when a body opens the way an HTML document does."""
+    start = window[:512].lstrip("\ufeff \t\r\n").lower()
+    return start.startswith(("<!doctype html", "<html", "<head>", "<body"))
 
 
 def text_starts(own: str) -> list[int] | None:
@@ -432,7 +476,43 @@ JSON_DEPTH = 4
 def _says_error(value: object) -> bool:
     if isinstance(value, str):
         return value.strip().lower() not in _NOT_AN_ERROR
+    if isinstance(value, float) and not value.is_integer():
+        return False  # a measurement ("error": 0.2), not a report
     return bool(value)
+
+
+# What a refusal says, in the few words an API spends on it.
+_REFUSAL_RE = re.compile(
+    r"forbidden|access denied|\bdenied\b|not allowed|\bblocked\b|\bbanned\b|captcha|throttl|"
+    r"rate.?limit|too many requests|quota|unauthori[sz]ed|unauthenticated|not authenticated|"
+    r"authenti[cz]ation|\blog ?in\b|\bsign ?in\b|not found|permission|\bbot\b|automated|"
+    r"unavailable|maintenance",
+    re.IGNORECASE,
+)
+_MESSAGE_KEYS = ("message", "msg", "detail", "reason")
+
+
+def _only_a_message(low: dict[str, object]) -> str | None:
+    """The message of a small object that is nothing but a refusal, or None.
+
+    ``{"message": "Forbidden"}`` and ``{"detail": "Request was throttled."}`` carry no
+    ``error`` key. Up to three keys, none of them a list or an object, and a message that
+    says a refusal: an item or a row list has more to it.
+    """
+    if not 1 <= len(low) <= 3 or any(isinstance(v, (dict, list)) for v in low.values()):
+        return None
+    for key in _MESSAGE_KEYS:
+        value = low.get(key)
+        if isinstance(value, str) and _REFUSAL_RE.search(value):
+            return value
+    return None
+
+
+def _holds_something(data: object) -> bool:
+    """True when the ``data`` of a GraphQL answer holds a value (not only nulls)."""
+    if isinstance(data, dict):
+        return any(v not in (None, [], {}, "") for v in data.values())
+    return bool(data)
 
 
 def _leaves(value: object, depth: int = 0) -> list[str]:
@@ -462,34 +542,54 @@ def json_error(doc: object) -> str | None:
     """What a JSON document says went wrong, or None when it reports no error.
 
     An error is a top-level ``error`` (or ``errors``, ``fault``, ``exception``, an error code
-    or message) with a value, ``success`` or ``ok`` that is false, a ``status`` that is an
-    error word or an HTTP error code, or a ``code`` from 400 to 599 beside a message.
+    or message) with a value, ``success`` or ``ok`` that is false (or 0 beside a message), a
+    ``status`` that is an HTTP error code or, in an object that says something or holds
+    little else, an error word, a ``code`` from 400 to 599 beside a message, a small object
+    that is nothing but a message of refusal, or a small object with a ``captcha`` key.
     ``errors`` beside ``data`` that holds something (a GraphQL answer with part of its data)
-    is not judged.
+    is not judged. A number under ``error`` or ``errors`` in an object that says nothing
+    else is a count or a measurement, not a report.
     """
     if not isinstance(doc, dict):
         return None
     low = {str(k).lower(): v for k, v in doc.items()}
+    said = any(isinstance(low.get(k), str) and low[k] for k in ("message", "msg", "detail"))
     hit = False
     for key in _ERROR_KEYS:
         if key in low and _says_error(low[key]):
-            if key == "errors" and low.get("data"):
+            if key == "errors" and _holds_something(low.get("data")):
+                continue
+            number = isinstance(low[key], (int, float)) and not isinstance(low[key], bool)
+            if key in ("error", "errors") and number and not said and len(low) > 2:
                 continue
             hit = True
     for key in ("success", "ok"):
         value = low.get(key)
         if value is False or (isinstance(value, str) and value.strip().lower() == "false"):
             hit = True
+        if value == 0 and not isinstance(value, bool) and said:
+            hit = True
     for key in _STATUS_KEYS:
         value = low.get(key)
-        if _http_error(value) or (isinstance(value, str) and value.strip().lower() in _ERROR_WORDS):
+        word = isinstance(value, str) and value.strip().lower() in _ERROR_WORDS
+        # "status": "failed" in a record about a job is the job's state, not this answer's.
+        if _http_error(value) or (word and (said or len(low) <= 3)):
             hit = True
-    said = any(isinstance(low.get(k), str) and low[k] for k in ("message", "msg", "detail"))
     if _http_error(low.get("code")) and said and len(low) <= 6:
         hit = True
+    extra: list[str] = []
+    message = _only_a_message(low)
+    if message is not None:
+        hit = True
+        extra.append(message[:80])
+    if len(low) <= 4:
+        for key, value in low.items():
+            if "captcha" in key and _says_error(value):
+                hit = True
+                extra.append("captcha")
     if not hit:
         return None
-    words: list[str] = []
+    words: list[str] = list(extra)
     for key in (*_ERROR_KEYS, *_STATUS_KEYS, *_SAID_KEYS):
         if key in low:
             words.extend(_leaves(low[key]))
@@ -608,6 +708,16 @@ def _html_cut(tail: str, whole: Callable[[], str | None]) -> bool:
     return any(lower.count("<" + name) > lower.count("</" + name) for name in _CONTAINERS)
 
 
+def _json_cut(window: str) -> bool:
+    """True when JSON text that ends with a bracket is still not a whole document.
+
+    A list cut right after one of its objects ends with ``}`` like a whole one. Lines of
+    JSON (one document a line) are whole when their last line is.
+    """
+    last = window.rstrip().rsplit("\n", 1)[-1].strip()
+    return _parse_json(last) is _NO_JSON
+
+
 def _incomplete(
     headers: Mapping[str, str],
     status: int | None,
@@ -616,8 +726,12 @@ def _incomplete(
     window: str,
     truncated: bool,
     received: int,
+    parsed: bool = False,
 ) -> bool:
-    """True when the body stops before its end (see ``Features.cut_off``)."""
+    """True when the body stops before its end (see ``Features.cut_off``).
+
+    ``parsed``: the window is the whole body and is one JSON document.
+    """
     if status in (204, 304) or not body:
         return False
     if isinstance(body, bytes):
@@ -627,11 +741,20 @@ def _incomplete(
             return False  # the integration handed over only the first part: no end to read
         tail = body[-TAIL_BYTES:].decode("utf-8", errors="replace").lower()
     else:
+        # Text has at most as many bytes in the encoding it came in as it has in UTF-8
+        # (UTF-16 apart), so a length that promises more than that was not kept.
+        wide = (_charset(headers) or "").startswith(("utf-16", "utf-32", "ucs", "unicode"))
+        if not truncated and not wide and _shorter_than_declared(headers, received):
+            return True
         tail = body[-TAIL_BYTES:].lower()
     kind = content_type or ""
     start = window[:1024].lstrip("\ufeff \t\r\n").lower()
     if "json" in kind:
-        return start.startswith(("{", "[")) and not tail.rstrip().endswith(("}", "]"))
+        if not start.startswith(("{", "[")):
+            return False
+        if not tail.rstrip().endswith(("}", "]")):
+            return True
+        return not truncated and not parsed and _json_cut(window)
     if kind not in ("text/html", "application/xhtml+xml", ""):
         return False
     if not (start.startswith("<!doctype html") or (kind and "<html" in start)):
@@ -692,8 +815,18 @@ def extract_features(
         transport_error=transport_error,
         body_seen=body_seen,
     )
+    if status is not None and 300 <= status <= 399 and (not final_url or final_url == request_url):
+        # Nobody followed this redirect: where it points is all there is to judge it by.
+        location = _header(headers, "location")
+        if location and location != "None":
+            with contextlib.suppress(ValueError):
+                feats.redirect_target = urljoin(request_url or "", location.strip())
     if body is None or not body_seen:
         return feats
+    given: object = body
+    if isinstance(given, (bytearray, memoryview)):  # what a socket or a buffer hands over
+        body = bytes(given)
+    feats.empty_body = len(body) == 0 and not total_bytes
     if isinstance(body, str):
         window = body[:window_bytes]
         feats.body_bytes = len(body.encode("utf-8", errors="replace"))
@@ -714,16 +847,28 @@ def extract_features(
             # text can still be judged (the label is ``unknown`` when no rule matches).
             decoded = raw.decode("latin-1")
         window = decoded
+    doc = _NO_JSON if feats.window_truncated else _parse_json(window)
+    if doc is not _NO_JSON:
+        feats.json_error = json_error(doc)
+        feats.json_empty = json_empty(doc)
+    elif feats.window_truncated and (content_type is None or "json" in content_type):
+        m = _JSON_ERROR_START_RE.match(window, 1 if window.startswith("\ufeff") else 0)
+        if m is not None:  # an error report longer than the window: its first key says so
+            feats.json_error = (m.group(1) or "error").lower()
     feats.cut_off = _incomplete(
-        headers, status, content_type, body, window, feats.window_truncated, feats.body_bytes
+        headers,
+        status,
+        content_type,
+        body,
+        window,
+        feats.window_truncated,
+        feats.body_bytes,
+        parsed=doc is not _NO_JSON,
     )
-    if not feats.window_truncated:
-        doc = _parse_json(window)
-        if doc is not _NO_JSON:
-            feats.json_error = json_error(doc)
-            feats.json_empty = json_empty(doc)
-    if content_type is not None and content_type not in TEXT_TYPES:
-        return feats
+    if content_type not in TEXT_TYPES:
+        feats.sniffed_html = looks_like_html(window)
+        if content_type is not None and not feats.sniffed_html:
+            return feats
     feats.body_window = window
     lower = window.lower()
     raw_title = _title(window, lower)
@@ -731,17 +876,19 @@ def extract_features(
         title = _SPACE_RE.sub(" ", html.unescape(_TAG_RE.sub(" ", raw_title))).strip()
         feats.title = title[:TITLE_MAX]
     shown = _INVISIBLE_RE.sub(" ", window)  # the window without scripts, styles and comments
-    feats.text_length = len(_plain(shown))
+    feats.text_length = len(_plain(_scripted(shown)))
     if feats.window_truncated and feats.text_length < READ_ON_BELOW and read_on:
         # The window holds scripts and styles and next to no text: nothing to judge the page
         # by. Read a longer window once (a refusal page can carry its script before its text).
-        return extract_features(
+        longer = extract_features(
             status=status, headers=headers, body=body, request_url=request_url,
             final_url=final_url, window_bytes=window_bytes * READ_ON_FACTOR,
             baseline_p50_bytes=baseline_p50_bytes, markers=markers,
             transport_error=transport_error, body_seen=body_seen, total_bytes=total_bytes,
             read_on=False, own_text=own_text,
         )  # fmt: skip
+        longer.read_on = True
+        return longer
     feats.shown_window = shown
     if own_text:
         measure_own_text(feats)
