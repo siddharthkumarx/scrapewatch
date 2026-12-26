@@ -98,8 +98,20 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --python 3.12 --group dev
-      # Audit the locked dependencies; the project itself is not on PyPI yet.
+      # Accepted while no fixed Pillow exists: GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) crashes
+      # ImageMath. Nothing here uses ImageMath, and Pillow only draws and checks the README
+      # pictures: a user never gets it with the package. The first step turns red on the day
+      # a fixed version is out; then update Pillow and take both lines away again.
+      - name: The accepted advisory still has no fixed version
+        run: |
+          if git grep -nE "import ImageMath|ImageMath\." -- "*.py"; then exit 1; fi
+          curl -fsS https://pypi.org/pypi/pillow/13.0.0/json | python3 -c '
+          import json, sys
+          known = {v["id"]: v["fixed_in"] for v in json.load(sys.stdin)["vulnerabilities"]}
+          sys.exit(bool(known.get("GHSA-rr9w-vmjp-9cg9")) and "Pillow has a fix: update the lock")
+          '
+      # Audit the locked dependencies, not the project itself.
       - name: Audit locked dependencies
         run: |
           uv export --no-emit-project --all-extras --group dev --no-hashes -q > "$RUNNER_TEMP/requirements.txt"
-          uv run pip-audit --strict --disable-pip --no-deps -r "$RUNNER_TEMP/requirements.txt"
+          uv run pip-audit --strict --disable-pip --no-deps --ignore-vuln GHSA-rr9w-vmjp-9cg9 -r "$RUNNER_TEMP/requirements.txt"
