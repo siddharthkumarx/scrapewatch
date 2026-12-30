@@ -43,6 +43,10 @@ CLI. Production-grade, adoptable in 5 minutes, every number in docs from a commi
 - Commit messages: a subject (≤ 72 chars), a body, and no trailers except `Signed-off-by`.
   No "Generated with" footers and no other authorship lines.
   `scripts/commit_policy.py` enforces this locally and in CI.
+- Outside packages wait a week: `exclude-newer = "7 days"` in `pyproject.toml` keeps a version
+  younger than that out of `uv.lock`, because a poisoned one is mostly found within days. A
+  security fix that cannot wait: `exclude-newer-package = { <name> = "0 days" }` beside it, `uv lock`,
+  and take the line out again a week later.
 - Branch: the one the owner names for the work (v0.1 was finished on `v0.1-finish`); never
   push to `main` (the owner fast-forwards it after review), never open a pull request, never
   force-push. Also `git config commit.gpgsign false` and `git config tag.gpgsign false`:
