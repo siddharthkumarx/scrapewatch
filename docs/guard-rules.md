@@ -194,8 +194,8 @@ test (`tests/guard/test_good_answers_stay_ok.py`):
 The numbers of the factory, before and after, are in `docs/reviews/ok-truth-1223.md` and are
 reproduced by `python -m tests.factory`. They are counts on made-up pages. They say which
 kinds of page the rules now see; they are not a catch rate on real sites and are never quoted
-beside one. No battle run has been made with rules 2026.12.5 yet: the numbers in the README
-are those of rules 2026.12.4.
+beside one. The first battle run with rules 2026.12.5 is that of 27 December 2026; the numbers in
+the README are those of the newest run ([proof/](../proof/)).
 
 ### What the guard does not judge
 

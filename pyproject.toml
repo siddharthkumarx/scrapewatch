@@ -142,6 +142,9 @@ exclude = [
 # Lock for Python 3.11.5 and later: older 3.11 patch releases can only take soupsieve 2.x,
 # which has open advisories. The package itself still installs on any 3.11.
 environments = ["python_full_version >= '3.11.5'"]
+# A new package version waits a week: a poisoned one is mostly found within days. For an urgent
+# security fix, name the package under exclude-newer-package.
+exclude-newer = "7 days"
 
 [tool.ruff]
 line-length = 100

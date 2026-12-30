@@ -30,8 +30,7 @@ Integrations are extras: `[httpx]`, `[requests]`, `[playwright]`, `[scrapy]`, `[
 **Until 0.3.0 is on PyPI.** `pip install scrapewatch` gives 0.2.0 (17 December 2026, guard
 rules 2026.12.4, 40 rules). This page describes `main`, which will be released as 0.3.0 (guard
 rules 2026.12.5, 55 rules; [CHANGELOG](CHANGELOG.md)); until then, install it from git as
-above. Every battle number below was measured with the rules of 0.2.0; the rules of 0.3.0
-have not been through a battle run yet.
+above. The battle runs have used the rules of 0.3.0 since 27 December 2026.
 
 ## Quick start in 60 seconds
 

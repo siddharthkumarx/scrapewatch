@@ -9,9 +9,9 @@ always with an entry here).
 The pages and files that got "ok" though they were not. A factory of made-up answers with a
 known truth (`tests/factory/`) was built to find them, and then a reviewer who had seen
 neither the factory nor the fixes spent two hours getting "ok" for bad pages and bad files.
-The fixes for both are below, and what is still open is at the end. No battle run has been
-made with these rules yet. The date is set when the tag is pushed
-(`scripts/release_check.py`).
+The fixes for both are below, and what is still open is at the end. The first battle run with
+these rules is that of 27 December 2026 ([proof/](proof/)). The date is set when the tag is
+pushed (`scripts/release_check.py`).
 
 ### Changed
 
